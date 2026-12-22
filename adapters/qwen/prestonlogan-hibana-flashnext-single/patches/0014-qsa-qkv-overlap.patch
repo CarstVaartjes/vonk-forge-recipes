@@ -1,0 +1,48 @@
+diff --git a/hibana/model/flashnext/attention.py b/hibana/model/flashnext/attention.py
+index bb57585..e621d46 100644
+--- a/hibana/model/flashnext/attention.py
++++ b/hibana/model/flashnext/attention.py
+@@ -6,8 +6,18 @@ row attends over the pages its indexer selected (`kernels/qsa/attention.py`)."""
+ 
+ from __future__ import annotations
+ 
++import os
+ import torch
+ 
++_QKV_STREAM = None
++
++
++def _get_qkv_stream(device: torch.device) -> torch.cuda.Stream:
++    global _QKV_STREAM
++    if _QKV_STREAM is None:
++        _QKV_STREAM = torch.cuda.Stream(device=device)
++    return _QKV_STREAM
++
+ from hibana.engine.config import current
+ from hibana.kernels import ops
+ from hibana.model.attention import Attention
+@@ -67,6 +77,24 @@ class FlashNextAttention(Attention):
+         if side is None or side.qsa_seqs is None:  # graph replay (or no indexer bookkeeping)
+             if side is None or side.qsa_members is None:
+                 return super().forward(x, ctx, x_q)
++            if x.is_cuda and os.environ.get("HIBANA_QSA_QKV_OVERLAP", "1") != "0":
++                main = torch.cuda.current_stream(x.device)
++                side = _get_qkv_stream(x.device)
++                side.wait_stream(main)
++                with torch.cuda.stream(side):
++                    q, k, v, gate = self._qkv(x, ctx.rope())
++                selected = self.indexer.replay(x, ctx, token_pages)
++                main.wait_stream(side)
++                stash_qsa_guide(self.layer_id, selected, getattr(ctx, "verify_steps", 0))
++                if selected is None:
++                    if ctx.mode == "decode":
++                        ctx.kv_pool.write(self.layer_id, token_pages, k, v)
++                        attn = ctx.decode_wrapper.run(q, ctx.kv_pool.cache(self.layer_id),
++                                                      kv_cache_sf=ctx.kv_pool.scales(self.layer_id)).view(x.shape[0], self.q_size)
++                    else:
++                        attn = self._prefill_attention(q, k, v, ctx)
++                    return self._finish(attn, gate)
++                return self._sparse(q, k, v, gate, selected, ctx, token_pages)
+             selected = self.indexer.replay(x, ctx, token_pages)
+             stash_qsa_guide(self.layer_id, selected, getattr(ctx, "verify_steps", 0))
+             if selected is None:  # every row inside the budget: dense attention

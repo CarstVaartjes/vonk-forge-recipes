@@ -1,0 +1,62 @@
+#!/opt/hibana/.venv/bin/python
+"""The Vonk Forge launcher for prestonlogan's Qwen3.8 Flash Next recipe on Hibana.
+
+It ends in the creator's own tools/serve.sh, which owns every engine setting. The host, port, context and batch size come from the recipe's
+arguments and reach the script as the kit's HOST, PORT, CONTEXT and PARALLEL; the kit's other settings are the recipe's environment.
+
+The platform's root is read-only and the engine builds its extensions at first use, so the image's build of them (under
+/opt/hibana-prebuilt) is copied into the writable TORCH_EXTENSIONS_DIR once, a directory at a time, renamed into place. The engine itself
+clears a build lock that a killed start left there (the kit's patch 0009).
+"""
+
+import argparse
+import os
+import shutil
+import sys
+from pathlib import Path
+
+PREBUILT = Path("/opt/hibana-prebuilt/torch_extensions")
+SERVE = Path("/opt/vonk/tools/serve.sh")
+STATE_DIRECTORIES = (
+    "HOME",
+    "XDG_CACHE_HOME",
+    "CUDA_CACHE_PATH",
+    "FLASHINFER_WORKSPACE_BASE",
+    "TORCH_EXTENSIONS_DIR",
+    "TRITON_CACHE_DIR",
+)
+
+
+def seed_extensions(prebuilt: Path, target: Path) -> None:
+    """Copy each prebuilt extension build into `target` unless it is there already (a partial copy is never left under its name)."""
+    for build in sorted(prebuilt.iterdir()):
+        destination = target / build.name
+        if destination.exists():
+            continue
+        staging = target / f".{build.name}.partial"
+        shutil.rmtree(staging, ignore_errors=True)  # a killed earlier start's
+        shutil.copytree(build, staging, symlinks=True)
+        staging.rename(destination)
+
+
+def main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="hibana-serve")
+    parser.add_argument("--host", required=True)
+    parser.add_argument("--port", required=True)
+    parser.add_argument("--max-context", required=True)
+    parser.add_argument("--max-batch", required=True)
+    arguments = parser.parse_args(argv)
+    for name in STATE_DIRECTORIES:
+        Path(os.environ[name]).mkdir(parents=True, exist_ok=True)
+    seed_extensions(PREBUILT, Path(os.environ["TORCH_EXTENSIONS_DIR"]))
+    settings = {
+        "HOST": arguments.host,
+        "PORT": arguments.port,
+        "CONTEXT": arguments.max_context,
+        "PARALLEL": arguments.max_batch,
+    }
+    os.execvpe("bash", ["bash", str(SERVE)], {**os.environ, **settings})
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

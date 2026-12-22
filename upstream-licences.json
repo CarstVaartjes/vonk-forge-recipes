@@ -619,6 +619,13 @@
         "licenses/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark/LICENSE"
       ]
     },
+    "prestonlogan/Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast": {
+      "license": "MIT",
+      "texts": [
+        "licenses/prestonlogan/Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast/LICENSE",
+        "licenses/prestonlogan/Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast/NOTICE"
+      ]
+    },
     "prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark/issues/3"

@@ -34,6 +34,7 @@ PROXY_CACHE_COPIERS = {"adapters/glm/tonyd2wild-knapcio-tp2-dual/vllm-wrapper.py
 EXTENSION_SEEDERS = {
     "adapters/mistral/prestonlogan-hibana-nemochonk-single/hibana-serve",
     "adapters/qwen/blackwellboy-be-hibana-single/hibana-serve",
+    "adapters/qwen/prestonlogan-hibana-flashnext-single/hibana-serve",
 }
 
 

@@ -1135,6 +1135,7 @@
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
     ],
     "adapters/_shared/de77f5ac-launcher": [
+      "adapters/hunyuan/hy-mt3-30b-a3b-vllm-single/launcher",
       "adapters/october-2026/hy-memory-30b-a3b-vllm-single/launcher",
       "adapters/october-2026/lfm2-5-24b-a2b-bf16-vllm-single/launcher",
       "adapters/october-2026/lightonocr-3-0-8b-vllm-single/launcher",
@@ -1442,6 +1443,7 @@
       "adapters/qwen/mia-qwen4-fp8-tensorfold-single/scan-sm121.py",
       "adapters/qwen/nosia-qwen4-source-single/scan-sm121.py",
       "adapters/qwen/picom-flash-next-tensorfold-single/scan-sm121.py",
+      "adapters/qwen/prestonlogan-hibana-flashnext-single/scan-sm121.py",
       "adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"

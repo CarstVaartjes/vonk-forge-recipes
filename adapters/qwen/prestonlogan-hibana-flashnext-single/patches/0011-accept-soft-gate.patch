@@ -1,0 +1,454 @@
+diff --git a/hibana/api/server.py b/hibana/api/server.py
+index 480e382..2cf5959 100644
+--- a/hibana/api/server.py
++++ b/hibana/api/server.py
+@@ -908,13 +908,13 @@ def _persist_prefixes(ex, engine, log) -> None:
+ def serve(host: str, port: int, log=print, spec: int = 0, proposer: str = "mtp", state_strategy: str = "snapshots", draft_precision: str = 'bf16',
+           traces: str | None = None, traces_max_mib: int = 32768, draft_dir: str | None = None,
+           accept_default: tuple[int, float] = (1, 0.0), target: str | None = None, max_context: int | None = None,
+-          max_batch: int = 4, accept_soft: float = 0.0) -> None:
++          max_batch: int = 4, accept_soft: float = 0.0, accept_soft_gate: tuple[int, float] = (1, 0.0)) -> None:
+     from hibana.cache.spec_budget import SpecConfig
+     from hibana.api.validation import set_accept_default
+ 
+     if (accept_default != (1, 0.0) or accept_soft) and not spec:
+         raise ValueError('a relaxed acceptance default requires speculation')
+-    set_accept_default(*accept_default, soft=accept_soft)
++    set_accept_default(*accept_default, soft=accept_soft, soft_gate=accept_soft_gate)
+ 
+     if not spec and draft_precision != 'bf16':
+         raise ValueError('draft precision requires speculation')
+@@ -993,7 +993,10 @@ def serve(host: str, port: int, log=print, spec: int = 0, proposer: str = "mtp",
+                         "draft_precision": draft_precision, "draft": getattr(ex.spec.proposer.model, "source", None)
+                         if hasattr(ex.spec.proposer, "model") else None,
+                         "accept_default": {"accept_top_k": accept_default[0], "accept_margin": accept_default[1],
+-                                           "accept_soft": accept_soft}} if spec else None,
++                                           "accept_soft": accept_soft,
++                                           "accept_soft_gate": None if accept_soft_gate == (1, 0.0) else
++                                           {"accept_top_k": accept_soft_gate[0], "accept_margin": accept_soft_gate[1]}}}
++        if spec else None,
+         "attention_backend": "flashinfer",
+         # the chunked GDN prefill (kernels/gdn_prefill.backend): CuTe on SM12x for the FP32 state, else Triton
+         "gdn_backend": current().gdn_prefill if current().gdn_prefill != "auto" else
+diff --git a/hibana/api/validation.py b/hibana/api/validation.py
+index 99b000e..d1d0407 100644
+--- a/hibana/api/validation.py
++++ b/hibana/api/validation.py
+@@ -5,16 +5,20 @@ from hibana.engine.sampler import InvalidRequest, SamplingParams
+ 
+ # The relaxed rules requests get when they do not set their own (set once by serve()): greedy requests that set
+ # neither accept_top_k nor accept_margin get ACCEPT_DEFAULT ((1, 0.0): exact; --accept-default), sampled requests that
+-# do not set accept_soft get ACCEPT_SOFT_DEFAULT (0: exact; --accept-soft). Sampled requests ignore accept_top_k and
+-# accept_margin.
++# do not set accept_soft get ACCEPT_SOFT_DEFAULT (0: exact; --accept-soft), and those that do not set both accept_top_k
++# and accept_margin get ACCEPT_SOFT_GATE as theirs ((1, 0.0): no gate, every draft gets e^s; --accept-soft-gate). A
++# sampled request's accept_top_k and accept_margin gate its accept_soft (SamplingParams.soft_gate).
+ ACCEPT_DEFAULT = (1, 0.0)
+ ACCEPT_SOFT_DEFAULT = 0.0
++ACCEPT_SOFT_GATE = (1, 0.0)
+ 
+ 
+-def set_accept_default(top_k: int, margin: float, soft: float = 0.0) -> None:
+-    global ACCEPT_DEFAULT, ACCEPT_SOFT_DEFAULT
++def set_accept_default(top_k: int, margin: float, soft: float = 0.0, soft_gate: tuple[int, float] = (1, 0.0)) -> None:
++    global ACCEPT_DEFAULT, ACCEPT_SOFT_DEFAULT, ACCEPT_SOFT_GATE
+     SamplingParams(accept_top_k=top_k, accept_margin=margin, accept_soft=soft).validate()
+-    ACCEPT_DEFAULT, ACCEPT_SOFT_DEFAULT = (top_k, margin), soft
++    if (type(soft_gate[0]) is not int or soft_gate[0] < 1 or not math.isfinite(soft_gate[1]) or soft_gate[1] < 0):
++        raise InvalidRequest(SOFT_GATE_FORM)
++    ACCEPT_DEFAULT, ACCEPT_SOFT_DEFAULT, ACCEPT_SOFT_GATE = (top_k, margin), soft, soft_gate
+ 
+ 
+ def parse_accept_default(text: str | None) -> tuple[int, float]:
+@@ -28,6 +32,23 @@ def parse_accept_default(text: str | None) -> tuple[int, float]:
+         raise ValueError("accept default must be K:M, e.g. 2:1.0, or off") from exc
+ 
+ 
++SOFT_GATE_FORM = "the accept_soft gate must be K:M (top K >= 1 within M >= 0 nats of the top token) or off"
++
++
++def parse_soft_gate(text: str | None) -> tuple[int, float]:
++    """'off', '' or None -> (1, 0.0): no gate; 'K:M' -> a draft gets e^s only within the target's top K and M nats."""
++    if text is None or text.strip().lower() in ("", "off", "1:0", "1:0.0"):
++        return (1, 0.0)
++    try:
++        k, m = text.split(":")
++        gate = (int(k), float(m))
++    except ValueError as exc:
++        raise ValueError(SOFT_GATE_FORM) from exc
++    if gate[0] < 1 or not math.isfinite(gate[1]) or gate[1] < 0:
++        raise ValueError(SOFT_GATE_FORM)
++    return gate
++
++
+ def _configured_sampling_defaults() -> dict[str, float]:
+     settings = {}
+     for field in ("temperature", "top_p"):
+@@ -74,9 +95,11 @@ def _sampling_from(body: dict, max_default: int = 512, *,
+         accept_margin=body.get("accept_margin", sp.get("accept_margin", 0.0)),
+         accept_soft=soft if soft is not None else ACCEPT_SOFT_DEFAULT,
+     )
+-    if (params.greedy and "accept_top_k" not in body and "accept_top_k" not in sp and "accept_margin" not in body
+-            and "accept_margin" not in sp and ACCEPT_DEFAULT != (1, 0.0)):
++    given = [k in body or k in sp for k in ("accept_top_k", "accept_margin")]
++    if params.greedy and not any(given) and ACCEPT_DEFAULT != (1, 0.0):
+         params.accept_top_k, params.accept_margin = ACCEPT_DEFAULT
++    elif not params.greedy and not all(given) and ACCEPT_SOFT_GATE != (1, 0.0):  # a gate is both fields or the server's
++        params.accept_top_k, params.accept_margin = ACCEPT_SOFT_GATE
+     params.validate()
+     return params
+ 
+diff --git a/hibana/cli.py b/hibana/cli.py
+index 8affd74..9d21d3a 100644
+--- a/hibana/cli.py
++++ b/hibana/cli.py
+@@ -47,6 +47,9 @@ def add_engine_args(p: argparse.ArgumentParser) -> None:
+     p.add_argument("--spec-depths", default=None, help="verify depth per batch bucket as BUCKET:DEPTH pairs, e.g. 8:1,16:0 (0: plain decode; default: HIBANA_SPEC_DEPTHS, else --spec everywhere)")
+     p.add_argument("--accept-default", default=None, help="relaxed acceptance for greedy requests without accept_top_k/accept_margin, as K:M "
+                    "(default: HIBANA_ACCEPT_DEFAULT, else the profile's); 'off' keeps every request exact")
++    p.add_argument("--accept-soft-gate", default=None, help="the gate on --accept-soft for sampled requests without accept_top_k/accept_margin, "
++                   "as K:M: only a draft the target ranks within its top K and within M nats of its top token gets e^s "
++                   "(default: HIBANA_ACCEPT_SOFT_GATE, else off: every draft)")
+     p.add_argument("--accept-soft", type=float, default=None, help="relaxed acceptance for sampled requests without accept_soft, as s: no token comes out more than "
+                    "e^s times as often as the target gives it (default: HIBANA_ACCEPT_SOFT, else 0, exact)")
+     p.add_argument("--tp", type=int, default=1, help="tensor-parallel ranks, one GPU (Spark) each; rank 0 serves HTTP")
+@@ -110,16 +113,17 @@ def run_engine(args, parser) -> int:
+     max_mib = args.traces_max_mib if args.traces_max_mib is not None else cfg.traces_max_mib
+     if max_mib < 1:
+         parser.error("--traces-max-mib must be a positive integer")
+-    from hibana.api.validation import parse_accept_default
++    from hibana.api.validation import parse_accept_default, parse_soft_gate
+     try:
+         accept_default = parse_accept_default(args.accept_default if args.accept_default is not None else cfg.accept_default)
++        soft_gate = parse_soft_gate(args.accept_soft_gate if args.accept_soft_gate is not None else cfg.accept_soft_gate)
+     except ValueError as exc:
+         parser.error(str(exc))
+     accept_soft = args.accept_soft if args.accept_soft is not None else cfg.accept_soft
+     if not math.isfinite(accept_soft) or accept_soft < 0:
+         parser.error("--accept-soft must be a finite number >= 0")
+     if not args.spec:
+-        accept_default, accept_soft = (1, 0.0), 0.0  # no speculation, nothing to relax
++        accept_default, accept_soft, soft_gate = (1, 0.0), 0.0, (1, 0.0)  # no speculation, nothing to relax
+     max_context = args.context_length if args.context_length is not None else cfg.max_context
+     from hibana.engine.profile import MAX_CONTEXT
+     if max_context is not None and not 2 <= max_context <= MAX_CONTEXT:
+@@ -144,12 +148,12 @@ def run_engine(args, parser) -> int:
+     engine_config.install(cfg.replace(spec=str(args.spec), traces=traces, traces_max_mib=max_mib, draft_dir=draft_dir,
+                                       target=target, max_context=max_context, accept_default=f"{accept_default[0]}:{accept_default[1]}",
+                                       max_batch=max_batch, spec_depths=spec_depths if args.spec else None,
+-                                      accept_soft=accept_soft))
++                                      accept_soft=accept_soft, accept_soft_gate=f"{soft_gate[0]}:{soft_gate[1]}"))
+     from hibana.api.server import serve
+     serve(args.host, args.port, spec=args.spec, proposer=args.proposer, state_strategy=args.verify_state,
+           draft_precision=args.draft_precision, traces=traces, traces_max_mib=max_mib, draft_dir=draft_dir,
+           accept_default=accept_default, target=target,
+-          max_context=max_context, max_batch=max_batch, accept_soft=accept_soft)
++          max_context=max_context, max_batch=max_batch, accept_soft=accept_soft, accept_soft_gate=soft_gate)
+     if args.tp > 1:
+         close_distributed()
+     return 0
+diff --git a/hibana/engine/accept_graphs.py b/hibana/engine/accept_graphs.py
+index e658376..dc2b250 100644
+--- a/hibana/engine/accept_graphs.py
++++ b/hibana/engine/accept_graphs.py
+@@ -45,6 +45,7 @@ import torch
+ 
+ from hibana.engine import graph_set
+ from hibana.engine.accept import MAX_STOPS, accept_block
++from hibana.engine.rejection import gate_slots
+ 
+ def enabled() -> bool:
+     """HIBANA_DEVICE_ACCEPT."""
+@@ -218,7 +219,8 @@ class AcceptGraphs:
+                 p = r.params
+                 hp[i, 0], hp[i, 1], hp[i, 2] = max(p.temperature, 1e-6), float(p.top_k), p.top_p
+                 if p.relaxed:
+-                    hp[i, 3], hp[i, 5] = 1.0, p.soft_scale
++                    hp[i, 3] = 1.0
++                    hp[i, 4], hp[i, 5], hp[i, 6], hp[i, 7] = gate_slots(p)
+                 hr[i, 0], hr[i, 1] = r.rng_seed, o
+             st["params"].copy_(hp, non_blocking=True)
+             st["rng"].copy_(hr, non_blocking=True)
+diff --git a/hibana/engine/config.py b/hibana/engine/config.py
+index a355abb..93cf064 100644
+--- a/hibana/engine/config.py
++++ b/hibana/engine/config.py
+@@ -121,6 +121,7 @@ class EngineConfig:
+     mtp_sample: bool = False                  # HIBANA_MTP_SAMPLE: sampled requests draft from the MTP head's law on its rescored candidates instead of its argmax, verified against that law
+     accept_default: str = "off"               # HIBANA_ACCEPT_DEFAULT: K:M for greedy requests that set neither field (off: exact)
+     accept_soft: float = 0.0                  # HIBANA_ACCEPT_SOFT: accept_soft s for sampled requests that do not set it (0: exact)
++    accept_soft_gate: str = "off"             # HIBANA_ACCEPT_SOFT_GATE: K:M gate on accept_soft for sampled requests that set neither field (off: every draft)
+     qsa_sparse_graphs: bool = True            # HIBANA_QSA_SPARSE_GRAPHS=0: rows past the indexer budget run eagerly
+     mtp_qsa_guide: bool = False               # HIBANA_MTP_QSA_GUIDE: guide long-context MTP draft attention with verify-time QSA page selection
+     qsa_guide_layer: int = 43                 # HIBANA_QSA_GUIDE_LAYER: the full-attention layer whose verify selection guides the draft
+@@ -214,6 +215,7 @@ class EngineConfig:
+             mtp_sample=_flag(e, "HIBANA_MTP_SAMPLE"),
+             accept_default=e.get("HIBANA_ACCEPT_DEFAULT", "off"),
+             accept_soft=_accept_soft(e),
++            accept_soft_gate=e.get("HIBANA_ACCEPT_SOFT_GATE", "off"),
+             qsa_sparse_graphs=e.get("HIBANA_QSA_SPARSE_GRAPHS", "1") != "0",
+             mtp_qsa_guide=_flag(e, "HIBANA_MTP_QSA_GUIDE"),
+             qsa_guide_layer=_int(e, "HIBANA_QSA_GUIDE_LAYER", 43),
+diff --git a/hibana/engine/rejection.py b/hibana/engine/rejection.py
+index 6b25768..a4dabfc 100644
+--- a/hibana/engine/rejection.py
++++ b/hibana/engine/rejection.py
+@@ -141,7 +141,18 @@ def verify_row(tokens, p, q, support, generator):
+     return len(tokens), int(torch.multinomial(p[-1], 1, generator=generator))
+ 
+ 
+-def verify_rows(tokens, p, q, support, generator, soft_scale: float = 1.0):
++def soft_gated(p_y, law, gate):
++    """Which drafts pass a sampled request's soft gate (top_k, margin), or None for no gate: the law (`law`, a row's
++    target law on its candidates or the vocabulary, last dim) ranks the draft within its top top_k and
++    log max(law) - log p_y <= margin, with p_y > 0. Ties with the draft do not count against its rank."""
++    if gate is None:
++        return None
++    rank = (law > p_y.unsqueeze(-1)).sum(-1)
++    gap = law.amax(-1).log() - p_y.log()
++    return (p_y > 0) & (rank < gate[0]) & (gap <= gate[1])
++
++
++def verify_rows(tokens, p, q, support, generator, soft_scale: float = 1.0, gate=None):
+     """Vectorized rejection sampling for one request without host syncs.
+ 
+     Same acceptance rule as `verify_row` (accept y_j with probability
+@@ -155,10 +166,11 @@ def verify_rows(tokens, p, q, support, generator, soft_scale: float = 1.0):
+     sequential reference for a fixed seed; it is equal in distribution.
+ 
+     With `soft_scale` = e^-s < 1 (SamplingParams.accept_soft s > 0) a drafted
+-    token is also accepted when u * e^-s * q_j[y_j] < p_j[y_j]; the correction
+-    at the first position failing both tests is the residual as before. The
+-    third result marks accepted positions that only the relaxed rule accepted
+-    ([k] bool)."""
++    token is also accepted when u * e^-s * q_j[y_j] < p_j[y_j]; with `gate`
++    (top_k, margin; SamplingParams.soft_gate) only a draft `soft_gated` passes
++    gets that test. The correction at the first position failing both tests is
++    the residual as before. The third result marks accepted positions that only
++    the relaxed rule accepted ([k] bool)."""
+     k = tokens.shape[0]
+     idx = torch.arange(k, device=p.device)
+     if q is None:  # deterministic draft: acceptance p[y], residual p without y
+@@ -173,7 +185,11 @@ def verify_rows(tokens, p, q, support, generator, soft_scale: float = 1.0):
+     threshold = torch.where(q_y > 0, threshold, torch.zeros_like(threshold))
+     u = torch.rand(k, device=p.device, generator=generator)
+     exact = u < threshold
+-    ok = exact | ((q_y > 0) & (u * soft_scale * q_y < p_y)) if soft_scale < 1 else exact  # a draft its law never gives: rejected
++    ok = exact
++    if soft_scale < 1:
++        boosted = (q_y > 0) & (u * soft_scale * q_y < p_y)  # a draft its law never gives: rejected
++        gated = soft_gated(p_y, p[:k], gate)
++        ok = exact | (boosted if gated is None else boosted & gated)
+     prefix = torch.cumprod(ok.to(torch.int64), dim=0)
+     accepted = prefix.sum()
+     residual = corrected_distribution(p[:k], q_rows)
+@@ -231,7 +247,8 @@ def verify_batch(tokens, logits, params, generators, q=None, support=None, rng=N
+     the drafts' law: none (deterministic drafts, MTP: point masses) or q [B, k, W] on support [B, k, W] (DFlash2).
+     The same law as `distribution` (`candidate_laws`) and the same rule as `verify_rows` (accept y_j with
+     probability min(1, p_j[y_j] / q_j[y_j]); at the first rejection draw from max(p_j - q_j, 0); after k
+-    acceptances draw the bonus from p_k; relaxed rows also accept y_j when u * e^-accept_soft * q_j[y_j] < p_j[y_j];
++    acceptances draw the bonus from p_k; relaxed rows also accept y_j when u * e^-accept_soft * q_j[y_j] < p_j[y_j],
++    only inside the request's soft gate when it has one (`soft_gated`);
+     the residual is positive only where p_j is, so it lives on p_j's candidates), for the whole batch at once and
+     on a few dozen candidates instead of the 248K-token vocabulary. Each row draws k + 1 uniforms from its own
+     generator (the k acceptance tests, then the correction by inverse CDF), so a row's result does not depend
+@@ -270,10 +287,16 @@ def verify_batch(tokens, logits, params, generators, q=None, support=None, rng=N
+     ok = exact
+     relaxed_rows = [p.relaxed and not p.greedy for p in params]
+     if any(relaxed_rows):
+-        rule = _rows("rule", [[float(r), p.soft_scale] for p, r in zip(params, relaxed_rows)], dev)
+-        boosted = u[:, :k] * rule[:, 1:] * (1.0 if q is None else q_y) < p_y  # accept_soft: u q < e^s p
++        gates = [p.soft_gate if r else None for p, r in zip(params, relaxed_rows)]
++        rule = _rows("rule", [[float(r), p.soft_scale, *(g or (0, 0.0))] for p, r, g in zip(params, relaxed_rows, gates)], dev)
++        boosted = u[:, :k] * rule[:, 1:2] * (1.0 if q is None else q_y) < p_y  # accept_soft: u q < e^s p
+         if q is not None:
+             boosted = boosted & (q_y > 0)  # a draft its law never gives: rejected, as by the exact test
++        if any(g is not None for g in gates):  # gated rows: only drafts inside the gate get e^s (top 0: no gate)
++            rank = (law[:, :k] > p_y.unsqueeze(-1)).sum(-1)
++            gap = law[:, :k].amax(-1).log() - p_y.log()
++            inside = (p_y > 0) & (rank < rule[:, 2:3]) & (gap <= rule[:, 3:4])
++            boosted = boosted & ((rule[:, 2:3] <= 0) | inside)
+         ok = exact | ((rule[:, :1] > 0) & boosted)  # rows not relaxed: exact
+     prefix = torch.cumprod(ok.to(torch.int64), dim=1)
+     accepted = prefix.sum(1)
+@@ -339,6 +362,12 @@ def sample_lattice(candidates, scores, params, generators):
+     return torch.stack(tokens, 1), torch.stack(laws, 1)
+ 
+ 
++def gate_slots(p):
++    """A sampled row's row_params[4:8] for kernels/sampled_verify.py: (gate top_k or 0, e^-accept_soft, gate margin, 0)."""
++    gate = p.soft_gate if p.relaxed else None
++    return (float(gate[0]) if gate else 0.0, p.soft_scale, gate[1] if gate else 0.0, 0.0)
++
++
+ def _verify_fused(tokens, logits, params, rng, q, support):
+     """verify_batch through kernels/sampled_verify.py: one vocabulary top-k, then one program per row. None when a
+     row's top-k ties run past its candidates (the caller takes the candidate-law path)."""
+@@ -349,8 +378,8 @@ def _verify_fused(tokens, logits, params, rng, q, support):
+     c = min(logits.shape[-1], max((p.top_k for p in params if not p.greedy), default=1) + 64)
+     values, index = logits.topk(c, dim=-1)
+     row_params = sampling_rng.rows("verify-params", [[1.0, 1, 1.0, 0.0, 0.0, 0, 0, 0] if p.greedy else
+-                                                     [max(p.temperature, 1e-6), p.top_k, p.top_p, float(p.relaxed), 0.0,
+-                                                      p.soft_scale, 0, 0] for p in params], torch.float32, dev)
++                                                     [max(p.temperature, 1e-6), p.top_k, p.top_p, float(p.relaxed),
++                                                      *gate_slots(p)] for p in params], torch.float32, dev)
+     rng_t = sampling_rng.rows("verify-rng", rng, torch.int64, dev)
+     accepted, correction, flags, fit = verify_candidates(values, index, tokens, row_params, rng_t, q, support)
+     greedy = [p.greedy for p in params]
+diff --git a/hibana/engine/sampler.py b/hibana/engine/sampler.py
+index fde8c11..651a2c0 100644
+--- a/hibana/engine/sampler.py
++++ b/hibana/engine/sampler.py
+@@ -30,9 +30,12 @@ class SamplingParams:
+     # Relaxed speculative acceptance, one rule per kind of request; outputs then are neither the exact greedy
+     # continuation nor exact samples of the target distribution. Greedy requests: a drafted token is also accepted
+     # when the target ranks it within its top accept_top_k and within accept_margin of its argmax in logits (off
+-    # unless both are set). Sampled requests ignore those two: a drafted token y is also accepted when
+-    # u * q(y) < e^accept_soft * p(y) (u the exact test's uniform, q the draft's law, p the request's), so no token
+-    # comes out more than e^accept_soft times as often as the target's law gives it, per token; 0 is exact.
++    # unless both are set). Sampled requests: a drafted token y is also accepted when u * q(y) < e^accept_soft * p(y)
++    # (u the exact test's uniform, q the draft's law, p the request's), so no token comes out more than e^accept_soft
++    # times as often as the target's law gives it, per token; 0 is exact. For a sampled request accept_top_k and
++    # accept_margin are a gate on that test unless they keep their defaults (1, 0.0): only a draft the law ranks within
++    # its top accept_top_k and within accept_margin nats of its top token gets e^accept_soft; one outside takes the
++    # exact test, so it never comes out more often than the target gives it.
+     accept_top_k: int = 1
+     accept_margin: float = 0.0
+     accept_soft: float = 0.0
+@@ -78,6 +81,14 @@ class SamplingParams:
+         """Is this request's relaxed rule on: K:M for a greedy request, accept_soft for a sampled one."""
+         return self.accept_top_k > 1 and self.accept_margin > 0 if self.greedy else self.accept_soft > 0
+ 
++    @property
++    def soft_gate(self) -> tuple[int, float] | None:
++        """A relaxed sampled request's gate (accept_top_k, accept_margin) on the e^accept_soft test, or None: every
++        draft gets it (the defaults (1, 0.0))."""
++        if self.greedy or self.accept_soft <= 0 or (self.accept_top_k, self.accept_margin) == (1, 0.0):
++            return None
++        return self.accept_top_k, float(self.accept_margin)
++
+     @property
+     def soft_scale(self) -> float:
+         """e^-accept_soft, the factor on a sampled draft's uniform in the relaxed test (1: exact)."""
+diff --git a/hibana/engine/spec.py b/hibana/engine/spec.py
+index 7516338..9814db5 100644
+--- a/hibana/engine/spec.py
++++ b/hibana/engine/spec.py
+@@ -704,7 +704,7 @@ class SpecDecoder:
+                     p = distribution(z[i], req.params)
+                     a_t, c_t, rx_t = verify_rows(y[i], p, proposal.probabilities[i] if proposal.probabilities is not None else None,
+                                                  proposal.support[i] if proposal.support is not None else None, req.generator,
+-                                                 soft_scale=req.params.soft_scale)
++                                                 soft_scale=req.params.soft_scale, gate=req.params.soft_gate)
+                     acc_rows.append(a_t)
+                     corr_rows.append(c_t)
+                     flag_rows.append(rx_t.to(torch.int64))
+diff --git a/hibana/engine/traces.py b/hibana/engine/traces.py
+index 1aa14fe..95422fa 100644
+--- a/hibana/engine/traces.py
++++ b/hibana/engine/traces.py
+@@ -56,6 +56,8 @@ def _record(req) -> dict:
+     }
+     if params.accept_soft > 0:  # a sampled request's relaxed rule; absent: exact
+         doc["params"]["accept_soft"] = params.accept_soft
++        if params.soft_gate is not None:
++            doc["params"]["accept_soft_gate"] = list(params.soft_gate)
+     rounds = req.trace_rounds
+     if rounds:
+         doc["spec"] = {"k": len(rounds[0]["y"]), "rounds": list(rounds)}
+diff --git a/hibana/kernels/sampled_verify.py b/hibana/kernels/sampled_verify.py
+index 150ad52..b231be7 100644
+--- a/hibana/kernels/sampled_verify.py
++++ b/hibana/kernels/sampled_verify.py
+@@ -4,7 +4,8 @@
+ After one top-k over the vocabulary (the candidates, sorted), one program per request computes `distribution`'s law
+ at every verified position (temperature, top-k with ties, the nucleus in candidate order), accepts drafted token j
+ with probability min(1, p_j[y_j] / q_j[y_j]) (q a point mass for MTP's drafts, a law on its support for DFlash2's;
+-relaxed rows, accept_soft s > 0, also accept y_j when u * e^-s * q_j[y_j] < p_j[y_j]), and draws the correction from
++relaxed rows, accept_soft s > 0, also accept y_j when u * e^-s * q_j[y_j] < p_j[y_j]; a row with a soft gate, only
++when its law ranks y_j within the gate's top k and log max(law) - log p_j[y_j] <= its margin), and draws the correction from
+ max(p_a - q_a, 0) at the first rejection a, or the bonus from p_k, by inverse CDF. Uniforms are Philox draws at the
+ request's (seed, offset + j) (engine/sampling_rng.py). A row whose top-k ties run past its candidates is flagged unfit.
+ """
+@@ -25,6 +26,8 @@ def _verify(values, index, drafts, q, support, row_params, rng, accepted_out, co
+     top_p = tl.load(row_params + row * 8 + 2)
+     relaxed = tl.load(row_params + row * 8 + 3) > 0
+     soft_scale = tl.load(row_params + row * 8 + 5)  # e^-accept_soft on a relaxed row's uniform
++    gate_top = tl.load(row_params + row * 8 + 4)  # the soft gate's top k, 0: no gate
++    gate_margin = tl.load(row_params + row * 8 + 6)
+     seed = tl.load(rng + row * 2)
+     offset = tl.load(rng + row * 2 + 1).to(tl.int32)
+     u_last = tl.rand(seed, offset + K + c * 0)  # the correction / bonus uniform (broadcast)
+@@ -62,7 +65,10 @@ def _verify(values, index, drafts, q, support, row_params, rng, accepted_out, co
+                 q_at = tl.where(tokens == y, 1.0, 0.0)
+             u = tl.sum(tl.where(c == 0, tl.rand(seed, offset + j + c * 0), 0.0), 0)
+             exact = u < threshold
+-            ok = exact | (relaxed & (q_y > 0) & (u * soft_scale * q_y < p_y))  # q_y 0: a draft its law never gives
++            rank = tl.sum(tl.where(law > p_y, 1, 0), 0)
++            gap = tl.log(tl.max(law, 0)) - tl.log(p_y)
++            gated = (gate_top <= 0) | ((p_y > 0) & (rank.to(tl.float32) < gate_top) & (gap <= gate_margin))
++            ok = exact | (relaxed & gated & (q_y > 0) & (u * soft_scale * q_y < p_y))  # q_y 0: a draft its law never gives
+             tl.store(flags_out + row * K + j, tl.where((alive > 0) & ok & (exact == 0), 1, 0).to(tl.int64))
+             reject = (alive > 0) & (ok == 0)
+             residual = tl.maximum(law - q_at, 0.0)
+@@ -85,7 +91,7 @@ def _verify(values, index, drafts, q, support, row_params, rng, accepted_out, co
+ def verify_candidates(values, index, drafts, row_params, rng, q=None, support=None):
+     """values [B, K + 1, C] (the vocabulary top-k of the verify logits, descending), index [B, K + 1, C] their token
+     ids, drafts int64 [B, K], row_params float32 [B, 8] (temperature, top_k, top_p, 1 for a relaxed row else 0,
+-    unused, e^-accept_soft), rng int64 [B, 2] (seed, offset), and the drafts' law q [B, K, W] on support [B, K, W] or None
++    soft gate top k or 0, e^-accept_soft, soft gate margin, unused), rng int64 [B, 2] (seed, offset), and the drafts' law q [B, K, W] on support [B, K, W] or None
+     (point masses). Every row must have 0 < top_k <= C. Returns (accepted [B], correction [B], relaxed-only flags [B, K],
+     fit [B] int32: 0 where ties of the k-th value run past the candidates)."""
+     b, s, c = values.shape
+diff --git a/hibana/launch/preflight.py b/hibana/launch/preflight.py
+index 4d34b43..de8301b 100644
+--- a/hibana/launch/preflight.py
++++ b/hibana/launch/preflight.py
+@@ -170,7 +170,8 @@ def summary(s: Settings, host: dict[str, str], w3: Path | None, tp: int = 1) ->
+              f"  GPU: {host.get('gpu', '?')}; memory: {host.get('memory', '?')}",
+              f"  speculation: {s.proposer}, {s.spec} drafts, draft {draft}",
+              f"  acceptance: greedy {s.get('HIBANA_ACCEPT_DEFAULT')}, sampled "
+-             + (f"s={soft}" if float(soft) > 0 else "exact"),
++             + (f"s={soft}" if float(soft) > 0 else "exact")
++             + (f" inside {s.get('HIBANA_ACCEPT_SOFT_GATE')}" if float(soft) > 0 and s.get("HIBANA_ACCEPT_SOFT_GATE", "off").strip().lower() not in ("", "off", "1:0", "1:0.0") else ""),
+              f"  3-bit copies: {on(s.engine_env(w3).get('HIBANA_W3_DECODE'))}{f' ({w3})' if w3 else ''}; "
+              f"device-resident acceptance: {on(s.get('HIBANA_DEVICE_ACCEPT'))}",
+              f"  context {s.max_context} tokens, up to {s.get('HIBANA_MAX_BATCH')} requests"
+diff --git a/hibana/launch/settings.py b/hibana/launch/settings.py
+index 6f2bee4..c843293 100644
+--- a/hibana/launch/settings.py
++++ b/hibana/launch/settings.py
+@@ -368,6 +368,8 @@ class Settings:
+                 "--accept-default", self.get("HIBANA_ACCEPT_DEFAULT", "off")]
+         if self.get("HIBANA_ACCEPT_SOFT"):
+             args += ["--accept-soft", self.get("HIBANA_ACCEPT_SOFT")]
++        if self.get("HIBANA_ACCEPT_SOFT_GATE"):
++            args += ["--accept-soft-gate", self.get("HIBANA_ACCEPT_SOFT_GATE")]
+         if self.get("HIBANA_SPEC_DEPTHS") and self.spec:
+             args += ["--spec-depths", self.get("HIBANA_SPEC_DEPTHS")]
+         if self.draft_dir is not None:
+@@ -379,6 +381,16 @@ class Settings:
+         return args
+ 
+ 
++def _gate_text(text: str) -> bool:
++    if text.strip().lower() in ("", "off"):
++        return True
++    try:
++        k, m = text.split(":")
++        return int(k) >= 1 and math.isfinite(float(m)) and float(m) >= 0
++    except ValueError:
++        return False
++
++
+ def _finite_nonnegative(text: str) -> bool:
+     try:
+         return math.isfinite(float(text)) and float(text) >= 0
+@@ -439,6 +451,7 @@ def resolve(target: str | None = None, profile: str | None = None, overrides: di
+     for key in ("HIBANA_W3_DECODE", "HIBANA_DEVICE_ACCEPT", "HIBANA_MTP_SAMPLE"):
+         _check(values.get(key, "0") in ("0", "1"), f"{key} must be 0 or 1")
+     _check(_finite_nonnegative(values.get("HIBANA_ACCEPT_SOFT", "0")), "HIBANA_ACCEPT_SOFT must be a finite number >= 0 (0: exact)")
++    _check(_gate_text(values.get("HIBANA_ACCEPT_SOFT_GATE", "off")), "HIBANA_ACCEPT_SOFT_GATE must be K:M (top K >= 1 within M >= 0 nats) or off")
+     batch = values.get("HIBANA_MAX_BATCH", "4")
+     _check(batch.isdigit() and 1 <= int(batch) <= 128, "HIBANA_MAX_BATCH must be in [1, 128]")
+     depths = values.get("HIBANA_SPEC_DEPTHS", "")
