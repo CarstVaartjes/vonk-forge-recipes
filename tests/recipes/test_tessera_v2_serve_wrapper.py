@@ -22,6 +22,9 @@ from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
 WRAPPER = ROOT / "adapters/_shared/23f0641a-tessera-serve"
+# The same wrapper, whose render also names the Spark's architecture (``--arch sm_121``).
+ARCH_WRAPPER = ROOT / "adapters/_shared/b4f8728a-tessera-serve"
+ARCH = ["--arch", "sm_121"]
 # Records each call; the render (the `recipe` subcommand) prints $RENDER.
 FAKE_TESSERAX = """#!/bin/bash
 if printf '%s\\n' "$@" | grep -qx recipe; then
@@ -61,8 +64,27 @@ def v2_recipes() -> list[RecipeDefinition]:
     return [d for d in tessera_recipes() if runs_v2(d)]
 
 
+def wrapper_for(document: RecipeDefinition) -> Path:
+    """The wrapper a recipe's placement and Tessera release need.
+
+    From 0.8.15 tesserax gives a described machine no architecture of its own. The creator's
+    per-rank sizes are filed under one, so a render for two or more Sparks must name it.
+    """
+    release = tuple(map(int, document.release.version.split(".")))
+    return (
+        ARCH_WRAPPER
+        if document.topology.node_count > 1 and release >= (0, 8, 15)
+        else WRAPPER
+    )
+
+
+@pytest.fixture(params=[WRAPPER, ARCH_WRAPPER], ids=["no arch", "arch"])
+def wrapper_file(request: pytest.FixtureRequest) -> Path:
+    return request.param
+
+
 @pytest.fixture
-def run(tmp_path: Path):
+def run(tmp_path: Path, wrapper_file: Path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     (bin_dir / "tesserax").write_text(FAKE_TESSERAX)
@@ -72,7 +94,7 @@ def run(tmp_path: Path):
     (image / "examples/recipes/kit/model.json").write_text("{}")
 
     def call(env: dict[str, str], *args: str, render: str = RENDER):
-        script = WRAPPER.read_text().replace("/opt/vonk/tessera", str(image))
+        script = wrapper_file.read_text().replace("/opt/vonk/tessera", str(image))
         script = script.replace("mounts=/models", f"mounts={tmp_path / 'mounts'}")
         wrapper = tmp_path / "tessera-serve"
         wrapper.write_text(script)
@@ -104,7 +126,9 @@ def run(tmp_path: Path):
     return call
 
 
-def test_the_selection_is_rendered_and_served_with_the_recipes_numbers(run, tmp_path):
+def test_the_selection_is_rendered_and_served_with_the_recipes_numbers(
+    run, tmp_path, wrapper_file
+):
     done, render, serve = run({}, *SELECTION, *NUMBERS)
     assert done.returncode == 0, done.stderr
     assert render == [
@@ -121,6 +145,7 @@ def test_the_selection_is_rendered_and_served_with_the_recipes_numbers(run, tmp_
         "1024",
         "--host-gib",
         "1024",
+        *(ARCH if wrapper_file == ARCH_WRAPPER else []),
     ]
     rendered = tmp_path / "home/.cache/vonk-tessera/kit"
     assert (rendered / "recipe.toml").read_text() == RENDER
@@ -273,4 +298,6 @@ def test_each_v2_recipe_mounts_its_selections_weights_and_ships_the_wrapper(docu
     if file is not None:
         assert [str(f.path) for f in mounted["/models/target"].files] == [file]
     context = ROOT / document.execution.build.context.path
-    assert (context / "tessera-serve").read_bytes() == WRAPPER.read_bytes()
+    assert (context / "tessera-serve").read_bytes() == wrapper_for(
+        document
+    ).read_bytes()
