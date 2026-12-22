@@ -1666,6 +1666,14 @@ the Anthropic Messages route, takes images as data URLs and refuses `response_fo
 creator's measurement: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the peak is the node's memory,
 minus 12 GiB and 2 GiB).
 
+prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
+seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
+only turns the recipe's `--host`, `--port`, `--max-context` and `--max-batch` into the kit's `HOST`, `PORT`, `CONTEXT` and `PARALLEL` and
+executes the kit's own `tools/serve.sh`, which owns every engine setting and runs `hibana serve flashnext --no-fetch`; the recipe environment is
+the kit's compose defaults. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache and a
+`w3-checkpoints` directory, so the image holds that layout as links to the read-only model mounts (`/opt/vonk/hibana`): a new engine commit that pins
+another checkpoint revision needs the link and the Model moved with it. The served model name is the engine's fixed checkpoint id.
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a
@@ -1771,7 +1779,8 @@ does not, its display must not tag `tool-use` and its qualification
 because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
-assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
+assertions rather than assuming that every kind of leaked markup is allowed. A Model made only to translate uses
+`MT_EN_DE` (one sentence with the creator's own prompt) instead of an arithmetic case. Image cases need a
 multimodal recipe, and the other way round: an added recipe, or a recipe whose api document turns
 `image` input on for its default launch (an opt-in option does not count), needs a smoke case whose request sends an image (`V_RED`, an OCR,
 detection or decision image case); `tools/recipes-cli check-image-smoke-case` judges those; any other edit or refresh of an existing recipe passes. When a kit's or base image's entrypoint injects the flags from

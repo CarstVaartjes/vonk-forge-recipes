@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "RadixArk's NVFP4 export of Qwen3.8 Flash Next, Qwen's 125B mixture-of-experts preview with a vision encoder, a multi-token-prediction draft head and large n-gram embedding tables. NVFP4 routed experts with an FP8 trunk. Text, image and video in, text out.",
+  "family_title": "Qwen3.8 Flash Next",
+  "identity": {
+    "publisher": "radixark",
+    "slug": "qwen3-8-flash-next-nvfp4-radixark-7b719225"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen",
+      "RadixArk"
+    ],
+    "spdx": "LicenseRef-Qwen-Community-1.0",
+    "url": "https://huggingface.co/RadixArk/Qwen3.8-Flash-Next-NVFP4/blob/7b719225242aacd3dbd3f9407468c2ee9a9d2594/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-Flash-Next",
+    "family": "qwen",
+    "generation": "Qwen3.8",
+    "line": "qwen-flash-next",
+    "model": "qwen3-8-flash-next",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Qwen3.8 Flash Next NVFP4 (RadixArk)",
+  "tags": [
+    "qwen",
+    "qwen3-8-flash-next"
+  ]
+}

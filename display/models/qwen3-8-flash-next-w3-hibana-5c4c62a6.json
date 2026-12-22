@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "3-bit copies of the Qwen3.8 Flash Next trunk and routed experts, calibrated by the Hibana authors for RadixArk's NVFP4 checkpoint. Hibana uses them while it writes the answer; they are not a model on their own.",
+  "family_title": "Qwen3.8 Flash Next",
+  "identity": {
+    "publisher": "yemara",
+    "slug": "qwen3-8-flash-next-w3-hibana-5c4c62a6"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen",
+      "yemara"
+    ],
+    "spdx": "LicenseRef-Qwen-Community-1.0",
+    "url": "https://huggingface.co/yemara/Qwen3.8-Flash-Next-NVFP4-sharar-w3-qad/blob/5c4c62a62853caebea8cedda7fbed952efa1effe/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen3.8 Flash Next 3-bit copies for Hibana",
+  "tags": [
+    "qwen",
+    "qwen3-8-flash-next"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "Tencent's Hy-MT3 30B-A3B translation model on one DGX Spark: the original BF16 weights, unchanged, on vLLM. This launch is our own. Tencent publishes the weights and a one-line vLLM command but no DGX Spark setup and no Spark figures, so there is no creator speed or memory reading to quote. From Tencent: one GPU, the chat template in the checkpoint (no default system prompt; thinking stays off unless a request sets reasoning_effort to low or high, directly or in chat_template_kwargs), the stated maximum context of 8,192 tokens, and the sampling values recommended for this size, set as the server defaults: temperature 0.7, top_p 1.0, top_k off, repetition penalty 1.0. A request can override each of them. From us: an ARM64 vLLM nightly image the library already runs for Tencent's Hy-Memory, which has the same architecture, eight requests at a time, and the 0.65 memory utilization that recipe uses. By our calculation that leaves about 16.8 GB for the KV cache beside the 60.1 GB of weights, enough for all eight requests at the full context. Context: 8,192 tokens for the prompt and the answer together, the maximum Tencent states for this model, although the checkpoint's configuration allows 262,144. Tencent recommends up to 4,096 output tokens; the server does not enforce that, so set max_tokens in the request if you want it, and split long documents. Use: it is a translation model, not a general assistant. Tencent's basic prompt is: Translate the following text into {target_lang}. Note that you should only output the translated result without any additional explanation: followed by a blank line and the text. Its model card also has prompts for terminology, style, delimiters and structured data. Tencent documents neither tool calls nor thinking for this model, so no parser for them is on. Memory: the declared peak is 91,131,100,468 bytes, 0.65 of the unified memory plus the 6.2 GB single-Spark vLLM margin; it is calculated, not measured. Licences (information only): model and vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy-mt3-30b-a3b-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "spark",
+    "single",
+    "vllm",
+    "openai",
+    "tencent",
+    "hy-mt3",
+    "translation",
+    "multilingual",
+    "bf16"
+  ],
+  "title": "Hy-MT3 30B-A3B BF16 vLLM one Spark"
+}
