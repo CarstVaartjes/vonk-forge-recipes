@@ -1,0 +1,12 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-be-h2-dflash2-blackwellboy-basalt-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-be-basalt",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "MIS_V_RED"
+    ]
+  }
+}

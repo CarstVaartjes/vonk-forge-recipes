@@ -1420,6 +1420,13 @@ kit's `SPLIT_PE_PIN` CPU pinning (serve.server on cores 0-4,10-14, its engine ch
 runs inside `basalt-launch` (a pinning step that errors is logged and skipped, it never ends the launch); the RDMA KV handoff is not part of the recipe. Rank 0 reaches every rank directly, so it needs a connected fabric (a switch); `fabric_ring` stays unset
 until the Controller reads it.
 
+Blackwellboy's one-Spark Basalt recipe (`adapters/qwen/blackwellboy-be-basalt-single`, `tests/recipes/test_blackwellboy_basalt_launcher.py`) takes
+the kit and Basalt from their commit archives, applies the kit's `patches/` and runs its `build.sh` steps. The kit starts the server from a config
+file (`serve/spark.json`); Basalt turns each entry into the flag of the same name, so the recipe passes them as arguments and `basalt-serve` only
+execs `basalt serve`. The four `exp` switches need the kit's patches and its H2 pack: a new kit commit moves the engine commit, the patches, the
+pack and that argument together. Its `health_path` is `/props`, the route that waits for the load: `/v1/models` and `/health` answer 200 as soon as
+the server listens. The image has no FFmpeg libraries, as upstream's own image has none, so Basalt turns video off.
+
 knapcio's kimi-fast recipe (`runtime.engine: kimi-fast`, `adapters/kimi/knapcio-kimi-fast-six`,
 `tests/recipes/test_kimi_fast_launcher.py`) builds the creator's engine (`libkimi_fast.so` and its `kimi_pack_v6`
 packer, with make and CUDA 13.0, nvcc 13.0.88) and its `kimi-serve` front end (cargo from its lock) from the commit and

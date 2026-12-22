@@ -1,0 +1,19 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "build.sh",
+        "pattern": "^git checkout -q -f (?P<version>[0-9a-f]{7,40})$",
+        "repo": "jesdga95/basalt"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "basalt-serve",
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py"
+  ]
+}
