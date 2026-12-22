@@ -87,7 +87,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.75"
+        "value": "0.65"
       },
       {
         "name": "override-generation-config",
@@ -122,7 +122,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 262144
+      "value": 8192
     },
     "kind": "generation",
     "knobs": {},
@@ -150,7 +150,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 104197423616,
+            "peak_bytes": 91131100468,
             "reserve_bytes": 8000000000
           }
         }
