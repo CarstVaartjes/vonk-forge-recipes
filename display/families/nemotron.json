@@ -193,6 +193,23 @@
       ],
       "slug": "nemotron-decision-8b",
       "title": "Nemotron Decision 8B"
+    },
+    {
+      "about": {
+        "differs": "It does not chat: it makes images from a text prompt. It was started from Nemotron 3 Nano, so it shares that Line's size and design.",
+        "sources": [
+          "https://huggingface.co/nvidia/Nemotron-Labs-Image-30B-A3B"
+        ],
+        "summary": "Nemotron-Labs-Image is NVIDIA's text-to-image research model. It draws a picture as a sequence of tokens, row by row, the way a chat model writes words, and a separate decoder turns the tokens into pixels. It has 30 billion parameters with 3 billion active. NVIDIA built it as the image generator of its Nemotron-Labs-VisualCreation framework."
+      },
+      "models": [
+        {
+          "slug": "nemotron-labs-image-30b-a3b",
+          "title": "Nemotron-Labs-Image 30B-A3B"
+        }
+      ],
+      "slug": "nemotron-image-30b-a3b",
+      "title": "Nemotron Image 30B-A3B"
     }
   ],
   "slug": "nemotron",

@@ -1,0 +1,227 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "4f63b83537c4cbd82822403965f395877054dc3b69612e7044ecd649a9badb02",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/nemotron/zacksample-image-job-single"
+      },
+      "dockerfile": "adapters/nemotron/zacksample-image-job-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "files.pythonhosted.org",
+          "pypi.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-labs-image-30b-a3b-nvfp4-zacksample-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "image-job",
+      "input": {
+        "max_bytes": 16384,
+        "media_types": [
+          "text/plain"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "UTF-8 text prompt for image generation, up to 4,000 characters. A long prompt in Chinese or a similar script can exceed the room left at 1024x1024.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "prompt",
+            "label": "Prompt",
+            "max_file_bytes": 16384,
+            "max_files": 1,
+            "max_total_bytes": 16384,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 33554432,
+        "slots": [
+          {
+            "description": "The generated PNG images, image_01.png onwards, one per requested image; an image the model did not finish is left out.",
+            "extensions": [
+              ".png"
+            ],
+            "id": "images",
+            "label": "Generated images",
+            "max_file_bytes": 8388608,
+            "max_files": 4,
+            "max_total_bytes": 33554432,
+            "media_types": [
+              "image/png"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "0faac760bc4b4992c1af3f1c75f4acb79943aa1002279992a3de7e6f70c06460",
+        "kind": "model",
+        "publisher": "zsample1",
+        "slug": "nemotron-labs-image-30b-a3b-nvfp4-603c515b"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "NVIDIA",
+      "ZackSample"
+    ],
+    "source_reference": "https://github.com/ZackSample/nemotron-image-spark/tree/18808edb4781fb61bd598abf6809e364819ade6e"
+  },
+  "release": {
+    "released_at": "2026-11-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "pipeline",
+        "setting": null,
+        "value": "text-to-image"
+      },
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "image/png"
+      },
+      {
+        "name": "size",
+        "setting": "size",
+        "value": null
+      },
+      {
+        "name": "images",
+        "setting": "images",
+        "value": null
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "images": {
+        "change_effect": "none",
+        "maximum": 4,
+        "minimum": 1,
+        "value": 1
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 42
+      },
+      "size": {
+        "allowed_values": [
+          "1024x1024",
+          "1184x880",
+          "1248x832",
+          "880x1184"
+        ],
+        "change_effect": "none",
+        "value": "1024x1024"
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 22048247085,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 41435521776,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "image-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/prompt.txt",
+            "input_slots": {
+              "prompt": "qualification/fixtures/prompt.txt"
+            },
+            "output_slot": "images",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "image-job"
+    }
+  }
+}

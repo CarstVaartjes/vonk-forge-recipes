@@ -371,6 +371,7 @@
         "adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/atakann-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/vcruz305-layer-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/nemotron/zacksample-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/flux-3-image-klein-pytorch-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/anytop/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -768,6 +769,7 @@
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/launcher",
       "adapters/ming/atakann-image-job-single/launcher",
       "adapters/ming/vcruz305-layer-image-job-single/launcher",
+      "adapters/nemotron/zacksample-image-job-single/launcher",
       "adapters/october-2026/flux-3-image-klein-pytorch-single/launcher",
       "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/launcher",
       "adapters/video/atakann-fasth3-fastvideo/launcher",
@@ -1054,6 +1056,7 @@
       "adapters/glm/reederey87-flare-dual/LICENSE",
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/LICENSE",
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/dflash2/LICENSE",
+      "adapters/nemotron/zacksample-image-job-single/LICENSE",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38"
     ],
     "adapters/_shared/c95bae1d-LICENSE": [
