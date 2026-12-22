@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ajensenwaud's EXL3 quantization of ricursiveAI/Ripple-65B-Preview at 5.0 bits per weight (output head 8, embedding 16); 41.4 GB, made for two DGX Sparks with tensor parallelism. The original modelling code is included; TensorFold does not run it. Needs RippleSpark's TensorFold patches (the ricursive family) or exllamav3's feat/ricursive branch: the released engines cannot load it.",
+  "family_title": "Ripple",
+  "identity": {
+    "publisher": "ajensenwaud",
+    "slug": "ripple-65b-preview-exl3-5-0bpw-1d260f75"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ajensenwaud",
+      "ricursiveAI"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ajensenwaud/Ripple-65B-Preview-exl3-5.0bpw/blob/1d260f752b753d2b17571de237029b5e2251db07/LICENSE"
+  },
+  "lineage": {
+    "base_model": "ricursiveAI/Ripple-65B-Preview",
+    "family": "ripple",
+    "line": "ripple-65b",
+    "model": "ripple-65b-preview",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Ripple 65B Preview",
+  "tags": [
+    "ajensenwaud",
+    "exl3",
+    "reasoning",
+    "ripple",
+    "tool-use"
+  ]
+}

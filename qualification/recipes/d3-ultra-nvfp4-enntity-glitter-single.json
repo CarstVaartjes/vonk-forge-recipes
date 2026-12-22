@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/d3-ultra-nvfp4-enntity-glitter-single",
+  "service_recipes": {
+    "alias": "sparkscore-d3",
+    "smoke_cases": [
+      "M0",
+      "D3_TEXT",
+      "D3_IMAGE"
+    ]
+  }
+}

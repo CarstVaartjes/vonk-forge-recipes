@@ -1,0 +1,217 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "f1eaab4f5b209fa5de28355cbe543ef593eb77e74a5843f037b6dae57b32b060",
+        "repository": "ghcr.io/enntity/sparkscore"
+      },
+      "context": {
+        "path": "adapters/llm/enntity-glitter-sparkscore"
+      },
+      "dockerfile": "adapters/llm/enntity-glitter-sparkscore/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "d3-ultra-nvfp4-enntity-glitter-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "sparkscore-d3"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "4efd2567eeb9a1fc453182978f96d5db63b201639d4a413a9a58827ae03bbd1c",
+        "kind": "model",
+        "publisher": "enntity",
+        "slug": "d3-ultra-nvfp4-90766bbd"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Enntity",
+      "vLLM Semantic Router"
+    ],
+    "source_reference": "https://github.com/Enntity/sparkscore/tree/d125de65920ba0be6d5558a2fd36748a9373e7cb"
+  },
+  "release": {
+    "released_at": "2026-12-16",
+    "version": "2026.12.15"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "max-concurrent",
+        "setting": "concurrency"
+      }
+    ],
+    "engine": "pytorch-server",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-server"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 32768
+    },
+    "kind": "decision",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 22928383967,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 43104992788,
+            "reserve_bytes": 2000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "decision.probabilities"
+          ],
+          "kind": "openai.systemone",
+          "name": "d3_text",
+          "request": {
+            "body": {
+              "model": "sparkscore-d3",
+              "questions": {
+                "difficulty": {
+                  "criteria": [
+                    "easy",
+                    "medium",
+                    "hard"
+                  ],
+                  "instructions": "How difficult is this task?",
+                  "type": "score"
+                },
+                "kind": {
+                  "criteria": {
+                    "chat": "Anything else",
+                    "code": "Writing or fixing code",
+                    "math": "Mathematics"
+                  },
+                  "instructions": "What kind of work is this?",
+                  "type": "choice"
+                },
+                "reasoning": {
+                  "instructions": "Does answering this need multiple reasoning steps?",
+                  "type": "noul"
+                }
+              },
+              "state": "Write a Python function that merges two sorted lists."
+            },
+            "method": "POST",
+            "path": "/v1/systemone",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "decision.probabilities"
+          ],
+          "kind": "openai.systemone",
+          "name": "d3_image",
+          "request": {
+            "body": {
+              "images": [
+                "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+              ],
+              "model": "sparkscore-d3",
+              "questions": {
+                "kind": {
+                  "criteria": {
+                    "shape": "A geometric shape",
+                    "text": "Text"
+                  },
+                  "type": "choice"
+                }
+              },
+              "state": "What does the image contain?"
+            },
+            "method": "POST",
+            "path": "/v1/systemone",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

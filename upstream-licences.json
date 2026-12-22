@@ -59,6 +59,19 @@
         "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "ajensenwaud/muspark-2dgx": {
+      "license": "BSD-3-Clause",
+      "texts": [
+        "adapters/llm/ajensenwaud-muspark-tensorfold-dual/licenses/LICENSE",
+        "adapters/llm/ajensenwaud-muspark-tensorfold-dual/licenses/CREDITS.md"
+      ]
+    },
+    "ajensenwaud/ripplespark-2dgx": {
+      "license": "BSD-3-Clause",
+      "texts": [
+        "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/licenses/LICENSE"
+      ]
+    },
     "Aldrise/aldrise-qwen4-spark": {
       "license": "Apache-2.0",
       "texts": [

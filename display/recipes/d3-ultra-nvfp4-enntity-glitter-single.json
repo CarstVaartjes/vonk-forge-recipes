@@ -1,0 +1,17 @@
+{
+  "alignment": "unspecified",
+  "description": "D3-Ultra 27B typed decisions over text and images on one Spark with Enntity's SparkScore, from the creator's published image: choice, yes/no and score questions answered with calibrated probabilities through POST /v1/systemone, without generating text. A small front in the image completes the engine's answers into the platform's decision response, and its confidence is the largest probability, not the creator's own formula. The Glitter engine runs the creator's default W4A4 packing. The first start packs the checkpoint into a Glitter bundle in the platform's cache; later starts reuse it. One question holds up to 32,768 tokens and one request up to 65,536, with up to eight PNG, JPEG or WebP images sent as data URLs. Box questions, images inside questions and video are not served, although the model itself supports them. Peak memory is an estimate from the engine's own allocations: the creator publishes no memory measurement.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "d3-ultra-nvfp4-enntity-glitter-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "spark",
+    "glitter",
+    "decision",
+    "vision"
+  ],
+  "title": "D3-Ultra NVFP4 SparkScore single Spark"
+}

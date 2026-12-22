@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "90766bbda88697ac63106f06c38fe6f8f2c327b5",
+      "repo": "Enntity/d3-ultra-NVFP4",
+      "revision": "90766bbda88697ac63106f06c38fe6f8f2c327b5"
+    }
+  },
+  "kit": {
+    "commit": "d125de65920ba0be6d5558a2fd36748a9373e7cb",
+    "repo": "Enntity/sparkscore"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ajensenwaud's EXL3 quantization of Meta's Muse-Spark-Open-816B-A42B, made from AMD's MXFP4 checkpoint: 1.8 bits per weight on average for the experts (other dense weights 4, output head 6), 194 GB, cut for two DGX Sparks. Text weights only: the image, audio and video parts are left out. Needs Muspark's TensorFold patches (the muse_spark family): the released engines cannot load it.",
+  "family_title": "Muse Spark",
+  "identity": {
+    "publisher": "ajensenwaud",
+    "slug": "muse-spark-open-816b-a42b-exl3-1-8bpw-efcdf2ec"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ajensenwaud",
+      "AMD",
+      "Meta"
+    ],
+    "spdx": "LicenseRef-Muse-Model-License",
+    "url": "https://huggingface.co/ajensenwaud/Muse-Spark-Open-816B-A42B-EXL3-1.8bpw/blob/efcdf2ec4222c4597e291f1b07edd19c3c02c652/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "meta-models/Muse-Spark-Open-816B-A42B",
+    "family": "muse",
+    "generation": "Muse",
+    "line": "muse-spark-816b-a42b",
+    "model": "muse-spark-open-816b-a42b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Muse Spark Open 816B-A42B",
+  "tags": [
+    "ajensenwaud",
+    "exl3",
+    "muse-spark",
+    "reasoning",
+    "tool-use"
+  ]
+}

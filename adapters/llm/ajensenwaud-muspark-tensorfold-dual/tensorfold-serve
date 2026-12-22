@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Entrypoint for one rank of ajensenwaud's Muspark recipe (Muse Spark Open 816B on two Sparks, TensorFold).
+
+The recipe passes the kit's `tensorfold-native serve` options to both ranks; the platform appends `--tp`, `--rank`,
+`--master VONK_MASTER_ADDR` and `--master-port VONK_MASTER_PORT`. As the kit's start.sh does, rank 0 runs the server and
+rank 1 runs `tf-muse follow <pack>`, which takes no options: rank 0 sends it the window and slots. Placement is the kit's
+too: TF_TP_WORLD, TF_TP_RANK, TF_TP_MASTER, TF_TP_PORT and TF_TP_ROCE_HCA. The Controller supplies NCCL_SOCKET_IFNAME,
+NCCL_IB_HCA ("=rocep1s0f0:1,roceP2p1s0f0:1") and NCCL_IB_GID_INDEX; the engine takes the same devices as
+"<device>:<GID index>". The pack is mounted at /models/target.
+"""
+
+import os
+import re
+import sys
+from ipaddress import IPv4Address, ip_address
+
+PACK = "/models/target"
+PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
+
+
+def fail(message):
+    raise SystemExit(f"tensorfold-serve: {message}")
+
+
+def split(arguments):
+    """The serve options, and the platform's placement flags by name."""
+    serve, placement, index = [], {}, 0
+    while index < len(arguments):
+        name = arguments[index]
+        if name in PLACEMENT:
+            if name in placement or index + 1 == len(arguments):
+                fail(f"{name} needs exactly one value")
+            placement[name] = arguments[index + 1]
+            index += 2
+        else:
+            serve.append(name)
+            index += 1
+    return serve, placement
+
+
+def resolve(value, name):
+    return os.environ.get(name, "") if value == name else value
+
+
+def rendezvous(placement):
+    """(rank, rank 0's address, rendezvous port) of this rank."""
+    if set(placement) != set(PLACEMENT):
+        fail("the Muspark engine runs on exactly two ranks placed by the platform (--tp, --rank, --master, --master-port)")
+    world, rank = placement["--tp"], placement["--rank"]
+    if world != "2" or rank not in ("0", "1"):
+        fail(f"the Muspark engine runs rank 0 or 1 of two, not rank {rank} of {world}")
+    address = resolve(placement["--master"], "VONK_MASTER_ADDR")
+    port = resolve(placement["--master-port"], "VONK_MASTER_PORT")
+    try:
+        if not isinstance(ip_address(address), IPv4Address):
+            raise ValueError(address)
+    except ValueError:
+        fail("the Muspark engine needs rank 0's IPv4 rendezvous address")
+    # the engine's plan link listens on the port + 7, and it refuses a port above 65527
+    if not (port.isascii() and port.isdigit() and 1024 <= int(port) <= 65527):
+        fail("the Muspark engine needs a valid rendezvous port")
+    return rank, address, port
+
+
+def devices(environ):
+    """The Controller's RDMA selectors as the engine's `<device>:<GID index>` list (it takes one or two)."""
+    gid = environ["NCCL_IB_GID_INDEX"]
+    names = [re.fullmatch(r"([A-Za-z0-9_.-]+)(?::1)?", item) for item in environ["NCCL_IB_HCA"].removeprefix("=").split(",")]
+    if not (gid.isascii() and gid.isdigit()) or None in names or len(names) > 2:
+        fail("NCCL_IB_HCA must name one or two port-1 RDMA devices, and NCCL_IB_GID_INDEX their GID index")
+    return ",".join(f"{name[1]}:{gid}" for name in names)
+
+
+def main(arguments):
+    environ = dict(os.environ)
+    for name in ("HOME", "TMPDIR", "NCCL_SOCKET_IFNAME", "NCCL_IB_HCA", "NCCL_IB_GID_INDEX"):
+        if not environ.get(name):
+            fail(f"{name} is not set")
+    serve, placement = split(arguments)
+    rank, address, port = rendezvous(placement)
+    environ.update(TF_TP_WORLD="2", TF_TP_RANK=rank, TF_TP_MASTER=address, TF_TP_PORT=port, TF_TP_ROCE_HCA=devices(environ))
+    command = ["tensorfold-native", "serve", PACK, *serve] if rank == "0" else ["tf-muse", "follow", PACK]
+    # The platform binds /outputs/cache; the engine's cache and temporary directories below it are created here
+    # (nothing else is writable).
+    for path in (os.path.join(environ["HOME"], ".cache", "tensorfold"), environ["TMPDIR"]):
+        os.makedirs(path, exist_ok=True)
+    os.execvpe(command[0], command, environ)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
