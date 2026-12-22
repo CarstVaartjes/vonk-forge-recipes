@@ -89,7 +89,7 @@
               "value": 64
             }
           ],
-          "help": "The creator reports 970 to 1,170 tokens per second in total for 64 users. Memory is declared as an upper limit: the creator's memory guard stops the server below 10 GiB free and did not stop this mode.",
+          "help": "The creator reports 938 to 1,136 tokens per second in total for 64 users, measured with RadixArk's stock drafter. Memory is declared as an upper limit: the creator's memory guard stops the server below 10 GiB free and did not stop this mode.",
           "label": "throughput, up to 64",
           "memory": {
             "entrypoint": {
