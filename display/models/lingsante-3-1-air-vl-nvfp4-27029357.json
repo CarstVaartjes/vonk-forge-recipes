@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Enntity's NVFP4 (compressed-tensors) quantization, made from the BF16 original, of inclusionAI's LingSante-3.1-air-VL, a healthcare-domain multimodal model built on Ling-3.0-flash-VL (medical imaging report drafting, skin condition and diet assessment, medical evidence search, medical GUI agents): NVFP4 routed experts with weights grouped by 16, everything else BF16, 131,072-token context, no drafting layer of its own. The publisher's card calls the model a research model and not a medical device.",
+  "family_title": "Ling",
+  "identity": {
+    "publisher": "enntity",
+    "slug": "lingsante-3-1-air-vl-nvfp4-27029357"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Enntity",
+      "inclusionAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Enntity/LingSante-3.1-air-VL-NVFP4/blob/2702935791ac4f04b2b103c748a19de89f6df940/README.md"
+  },
+  "lineage": {
+    "base_model": "inclusionAI/LingSante-3.1-air-VL",
+    "family": "ling",
+    "generation": "Ling 3.1",
+    "line": "lingsante-air-vl",
+    "model": "lingsante-3-1-air-vl",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "LingSante 3.1 Air VL",
+  "tags": [
+    "enntity",
+    "ling"
+  ]
+}

@@ -263,6 +263,13 @@
         "licenses/Enntity/sparkglm/NOTICE"
       ]
     },
+    "Enntity/sparkling": {
+      "license": "AGPL-3.0",
+      "texts": [
+        "licenses/Enntity/sparkling/LICENSE",
+        "licenses/Enntity/sparkling/NOTICE"
+      ]
+    },
     "fly9i/spark-engine": {
       "license": "MIT",
       "texts": [

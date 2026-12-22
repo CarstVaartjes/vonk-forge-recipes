@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""The Vonk Forge wrapper for Enntity's SparkLing image (Ling on the Atlas engine, AGPL-3.0-only).
+
+The image's own entrypoint, the creator's /opt/atlas/serve.py, turns the container contract of the kit's start.sh
+(MODEL_PATH, SERVED_MODEL_NAME, SPARKLING_*) and the default launch profile into the engine's command line and
+environment, checks the checkpoint, and execs /usr/local/bin/spark. This wrapper sets that contract as start.sh does for
+the kit's Spark mode, runs the creator's main(), and changes only what the platform owns in the launch.
+
+  arguments  --model M (SPARKLING_MODEL: ling-3.2-air, or sante-air-vl with Enntity's NVFP4 weights),
+             --served-model-name A (SERVED_MODEL_NAME), --prefix-cache-gb G (SPARKLING_PREFIX_CACHE_GB),
+             --max-seq-len N (the recipe's context_tokens; more than the creator's launch serves for the model refuses),
+             --max-num-seqs S (the recipe's concurrency, for the profile's --max-num-seqs and --max-batch-size),
+             --host H and --port P (the Controller's bind). Anything else refuses.
+  weights    the read-only mount /models/target. LingSante has no drafting layer: start.sh prepares a view of its files
+             with Ling's (the read-only mount /models/drafter) through the kit's prepare_sante_draft.py, and so does this
+             wrapper, in the platform's cache. The script hard-links the files it does not change; mounts cannot be
+             hard-linked across, so here it links them symbolically. The view is made again at every start (about 0.1 GB
+             is written), so an interrupted or outdated one is never served.
+  launch     the creator's argv and environment, except: --bind, --port and the limits above, and the kit's two host
+             mounts, which move into the platform's cache: /atlas-cuda-cache (CUDA_CACHE_PATH) and /prefix-cache (the
+             disk prefix cache, whose directories start.sh creates). The display carveout stays off: its lock is a host
+             directory, and the kit's README says the default profile's pool gains nothing from it.
+  --check M  (the image build) runs the creator's launch() for the image's model and applies the changes above, so an
+             image whose serve.py no longer has what they replace fails to build.
+"""
+
+import argparse
+import importlib.util
+import json
+import os
+import shutil
+import sys
+import types
+from pathlib import Path
+
+SERVE = Path("/opt/atlas/serve.py")
+PREPARE = Path("/opt/vonk/sparkling/prepare_sante_draft.py")
+TARGET = Path("/models/target")
+DRAFTER = Path("/models/drafter")
+MODE = "spark"
+# start.sh's weights in Spark mode: Ling's published NVFP4A16 checkpoint, LingSante's NVFP4 build of the BF16 original.
+QUANT = {"ling-3.2-air": "publisher", "sante-air-vl": "nvfp4"}
+PREFIX_CACHE_MOUNT = "/prefix-cache/"
+PREFIX_CACHE_DIRS = ("ATLAS_KV_NVME_DIR", "ATLAS_SSM_TIER_SWAP_DIR")
+
+
+class Refused(Exception):
+    """A launch this wrapper cannot make; the message is the evidence."""
+
+
+def arguments(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="atlas-serve")
+    parser.add_argument("--model", choices=sorted(QUANT), required=True)
+    parser.add_argument("--served-model-name", required=True)
+    parser.add_argument("--prefix-cache-gb", required=True)
+    parser.add_argument("--max-seq-len", type=int, required=True)
+    parser.add_argument("--max-num-seqs", type=int, required=True)
+    parser.add_argument("--host", required=True)
+    parser.add_argument("--port", type=int, required=True)
+    return parser.parse_args(argv)
+
+
+def load(path: Path) -> types.ModuleType:
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def contract(creator: types.ModuleType, args: argparse.Namespace, model_path: Path) -> dict[str, str]:
+    """start.sh's -e values for its default launch of the model, resolved with the creator's own defaults."""
+    quant = QUANT[args.model]
+    precision = creator.default_precision(MODE, args.model, quant)
+    return {
+        "MODEL_PATH": str(model_path),
+        "SERVED_MODEL_NAME": args.served_model_name,
+        "SPARKLING_MODEL": args.model,
+        "SPARKLING_DRAFTER": creator.default_drafter(MODE, args.model, quant),
+        "SPARKLING_QUANT": quant,
+        "SPARKLING_MODE": MODE,
+        "SPARKLING_PREFILL_PRECISION": precision,
+        "SPARKLING_DECODE_PRECISION": precision,
+        "SPARKLING_PROFILE": "default",
+        "SPARKLING_PREFIX_CACHE_GB": args.prefix_cache_gb,
+        "SPARKLING_DISPLAY_CARVEOUT": "0",
+    }
+
+
+def cache_root(platform: dict[str, str]) -> Path:
+    return Path(platform.get("XDG_CACHE_HOME") or "/outputs/cache")
+
+
+def placed(
+    argv: list[str], env: dict[str, str], args: argparse.Namespace, platform: dict[str, str]
+) -> tuple[list[str], dict[str, str]]:
+    """The creator's argv and environment with the platform-owned values in place."""
+    argv = list(argv)
+
+    def replace(flag: str, value: object) -> str:
+        found = [i for i, token in enumerate(argv) if token.startswith(f"{flag}=")]
+        if len(found) != 1:
+            raise Refused(f"the creator's command line has {len(found)} {flag}= tokens, not one: {argv}")
+        was = argv[found[0]].split("=", 1)[1]
+        argv[found[0]] = f"{flag}={value}"
+        return was
+
+    window = int(replace("--max-seq-len", args.max_seq_len))
+    if args.max_seq_len > window:
+        raise Refused(f"--max-seq-len {args.max_seq_len} is more than the {window} tokens the kit serves for {args.model}")
+    replace("--max-num-seqs", args.max_num_seqs)
+    replace("--max-batch-size", args.max_num_seqs)
+    replace("--bind", args.host)
+    replace("--port", args.port)
+    cache = cache_root(platform)
+    env = {**env, "CUDA_CACHE_PATH": platform.get("CUDA_CACHE_PATH") or str(cache / "cuda")}
+    for name in PREFIX_CACHE_DIRS:
+        if name not in env:
+            continue  # --prefix-cache-gb 0
+        if not env[name].startswith(PREFIX_CACHE_MOUNT):
+            raise Refused(f"{name}={env[name]} is not under the kit's {PREFIX_CACHE_MOUNT}")
+        env[name] = str(cache / "prefix-cache" / env[name].removeprefix(PREFIX_CACHE_MOUNT))
+    return argv, env
+
+
+def borrows_drafter(creator: types.ModuleType, model: str) -> bool:
+    return creator.default_drafter(MODE, model, QUANT[model]) == "ling-mtp"
+
+
+def drafting_view(target: Path, donor: Path, root: Path) -> Path:
+    """LingSante's files with Ling's drafting layer, assembled by the kit's script under ``root``."""
+    shutil.rmtree(root, ignore_errors=True)
+    prepare = load(PREPARE)
+    prepare.os = types.SimpleNamespace(**{**vars(os), "link": os.symlink})
+    view = root / "view"
+    prepare.assemble(target, donor, view)
+    return view
+
+
+def serve(argv: list[str]) -> None:
+    """Run the creator's main() with start.sh's contract and the platform's placement."""
+    args = arguments(argv)
+    platform = dict(os.environ)
+    creator = load(SERVE)
+    model_path = TARGET
+    if borrows_drafter(creator, args.model):
+        model_path = drafting_view(TARGET, DRAFTER, cache_root(platform) / "sparkling-drafting-view")
+    creator_launch = creator.launch
+
+    def launch(environ: dict[str, str], profile: dict[str, object]) -> tuple[list[str], dict[str, str]]:
+        engine_argv, env = placed(*creator_launch(environ, profile), args, platform)
+        for name in ("CUDA_CACHE_PATH", *PREFIX_CACHE_DIRS):
+            if name in env:
+                os.makedirs(env[name], exist_ok=True)
+        return engine_argv, env
+
+    creator.launch = launch
+    os.environ.update(contract(creator, args, model_path))
+    sys.argv = [str(SERVE)]
+    creator.main()
+
+
+def check(model: str) -> None:
+    """The creator's launch() for the model, placed (the image build's guard)."""
+    args = arguments(
+        ["--model", model, "--served-model-name", "check", "--prefix-cache-gb", "48", "--max-seq-len", "65536",
+         "--max-num-seqs", "8", "--host", "0.0.0.0", "--port", "8000"]
+    )
+    creator = load(SERVE)
+    if borrows_drafter(creator, model):
+        load(PREPARE)
+    profile = json.loads((SERVE.parent / "profiles" / "default.json").read_text())
+    platform = {"XDG_CACHE_HOME": "/outputs/cache"}
+    argv, _env = placed(*creator.launch({**platform, **contract(creator, args, TARGET)}, profile), args, platform)
+    print(f"atlas-serve --check: {model}: {' '.join(argv)}", flush=True)
+
+
+def main(argv: list[str]) -> None:
+    try:
+        if len(argv) == 2 and argv[0] == "--check":
+            check(argv[1])
+        else:
+            serve(argv)
+    except Refused as refused:
+        raise SystemExit(f"atlas-serve: {refused}") from None
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "ling": {
+        "binds": "ling",
+        "datasource": "hf-revision",
+        "file": "install/checkpoint.json",
+        "pattern": "^  \"spark\": \\{\\n    \"repository\": \"(?P<repo>[\\w.-]+/[\\w.-]+)\",\\n    \"revision\": \"(?P<version>[0-9a-f]{40})\",$"
+      },
+      "target": {
+        "binds": "target",
+        "datasource": "hf-revision",
+        "file": "install/checkpoint-sante-nvfp4.json",
+        "pattern": "^  \"spark\": \\{\\n    \"repository\": \"(?P<repo>[\\w.-]+/[\\w.-]+)\",\\n    \"revision\": \"(?P<version>[0-9a-f]{40})\",$"
+      }
+    }
+  },
+  "ours": [
+    "atlas-serve"
+  ],
+  "source": {
+    "commit": "4523f245747abc058a5f80828f92ac6834b849c6",
+    "repo": "Enntity/sparkling"
+  }
+}
