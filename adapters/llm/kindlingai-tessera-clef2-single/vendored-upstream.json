@@ -13,6 +13,7 @@
   "ours": [
     "decision_response.py",
     "systemone_front.py",
+    "systemone_relay.py",
     "tessera-serve",
     "licenses/"
   ],

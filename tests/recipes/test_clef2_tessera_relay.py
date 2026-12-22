@@ -3,7 +3,8 @@
 One in-process relay against a loopback stub tessera: a 200 ``/v1/systemone``
 answer in tessera v0.8.0's joint shape (``frontend/routes/src/decide.rs``: a bare
 ``noul``, four-place probabilities, ``output_tokens`` 0) comes back as a valid
-platform decision, a refusal comes back byte for byte, and no upstream is a 503.
+platform decision, a refusal comes back byte for byte, no upstream is a 503, and
+a body the relay refuses is never read as the next request.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import http.client
 import importlib.util
 import json
 import socket
+import sys
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -98,8 +100,8 @@ def front(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[ModuleType, int]]:
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    monkeypatch.setattr(module, "UPSTREAM", ("127.0.0.1", _free_port()))
-    server = module.Front(("127.0.0.1", 0), module.Relay)
+    monkeypatch.setattr(module.TesseraRelay, "upstream", ("127.0.0.1", _free_port()))
+    server = sys.modules["systemone_relay"].Front(("127.0.0.1", 0), module.TesseraRelay)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield module, server.server_address[1]
     server.shutdown()
@@ -122,7 +124,7 @@ def test_relay_completes_decisions_relays_refusals_and_waits_for_tessera(
     module, port = front
     assert _post(port, REQUEST)[0] == 503
 
-    tessera = ThreadingHTTPServer(module.UPSTREAM, Tessera)
+    tessera = ThreadingHTTPServer(module.TesseraRelay.upstream, Tessera)
     threading.Thread(target=tessera.serve_forever, daemon=True).start()
     try:
         status, body = _post(port, REQUEST)
@@ -135,3 +137,21 @@ def test_relay_completes_decisions_relays_refusals_and_waits_for_tessera(
     finally:
         tessera.shutdown()
         tessera.server_close()
+
+
+def test_a_refused_body_is_not_read_as_the_next_request(
+    front: tuple[ModuleType, int],
+) -> None:
+    _, port = front
+    with socket.create_connection(("127.0.0.1", port), timeout=10) as connection:
+        connection.sendall(
+            b"POST /v1/systemone HTTP/1.1\r\nHost: front\r\n"
+            b"Transfer-Encoding: chunked\r\n\r\n"
+            b"GET /health HTTP/1.1\r\nHost: front\r\n\r\n"
+        )
+        connection.shutdown(socket.SHUT_WR)
+        received = b""
+        while chunk := connection.recv(65536):
+            received += chunk
+    assert received.startswith(b"HTTP/1.1 411")
+    assert received.count(b"HTTP/1.1 ") == 1
