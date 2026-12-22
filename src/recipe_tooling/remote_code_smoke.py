@@ -51,12 +51,13 @@ class Plan(BaseModel):
 # SGLang applies to an unquantized checkpoint). Other engines
 # keep every module checked. Option choices can add or replace arguments.
 NATIVE_MODEL_ENGINES = {"vllm", "sglang"}
-# TensorFold imports no model Python code at all (the model's .py files, its
-# auto_map modules included, are never loaded), so it adds nothing to the smoke.
-# Its image may carry the Python stack, so the smoke's own preconditions (python3
+# These engines import no model Python code at all (the model's .py files, its
+# auto_map modules included, are never loaded), so they add nothing to the smoke.
+# Their images may carry the Python stack, so the smoke's own preconditions (python3
 # and an importable transformers: see CHECK and the workflow's probe) cannot decide
-# this; the engine fact does.
-NO_MODEL_PYTHON_ENGINES = {"tensorfold"}
+# this; the engine fact does. Hibana has its own model code and reads tokenizer.json
+# with the `tokenizers` library; its Transformers comes in as an xgrammar dependency.
+NO_MODEL_PYTHON_ENGINES = {"hibana", "tensorfold"}
 MODELOPT_QUANTIZE = {"modelopt", "modelopt_fp8", "modelopt_mixed"}
 
 

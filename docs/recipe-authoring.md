@@ -2681,7 +2681,7 @@ build smokes must not replace runtime engine-schema validation: retain the
 installed engine's refusal before serving (`tests/recipes/test_trtllm_speculative_build_guard.py`).
 
 The hosted image build runs `tools/prepare-remote-code-smoke` against its plan.
-The smoke runs only where the image's Python stack can import model code: the build skips it with a notice when the image has no `python3` (exit 127; tessera) and the smoke skips itself when `transformers` is not importable (python3 only for a launcher; qwengb10).
+The smoke runs only where the image's Python stack can import model code: the build skips it with a notice when the image has no `python3` (exit 127; tessera) and the smoke skips itself when `transformers` is not importable (python3 only for a launcher; qwengb10). TensorFold and Hibana never load a model's Python files, whatever their image carries, so their recipes add nothing to it (`NO_MODEL_PYTHON_ENGINES`): add an engine there only when its source shows the same.
 For every image whose Models select Python modules, it calls Transformers
 `check_imports` inside the recipe's
 installed environment on modules named by `auto_map` in the selected `config.json`,
