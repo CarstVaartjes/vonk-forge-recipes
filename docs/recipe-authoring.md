@@ -1657,8 +1657,8 @@ The engine serves the platform's address itself: the recipe passes `--host 0.0.0
 any other `model`), so the recipe names the creator's pack name there and in `model_aliases`. The window is `--max-model-len`
 (`context_tokens`, 262,144: the creator's measured setting, not the model's configured million) and the decode slots are `--slots`
 (`concurrency`). The engine parses reasoning (efforts low to xhigh; `enable_thinking` false answers without a block) and tool calls
-(auto and none only, one call a turn). With `enable_thinking` false the engine opens the reply at `to=user`, so the model cannot address
-a tool: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
+(auto and none only, one call a turn). With `enable_thinking` false the engine opens the reply at `to=user`, so the model answers
+instead of calling a tool: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
 this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
 short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
 `/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB

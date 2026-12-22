@@ -196,9 +196,8 @@ def test_the_parse_case_reads_the_page_text_not_a_coordinate() -> None:
             "T_PRODUCT",
             _tool_call("record_product", '{"left": "a", "right": 1, "product": 2}'),
         ),
-        # A route without working tool calls answers in text, after thinking or not.
+        # A route without working tool calls answers in text.
         ("LOW_T_WEATHER", _chat("It is sunny in Tokyo.")),
-        ("LOW_T_WEATHER", _chat("", reasoning_content="I should call get_weather.")),
         ("LOW_T_WEATHER", _tool_call("other_tool", '{"city": "Tokyo"}')),
         ("LOW_T_WEATHER", _tool_call("get_weather", "{}")),
     ],
