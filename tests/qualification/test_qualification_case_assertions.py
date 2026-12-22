@@ -94,6 +94,11 @@ ANSWERS = [
         _tool_call("record_product", '{"left": 17, "right": 19, "product": 320}'),
         _tool_call("record_product", '{"product": 323, "right": 19, "left": 17}'),
     ),
+    (
+        "LOW_T_WEATHER",
+        _tool_call("get_weather", '{"city": "Kyoto"}'),
+        _tool_call("get_weather", '{"city": "Tokyo"}'),
+    ),
 ]
 
 
@@ -191,6 +196,10 @@ def test_the_parse_case_reads_the_page_text_not_a_coordinate() -> None:
             "T_PRODUCT",
             _tool_call("record_product", '{"left": "a", "right": 1, "product": 2}'),
         ),
+        # A route without working tool calls answers in text.
+        ("LOW_T_WEATHER", _chat("It is sunny in Tokyo.")),
+        ("LOW_T_WEATHER", _tool_call("other_tool", '{"city": "Tokyo"}')),
+        ("LOW_T_WEATHER", _tool_call("get_weather", "{}")),
     ],
 )
 def test_a_malformed_reply_fails_the_functional_check(
