@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/muse-spark-open-exl3-1-8bpw-ajensenwaud-tensorfold-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "2b03f2460cf79342d2cd0b1081cdc6b568802ac25f26a8cf8d0db0514961d0dd",
+        "source_bundle_sha256": "f02c5dac20a13857e0788904fe8d4bd89db0c6d55e68151bc2c722c8ef842056",
+        "runtime_image": {
+          "build_key": "1d76f2d09a8267972e8cf7faa1f458dc6ed14927bdea02beccbc23a63af709f5",
+          "image_digest": "sha256:2d63b049ee4c0fc57f07e5f2a3b4d32f30230e6eb1ba57265d98e5d849fb24aa"
+        },
+        "model_digests": [
+          "adfa97fb3f5395a774b533576672fb3c201378db15c4187457424c47fc125b59"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.serving_assertion",
+      "cause_summary": "Serving checks failed; needs fix",
+      "evidence_refs": [
+        "0c1774a5de5a5195abe82b6e42262f42228e527602e1f82eec0ba1e44aaa8676"
+      ],
+      "tested_at": "2026-12-22T14:05:02.571329Z",
+      "platform": {
+        "controller_source_sha": "72d3005f9431a84dbf8ca6e9b6b1c65fd6b84492",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ]
+}
