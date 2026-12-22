@@ -172,10 +172,14 @@ class SweepSchedule:
             if incident and now < float(incident["until"]):
                 continue
             out.append(recipe)
-        deferred = [r for r in out if self.state.entry(r.key).get("wait_deferral")]
-        fresh = [r for r in out if not self.state.entry(r.key).get("wait_deferral")]
-        return fresh + sorted(
-            deferred, key=lambda r: (r.updated_at, r.key), reverse=True
+
+        def tried(recipe: Recipe) -> bool:
+            """A wait that ran out, or an end that is repeated before it counts: untried work first."""
+            entry = self.state.entry(recipe.key)
+            return bool(entry.get("wait_deferral") or entry.get("exit_repeat"))
+
+        return [r for r in out if not tried(r)] + sorted(
+            filter(tried, out), key=lambda r: (r.updated_at, r.key), reverse=True
         )
 
     def _bins(self: Sweep) -> list[policy.SparkBin]:  # pyright: ignore[reportGeneralTypeIssues]

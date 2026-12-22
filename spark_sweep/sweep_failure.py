@@ -370,7 +370,7 @@ class SweepFailure:
         )
         failure = self._skewed(key, failure, accepted)
         if slot is not None and accepted is not None:
-            failure = workload_exit.unless_host_fault(
+            failure = workload_exit.beside_fragmentation(
                 failure, (s for s in self.fleet.sparks if s.id in slot["node_ids"])
             )
         outcome = verdict.disposition(failure)
@@ -430,10 +430,7 @@ class SweepFailure:
             )
             self.state.event(f"skipped {key}: {failure.describe()[:160]}")
             return
-        if recipe is not None and (
-            outcome is Disposition.OBSERVE
-            or failure.klass == SweepFailureClass.HOST_FAULT
-        ):
+        if recipe is not None and outcome is Disposition.OBSERVE:
             failure = self._bound_identical_exit(entry, failure, recipe)
             outcome = verdict.disposition(failure)
         entry["attempts"] = int(entry.get("attempts", 0)) + 1
@@ -542,8 +539,8 @@ class SweepFailure:
 
         The run of identical facts lives on the recipe's entry: a platform exit's parsed cause and
         trigger, the Controller wait reason a load's wait budget ran out on, or the class and code
-        of an outcome no producer named, or a host fault a deferral keeps reopening. Another cause, another class or a changed content
-        identity restarts the count.
+        of an outcome no producer named or of an end beside fragmented memory. Another cause,
+        another class or a changed content identity restarts the count.
         """
         cause = failure.evidence.get("exit_cause")
         if failure.klass == SweepFailureClass.PLATFORM_EXIT and cause:
@@ -552,14 +549,12 @@ class SweepFailure:
                 "exit_cause": cause,
                 "exit_trigger": failure.evidence.get("exit_trigger"),
             }
-        elif failure.klass == SweepFailureClass.HOST_FAULT:
-            # The same host fault on the same identity ends too: a fault no run heals must not
-            # reopen the deferral for ever (``verdict.uncertain_outcome``).
+        elif failure.evidence.get(verdict.MEMORY_FRAGMENTED):
+            # It keeps its own class and code: the verdict it has on any other Spark.
             facts = {
                 "klass": str(failure.klass),
                 "code": str(failure.code),
-                "first_class": failure.evidence.get("failure_class"),
-                "cause": failure.evidence.get("exit_cause"),
+                "cause": cause,
                 "trigger": failure.evidence.get("exit_trigger"),
             }
         elif verdict.stalled_wait_expiry(failure):
