@@ -53,7 +53,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "abe65425cbeafbbd4162c5f1ab42ce2e3f6cbf15aed848729b36845ff89b9f5f",
+        "content_sha256": "5e9ccaa632f96ba7c478158c4254b959a1feed506c40cec7bbee61553dc5c0f3",
         "kind": "model",
         "publisher": "blackwellboy",
         "slug": "qwen4-35b-a3b-be-spark-basalt-blackwellboy-9b455467"

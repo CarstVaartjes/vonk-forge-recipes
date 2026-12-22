@@ -36,6 +36,15 @@
       ],
       "sha256": "70729d53c847cb3c598d265d15075a45efcc54f14f650142eb51c4afb6a38870",
       "size_bytes": 5105
+    },
+    {
+      "id": "banner-7801c7803d3e-2147b5ce34",
+      "path": "assets/banner.png",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7801c7803d3e9c2401236f8f25092bfd8e4f8a84e9cbd2110cf743acbaa30923",
+      "size_bytes": 1877829
     }
   ],
   "format": {

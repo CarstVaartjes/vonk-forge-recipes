@@ -78,4 +78,4 @@ ENV PATH=/opt/basalt/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr
     HF_HUB_OFFLINE=1
 WORKDIR /opt/vonk
 USER 10001:10001
-ENTRYPOINT ["/opt/vonk/bin/basalt-serve"]
+ENTRYPOINT []
