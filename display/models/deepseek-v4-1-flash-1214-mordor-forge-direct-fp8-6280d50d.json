@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "mordor-forge's weight pack of DeepSeek V4.1 Flash 1214 for the TensorFold engine on two DGX Sparks. 37 of the 40 expert layers are quantised to about 2.56 bits per weight in a format whose lookup tables decode to FP8, the other three and the attention, dense and output weights are EXL3, and the vision encoder is included. The Engram tables are not in the pack; they come from DeepSeek's original checkpoint.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "mordor-forge",
+    "slug": "deepseek-v4-1-flash-1214-mordor-forge-direct-fp8-6280d50d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "mordor-forge",
+      "Mia-AiLab",
+      "DeepSeek-AI"
+    ],
+    "spdx": "MIT AND Apache-2.0",
+    "url": "https://huggingface.co/mordor-forge/DeepSeek-V4.1-Flash-1214-2xSpark-FP8/blob/6280d50d9f3277e6200c14d051abcae835275a25/NOTICE"
+  },
+  "lineage": {
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek-ai",
+    "deepseek"
+  ]
+}
