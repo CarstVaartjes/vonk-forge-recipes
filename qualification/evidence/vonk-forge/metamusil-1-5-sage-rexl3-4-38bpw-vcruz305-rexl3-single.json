@@ -19,14 +19,13 @@
       },
       "outcome": "failed",
       "blame": "recipe",
-      "cause_code": "qualification.recipe_failure",
-      "cause_summary": "Recipe checks failed; needs fix",
+      "cause_code": "qualification.serving_assertion",
+      "cause_summary": "Serving checks failed; needs fix",
       "evidence_refs": [
-        "f25f4c4fdb26738c42567447a4ddbfb723caf1e1cc26d678bfa8b72c75b9f7d1"
+        "83531f4303962fe8f03e461c3ce8a1cfbdb74c8c34782992cef846c02c7994ae"
       ],
-      "tested_at": "2026-12-20T12:07:57.559848Z",
+      "tested_at": "2026-12-22T18:27:28.403736Z",
       "platform": {
-        "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
