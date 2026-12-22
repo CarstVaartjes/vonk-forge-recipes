@@ -1465,7 +1465,8 @@
       "adapters/llm/fly9i-spark-engine/start_gate.py"
     ],
     "adapters/_shared/systemone_relay.py": [
-      "adapters/llm/enntity-glitter-sparkscore/systemone_relay.py"
+      "adapters/llm/enntity-glitter-sparkscore/systemone_relay.py",
+      "adapters/llm/kindlingai-tessera-clef2-single/systemone_relay.py"
     ],
     "adapters/_shared/tensorfold-loopback": [
       "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback",

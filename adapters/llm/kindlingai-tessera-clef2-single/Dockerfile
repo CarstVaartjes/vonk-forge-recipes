@@ -2,7 +2,7 @@
 # https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/clef-2) runs tesserax, tessera's
 # Rust server, with the creator's v2 model definition (model.json and overlays.json) (task "decide") on KindlingAI's
 # exlr8 release of Cloudflare's Clef-2 at its k4 manifest, answering POST /v1/systemone. The kit requires tesserax 0.8.0
-# or newer; this pins tessera's v0.8.14 release image ghcr.io/kindlingai/tessera, by digest. The kit names no image (its
+# or newer; this pins tessera's v0.8.18 release image ghcr.io/kindlingai/tessera, by digest. The kit names no image (its
 # README installs tessera with install.sh) and patches nothing. This layer adds the creator's model.json and
 # overlays.json of the model, byte for byte, at the path the placement wrapper reads
 # (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to
@@ -10,7 +10,7 @@
 # into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root user. One addition
 # beyond that thin layer: tessera's joint decision answer is Cloudflare's native SystemOne shape (a noul answer holds
 # only its probability; no id, object or diagnostics), so systemone_front.py listens on the served port, runs the
-# wrapper on a loopback port, relays every route untouched and completes a 200 /v1/systemone answer into the platform's
+# wrapper on a loopback port, relays it (systemone_relay.py) and completes a 200 /v1/systemone answer into the platform's
 # decision response with decision_response.py, the completion clef-flash-fp8-transformers-single uses. The front's
 # launcher is the platform's tessera launcher path, /opt/vonk/bin/tessera-serve; the wrapper it runs sits at
 # /opt/vonk/libexec/tessera-serve. The image has no Python, so Ubuntu's python3 is added (the front uses its standard
@@ -31,9 +31,10 @@ COPY licenses /opt/vonk/licenses
 COPY clef-2/model.json /opt/vonk/tessera/examples/recipes/clef-2-exlr8-gb10x1/model.json
 COPY clef-2/overlays.json /opt/vonk/tessera/examples/recipes/clef-2-exlr8-gb10x1/overlays.json
 COPY --chmod=0755 tessera-serve /opt/vonk/libexec/tessera-serve
-COPY decision_response.py systemone_front.py /opt/vonk/source/
+COPY decision_response.py systemone_relay.py systemone_front.py /opt/vonk/source/
 RUN test -x /usr/local/bin/tesserax \
-    && python3 -m py_compile /opt/vonk/source/decision_response.py /opt/vonk/source/systemone_front.py \
+    && python3 -m py_compile /opt/vonk/source/decision_response.py /opt/vonk/source/systemone_relay.py \
+        /opt/vonk/source/systemone_front.py \
     && install --directory --mode=0755 /opt/vonk/bin \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/systemone_front.py "$@"' > /opt/vonk/bin/tessera-serve \
     && chmod 0755 /opt/vonk/bin/tessera-serve \

@@ -423,9 +423,9 @@ gateway change: clef-flash-fp8-transformers-single wraps the creator's server wi
 clef-2-exlr8-k4-kindlingai-tessera-single runs a front (`systemone_front.py`) that relays
 tessera and completes its `/v1/systemone` answers; d3-ultra-nvfp4-enntity-glitter-single runs one before
 Glitter (`sparkscore_front.py`), which also turns the engine's `models[].name` list into OpenAI's `data[].id`.
-A new front of this kind subclasses the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address,
-body limit and completions, then `run`), placed beside `decision_response.py` with `tools/adapter-sources share`; the
-Clef 2 front keeps its own copy of the relay, because an edit would move a recipe that passed on hardware.
+Both fronts subclass the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address, body limit
+and completions, then `run`), as a new front of this kind does, placed beside `decision_response.py` with
+`tools/adapter-sources share`.
 Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
 check's body is a `DetectionRequest` (a small inline `data:` image is enough) and the
 answer must be a `DetectionResponse` (`tests/recipes/test_detection_contract.py`); finding
