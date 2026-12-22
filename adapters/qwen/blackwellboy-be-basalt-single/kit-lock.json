@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "1a2f6c94d4053392c27cb288e827cb287e972c19",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "1a2f6c94",
+      "repo": "jesdga95/basalt"
+    }
+  },
+  "kit": {
+    "commit": "9e5558888bba3e668981abf6d7922681868fa979",
+    "repo": "Blackwellboy/qwen4-be-spark"
+  }
+}

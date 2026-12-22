@@ -1,0 +1,5 @@
+#!/bin/sh
+# Entrypoint of Blackwellboy's one-Spark Basalt recipe: `basalt serve` with the recipe's arguments, which are the kit's
+# serve/spark.json as flags.
+set -eu
+exec /opt/basalt/bin/basalt serve "$@"

@@ -1,0 +1,233 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/qwen/blackwellboy-be-basalt-single"
+      },
+      "dockerfile": "adapters/qwen/blackwellboy-be-basalt-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "files.pythonhosted.org",
+          "ports.ubuntu.com",
+          "pypi.org",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-be-h2-dflash2-blackwellboy-basalt-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4"
+      ],
+      "port": 8080
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "qwen4-35b-a3b-be-spark-h2-d4eadec01af7-20c73a5fb9",
+          "id": "pack",
+          "mount": {
+            "target": "/models/be"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "abe65425cbeafbbd4162c5f1ab42ce2e3f6cbf15aed848729b36845ff89b9f5f",
+        "kind": "model",
+        "publisher": "blackwellboy",
+        "slug": "qwen4-35b-a3b-be-spark-basalt-blackwellboy-9b455467"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Blackwellboy",
+      "jesdga (Basalt)",
+      "RadixArk",
+      "Qwen"
+    ],
+    "source_reference": "https://github.com/Blackwellboy/qwen4-be-spark/tree/9e5558888bba3e668981abf6d7922681868fa979"
+  },
+  "release": {
+    "released_at": "2026-12-13",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "value": "/models/be/Qwen4-35B-A3B-BE-Spark-H2.basalt"
+      },
+      {
+        "name": "alias",
+        "value": "qwen4"
+      },
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8080
+      },
+      {
+        "name": "allowed-host",
+        "value": "*"
+      },
+      {
+        "name": "gpu",
+        "value": "0"
+      },
+      {
+        "name": "max-context",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-running",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "kv",
+        "value": "int8"
+      },
+      {
+        "name": "vision",
+        "value": "dynamic"
+      },
+      {
+        "name": "drafter",
+        "value": "dflash2"
+      },
+      {
+        "name": "exp",
+        "value": "dec_gguf=1,head_q8=1,tile_min=9,df_fp4=2"
+      },
+      {
+        "name": "ple-io",
+        "value": "ram"
+      }
+    ],
+    "engine": "basalt",
+    "entrypoint": [
+      "/opt/vonk/bin/basalt-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 90
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 47938248220,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 84993552384,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
