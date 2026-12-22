@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "9dfa671a02087fb9002050233a57dbf795075a6d0d7ce8c003a51453c6d3c602",
+        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -582,8 +582,8 @@
     "source_reference": "https://github.com/kindlingai/recipes/tree/ea6ec981e2753a103d0d7f69c9119d595e8b1940/qwen4-35b-a3b"
   },
   "release": {
-    "released_at": "2026-12-21",
-    "version": "0.8.18"
+    "released_at": "2026-12-20",
+    "version": "0.8.14"
   },
   "runtime": {
     "arguments": [
