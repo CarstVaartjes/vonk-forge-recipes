@@ -1,0 +1,31 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "engine/Containerfile",
+        "pattern": "^ARG TENSORFOLD_FORK_TAG=(?P<version>\\S+)$",
+        "repo_pattern": "^ARG TENSORFOLD_FORK_URL=https://github\\.com/(?P<repo>\\S+?)\\.git$"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "engine/Containerfile",
+        "pattern": "^ARG BASE_IMAGE=nvcr\\.io/nvidia/pytorch:(?P<version>\\S+)$",
+        "repo": "nvcr.io/nvidia/pytorch"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "reason": {
+    "tensorfold-serve": "the creator's scripts/start_1214.sh starts both ranks' containers over SSH; this per-rank launcher runs the same command for the rank the platform places here, on the creator's own engine/env.direct-fp8-1214.example"
+  },
+  "renamed": {
+    "licenses/CREDITS.md": "CREDITS.md",
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE": "NOTICE"
+  }
+}

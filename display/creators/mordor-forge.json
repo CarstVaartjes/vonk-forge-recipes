@@ -1,0 +1,19 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/mordor-forge",
+      "https://github.com/mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks",
+      "https://github.com/Gdetrane/TensorFold",
+      "https://huggingface.co/mordor-forge/DeepSeek-V4.1-Flash-1214-2xSpark-FP8"
+    ],
+    "summary": "mordor-forge publishes a deployment of DeepSeek V4.1 Flash 1214 for a pair of NVIDIA DGX Sparks, with a weight pack of its own on Hugging Face. The repository holds the container build, a setup and diagnosis tool, the launch scripts and the creator's measurement notes. It serves with a fork of the TensorFold engine from the Gdetrane account, and credits TensorFold, Mia AI Lab's earlier DeepSeek kit and ExLlamaV3 for the parts it builds on."
+  },
+  "homepage": "https://github.com/mordor-forge",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/mordor-forge",
+    "huggingface.co/mordor-forge"
+  ],
+  "slug": "mordor-forge",
+  "title": "mordor-forge"
+}

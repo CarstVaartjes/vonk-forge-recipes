@@ -1,0 +1,18 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-mordor-forge-tensorfold-dual",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-flash-1214-mordor-forge",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start serves a prompt kept in the disk tier of the prompt cache",
+        "When one rank ends, the engine ends the other and the restarted pair serves again"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_REPORT",
+      "V_RED"
+    ]
+  }
+}
