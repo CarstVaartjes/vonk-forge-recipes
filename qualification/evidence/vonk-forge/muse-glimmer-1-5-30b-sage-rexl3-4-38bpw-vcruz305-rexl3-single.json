@@ -22,11 +22,11 @@
       "cause_code": "qualification.serving_assertion",
       "cause_summary": "Serving checks failed; needs fix",
       "evidence_refs": [
-        "888d63fe60c5bad7b079fe80b1aa2bfbdeaebd290eec51ce84095da81ac7769c"
+        "0310bef36a71c17f534b1cb9ef03bf94706a4ba39c155644b0cfddc43b8a0bef"
       ],
-      "tested_at": "2026-12-22T18:27:28.442782Z",
+      "tested_at": "2026-12-22T19:07:24.967426Z",
       "platform": {
-        "controller_source_sha": "8d460e0c3d5bcc9cf49b68b97998b59193c2a156",
+        "controller_source_sha": "74a01ec7ecc53790cb97bac6cca2f76d2e9e3583",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"

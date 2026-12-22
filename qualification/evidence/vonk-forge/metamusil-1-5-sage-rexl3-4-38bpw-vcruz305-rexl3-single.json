@@ -22,9 +22,9 @@
       "cause_code": "qualification.serving_assertion",
       "cause_summary": "Serving checks failed; needs fix",
       "evidence_refs": [
-        "83531f4303962fe8f03e461c3ce8a1cfbdb74c8c34782992cef846c02c7994ae"
+        "1bddc717a5e2a83625a2a13efc5b4df14bbfa19ba4a350c56a56fb95a3b1aebe"
       ],
-      "tested_at": "2026-12-22T18:27:28.403736Z",
+      "tested_at": "2026-12-22T19:07:24.952613Z",
       "platform": {
         "hardware_class": "GB10",
         "spark_count": 1,
