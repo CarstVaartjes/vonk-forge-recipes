@@ -105,7 +105,7 @@
               "value": 128
             }
           ],
-          "help": "Highest total speed from about six users up; the creator reports 513 to 539 tokens per second in total for 16 users and 1,515 to 1,552 for 128.",
+          "help": "Highest total speed from about six users up. It drafts with the model's own MTP head instead of the DFlash2 drafter; the creator reports 513 to 539 tokens per second in total for 16 users and 1,515 to 1,552 for 128.",
           "label": "throughput, up to 128 users",
           "value": "throughput"
         },
