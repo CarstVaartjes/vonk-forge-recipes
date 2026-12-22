@@ -1,0 +1,196 @@
+--- a/hibana/kernels/fp8_gemv_cuda.py
++++ b/hibana/kernels/fp8_gemv_cuda.py
+@@ -17,7 +17,7 @@
+ 
+ @lru_cache(maxsize=1)
+ def _module():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+ 
+     from hibana.engine.config import current
+     arch = current().cuda_arch
+--- a/hibana/kernels/gdn_verify.py
++++ b/hibana/kernels/gdn_verify.py
+@@ -18,7 +18,7 @@
+ 
+ @functools.cache
+ def module():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+     revision = hashlib.sha256(_SRC.read_bytes()).hexdigest()[:12]
+--- a/hibana/kernels/hyper_mix_cuda.py
++++ b/hibana/kernels/hyper_mix_cuda.py
+@@ -15,7 +15,7 @@
+ 
+ @lru_cache(maxsize=1)
+ def _mod_v2():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+     rev = hashlib.sha256(_SRC_V2.read_bytes()).hexdigest()[:16]
+@@ -24,7 +24,7 @@
+ 
+ @lru_cache(maxsize=1)
+ def _mod_tc():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+     rev = hashlib.sha256(_SRC_TC.read_bytes()).hexdigest()[:16]
+--- a/hibana/kernels/iq2_moe.py
++++ b/hibana/kernels/iq2_moe.py
+@@ -29,7 +29,7 @@
+ 
+ @lru_cache(maxsize=1)
+ def _module():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+     return load(name=f"hibana_iq2_moe_{_source_revision()[:16]}", sources=[str(_SRC)],
+--- a/hibana/kernels/kv_copy.py
++++ b/hibana/kernels/kv_copy.py
+@@ -15,7 +15,7 @@
+ 
+ @lru_cache(maxsize=1)
+ def module():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+ 
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+--- a/hibana/kernels/nemotron_moe.py
++++ b/hibana/kernels/nemotron_moe.py
+@@ -22,7 +22,7 @@
+ 
+ @lru_cache(maxsize=1)
+ def _module():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+ 
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+--- a/hibana/kernels/rdma_oneshot.py
++++ b/hibana/kernels/rdma_oneshot.py
+@@ -15,7 +15,7 @@
+ from functools import lru_cache
+ from pathlib import Path
+ 
+-from torch.utils.cpp_extension import load
++from hibana.kernels.jit import load
+ 
+ from hibana.engine.config import current
+ 
+--- a/hibana/kernels/verify_attn_cuda.py
++++ b/hibana/kernels/verify_attn_cuda.py
+@@ -12,7 +12,7 @@
+ 
+ @functools.cache
+ def module():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+     revision = hashlib.sha256(_SRC.read_bytes()).hexdigest()[:12]
+--- a/hibana/kernels/w3.py
++++ b/hibana/kernels/w3.py
+@@ -246,7 +246,7 @@
+ 
+ @lru_cache(maxsize=1)
+ def _module():
+-    from torch.utils.cpp_extension import load
++    from hibana.kernels.jit import load
+ 
+     from hibana.engine.config import current
+     os.environ.setdefault("TORCH_CUDA_ARCH_LIST", current().cuda_arch)
+--- a/hibana/model/flashnext/ple.py
++++ b/hibana/model/flashnext/ple.py
+@@ -36,7 +36,7 @@
+     global _native_module
+     if _native_module is None:
+         import hashlib
+-        from torch.utils.cpp_extension import load
++        from hibana.kernels.jit import load
+         revision = hashlib.sha256(_NATIVE_SRC.read_bytes()).hexdigest()[:16]
+         _native_module = load(name=f"hibana_ple_gather_{revision}", sources=[str(_NATIVE_SRC)], extra_cflags=["-O3"], verbose=False)
+     return _native_module
+--- /dev/null
++++ b/hibana/kernels/jit.py
+@@ -0,0 +1,74 @@
++"""Share a torch extension cache without waiting forever on an abandoned FileBaton."""
++import errno
++import fcntl
++import os
++from pathlib import Path
++import signal
++import stat
++import subprocess
++import sys
++import time
++
++
++_BUSY = 75
++
++
++def _remove_unheld_lock(lock: Path) -> int:
++    """A kernel write lease succeeds only when no other process has the inode open."""
++    try:
++        fd = os.open(lock, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
++    except FileNotFoundError:
++        return 0
++    try:
++        held = os.fstat(fd)
++        if not stat.S_ISREG(held.st_mode) or held.st_nlink != 1 or held.st_size != 0:
++            raise RuntimeError(f"Not an empty torch extension lock: {lock}")
++        try:
++            fcntl.fcntl(fd, fcntl.F_SETLEASE, fcntl.F_WRLCK)
++        except OSError as exc:
++            if exc.errno == errno.EAGAIN:
++                return _BUSY
++            raise
++        try:
++            current = lock.lstat()
++        except FileNotFoundError:
++            return 0
++        if (current.st_dev, current.st_ino) != (held.st_dev, held.st_ino):
++            return _BUSY
++        lock.unlink()
++        print(f"torch extension {lock.parent.name}: removed abandoned lock", flush=True)
++        return 0
++    finally:
++        os.close(fd)
++
++
++def load(name, *args, build_directory=None, **kwargs):
++    from torch.utils.cpp_extension import _get_build_directory, load as torch_load
++
++    directory = Path(build_directory or _get_build_directory(name, verbose=False))
++    baton = directory / "lock"
++    # A stable advisory lock serializes Hibana loaders. A legacy torch owner is
++    # detected by the kernel lease check even if it runs in another container.
++    fd = os.open(directory / ".hibana-build.lock", os.O_CREAT | os.O_RDONLY | os.O_NOFOLLOW, 0o666)
++    with os.fdopen(fd, "rb") as stream:
++        print(f"torch extension {name}: checking build cache", flush=True)
++        fcntl.flock(stream, fcntl.LOCK_EX)
++        waiting = False
++        while os.path.lexists(baton):
++            probe = subprocess.run([sys.executable, "-B", "-m", __name__, str(baton)], check=False)
++            if probe.returncode == 0:
++                break
++            if probe.returncode != _BUSY:
++                raise RuntimeError(f"Could not safely verify torch extension lock: {baton}")
++            if not waiting:
++                print(f"torch extension {name}: waiting for live lock owner", flush=True)
++                waiting = True
++            time.sleep(1)
++        kwargs["verbose"] = True
++        return torch_load(name, *args, build_directory=str(directory), **kwargs)
++
++
++if __name__ == "__main__":
++    # Lease breaks can deliver SIGIO. Isolate the signal handler from the server.
++    signal.signal(signal.SIGIO, signal.SIG_IGN)
++    raise SystemExit(_remove_unheld_lock(Path(sys.argv[1])))

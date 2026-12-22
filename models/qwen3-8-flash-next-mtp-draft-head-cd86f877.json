@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-a0dc42256084-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a0dc422560841fd68e06d974907f8b4c709bca44a67daad2b528437bdf676c08",
+      "size_bytes": 3235
+    },
+    {
+      "id": "readme-6315cdac1c3f-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6315cdac1c3f5e5faf171edbc979284616cafc68cab0a3a4b067b689cf60a737",
+      "size_bytes": 2464
+    },
+    {
+      "id": "mtp-t35-overlap-body-964a0756170b-1bd2ce7b89",
+      "path": "mtp-t35-overlap-body.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "964a0756170bd3c7ef8b7b785d761b8dbe0706939ed4ff3d7286108d9dcde0f6",
+      "size_bytes": 177868149
+    },
+    {
+      "id": "mtp-t35-overlap-w3exp-b2db323c7415-c0016dd7e5",
+      "path": "mtp-t35-overlap-w3exp.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b2db323c741517b3d4d244801c20af4a90cd909a09d72d3d550e4b34d5396c50",
+      "size_bytes": 1030229181
+    }
+  ],
+  "format": {
+    "precision": "w3",
+    "quantization": "w3"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen3-8-flash-next-mtp-draft-head"
+    },
+    "publisher": "prestonlogan",
+    "slug": "qwen3-8-flash-next-mtp-draft-head-cd86f877",
+    "variant": "Qwen3.8 Flash Next MTP draft head cd86f877",
+    "version": "Qwen3.8 Flash Next MTP draft head cd86f877"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/prestonlogan/Qwen3.8-Flash-Next-MTP-Draft-Head",
+    "revision": "cd86f87746e3bd7a44404a5e12e541646cff82c5"
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "38c2598ded0fd3ed2b0b13351543fde493faba43ae580f81f0a9ab58d76fdd2d",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/qwen/prestonlogan-hibana-flashnext-single"
+      },
+      "dockerfile": "adapters/qwen/prestonlogan-hibana-flashnext-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "download-r2.pytorch.org",
+          "download.pytorch.org",
+          "files.pythonhosted.org",
+          "flashinfer.ai",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "pypi.org",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-flash-next-nvfp4-prestonlogan-hibana-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "RadixArk/Qwen3.8-Flash-Next-NVFP4"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "target-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "target",
+      "model": {
+        "content_sha256": "401ad47f8ce6ec4d2d405933d21ee9cf9e4289278854767e396e253dff87756e",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen3-8-flash-next-nvfp4-radixark-7b719225"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "w3-",
+        "include": "*",
+        "mount": {
+          "target": "/models/w3"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "w3",
+      "model": {
+        "content_sha256": "5731fe604ba96899524164b8882a4ca69691b59f5c43b35f93db15ccd0a87afa",
+        "kind": "model",
+        "publisher": "yemara",
+        "slug": "qwen3-8-flash-next-w3-hibana-5c4c62a6"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "draft-head-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft-head"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "draft-head",
+      "model": {
+        "content_sha256": "1ae773acfc333ddd25060f2bbadbe8cab83d34533d2faa039a7e6e050c7ccf32",
+        "kind": "model",
+        "publisher": "prestonlogan",
+        "slug": "qwen3-8-flash-next-mtp-draft-head-cd86f877"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "prestonlogan",
+      "Peter Dedene",
+      "Hibana authors",
+      "RadixArk",
+      "Qwen"
+    ],
+    "source_reference": "https://github.com/prestonlogan/Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast/tree/7cd9de07b158dd636cfb99ef8306e9ff66ba56d8"
+  },
+  "release": {
+    "released_at": "2026-12-01",
+    "version": "1.4.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "max-context",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-batch",
+        "setting": "concurrency",
+        "value": null
+      }
+    ],
+    "engine": "hibana",
+    "entrypoint": [
+      "/opt/vonk/bin/hibana-serve"
+    ],
+    "environment": [
+      {
+        "name": "PROFILE",
+        "value": "fast"
+      },
+      {
+        "name": "TUNING",
+        "value": "v1.1"
+      },
+      {
+        "name": "PROPOSER",
+        "value": "mtp"
+      },
+      {
+        "name": "SSD",
+        "value": "on"
+      },
+      {
+        "name": "SSD_GIB",
+        "value": "100"
+      },
+      {
+        "name": "HOST_FLOOR_GIB",
+        "value": "12"
+      },
+      {
+        "name": "HIBANA_VISION",
+        "value": "1"
+      },
+      {
+        "name": "VISION_MAX_PIXELS",
+        "value": "4194304"
+      },
+      {
+        "name": "HIBANA_LOG_REQUESTS",
+        "value": "1"
+      },
+      {
+        "name": "HIBANA_HF_CACHE",
+        "value": "/opt/vonk/hibana/hf"
+      },
+      {
+        "name": "HIBANA_RESULTS",
+        "value": "/opt/vonk/hibana/results"
+      },
+      {
+        "name": "HIBANA_SSD_DIR",
+        "value": "/outputs/cache/hibana/ssd"
+      },
+      {
+        "name": "PYTHONUNBUFFERED",
+        "value": "1"
+      },
+      {
+        "name": "PYTHONIOENCODING",
+        "value": "UTF-8"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 187378633312,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 115374182400
+          },
+          "memory": {
+            "peak_bytes": 112635106264,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "RadixArk/Qwen3.8-Flash-Next-NVFP4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

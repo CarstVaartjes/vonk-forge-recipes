@@ -1,0 +1,31 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "draft-head",
+    "w3"
+  ],
+  "description": "Qwen3.8 Flash Next (125B mixture-of-experts, text and images in, text out) on one DGX Spark, as prestonlogan's kit runs it on Hibana, a Python and PyTorch engine with its own CUDA kernels for the Spark's GB10. The kit publishes no image, so this one builds its pinned source: the Hibana release it names, that release's locked Python environment (PyTorch 2.13 with CUDA 13.0) and the kit's sixteen patches, which add image input, faster kernels, a repetition guard and request logging. Three downloads work together: RadixArk's NVFP4 checkpoint, the Hibana authors' 3-bit copies of the layers and experts that write the answer, and the creator's own draft head, which proposes tokens for the model to check. Quality trade-off, by the creator's choice: the 3-bit copies lose some precision, and a drafted token may be accepted when it is among the model's top three and close to its best one, not only when it is the best. The Hibana authors measured 81.8 per cent on GPQA-Diamond with their own fast settings, which use the same 3-bit copies, against 84.8 per cent with the exact profile. The launch is the creator's: the model's native 262,144-token context, up to four requests decoded together, prefix caching in memory and in a 100 GiB store on the Spark's SSD that survives a restart, images up to 4 megapixels, and thinking on by default. Speeds are the creator's measurements on one Spark: at temperature 0, 144 tokens per second on prose, 164 on code, 118 on prose about an image and 337 in total for four requests; with sampling, 109, 123, 94 and 209; about 100 with a prompt of 100,000 or 250,000 tokens. The draft head proposes only the 98,304 most common tokens, which the creator recommends for English and code; other languages are written correctly but more slowly. Requests: set enable_thinking to false in chat_template_kwargs for a direct answer; reasoning_effort is low, medium or xhigh, and the reasoning arrives as reasoning_content. Tool calls (automatic, required or named) and JSON output work. Images must be sent as base64 data, up to 32 MiB each; the model can read video but this server does not accept it. The server answers chat completions, completions and the Anthropic Messages API, not the Responses API. Differences from the creator's setup: the main CUDA kernels are compiled while the image is built instead of at the first start, the others still at the first start, which is therefore slower; the kit's download step is replaced by the library's own model files; and the kit's health script, which restarts the container when the engine fails, is left to the platform. The kit's other modes (exact acceptance, Hibana's stock settings, the DFlash2 drafter, text only) are not offered here. Memory: the creator's lowest reading of free memory was 14.79 GiB, with 4-megapixel images and one request at a time; the declared peak follows from it. The engine plans its caches to leave 12 GiB free, so this recipe takes nearly the whole Spark. Licences (information only): kit MIT, Hibana Apache-2.0, all three model downloads under the Qwen Community License 1.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-flash-next-nvfp4-prestonlogan-hibana-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "hibana",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "openai",
+    "prestonlogan",
+    "qwen",
+    "qwen3-8",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "vision"
+  ],
+  "title": "Qwen3.8 Flash Next NVFP4 Hibana one Spark (prestonlogan)"
+}

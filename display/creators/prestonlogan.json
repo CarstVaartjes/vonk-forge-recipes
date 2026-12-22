@@ -3,9 +3,10 @@
     "sources": [
       "https://github.com/prestonlogan",
       "https://github.com/prestonlogan/Qwen4-35B-Single-DGX-Spark",
-      "https://github.com/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark"
+      "https://github.com/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark",
+      "https://github.com/prestonlogan/Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast"
     ],
-    "summary": "prestonlogan is a GitHub account. Its Qwen4-35B-Single-DGX-Spark repository is a one-Spark vLLM recipe for Qwen4-35B-A3B on RadixArk's NVFP4 checkpoint with a DFlash2 drafter, online quantization and Marlin MoE, plus an opt-in fast mode on the Hibana engine. Its Mistral5-NemoChonk-Nano-Single-DGX-Spark repository runs Mistral's NemoChonk Nano 95B-A7B Preview on one Spark with the account's fork of the Hibana engine, the model's own drafter and a context of up to a million tokens, and reports its speed and quality against Mistral's vLLM build."
+    "summary": "prestonlogan is a GitHub account. Its Qwen4-35B-Single-DGX-Spark repository is a one-Spark vLLM recipe for Qwen4-35B-A3B on RadixArk's NVFP4 checkpoint with a DFlash2 drafter, online quantization and Marlin MoE, plus an opt-in fast mode on the Hibana engine. Its Mistral5-NemoChonk-Nano-Single-DGX-Spark repository runs Mistral's NemoChonk Nano 95B-A7B Preview on one Spark with the account's fork of the Hibana engine, the model's own drafter and a context of up to a million tokens, and reports its speed and quality against Mistral's vLLM build. Its Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast repository runs Qwen3.8 Flash Next with image input on one Spark on the original Hibana engine plus the account's own patches and a draft head it trained, and reports speed and quality runs against earlier versions."
   },
   "homepage": "https://github.com/prestonlogan",
   "kind": "creator-display",
