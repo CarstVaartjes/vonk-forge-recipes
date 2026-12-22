@@ -1,0 +1,75 @@
+#!/opt/hibana/.venv/bin/python
+"""The Vonk Forge launcher for Hibana's Qwen4 target on one Spark.
+
+It runs the kit's command (serve.sh: `hibana serve qwen4 --<profile> --host --port --max-batch`) with the recipe's values, plus the context
+length. `--no-fetch` skips the command's download step: the model files are mounted.
+
+The platform's root is read-only and the engine builds its extensions at first use, so the image's builds (under /opt/hibana-prebuilt) are
+copied into the writable TORCH_EXTENSIONS_DIR once, a directory at a time, renamed into place.
+"""
+
+import argparse
+import os
+import shutil
+import sys
+from pathlib import Path
+
+HIBANA = "/opt/hibana/.venv/bin/hibana"
+PREBUILT = Path("/opt/hibana-prebuilt/torch_extensions")
+STATE_DIRECTORIES = (
+    "HOME",
+    "XDG_CACHE_HOME",
+    "CUDA_CACHE_PATH",
+    "FLASHINFER_WORKSPACE_BASE",
+    "TORCH_EXTENSIONS_DIR",
+    "TRITON_CACHE_DIR",
+    "HIBANA_RESULTS",
+)
+
+
+def seed_extensions(prebuilt: Path, target: Path) -> None:
+    """Copy each prebuilt extension build into `target` unless it is there already (a partial copy is never left under its name)."""
+    for build in sorted(prebuilt.iterdir()):
+        destination = target / build.name
+        if destination.exists():
+            continue
+        staging = target / f".{build.name}.partial"
+        shutil.rmtree(staging, ignore_errors=True)
+        shutil.copytree(build, staging, symlinks=True)
+        staging.rename(destination)
+
+
+def main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="hibana-serve")
+    parser.add_argument("--host", required=True)
+    parser.add_argument("--port", required=True)
+    parser.add_argument("--profile", choices=("fast", "throughput", "exact"), required=True)
+    parser.add_argument("--max-context", required=True)
+    parser.add_argument("--max-batch", required=True)
+    arguments = parser.parse_args(argv)
+    for name in STATE_DIRECTORIES:
+        Path(os.environ[name]).mkdir(parents=True, exist_ok=True)
+    extensions = Path(os.environ["TORCH_EXTENSIONS_DIR"])
+    # This container is the only user of its cache: a build lock left here is a killed earlier start's, and torch's
+    # FileBaton would wait on it forever.
+    for lock in extensions.glob("*/lock"):
+        lock.unlink()
+    seed_extensions(PREBUILT, extensions)
+    os.execv(  # noqa: S606 - the engine replaces the launcher
+        HIBANA,
+        [
+            HIBANA,
+            "serve",
+            "qwen4",
+            f"--{arguments.profile}",
+            "--no-fetch",
+            *("--host", arguments.host),
+            *("--port", arguments.port),
+            *("--context-length", arguments.max_context),
+            *("--max-batch", arguments.max_batch),
+        ],
+    )
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

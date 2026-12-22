@@ -4,10 +4,11 @@
     "sources": [
       "https://github.com/sharar-project/hibana",
       "https://github.com/prestonlogan/hibana/tree/recipe/nemochonk-v1.0",
-      "https://github.com/prestonlogan/Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast"
+      "https://github.com/prestonlogan/Qwen3.8-Flash-Next-Single-DGX-Spark-Ultrafast",
+      "https://github.com/Blackwellboy/qwen4-be-spark-multi"
     ],
     "summary": "Hibana is a local inference engine for the NVIDIA DGX Spark's GB10, written in Python on PyTorch with its own CUDA kernels. It loads a model's checkpoint directly, applies the chat template and tokenizer itself and serves an OpenAI-compatible API with streaming, tool calls, reasoning returned apart from the answer and, through the Messages route, the Anthropic wire format, with speculative decoding that uses the model's own drafter.",
-    "trade_offs": "The catalog runs Hibana as each recipe's creator pins it: for NemoChonk a fork with its own kernels, for Qwen3.8 Flash Next an upstream release with the creator's patches. It is a young project with an alpha status, and its CUDA kernels compile on first use unless the image built them, so a cold start takes longer. For NemoChonk the server answers tool_choice auto only (a required or named tool choice and response_format are refused) and has no Responses route. Its memory planning takes most of the Spark's memory."
+    "trade_offs": "The catalog runs Hibana as each recipe's creator pins it: for NemoChonk a fork with its own kernels, for Qwen3.8 Flash Next an upstream release with the creator's patches, for Qwen4 35B-A3B the upstream source unchanged. It is a young project with an alpha status, and its CUDA kernels compile on first use unless the image built them, so a cold start takes longer. For NemoChonk the server answers tool_choice auto only (a required or named tool choice and response_format are refused) and has no Responses route. Its memory planning takes most of the Spark's memory."
   },
   "homepage": "https://github.com/sharar-project/hibana",
   "kind": "engine-display",
