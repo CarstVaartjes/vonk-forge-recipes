@@ -3,13 +3,12 @@
 # tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on KindlingAI's exlr8
 # release of Hy4-flash at its k4 manifest (revision af09847a, the prepacked MXFP8 dense files), tensor-parallel over
 # both Sparks (--moe tp --sums arx). The kit's notes require tessera v0.8.0 or newer; this pins tessera's published
-# release image ghcr.io/kindlingai/tessera (0.8.1, the release the other KindlingAI tessera recipes run), which the
-# published-image follow moves. The kit names no image (its README installs tessera with install.sh) and patches
-# nothing. This layer adds the creator's model.json and overlays.json of the model, byte for byte, at the path the
-# placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path
-# (byte-identical to adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe pins, its
-# variant and components, into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root
-# user.
+# release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README
+# installs tessera with install.sh) and patches nothing. This layer adds the creator's model.json and overlays.json of
+# the model, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the
+# wrapper at the platform's launcher path (byte-identical to adapters/_shared/b4f8728a-tessera-serve: tesserax renders
+# the selection the recipe pins, its variant and components, into a recipe and serves it with the recipe's KV numbers),
+# the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:9dfa671a02087fb9002050233a57dbf795075a6d0d7ce8c003a51453c6d3c602
 

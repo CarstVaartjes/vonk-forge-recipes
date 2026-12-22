@@ -43,13 +43,15 @@ RUN test "$(uname -m)" = aarch64 \
 
 # setup.sh step 3: the fork at the pinned commit, compiled for sm_121 (about 15
 # minutes), built from the commit tree rather than a clone.
+# tokenizers stays below 1: 1.0.0 has no Tokenizer.no_truncation, which the engine
+# calls at every load, and the fork's requirements only set a floor.
 RUN set -eux; \
     EXLLAMAV3_COMMIT="$(python3 -c 'import json; print(json.load(open("/opt/vonk/kit-lock.json"))["dependencies"]["engine"]["commit"])')"; \
     mkdir -p /tmp/exllamav3; \
     curl -fsSL "https://codeload.github.com/vcruz305/exllamav3/tar.gz/${EXLLAMAV3_COMMIT}" \
       | tar -xz -C /tmp/exllamav3 --strip-components=1; \
     cd /tmp/exllamav3; \
-    MAX_JOBS="$(nproc)" pip install --no-cache-dir --no-build-isolation .; \
+    MAX_JOBS="$(nproc)" pip install --no-cache-dir --no-build-isolation . "tokenizers<1"; \
     rm -rf /tmp/exllamav3
 
 # patch-tabby-admin.py closes TabbyAPI's admin routes, which auth being off leaves open (see the script).
