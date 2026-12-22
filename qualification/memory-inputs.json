@@ -489,6 +489,16 @@
       "source": "https://huggingface.co/openai/gpt-oss-120b/resolve/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json: 36 layers, 8 KV heads, head_dim 64. Charge every layer at full context, conservatively covering hybrid-cache padding instead of assuming sliding layers save allocation. BF16 KV; one engine sequence. NGC vLLM 26.08 (vLLM 0.27.1, checked at image build to be at least 0.26.0, the first release upstream validated on DGX Spark) replaces 26.05.post1, whose load exhausted host memory after loading weights even with vLLM #47851 backported; 8 GB runtime overhead remains estimated, not a measured peak. https://github.com/vllm-project/vllm/blob/v0.27.1/vllm/model_executor/layers/fused_moe/oracle/mxfp4.py rounds Marlin hidden 2880 to 3072 and intermediate 2880 to 2944, the largest padding of the backends it can select; marlin_utils_fp4.py expands uint8 scales to BF16. Across 36 x 128 experts, packed weights add 5181014016 bytes and scales add 4230807552 bytes over checkpoint storage; round their 9411821568-byte expansion to 10 GB, including padded bias. Eager execution bounds the uncalibrated graph term.",
       "value_dim": 64
     },
+    "hy-mt3-30b-a3b-bf16-e49cfa28": {
+      "architecture": "HYV3ForCausalLM",
+      "configuration_sha256": "1212e1c3d7e015085d58b14060130e966e94f143218ffcaedf660d8769b51aae",
+      "key_dim": 128,
+      "kv_heads": 4,
+      "layers": 48,
+      "max_context_tokens": 262144,
+      "source": "https://huggingface.co/tencent/Hy-MT3-30B-A3B/resolve/e49cfa2853de9219845c81d3e96cb1010cacf133/config.json",
+      "value_dim": 128
+    },
     "hy3-295b-nvfp4-w4a16-4f7e1f02": {
       "architecture": "HYV3ForCausalLM",
       "configuration_sha256": "7637967434d686c97f9b325d72485c2f5f7637ff10cbd7dc3c542c0e0842509f",

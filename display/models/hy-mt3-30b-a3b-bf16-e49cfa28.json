@@ -1,0 +1,35 @@
+{
+  "capabilities": [
+    "chat",
+    "text-generation"
+  ],
+  "description": "Hy-MT3-30B-A3B, the largest model of Tencent's third-generation Hy translation family: a mixture-of-experts model (30B parameters, about 3B active) that translates between 102 languages and follows instructions about terminology, style, delimiters and structured data. These are Tencent's original BF16 weights.",
+  "family_title": "Hy-MT3",
+  "identity": {
+    "publisher": "tencent",
+    "slug": "hy-mt3-30b-a3b-bf16-e49cfa28"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "tencent"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/tencent/Hy-MT3-30B-A3B/blob/e49cfa2853de9219845c81d3e96cb1010cacf133/LICENSE.txt"
+  },
+  "lineage": {
+    "family": "hy",
+    "generation": "Hy-MT3",
+    "line": "hy-mt3-30b-a3b",
+    "model": "hy-mt3-30b-a3b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Hy-MT3-30B-A3B",
+  "tags": [
+    "tencent",
+    "hy-mt3"
+  ]
+}

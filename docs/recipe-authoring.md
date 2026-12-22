@@ -1771,7 +1771,8 @@ does not, its display must not tag `tool-use` and its qualification
 because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
-assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
+assertions rather than assuming that every kind of leaked markup is allowed. A Model made only to translate uses
+`MT_EN_DE` (one sentence with the creator's own prompt) instead of an arithmetic case. Image cases need a
 multimodal recipe, and the other way round: an added recipe, or a recipe whose api document turns
 `image` input on for its default launch (an opt-in option does not count), needs a smoke case whose request sends an image (`V_RED`, an OCR,
 detection or decision image case); `tools/recipes-cli check-image-smoke-case` judges those; any other edit or refresh of an existing recipe passes. When a kit's or base image's entrypoint injects the flags from
