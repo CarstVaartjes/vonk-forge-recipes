@@ -1623,6 +1623,8 @@ def test_a_run_repeated_beside_fragmented_memory_waits_behind_untried_work(
     assert disposition(failure) is Disposition.OBSERVE
     sweep._bound_identical_exit(sweep.state.entry(tried.key), failure, tried)
     assert [r.key for r in sweep.ready_candidates()] == [untried.key, tried.key]
+    sweep.recipes[tried.key] = replace(tried, content_sha256="e" * 64)  # fixed
+    assert [r.key for r in sweep.ready_candidates()] == [tried.key, untried.key]
 
 
 def test_a_smoke_exit_beside_fragmented_memory_is_the_recipes_once_it_repeats(

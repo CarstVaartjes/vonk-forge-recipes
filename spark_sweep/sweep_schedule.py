@@ -8,6 +8,8 @@ from datetime import UTC, datetime
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
+from pydantic import ValidationError
+
 from recipe_tooling.qualification.identity import execution_key
 
 from . import policy, verdict
@@ -19,6 +21,7 @@ from .fanout import gather
 from .identity import (
     AcceptedRequest,
     ControllerWaitHold,
+    VerdictIdentity,
     content_identity,
 )
 from .lifecycle import ACTIVE as ACTIVE_APP
@@ -176,7 +179,14 @@ class SweepSchedule:
         def tried(recipe: Recipe) -> bool:
             """A wait that ran out, or an end that is repeated before it counts: untried work first."""
             entry = self.state.entry(recipe.key)
-            return bool(entry.get("wait_deferral") or entry.get("exit_repeat"))
+            key = (entry.get("exit_repeat") or {}).get("key") or {}
+            try:
+                seen = VerdictIdentity.model_validate(key.get("identity"))
+            except ValidationError:  # none, or an older shape: not this content
+                return bool(entry.get("wait_deferral"))
+            return bool(entry.get("wait_deferral")) or execution_key(
+                seen
+            ) == execution_key(content_identity(recipe))
 
         return [r for r in out if not tried(r)] + sorted(
             filter(tried, out), key=lambda r: (r.updated_at, r.key), reverse=True

@@ -1153,7 +1153,8 @@ holds no recipe back and is never a failure's reason. A failure keeps its own cl
 fragmented memory can cause it, its evidence says `memory_fragmented` (`workload_exit.beside_fragmentation`)
 and it is a `retry`, not a verdict (`verdict.disposition`): the recipe runs again after its retry delay, behind
 untried work (`Sweep.ready_candidates`). The same end on the same content identity three times in a row
-(`Sweep._bound_identical_exit`), or once on Sparks without the warning, is the verdict that end always has.
+(`Sweep._bound_identical_exit`), or once on Sparks without the warning when the error
+is the recipe's own, is the verdict that end always has.
 Fragmented memory cannot cause `bad_arguments`, `missing_file`, `unsupported_gpu_arch` or `image_arch_mismatch`
 (`workload_exit.DETERMINISTIC_EXIT_CAUSES`) nor an `oom_killed` exit: those are verdicts at once. The typed
 facts do not tell a Python allocation failure from any other exception, so `python_exception` is repeated.
