@@ -437,6 +437,8 @@ secrets/
 /adapters/ling/atakann-ling3-flash-sglang/LICENSE
 /adapters/ling/atakann-nvfp4-vllm-single/LICENSE
 /adapters/ling/atakann-nvfp4-vllm-single/vllm
+/adapters/ling/enntity-atlas-sparkling-sante/atlas-serve
+/adapters/ling/enntity-atlas-sparkling/atlas-serve
 /adapters/ling/tonyd2wild-ling32-air-single/vllm
 /adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py
 /adapters/llama-cpp/ggml-org-b13151-single/llama-server
@@ -557,6 +559,9 @@ secrets/
 /adapters/nemotron/neko-legends-super-vl-tensorfold-four/scan-sm121.py
 /adapters/nemotron/sfxnz-super-vl-single/LICENSE
 /adapters/nemotron/sfxnz-super-vl-single/vllm-wrapper
+/adapters/nemotron/zacksample-image-job-single/LICENSE
+/adapters/nemotron/zacksample-image-job-single/launcher
+/adapters/nemotron/zacksample-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/nvidia/atakann-nemotron-transcribe/scan-sm121.py
 /adapters/nvidia/deepseek-v2-lite-nvidia-sglang-single/sglang-serve
 /adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/LICENSE
@@ -767,6 +772,9 @@ secrets/
 /adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/LICENSE
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py
+/adapters/qwen/blackwellboy-be-hibana-single/scan-sm121.py
+/adapters/qwen/blackwellboy-be-vllm-dual/peer_watch.py
+/adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py
 /adapters/qwen/blaesus-qwengb10/peer_watch.py
 /adapters/qwen/blaesus-qwengb10/scan-sm121.py
 /adapters/qwen/bonellisystems-qwen4-basalt-four/peer_watch.py

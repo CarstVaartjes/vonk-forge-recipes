@@ -371,6 +371,7 @@
         "adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/atakann-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/vcruz305-layer-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/nemotron/zacksample-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/flux-3-image-klein-pytorch-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/anytop/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -768,6 +769,7 @@
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/launcher",
       "adapters/ming/atakann-image-job-single/launcher",
       "adapters/ming/vcruz305-layer-image-job-single/launcher",
+      "adapters/nemotron/zacksample-image-job-single/launcher",
       "adapters/october-2026/flux-3-image-klein-pytorch-single/launcher",
       "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/launcher",
       "adapters/video/atakann-fasth3-fastvideo/launcher",
@@ -1042,6 +1044,7 @@
       "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
       "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
+      "adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
     "adapters/_shared/bb24974c-NOTICE": [
@@ -1054,6 +1057,7 @@
       "adapters/glm/reederey87-flare-dual/LICENSE",
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/LICENSE",
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/dflash2/LICENSE",
+      "adapters/nemotron/zacksample-image-job-single/LICENSE",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38"
     ],
     "adapters/_shared/c95bae1d-LICENSE": [
@@ -1368,6 +1372,7 @@
       "adapters/october-2026/muse-spark-open-nvfp4-vllm-eight/peer_watch.py",
       "adapters/october-2026/step-5-preview-exl3-vllm-four/peer_watch.py",
       "adapters/qwen/atakann-flash-next-vllm/peer_watch.py",
+      "adapters/qwen/blackwellboy-be-vllm-dual/peer_watch.py",
       "adapters/qwen/blaesus-qwengb10/peer_watch.py",
       "adapters/qwen/bonellisystems-qwen4-basalt-four/peer_watch.py",
       "adapters/qwen/bonellisystems-qwen4-vllm-four/peer_watch.py",
@@ -1436,6 +1441,7 @@
       "adapters/qwen/amarjeet-flash-next-fp4-zig-single/scan-sm121.py",
       "adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py",
       "adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py",
+      "adapters/qwen/blackwellboy-be-hibana-single/scan-sm121.py",
       "adapters/qwen/blaesus-qwengb10/scan-sm121.py",
       "adapters/qwen/bonellisystems-qwen4-basalt-four/scan-sm121.py",
       "adapters/qwen/flash-next-tensorfold-single/scan-sm121.py",
@@ -1449,6 +1455,10 @@
       "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
+    ],
+    "adapters/_shared/sparkling-atlas-serve": [
+      "adapters/ling/enntity-atlas-sparkling-sante/atlas-serve",
+      "adapters/ling/enntity-atlas-sparkling/atlas-serve"
     ],
     "adapters/_shared/start_gate.py": [
       "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/start_gate.py",

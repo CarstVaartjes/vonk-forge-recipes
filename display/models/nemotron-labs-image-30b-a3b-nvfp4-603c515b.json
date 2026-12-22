@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "image-generation"
+  ],
+  "description": "zsample1's weight-only NVFP4 (compressed-tensors) quantization, made from the FP32 original without calibration data, of NVIDIA's Nemotron-Labs-Image-30B-A3B, a text-to-image model that draws a picture as a sequence of tokens (30B total, 3B active, Mamba-2 and mixture-of-experts layers, started from Nemotron 3 Nano). The output head keeps only the picture tokens, so it needs its creator's patched vLLM. The repository includes NVIDIA's Nemotron-Labs-Image-Tokenizer, unchanged, which turns the tokens into pixels.",
+  "family_title": "Nemotron",
+  "identity": {
+    "publisher": "zsample1",
+    "slug": "nemotron-labs-image-30b-a3b-nvfp4-603c515b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA",
+      "ZackSample"
+    ],
+    "spdx": "LicenseRef-NVIDIA-License",
+    "url": "https://huggingface.co/zsample1/Nemotron-Labs-Image-30B-A3B-NVFP4/blob/603c515b9363c1359bbb99625d873f217bbd1a13/LICENSE"
+  },
+  "lineage": {
+    "base_model": "nvidia/Nemotron-Labs-Image-30B-A3B",
+    "family": "nemotron",
+    "generation": "Nemotron Labs Image",
+    "line": "nemotron-image-30b-a3b",
+    "model": "nemotron-labs-image-30b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Nemotron-Labs-Image 30B-A3B",
+  "tags": [
+    "nvidia",
+    "nemotron"
+  ]
+}

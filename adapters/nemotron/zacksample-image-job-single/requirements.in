@@ -1,0 +1,7 @@
+# The README's pins of ZackSample/nemotron-image-spark that the vLLM 0.21.0 image does not already carry at those
+# versions. torch 2.11.0 (CUDA 13.0), vLLM 0.21.0, einops and ninja are the image's.
+transformers==5.23.0
+Pillow==12.3.0
+safetensors==0.8.0
+huggingface_hub>=1,<3
+instanttensor==0.2.3

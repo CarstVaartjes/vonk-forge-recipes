@@ -1,0 +1,16 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "setup.sh",
+        "pattern": "^HIBANA_COMMIT=(?P<version>[0-9a-f]{7,40})$",
+        "repo": "sharar-project/hibana"
+      }
+    }
+  },
+  "ours": [
+    "hibana-serve",
+    "scan-sm121.py"
+  ]
+}

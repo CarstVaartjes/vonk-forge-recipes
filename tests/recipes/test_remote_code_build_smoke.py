@@ -801,10 +801,18 @@ def test_transformers_engines_import_remote_model() -> None:
     )
 
 
-def test_a_tensorfold_recipe_adds_nothing_to_the_smoke(tmp_path: Path) -> None:
-    # Its model has AutoConfig/AutoProcessor auto_map modules and .py files, but
-    # TensorFold loads none of them: no script, so no transformers import.
-    source = "recipes/nemotron-3-5-bolt-lilicorr-mia-tensorfold-single.json"
+@pytest.mark.parametrize(
+    "source",
+    [
+        "recipes/nemotron-3-5-bolt-lilicorr-mia-tensorfold-single.json",
+        "recipes/qwen4-35b-a3b-be-nvfp4-dflash2-blackwellboy-hibana-single.json",
+    ],
+)
+def test_an_engine_without_model_python_adds_nothing_to_the_smoke(
+    tmp_path: Path, source: str
+) -> None:
+    # The models have auto_map modules and .py files, but the engine loads none of
+    # them: no script, so no transformers import.
     assert TOOL["model_files"](recipe(source), ROOT)
     plan = TOOL["Plan"].model_validate(
         {"images": [{"build_key": KEY, "recipes": [{"source_path": source}]}]}

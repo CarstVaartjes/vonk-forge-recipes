@@ -154,6 +154,12 @@ EXCEPTION_GROUPS: tuple[tuple[tuple[str, ...], str, tuple[str, ...], str], ...] 
         ("/models/overlay-4bit",),
         "Shared launcher's E4AH-X6 branch; E6AH-X6 assembles from the 6-bit overlay only.",
     ),
+    (
+        ("ling-3-2-air-nvfp4a16-mtp-enntity-atlas-single",),
+        "atlas-serve",
+        ("/models/drafter",),
+        "Shared wrapper's LingSante branch (--model sante-air-vl), which borrows Ling's drafting layer; Ling has its own.",
+    ),
 )
 EXCEPTIONS = {
     (recipe, adapter, path): reason

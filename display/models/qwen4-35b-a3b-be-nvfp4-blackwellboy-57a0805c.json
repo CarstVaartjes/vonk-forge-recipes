@@ -1,0 +1,50 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Blackwellboy's uncensored edition of Qwen4 35B-A3B (\"Blackwell Edition\", BE), made with Heretic from davetha's published trials: it answers requests the original model refuses. The routed experts are NVFP4, quantized with NVIDIA Model Optimizer and calibrated on the creator's own data; the n-gram table is FP8 and everything else, the vision encoder and the original MTP layer included, is BF16. A natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "blackwellboy",
+    "slug": "qwen4-35b-a3b-be-nvfp4-blackwellboy-57a0805c"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Blackwellboy",
+      "davetha",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/BlackwellBoy/Qwen4-35B-A3B-BE-NVFP4/blob/57a0805ca4cd679d0d136c94d42678bb004f11ee/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Blackwellboy Qwen4 35B-A3B BE NVFP4",
+  "tags": [
+    "blackwellboy",
+    "moe",
+    "multimodal",
+    "nvfp4",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "uncensored"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "ling": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "3a78e58506316b5b9b7d06037910c3f4abdd291f",
+      "repo": "primitive-ai/Ling-3.2-air-NVFP4A16",
+      "revision": "3a78e58506316b5b9b7d06037910c3f4abdd291f"
+    },
+    "target": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "2702935791ac4f04b2b103c748a19de89f6df940",
+      "repo": "Enntity/LingSante-3.1-air-VL-NVFP4",
+      "revision": "2702935791ac4f04b2b103c748a19de89f6df940"
+    }
+  },
+  "kit": {
+    "commit": "4523f245747abc058a5f80828f92ac6834b849c6",
+    "repo": "Enntity/sparkling"
+  }
+}

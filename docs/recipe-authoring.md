@@ -1597,6 +1597,16 @@ Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and r
 `atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
 with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
 bind of `serving.serve()`; a front end that binds anything else refuses, and the build runs `atlas-serve --check`.
+SparkLing (`adapters/ling/enntity-atlas-sparkling` for Ling 3.2 Air, `adapters/ling/enntity-atlas-sparkling-sante` for
+LingSante 3.1 Air VL, `tests/recipes/test_sparkling_atlas_serve.py`) is the creator's published image again. The shared
+`adapters/_shared/sparkling-atlas-serve` sets the contract of the kit's `start.sh` for its default Spark mode (drafter
+and precisions from `serve.py`'s own defaults), runs the creator's `main()`, and moves the kit's two host mounts under
+the platform's cache: the CUDA cache and the disk prefix cache, which `working_bytes` covers. LingSante borrows Ling's
+drafting layer: its recipe selects the four files `start.sh` downloads for it from the full Ling Model, and at every
+start the wrapper runs the kit's `prepare_sante_draft.py` (vendored, because the image does not carry it) with symbolic
+links in place of its hard links, which cannot cross mounts. Each context locks the checkpoints its recipe uses
+(`models[].id`): `ling`, and for LingSante also `target`, from the kit's `install/checkpoint-sante-nvfp4.json`. The
+display carveout stays off: its lock is a host directory, and the default profile gains nothing from it.
 
 Enntity's SparkScore recipe (`runtime.engine: pytorch-server`, `adapters/llm/enntity-glitter-sparkscore`,
 `tests/recipes/test_sparkscore_front.py`) runs the creator's published image by digest; its tag names the git trees of
@@ -1662,6 +1672,14 @@ as the lowest free memory of the lighter single-slot, no-vision profile at a ful
 four slots and vision), and the display carries the notes' warning that free memory can fall below 1 GiB. The API declares structured output: the engine
 enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
 The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
+
+Blackwellboy's two Qwen4 BE recipes run the kits' pinned upstreams. `adapters/qwen/blackwellboy-be-hibana-single` builds unpatched Hibana at the
+kit's `HIBANA_COMMIT`. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache, so the image links those
+two cache slots to the model mounts, as the kit's `setup.sh` does: a new engine commit that pins other revisions needs the links moved with it (the
+image build checks them). `hibana-serve` runs `hibana serve qwen4 --no-fetch` with the profile, context and batch from the recipe
+(`tests/recipes/test_blackwellboy_hibana_launcher.py`). `adapters/qwen/blackwellboy-be-vllm-dual` copies the nine files that claidler's launcher
+bind-mounts over the vLLM image to the same places, vendored byte for byte (`also` in its manifest) and checked against the upstream `SHA256SUMS`:
+a new vLLM image or launcher commit moves both together.
 
 prestonlogan's NemoChonk Nano recipe (`runtime.engine: hibana`, `adapters/mistral/prestonlogan-hibana-nemochonk-single`,
 `tests/recipes/test_hibana_serve_launcher.py`) runs the creator's fork of Hibana (a Python and PyTorch engine, Apache-2.0) with the kit's
@@ -2691,7 +2709,7 @@ build smokes must not replace runtime engine-schema validation: retain the
 installed engine's refusal before serving (`tests/recipes/test_trtllm_speculative_build_guard.py`).
 
 The hosted image build runs `tools/prepare-remote-code-smoke` against its plan.
-The smoke runs only where the image's Python stack can import model code: the build skips it with a notice when the image has no `python3` (exit 127; tessera) and the smoke skips itself when `transformers` is not importable (python3 only for a launcher; qwengb10).
+The smoke runs only where the image's Python stack can import model code: the build skips it with a notice when the image has no `python3` (exit 127; tessera) and the smoke skips itself when `transformers` is not importable (python3 only for a launcher; qwengb10). TensorFold and Hibana never load a model's Python files, whatever their image carries, so their recipes add nothing to it (`NO_MODEL_PYTHON_ENGINES`): add an engine there only when its source shows the same.
 For every image whose Models select Python modules, it calls Transformers
 `check_imports` inside the recipe's
 installed environment on modules named by `auto_map` in the selected `config.json`,
