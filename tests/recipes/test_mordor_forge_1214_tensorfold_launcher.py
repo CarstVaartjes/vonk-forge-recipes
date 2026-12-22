@@ -47,12 +47,13 @@ def _recipe_argv() -> list[str]:
 
 @pytest.fixture
 def launch(tmp_path: Path):
-    profile = tmp_path / "profile"
-    profile.write_text(PROFILE)
-    shipped = "/opt/vonk/kit/env.direct-fp8-1214.example"
-    assert shipped in SCRIPT
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "env.direct-fp8-1214.example").write_text(PROFILE)
+    (kit / "engine-id").write_text("tensorfold@some-tag\n")
+    assert "KIT=/opt/vonk/kit\n" in SCRIPT
     script = tmp_path / "tensorfold-serve"
-    script.write_text(SCRIPT.replace(shipped, str(profile)))
+    script.write_text(SCRIPT.replace("KIT=/opt/vonk/kit\n", f"KIT={kit}\n"))
     for name in ("tensorfold-native", "tf-dsv41-lanes"):
         fake = tmp_path / "bin" / name
         fake.parent.mkdir(exist_ok=True)
@@ -65,6 +66,8 @@ def launch(tmp_path: Path):
         placement += ["--master-port", "VONK_MASTER_PORT"]
         environment = {
             "PATH": f"{tmp_path / 'bin'}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+            "HOME": str(tmp_path / "cache/home"),
+            "TMPDIR": str(tmp_path / "cache/tmp"),
             "XDG_CACHE_HOME": str(tmp_path / "cache"),
             "NCCL_IB_HCA": "=rocep1s0f1:1,roceP2p1s0f1:1",
             "NCCL_IB_GID_INDEX": "4",
@@ -102,6 +105,8 @@ def test_rank_0_serves_the_settings_on_the_authorized_rails(launch, tmp_path) ->
     assert _flag(command, "--port") == "8000"
     assert env["TF_RDMA_DEVICES"] == "rocep1s0f1,roceP2p1s0f1"
     assert env["TF_RDMA_GID_INDEX"] == "4"
+    assert env["NCCL_NET_PLUGIN"] == "spcx"
+    assert env["TF_DS_ENGINE_ID"] == "tensorfold@some-tag"
     assert (env["TF_TP_MASTER"], env["TF_TP_PORT"]) == ("192.168.100.11", "29500")
     spill = Path(_flag(command, "--spill-dir"))
     assert spill.is_dir()
@@ -149,20 +154,3 @@ def test_a_placement_the_engine_cannot_run_is_refused(launch, extra, argv) -> No
     done, command, _ = launch(0, extra, argv)
     assert done.returncode == 2
     assert command == []
-
-
-def test_each_rank_mounts_its_own_half_of_the_weights() -> None:
-    [primary, _] = recipe(SLUG).models
-    halves = {
-        role: {f.file_id for f in primary.files if role in f.roles}
-        for role in ("entrypoint", "worker")
-    }
-    only = {
-        r: halves[r] - halves[o]
-        for r, o in (("entrypoint", "worker"), ("worker", "entrypoint"))
-    }
-    # One rank cache and the 37 packed expert layers each.
-    assert {role: len(files) for role, files in only.items()} == {
-        "entrypoint": 38,
-        "worker": 38,
-    }

@@ -19,10 +19,11 @@ RUN curl -fsSL --retry 3 -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.0/
 
 # The kit and the engine by the commits in kit-lock.json, each checked by commit after the fetch.
 COPY kit-lock.json /opt/vonk-build/kit-lock.json
-RUN set -- $(python3 -c 'import json; d = json.load(open("/opt/vonk-build/kit-lock.json")); k = d["kit"]; e = d["dependencies"]["engine"]; print(k["repo"], k["commit"], e["repo"], e["commit"])') \
+RUN set -- $(python3 -c 'import json; d = json.load(open("/opt/vonk-build/kit-lock.json")); k = d["kit"]; e = d["dependencies"]["engine"]; print(k["repo"], k["commit"], e["repo"], e["commit"], e["ref"])') \
     && fetch() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "https://github.com/$2.git" "$3" \
          && git -C "$1" checkout -q --detach FETCH_HEAD && test "$(git -C "$1" rev-parse HEAD)" = "$3"; } \
-    && fetch /kit "$1" "$2" && fetch /src/tensorfold "$3" "$4"
+    && fetch /kit "$1" "$2" && fetch /src/tensorfold "$3" "$4" \
+    && echo "tensorfold@$5" > /kit/engine-id
 
 # engine/Containerfile's build: the server, the rank 1 follower and the embedded kernels, then the runtime kernels its script
 # compiles for sm_121 and audits, with their checksums.
@@ -56,7 +57,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates libibverbs1 librdmacm1 ibverbs-providers rdma-core \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /opt/tensorfold /opt/tensorfold
-COPY --from=builder /kit/engine/env.direct-fp8-1214.example /opt/vonk/kit/env.direct-fp8-1214.example
+COPY --from=builder /kit/engine/env.direct-fp8-1214.example /kit/engine-id /opt/vonk/kit/
 
 # libcuda comes from the host driver at run time. The engine decodes JPEG and WebP images with Pillow in an isolated Python.
 RUN ! ldd /opt/tensorfold/native/bin/tensorfold-native /opt/tensorfold/bin/tf-dsv41-lanes \

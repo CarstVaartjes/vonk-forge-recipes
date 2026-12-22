@@ -12,12 +12,13 @@
 #              into the platform's Model mounts. The disk tier of the prompt cache (the creator's /spill) is a directory of the
 #              managed cache; the engine bounds it, keys it by the TF_DS_*_REVISION values and drops what no longer matches.
 #   fabric     TF_RDMA_DEVICES (rank 0) and --rdma (rank 1) are the Controller-authorized rails of NCCL_IB_HCA, TF_RDMA_GID_INDEX
-#              the Controller's NCCL_IB_GID_INDEX. NCCL reads its own NCCL_* variables as the platform sets them.
+#              the Controller's NCCL_IB_GID_INDEX. NCCL takes its interface, rails and GID index from the platform, and its
+#              network plugin (spcx) and buffer sizes from the creator.
 #   ranks      rank 0 listens on the rendezvous port before it loads, rank 1 retries the connection, so either may start first; when
 #              one rank ends, the engine ends the other.
 set -euo pipefail
 
-PROFILE=/opt/vonk/kit/env.direct-fp8-1214.example
+KIT=/opt/vonk/kit
 WORLD=2
 GRAPH_CAP=512
 
@@ -65,7 +66,7 @@ declare -A env=()
 while IFS= read -r line || [ -n "$line" ]; do
   [[ -z "$line" || "$line" == \#* ]] && continue
   env[${line%%=*}]=${line#*=}
-done < "$PROFILE"
+done < "$KIT/env.direct-fp8-1214.example"
 pool=${env[TF_DS_POOL]:?tensorfold-serve: the profile sets no TF_DS_POOL}
 spill_gib=${env[TF_DS_SPILL_GIB]:?tensorfold-serve: the profile sets no TF_DS_SPILL_GIB}
 spill_min_tokens=${env[TF_DS_SPILL_MIN_TOKENS]:?tensorfold-serve: the profile sets no TF_DS_SPILL_MIN_TOKENS}
@@ -77,7 +78,7 @@ env[TF_RDMA_GID_INDEX]=$gid
 env[TENSORFOLD_CUDA_KERNELS]=/kit/aot
 env[NCCL_NET_PLUGIN]=spcx
 # The identity of the kept prompts, equal on both ranks (the creator's values, plus the pinned revision of the weights).
-env[TF_DS_ENGINE_ID]=tensorfold@v1214-spark-rc2.7
+env[TF_DS_ENGINE_ID]=$(< "$KIT/engine-id")
 env[TF_DS_RECIPE_PATCHES]=direct-fp8-1214-37L
 env[TF_DS_MODEL_REVISION]="${arg[--name]}@$revision,quant=direct-fp8-1214-37L"
 env[TF_DS_ENGRAM_REVISION]=deepseek-ai/DeepSeek-V4.1-Flash-1214@engram
@@ -109,7 +110,7 @@ else
     --spill-dir "$spill" --spill-gib "$spill_gib" --spill-min-tokens "$spill_min_tokens")
 fi
 
-mkdir -p "$spill"
+mkdir -p "$HOME" "$TMPDIR" "$spill"
 for name in "${!env[@]}"; do
   export "$name=${env[$name]}"
 done
