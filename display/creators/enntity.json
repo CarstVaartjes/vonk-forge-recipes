@@ -5,9 +5,10 @@
       "https://github.com/Enntity/sparkmodelbench",
       "https://github.com/Enntity/sparkglm",
       "https://github.com/Enntity/sparkchonk",
-      "https://github.com/Enntity/sparkglimmer"
+      "https://github.com/Enntity/sparkglimmer",
+      "https://github.com/Enntity/sparkscore"
     ],
-    "summary": "Enntity is a GitHub account. It publishes Atlas kits for NVIDIA DGX Spark on its AGPL-3.0 fork of the Atlas inference engine: SparkGLM runs GLM-5.3-Flash on two Sparks from a published image, SparkChonk runs Mistral 5 Nano Preview text and vision on one Spark from a host build, and SparkGlimmer runs Muse Glimmer 1.5 30B text on one Spark from a host build. Its sparkmodelbench repository keeps a leaderboard of runs on DGX Spark, from which this catalog uses its Qwen4-35B-A3B llama.cpp run."
+    "summary": "Enntity is a GitHub account. It publishes Atlas kits for NVIDIA DGX Spark on its AGPL-3.0 fork of the Atlas inference engine: SparkGLM runs GLM-5.3-Flash on two Sparks from a published image, SparkChonk runs Mistral 5 Nano Preview text and vision on one Spark from a host build, and SparkGlimmer runs Muse Glimmer 1.5 30B text on one Spark from a host build. SparkScore serves typed decisions from D3-Ultra on one Spark with Glitter, Enntity's own C++ and CUDA engine, from a published image. Its sparkmodelbench repository keeps a leaderboard of runs on DGX Spark, from which this catalog uses its Qwen4-35B-A3B llama.cpp run."
   },
   "homepage": "https://github.com/Enntity",
   "kind": "creator-display",

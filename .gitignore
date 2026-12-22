@@ -445,6 +445,8 @@ secrets/
 /adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
 /adapters/llm/clef-flash-transformers/decision_response.py
+/adapters/llm/enntity-glitter-sparkscore/decision_response.py
+/adapters/llm/enntity-glitter-sparkscore/systemone_relay.py
 /adapters/llm/fly9i-spark-engine-ds41/peer_watch.py
 /adapters/llm/fly9i-spark-engine-ds41/requirements.in
 /adapters/llm/fly9i-spark-engine-ds41/requirements.lock
