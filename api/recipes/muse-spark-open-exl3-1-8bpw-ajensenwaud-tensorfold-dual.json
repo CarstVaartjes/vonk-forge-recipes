@@ -23,7 +23,6 @@
     },
     "mode": "chat",
     "reasoning": {
-      "default": "on",
       "effort": {
         "default": "medium",
         "key": "reasoning_effort",
@@ -37,13 +36,7 @@
         ],
         "via": "top_level"
       },
-      "keys": [
-        "enable_thinking"
-      ],
-      "kind": "switch",
-      "off": false,
-      "on": true,
-      "via": "chat_template_kwargs"
+      "kind": "always-on"
     },
     "streaming": true,
     "structured_output": false,
