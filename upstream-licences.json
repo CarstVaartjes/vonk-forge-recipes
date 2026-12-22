@@ -138,6 +138,13 @@
         "licenses/Blackwellboy/qwen4-the-italian-job-release/NOTICE-ALDRISE"
       ]
     },
+    "Blackwellboy/qwen4-be-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/Blackwellboy/qwen4-be-spark/LICENSE",
+        "licenses/Blackwellboy/qwen4-be-spark/LICENSE-basalt-MIT"
+      ]
+    },
     "bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark": {
       "license": "MIT",
       "texts": [

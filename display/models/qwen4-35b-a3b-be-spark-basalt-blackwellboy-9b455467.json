@@ -1,0 +1,53 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Blackwellboy's uncensored edition of Qwen4 35B-A3B (\"Blackwell Edition\", BE), made with Heretic from davetha's published trials, as a pack for the Basalt engine on one DGX Spark: it answers requests the original model refuses. The routed experts are NVFP4, calibrated on the creator's own data; the DeltaNet and attention layers are 4-bit and 5-bit GPTQ blocks for writing answers, with int8 copies of the same layers for reading prompts. The vision encoder and RadixArk's DFlash2 drafter are inside the same .basalt file, which only Basalt reads. A natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "blackwellboy",
+    "slug": "qwen4-35b-a3b-be-spark-basalt-blackwellboy-9b455467"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Blackwellboy",
+      "davetha",
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/BlackwellBoy/Qwen4-35B-A3B-BE-Spark/blob/9b455467dd97f811a8f48a6c5c176c76ea299d02/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Blackwellboy Qwen4 35B-A3B BE Spark Basalt",
+  "tags": [
+    "basalt",
+    "blackwellboy",
+    "dflash2",
+    "moe",
+    "multimodal",
+    "nvfp4",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "uncensored"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-69cdcc2d8e40-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "69cdcc2d8e40d205a26544257bf235ac54c7a0418c252147e4a371c64699d666",
+      "size_bytes": 1886
+    },
+    {
+      "id": "license-bbedc3fda330-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "size_bytes": 11544
+    },
+    {
+      "id": "qwen4-35b-a3b-be-spark-h2-d4eadec01af7-20c73a5fb9",
+      "path": "Qwen4-35B-A3B-BE-Spark-H2.basalt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d4eadec01af709d8b232ba53b2bbf3fca4130c3c7398e26cded921adbf87ea9d",
+      "size_bytes": 47938248220
+    },
+    {
+      "id": "readme-70729d53c847-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "70729d53c847cb3c598d265d15075a45efcc54f14f650142eb51c4afb6a38870",
+      "size_bytes": 5105
+    },
+    {
+      "id": "banner-7801c7803d3e-2147b5ce34",
+      "path": "assets/banner.png",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7801c7803d3e9c2401236f8f25092bfd8e4f8a84e9cbd2110cf743acbaa30923",
+      "size_bytes": 1877829
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "basalt-nvfp4-gptq"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen4-35b-a3b-be-spark-basalt"
+    },
+    "publisher": "blackwellboy",
+    "slug": "qwen4-35b-a3b-be-spark-basalt-blackwellboy-9b455467",
+    "variant": "Qwen4 35B-A3B BE Spark Basalt Blackwellboy 9b455467",
+    "version": "Qwen4 35B-A3B BE Spark Basalt Blackwellboy 9b455467"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/BlackwellBoy/Qwen4-35B-A3B-BE-Spark",
+    "revision": "9b455467dd97f811a8f48a6c5c176c76ea299d02"
+  }
+}
