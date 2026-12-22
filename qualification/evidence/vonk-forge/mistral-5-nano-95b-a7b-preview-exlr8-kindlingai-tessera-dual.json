@@ -34,11 +34,11 @@
     },
     {
       "identity": {
-        "content_sha256": "e036923306e8293d633543184743899e7bade3cfad04b3030e7a6a01ffb0c658",
-        "source_bundle_sha256": "a67ecd04cb25148b7fe60c9c43ffa26370750c3584a1a3c7d905e7082e567a22",
+        "content_sha256": "504ebafe3f9d41f4a04c9b11b12f6b699d19fb10ad327324395150ff8be64252",
+        "source_bundle_sha256": "d8b70b1c91b8aef5c1d8e410814f5db8b02a80ab2527e5523fc9fea30cf8faf3",
         "runtime_image": {
-          "build_key": "26dc43c1df8436d16c3a68af2cc607be3b28cb5358f530f5671307de01a0f39e",
-          "image_digest": "sha256:d9642621bc9c1e5908e3e4a223346be1096549bcebe6f8933120c388025cd554"
+          "build_key": "abdc7c30d6abea80f727aa270f5b26f2c297b8701c867319366d4a26b9bad6be",
+          "image_digest": "sha256:62b180d0378fca7a87f1c0942cf895b5856e7ef00a0170a63257eb23ce548e4f"
         },
         "model_digests": [
           "7a5f6666ea4bd4b9efa7e6878c61be7d0885cb81e411705d5ecd7aad6175da6c",
@@ -52,9 +52,9 @@
       "cause_code": "qualification.platform_failure",
       "cause_summary": "Platform issue under fix",
       "evidence_refs": [
-        "ceb5decf2421fca0f9bfe7ac9f06aa92dd0b4a64b0ed88fc950ec82f64e595cf"
+        "effee801faba7a4f48f281d722dce8f217b01f6484f194d4c96daef398e93481"
       ],
-      "tested_at": "2026-12-21T23:33:36.212674Z",
+      "tested_at": "2026-12-22T01:15:49.908352Z",
       "platform": {
         "controller_source_sha": "72d3005f9431a84dbf8ca6e9b6b1c65fd6b84492",
         "hardware_class": "GB10",
