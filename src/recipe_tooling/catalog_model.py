@@ -95,6 +95,7 @@ WEIGHT_SUFFIXES = (
     ".f32",  # ALDRISE engine tables (poe.f32, wide.f32)
     ".tc3",
     ".ssam3",
+    ".tffpw",  # TensorFold packed weights
 )
 
 

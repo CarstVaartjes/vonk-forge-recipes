@@ -1238,6 +1238,13 @@
         "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/LICENSE",
         "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/THIRD_PARTY.md"
       ]
+    },
+    "mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/LICENSE",
+        "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/NOTICE"
+      ]
     }
   }
 }

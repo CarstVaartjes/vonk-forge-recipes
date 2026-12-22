@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "8b581bcf58d75d55458d87a1c6b32b1e52f57658",
+      "datasource": "git-ref",
+      "kind": "tag",
+      "ref": "v1214-spark-rc2.7",
+      "repo": "Gdetrane/TensorFold"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+      "kind": "tag",
+      "ref": "26.07-py3",
+      "repo": "nvcr.io/nvidia/pytorch"
+    }
+  },
+  "kit": {
+    "commit": "6fad86c1bb8b9f981910377eb6357cbdeac1416c",
+    "repo": "mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks"
+  }
+}

@@ -1,0 +1,121 @@
+#!/bin/bash
+# The Vonk Forge launcher for one rank of mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks: DeepSeek-V4.1-Flash-1214 on two
+# DGX Sparks with the creator's TensorFold fork. It runs the command the kit's scripts/start_1214.sh runs for this rank, without
+# its SSH, container and wait steps, on the creator's own settings.
+#
+#   arguments  --host H --port P --name N --context C --parallel S --max-tokens M: the creator's `tensorfold-native serve` options.
+#              The platform appends --tp 2 --rank R --master ADDR --master-port PORT, with VONK_MASTER_ADDR and
+#              VONK_MASTER_PORT resolved from the environment. Anything else refuses.
+#   settings   the creator's engine/env.direct-fp8-1214.example (in the image, read as KEY=VALUE data as start_1214.sh reads it),
+#              then the values start_1214.sh sets on top of it.
+#   paths      /model, /kit, /rank-cache, /tfpw, /tfq3 and /engram are the creator's container mounts; in the image they are links
+#              into the platform's Model mounts. The disk tier of the prompt cache (the creator's /spill) is a directory of the
+#              managed cache; the engine bounds it, keys it by the TF_DS_*_REVISION values and drops what no longer matches.
+#              The engine reads pw_fp8_tables.bin from the directory of the FP8 shards (dsv41/model.zig, no fallback), but the weight
+#              pack ships it in tables/, so TF_DS_TFQ3_FP8_DIR is a directory of links to both.
+#   fabric     TF_RDMA_DEVICES (rank 0) and --rdma (rank 1) are the Controller-authorized rails of NCCL_IB_HCA, TF_RDMA_GID_INDEX
+#              the Controller's NCCL_IB_GID_INDEX. NCCL takes its interface, rails and GID index from the platform, and its
+#              buffer sizes from the creator.
+#   ranks      rank 0 listens on the rendezvous port before it loads, rank 1 retries the connection, so either may start first; when
+#              one rank ends, the engine ends the other.
+set -euo pipefail
+
+KIT=/opt/vonk/kit
+WORLD=2
+GRAPH_CAP=512
+
+die() {
+  echo "tensorfold-serve: $*" >&2
+  exit 2
+}
+
+declare -A arg=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host | --port | --name | --context | --parallel | --max-tokens | --tp | --rank | --master | --master-port)
+      [ $# -ge 2 ] && [ -z "${arg[$1]+set}" ] || die "$1 needs exactly one value"
+      arg[$1]=$2
+      shift 2
+      ;;
+    *) die "unknown argument $1" ;;
+  esac
+done
+for name in --host --port --name --context --parallel --max-tokens --tp --rank --master --master-port; do
+  [ -n "${arg[$name]:-}" ] || die "$name is required"
+done
+[ "${arg[--tp]}" = "$WORLD" ] || die "the kit runs two ranks, not --tp ${arg[--tp]}"
+rank=${arg[--rank]}
+case "$rank" in 0 | 1) ;; *) die "--rank is 0 or 1, not $rank" ;; esac
+master=${arg[--master]}
+[ "$master" != VONK_MASTER_ADDR ] || master=${VONK_MASTER_ADDR:?tensorfold-serve: VONK_MASTER_ADDR is not set}
+master_port=${arg[--master-port]}
+[ "$master_port" != VONK_MASTER_PORT ] || master_port=${VONK_MASTER_PORT:?tensorfold-serve: VONK_MASTER_PORT is not set}
+revision=${VONK_MODEL_REVISION:?tensorfold-serve: VONK_MODEL_REVISION is not set}
+cache=${XDG_CACHE_HOME:?tensorfold-serve: XDG_CACHE_HOME is not set}
+
+# The Controller's RoCE rails: distinct port-1 devices of NCCL_IB_HCA, as the engine's comma-separated device names.
+gid=${NCCL_IB_GID_INDEX:?tensorfold-serve: NCCL_IB_GID_INDEX is not set}
+rails=
+IFS=, read -r -a selectors <<< "${NCCL_IB_HCA:?tensorfold-serve: NCCL_IB_HCA is not set}"
+for selector in "${selectors[@]}"; do
+  [[ "${selector#=}" =~ ^([A-Za-z0-9_.-]+):1$ ]] || die "NCCL_IB_HCA must name port-1 RoCE rails, not $selector"
+  case ",$rails," in *",${BASH_REMATCH[1]},"*) die "NCCL_IB_HCA names ${BASH_REMATCH[1]} twice" ;; esac
+  rails+=${rails:+,}${BASH_REMATCH[1]}
+done
+
+# The creator's profile, read as start_1214.sh reads it, then that script's own values.
+declare -A env=()
+while IFS= read -r line || [ -n "$line" ]; do
+  [[ -z "$line" || "$line" == \#* ]] && continue
+  env[${line%%=*}]=${line#*=}
+done < "$KIT/env.direct-fp8-1214.example"
+pool=${env[TF_DS_POOL]:?tensorfold-serve: the profile sets no TF_DS_POOL}
+spill_gib=${env[TF_DS_SPILL_GIB]:?tensorfold-serve: the profile sets no TF_DS_SPILL_GIB}
+spill_min_tokens=${env[TF_DS_SPILL_MIN_TOKENS]:?tensorfold-serve: the profile sets no TF_DS_SPILL_MIN_TOKENS}
+spill=$cache/dsv41-1214-spill
+env[TF_DS_SPILL_DIR]=$spill
+fp8=${TMPDIR:?tensorfold-serve: TMPDIR is not set}/dsv41-fp8
+env[TF_DS_TFQ3_FP8_DIR]=$fp8
+env[TF_DS_STREAMS]=${arg[--parallel]}
+env[TF_DS_WINDOW]=${arg[--context]}
+env[TF_RDMA_GID_INDEX]=$gid
+env[TENSORFOLD_CUDA_KERNELS]=/kit/aot
+# The identity of the kept prompts, equal on both ranks (the creator's values, plus the pinned revision of the weights).
+env[TF_DS_ENGINE_ID]=$(< "$KIT/engine-id")
+env[TF_DS_RECIPE_PATCHES]=direct-fp8-1214-37L
+env[TF_DS_MODEL_REVISION]="${arg[--name]}@$revision,quant=direct-fp8-1214-37L"
+env[TF_DS_ENGRAM_REVISION]=deepseek-ai/DeepSeek-V4.1-Flash-1214@engram
+# start_1214.sh drops these unless its experimental looping is on.
+unset 'env[TF_DS_LOOP_AUTO_ONLY]' 'env[TF_DS_LOOP_THINK_ONLY]' 'env[TF_DS_LOOP_MIN_THINK_TOKENS]'
+
+if [ "$rank" = 1 ]; then
+  command=(tf-dsv41-lanes /model /rank-cache 1 "$WORLD" "$master" "$master_port" /kit
+    --engram /engram --token-map /kit/dsv41_token_map.json
+    --pool "$pool" --streams "${arg[--parallel]}" --drafts 1 --graphs 1 --side 1 --prefetch 1 --aio 1 --graph-cap "$GRAPH_CAP"
+    --rdma "$rails" --spill-min-tokens "$spill_min_tokens")
+else
+  env[TF_TP_WORLD]=$WORLD
+  env[TF_TP_MASTER]=$master
+  env[TF_TP_PORT]=$master_port
+  env[TF_DS_RANK_CACHE]=/rank-cache
+  env[TF_DS_KIT]=/kit
+  env[TF_DS_ENGRAM]=/engram
+  env[TF_DS_TOKEN_MAP]=/kit/dsv41_token_map.json
+  env[TF_DS_GRAPHS]=1
+  env[TF_DS_GRAPH_CAP]=$GRAPH_CAP
+  env[TF_DS_HC_SIDE]=1
+  env[TF_DS_L2_PREFETCH]=1
+  env[TF_DS_ENGRAM_AIO]=1
+  env[TF_RDMA_DEVICES]=$rails
+  command=(tensorfold-native serve /model --backend cuda --host "${arg[--host]}" --port "${arg[--port]}"
+    --name "${arg[--name]}" --context "${arg[--context]}" --parallel "${arg[--parallel]}" --max-tokens "${arg[--max-tokens]}"
+    --temperature 1.0 --top-p 0.95 --top-k 20 --thinking
+    --spill-dir "$spill" --spill-gib "$spill_gib" --spill-min-tokens "$spill_min_tokens")
+fi
+
+mkdir -p "$HOME" "$fp8" "$spill"
+ln -sf /tfpw/*.fp8.tffpw /tfq3/pw_fp8_tables.bin "$fp8/"
+for name in "${!env[@]}"; do
+  export "$name=${env[$name]}"
+done
+exec "${command[@]}"
