@@ -1,0 +1,216 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "00368684bdef1400599164f240e0e3314779ab611b437b8ed39b6dd706f298eb",
+        "repository": "ghcr.io/enntity/atlas-sparkling"
+      },
+      "context": {
+        "path": "adapters/ling/enntity-atlas-sparkling"
+      },
+      "dockerfile": "adapters/ling/enntity-atlas-sparkling/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "lingsante-3-1-air-vl-nvfp4-mtp-enntity-atlas-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "lingsante-3.1-air-vl-atlas"
+      ],
+      "port": 8897
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "target-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "target",
+      "model": {
+        "content_sha256": "58819a8de30b33d405e6e62d4e089d2a674c2a232fe737eb26ef5fc2356d90de",
+        "kind": "model",
+        "publisher": "enntity",
+        "slug": "lingsante-3-1-air-vl-nvfp4-27029357"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "ling-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "ling",
+      "model": {
+        "content_sha256": "6a07f9f86c53fa526522b788111ebd9790972ab0d34d972d9c8aa5f23161234c",
+        "kind": "model",
+        "publisher": "primitive-ai",
+        "slug": "ling-3-2-air-nvfp4a16-mtp-layer-3a78e585"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "inclusionAI",
+      "Enntity",
+      "Primitive AI"
+    ],
+    "source_reference": "https://github.com/Enntity/sparkling/tree/4523f245747abc058a5f80828f92ac6834b849c6"
+  },
+  "release": {
+    "released_at": "2026-11-28",
+    "version": "0.1.5"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "sante-air-vl"
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "lingsante-3.1-air-vl-atlas"
+      },
+      {
+        "name": "prefix-cache-gb",
+        "setting": null,
+        "value": 48
+      },
+      {
+        "name": "max-seq-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8897
+      }
+    ],
+    "engine": "atlas",
+    "entrypoint": [
+      "/opt/vonk/bin/atlas-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 131072
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 81721049948,
+            "image_bytes": 6000000000,
+            "safety_margin_bytes": 16000000000,
+            "working_bytes": 57000000000
+          },
+          "memory": {
+            "peak_bytes": 119515747840,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 4096,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "lingsante-3.1-air-vl-atlas"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

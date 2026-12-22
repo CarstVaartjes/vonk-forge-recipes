@@ -1593,6 +1593,16 @@ Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and r
 `atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
 with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
 bind of `serving.serve()`; a front end that binds anything else refuses, and the build runs `atlas-serve --check`.
+SparkLing (`adapters/ling/enntity-atlas-sparkling`, `tests/recipes/test_sparkling_atlas_serve.py`) is the creator's published
+image again, with one adapter for two recipes: Ling 3.2 Air and LingSante 3.1 Air VL. `atlas-serve` sets the contract of
+the kit's `start.sh` for its default Spark mode (drafter and precisions from `serve.py`'s own defaults), runs the
+creator's `main()`, and moves the kit's two host mounts under the platform's cache: the CUDA cache and the disk prefix
+cache, which `working_bytes` covers. LingSante borrows Ling's drafting layer: a helper Model holds the four files
+`start.sh` downloads for it, and at every start the wrapper runs the kit's `prepare_sante_draft.py` (vendored, because the
+image does not carry it) with symbolic links in place of its hard links, which cannot cross mounts. The kit lock binds
+Ling's checkpoint, the pin both recipes share (`models[].id` `ling`); LingSante's own pin is in the kit's
+`install/checkpoint-sante-nvfp4.json`. The display carveout stays off: its lock is a host directory, and the default
+profile gains nothing from it.
 
 dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
 `tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload

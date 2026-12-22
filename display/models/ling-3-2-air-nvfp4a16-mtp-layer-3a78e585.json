@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "The built-in MTP drafting layer (layer 42) of primitive-ai's NVFP4A16 quantization of inclusionAI/Ling-3.2-air, with the checkpoint's configuration and tensor index: the two safetensors shards that hold the layer, and no other weights. A helper: LingSante 3.1 Air VL, which has the same architecture and no drafting layer of its own, borrows it for speculative decoding; it is not served on its own.",
+  "family_title": "Ling",
+  "identity": {
+    "publisher": "primitive-ai",
+    "slug": "ling-3-2-air-nvfp4a16-mtp-layer-3a78e585"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "primitive-ai",
+      "inclusionAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/primitive-ai/Ling-3.2-air-NVFP4A16/blob/3a78e58506316b5b9b7d06037910c3f4abdd291f/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Ling 3.2 Air drafting layer (NVFP4A16)",
+  "tags": [
+    "primitive-ai",
+    "ling"
+  ]
+}
