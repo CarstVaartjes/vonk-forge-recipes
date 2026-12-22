@@ -6,9 +6,9 @@
         "repository": "ghcr.io/enntity/atlas-sparkling"
       },
       "context": {
-        "path": "adapters/ling/enntity-atlas-sparkling"
+        "path": "adapters/ling/enntity-atlas-sparkling-sante"
       },
-      "dockerfile": "adapters/ling/enntity-atlas-sparkling/Dockerfile",
+      "dockerfile": "adapters/ling/enntity-atlas-sparkling-sante/Dockerfile",
       "network": {
         "hosts": []
       },
@@ -51,22 +51,54 @@
       }
     },
     {
-      "file_selection": {
-        "id_prefix": "ling-",
-        "include": "*",
-        "mount": {
-          "target": "/models/drafter"
+      "files": [
+        {
+          "file_id": "config-50693e6d4760-587cb980af",
+          "id": "ling-config-50693e6d4760-587cb980af",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
         },
-        "roles": [
-          "entrypoint"
-        ]
-      },
+        {
+          "file_id": "experts-layer42-48b9b49d6d89-19c11bf614",
+          "id": "ling-experts-layer42-48b9b49d6d89-19c11bf614",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-382596a5c694-0a05be8238",
+          "id": "ling-model-safetensors-index-382596a5c694-0a05be8238",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "rest-001-d403bd81a7d8-aab3e603e6",
+          "id": "ling-rest-001-d403bd81a7d8-aab3e603e6",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
       "id": "ling",
       "model": {
-        "content_sha256": "6a07f9f86c53fa526522b788111ebd9790972ab0d34d972d9c8aa5f23161234c",
+        "content_sha256": "1b9365f175c30864fd84382033af11a8a5d1fad1c28d4d8b52d9d5c9b4c52aec",
         "kind": "model",
         "publisher": "primitive-ai",
-        "slug": "ling-3-2-air-nvfp4a16-mtp-layer-3a78e585"
+        "slug": "ling-3-2-air-nvfp4a16-3a78e585"
       }
     }
   ],

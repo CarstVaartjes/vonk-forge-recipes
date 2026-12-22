@@ -20,8 +20,8 @@ the kit's Spark mode, runs the creator's main(), and changes only what the platf
              mounts, which move into the platform's cache: /atlas-cuda-cache (CUDA_CACHE_PATH) and /prefix-cache (the
              disk prefix cache, whose directories start.sh creates). The display carveout stays off: its lock is a host
              directory, and the kit's README says the default profile's pool gains nothing from it.
-  --check    (the image build) runs the creator's launch() for both models and applies the changes above, so an image
-             whose serve.py no longer has what they replace fails to build.
+  --check M  (the image build) runs the creator's launch() for the image's model and applies the changes above, so an
+             image whose serve.py no longer has what they replace fails to build.
 """
 
 import argparse
@@ -123,6 +123,10 @@ def placed(
     return argv, env
 
 
+def borrows_drafter(creator: types.ModuleType, model: str) -> bool:
+    return creator.default_drafter(MODE, model, QUANT[model]) == "ling-mtp"
+
+
 def drafting_view(target: Path, donor: Path, root: Path) -> Path:
     """LingSante's files with Ling's drafting layer, assembled by the kit's script under ``root``."""
     shutil.rmtree(root, ignore_errors=True)
@@ -139,7 +143,7 @@ def serve(argv: list[str]) -> None:
     platform = dict(os.environ)
     creator = load(SERVE)
     model_path = TARGET
-    if creator.default_drafter(MODE, args.model, QUANT[args.model]) == "ling-mtp":
+    if borrows_drafter(creator, args.model):
         model_path = drafting_view(TARGET, DRAFTER, cache_root(platform) / "sparkling-drafting-view")
     creator_launch = creator.launch
 
@@ -156,25 +160,25 @@ def serve(argv: list[str]) -> None:
     creator.main()
 
 
-def check() -> None:
-    """The creator's launch() for both models, placed (the image build's guard)."""
+def check(model: str) -> None:
+    """The creator's launch() for the model, placed (the image build's guard)."""
+    args = arguments(
+        ["--model", model, "--served-model-name", "check", "--prefix-cache-gb", "48", "--max-seq-len", "65536",
+         "--max-num-seqs", "8", "--host", "0.0.0.0", "--port", "8000"]
+    )
     creator = load(SERVE)
-    load(PREPARE)
+    if borrows_drafter(creator, model):
+        load(PREPARE)
     profile = json.loads((SERVE.parent / "profiles" / "default.json").read_text())
-    for model in QUANT:
-        args = arguments(
-            ["--model", model, "--served-model-name", "check", "--prefix-cache-gb", "48", "--max-seq-len", "65536",
-             "--max-num-seqs", "8", "--host", "0.0.0.0", "--port", "8000"]
-        )
-        platform = {"XDG_CACHE_HOME": "/outputs/cache"}
-        argv, _env = placed(*creator.launch({**platform, **contract(creator, args, TARGET)}, profile), args, platform)
-        print(f"atlas-serve --check: {model}: {' '.join(argv)}", flush=True)
+    platform = {"XDG_CACHE_HOME": "/outputs/cache"}
+    argv, _env = placed(*creator.launch({**platform, **contract(creator, args, TARGET)}, profile), args, platform)
+    print(f"atlas-serve --check: {model}: {' '.join(argv)}", flush=True)
 
 
 def main(argv: list[str]) -> None:
     try:
-        if argv == ["--check"]:
-            check()
+        if len(argv) == 2 and argv[0] == "--check":
+            check(argv[1])
         else:
             serve(argv)
     except Refused as refused:

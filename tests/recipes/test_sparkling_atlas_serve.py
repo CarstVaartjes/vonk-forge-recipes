@@ -2,7 +2,8 @@
 
 The stand-ins mirror only the creator interface the wrapper relies on: ``serve.py`` (``default_drafter``,
 ``default_precision``, ``launch`` and ``main``) and ``prepare_sante_draft.py`` (``assemble``, which hard-links the files
-it does not change). The image build runs ``atlas-serve --check`` against the real ones.
+it does not change, writes the target's config with one prediction layer, and keeps a view that is already there). The
+image build runs ``atlas-serve --check`` against the real ``serve.py``; no test runs the real ``assemble``.
 """
 
 import importlib.machinery
@@ -18,7 +19,7 @@ from repo_root import ROOT
 
 from recipe_tooling.qualification.documents import recipe
 
-ADAPTER = ROOT / "adapters/ling/enntity-atlas-sparkling"
+WRAPPER = ROOT / "adapters/_shared/sparkling-atlas-serve"
 LING = "ling-3-2-air-nvfp4a16-mtp-enntity-atlas-single"
 SANTE = "lingsante-3-1-air-vl-nvfp4-mtp-enntity-atlas-single"
 
@@ -54,15 +55,26 @@ def main():
 """
 
 STAND_IN_PREPARE = """
-import os
+import json, os
 
 def assemble(target, donor, out):
-    if out.exists():
-        raise ValueError("output already exists")
+    config = json.loads((target / "config.json").read_text())
+    layers = json.loads((donor / "config.json").read_text())["text_config"]
+    if config["text_config"]["num_nextn_predict_layers"] != 0 or layers["num_nextn_predict_layers"] != 1:
+        raise ValueError("expected Air-VL NVFP4 and a compatible Ling predictor")
+    if out.is_dir():
+        return
     out.mkdir(parents=True)
     os.link((target / "weights").resolve(), out / "weights")
-    (out / "config.json").write_text((donor / "config.json").read_text())
+    config["text_config"]["num_nextn_predict_layers"] = 1
+    (out / "config.json").write_text(json.dumps(config))
 """
+
+
+def _config(name: str, layers: int) -> str:
+    return json.dumps(
+        {"name": name, "text_config": {"num_nextn_predict_layers": layers}}
+    )
 
 
 @pytest.fixture
@@ -72,9 +84,9 @@ def wrapper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     (kit / "serve.py").write_text(STAND_IN_SERVE)
     (kit / "prepare.py").write_text(STAND_IN_PREPARE)
     (kit / "profiles/default.json").write_text(json.dumps({}))
-    for name in ("target", "drafter"):
+    for name, layers in (("target", 0), ("drafter", 1)):
         (models / name).mkdir(parents=True)
-        (models / name / "config.json").write_text(name)
+        (models / name / "config.json").write_text(_config(name, layers))
     (models / "target/weights").write_text("weights")
     execs: list[tuple[list[str], dict[str, str]]] = []
     monkeypatch.setattr(
@@ -85,9 +97,7 @@ def wrapper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     )
     monkeypatch.delenv("CUDA_CACHE_PATH", raising=False)
     monkeypatch.setattr(sys, "argv", ["atlas-serve"])
-    loader = importlib.machinery.SourceFileLoader(
-        "sparkling_atlas_serve", str(ADAPTER / "atlas-serve")
-    )
+    loader = importlib.machinery.SourceFileLoader("sparkling_atlas_serve", str(WRAPPER))
     spec = importlib.util.spec_from_loader(loader.name, loader)
     assert spec is not None
     module = importlib.util.module_from_spec(spec)
@@ -152,10 +162,10 @@ def test_lingsante_serves_a_fresh_view_over_the_read_only_weights_at_every_start
     (view / "config.json").write_text("left over by an interrupted start")
     wrapper.main(_recipe_argv(SANTE))
     assert Path(wrapper.execs[1][1]["MODEL_PATH"]) == view
-    assert (view / "config.json").read_text() == "drafter"
+    assert (view / "config.json").read_text() == _config("target", 1)
     assert (view / "weights").is_symlink()
     assert (view / "weights").samefile(wrapper.models / "target/weights")
-    assert (wrapper.models / "target/config.json").read_text() == "target"
+    assert (wrapper.models / "target/config.json").read_text() == _config("target", 0)
 
 
 def test_a_context_above_what_the_kit_serves_execs_nothing(wrapper) -> None:
@@ -167,11 +177,14 @@ def test_a_context_above_what_the_kit_serves_execs_nothing(wrapper) -> None:
     assert wrapper.execs == []
 
 
-def test_the_build_check_passes_the_kits_launch_and_fails_its_drift(wrapper) -> None:
-    wrapper.main(["--check"])
+@pytest.mark.parametrize("model", ["ling-3.2-air", "sante-air-vl"])
+def test_the_build_check_passes_the_kits_launch_and_fails_its_drift(
+    wrapper, model: str
+) -> None:
+    wrapper.main(["--check", model])
     serve = wrapper.kit / "serve.py"
     serve.write_text(serve.read_text().replace('"--bind=127.0.0.1", ', ""))
     with pytest.raises(SystemExit) as refused:
-        wrapper.main(["--check"])
+        wrapper.main(["--check", model])
     assert refused.value.code
     assert wrapper.execs == []

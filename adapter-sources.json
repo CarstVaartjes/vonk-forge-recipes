@@ -1450,6 +1450,10 @@
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
     ],
+    "adapters/_shared/sparkling-atlas-serve": [
+      "adapters/ling/enntity-atlas-sparkling-sante/atlas-serve",
+      "adapters/ling/enntity-atlas-sparkling/atlas-serve"
+    ],
     "adapters/_shared/start_gate.py": [
       "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/start_gate.py",
       "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/start_gate.py",
