@@ -8,6 +8,7 @@ these kernels.
 """
 
 import asyncio
+import importlib.metadata
 import os
 from pathlib import Path
 
@@ -30,12 +31,17 @@ try:
     import exllamav3_ext  # noqa: F401
     import triton  # noqa: F401
     import uvloop  # noqa: F401
+    from tokenizers import Tokenizer
 except Exception as exc:  # pragma: no cover - exercised by image build
     raise SystemExit(f"incomplete EXL3 runtime: {exc}") from exc
 
 absent = [name for name in ("gr_mix_int8", "exl3_moe_mixedk") if not hasattr(exllamav3_ext, name)]
 if absent:
     raise SystemExit(f"exllamav3 is not the vcruz305 fork runtime; missing kernels: {absent}")
+# The engine calls both when it loads a tokenizer.json; tokenizers 1.0.0 has no no_truncation.
+gone = [name for name in ("no_truncation", "no_padding") if not hasattr(Tokenizer, name)]
+if gone:
+    raise SystemExit(f"tokenizers {importlib.metadata.version('tokenizers')} lacks what the engine calls: {gone}")
 
 # One request through FastAPI as installed: opentelemetry-api 1.46.0 broke
 # FastAPI's telemetry middleware, so every request answered 500 (image 5f88b2d1).
