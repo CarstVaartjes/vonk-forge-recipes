@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-labs-image-30b-a3b-nvfp4-zacksample-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "df900a224dea2ebeab54dc5e1a02de75147d88b54a17282587e81f4e7e49e607",
+        "source_bundle_sha256": "1f3a1c36c3e8a5fa52a943dd22bd4e72715bcf2fbf464fe8feac593780e46c3a",
+        "runtime_image": {
+          "build_key": "8d1a881d1bf6ebf9c7a0a3213cb0a415036b0ee9315cb13e73f62f8fe228394a",
+          "image_digest": "sha256:cfeb11c972ccdcefbaf682b5152ebe8ecce84e9ef4ef735adede692e6a2c5478"
+        },
+        "model_digests": [
+          "0faac760bc4b4992c1af3f1c75f4acb79943aa1002279992a3de7e6f70c06460"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "0bddac5835ad67618e12586d7fdfaf38babc534e2820c6543dc73244b1e5615e"
+      ],
+      "tested_at": "2026-12-22T16:39:53.386161Z",
+      "platform": {
+        "controller_source_sha": "8d460e0c3d5bcc9cf49b68b97998b59193c2a156",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
