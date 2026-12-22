@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/qwen3-8-flash-next-nvfp4-prestonlogan-hibana-single",
+  "service_recipes": {
+    "alias": "hibana-flashnext",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start and offline warm-cache restart with exact model alias"
+      ],
+      "stress": [
+        "Bounded long-context canary near 262,144 tokens and four requests at once, with an image request among them"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ]
+  }
+}

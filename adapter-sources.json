@@ -1440,6 +1440,7 @@
       "adapters/qwen/mia-qwen4-fp8-tensorfold-single/scan-sm121.py",
       "adapters/qwen/nosia-qwen4-source-single/scan-sm121.py",
       "adapters/qwen/picom-flash-next-tensorfold-single/scan-sm121.py",
+      "adapters/qwen/prestonlogan-hibana-flashnext-single/scan-sm121.py",
       "adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
