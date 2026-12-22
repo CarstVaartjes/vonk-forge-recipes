@@ -104,7 +104,8 @@ def test_rank_0_serves_the_settings_on_the_authorized_rails(launch, tmp_path) ->
     assert env["TF_RDMA_GID_INDEX"] == "4"
     assert (env["TF_TP_MASTER"], env["TF_TP_PORT"]) == ("192.168.100.11", "29500")
     spill = Path(_flag(command, "--spill-dir"))
-    assert spill.is_dir() and spill.is_relative_to(tmp_path / "cache")
+    assert spill.is_dir()
+    assert spill.is_relative_to(tmp_path / "cache")
     assert env["TF_DS_SPILL_DIR"] == str(spill)
 
 
@@ -112,9 +113,8 @@ def test_rank_1_follows_with_the_same_identity_and_pool(launch) -> None:
     _, _, leader = launch(0)
     done, command, env = launch(1)
     assert done.returncode == 0, done.stderr
-    assert command[:8] == (
-        "tf-dsv41-lanes /model /rank-cache 1 2 192.168.100.11 29500 /kit".split()
-    )
+    assert command[:3] == ["tf-dsv41-lanes", "/model", "/rank-cache"]
+    assert command[3:8] == ["1", "2", "192.168.100.11", "29500", "/kit"]
     assert _flag(command, "--pool") == "1572864"
     assert _flag(command, "--streams") == "4"
     assert _flag(command, "--rdma") == "rocep1s0f1,roceP2p1s0f1"
