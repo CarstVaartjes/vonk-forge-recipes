@@ -6,7 +6,7 @@
 # Only what the platform owns differs: the checkpoint is the read-only mount /models, so the socket goes to the scratch
 # directory and the draft-head sidecar (a 66 MiB file made from the checkpoint's output layer) to the cache, where later
 # starts find it. The sidecar is built here rather than by the entrypoint, which writes it in place: a start stopped halfway
-# would leave a cut-off file the engine rejects on every later start. Its name carries the digest of what it is made from.
+# would leave a cut-off file the engine rejects on every later start.
 set -euo pipefail
 
 fail() {
@@ -36,8 +36,7 @@ MODEL_DIR=${MODEL_DIR:-/models}
 SOCK_PATH=${TMPDIR:-/tmp}/nemochonk_engine.sock
 builder=$ROOT/scripts/build_pca_head.py
 cache=${XDG_CACHE_HOME:-/outputs/cache}/nemochonk-engine
-key=$(cat "$MODEL_DIR/consolidated.safetensors.index.json" "$builder" | sha256sum | cut -c1-16)
-PCA_SIDECAR=$cache/nc_pca256-$key.bin
+PCA_SIDECAR=$cache/nc_pca256.bin
 mkdir -p "$cache" "$HOME"
 export ROOT HOST PORT MAX_SEQ_LEN MAX_SLOTS MODEL_DIR SOCK_PATH PCA_SIDECAR
 

@@ -1659,8 +1659,11 @@ creator's `docker/Dockerfile` does, with the Python packages hash-locked at the 
 supervises the engine and the HTTP server. The PCA draft-head sidecar is built from the checkpoint on the first start, into the cache, and
 renamed into place when complete. The recipe environment states the defaults of the kit's `scripts/config.sh` that decide memory, plus
 `NC_DENSE_PREFILL_MX8=15` and `NC_MOE_PREFILL_QMMA=1`, which `scripts/start.sh` sets on a Spark and the container entrypoint does not. The cache
-pool is shared (16,384 pages of 256 tokens), so the window costs only the 32 x window x 4 byte score buffer. Peak memory is the creator's
-resident GPU figure plus that difference and the 8 GB runtime overhead, an estimate until the hardware try.
+pool is shared and does not grow with the slots (16,384 pages of 256 tokens). When prompts still being read have used it up, the scheduler
+waits for a free page without end, so `concurrency` times `context_tokens` stays within its 4,194,304 tokens: four full windows, not the
+creator's eight slots. A prompt longer than the window also never ends. Peak memory is the creator's resident GPU figure (512K window, eight
+slots), plus 64 MiB of score buffer for the longer window, minus 52,021,248 bytes for each slot fewer, plus the 8 GB runtime overhead: an
+estimate until the hardware try.
 
 vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
 `tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged

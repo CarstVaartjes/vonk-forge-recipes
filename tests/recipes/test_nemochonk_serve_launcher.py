@@ -5,7 +5,6 @@ a later start reuses it, a failed build serves without it, and a start stopped d
 would take for a finished file.
 """
 
-import json
 import os
 import signal
 import subprocess
@@ -25,7 +24,7 @@ ARGS = [
     "--max-seq-len",
     "1048576",
     "--slots",
-    "8",
+    "4",
 ]
 ENTRYPOINT = """#!/bin/bash
 printf '%s\\n' "$1" "$HOST" "$PORT" "$MAX_SEQ_LEN" "$MAX_SLOTS" "$MODEL_DIR" "$SOCK_PATH" "$PCA_SIDECAR" "${SKIP_PCA:-}" > "$ENTRY_LOG"
@@ -65,7 +64,6 @@ class Launch:
         (root / "kit/docker/entrypoint.sh").write_text(ENTRYPOINT)
         (root / "kit/docker/entrypoint.sh").chmod(0o755)
         (root / "kit/scripts/build_pca_head.py").write_text(BUILDER)
-        (root / "models/consolidated.safetensors.index.json").write_text(json.dumps({}))
         self.environ = {
             "PATH": os.environ["PATH"],
             "ROOT": str(root / "kit"),
@@ -104,7 +102,7 @@ def test_the_first_start_makes_the_sidecar_and_later_starts_reuse_it(
         "host": "0.0.0.0",
         "port": "8888",
         "context": "1048576",
-        "slots": "8",
+        "slots": "4",
         "model": str(tmp_path / "models"),
         "socket": str(tmp_path / "nemochonk_engine.sock"),
         "skip": "",
