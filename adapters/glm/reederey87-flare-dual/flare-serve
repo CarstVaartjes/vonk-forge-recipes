@@ -1,9 +1,10 @@
 #!/opt/flare/venv/bin/python
 """Run NVIDIA Flare's two-Spark GLM-5.3-Flash-FP4-Local core the way the creator's kit does.
 
-Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/773e213ad6d3d7790eb427ffd8849994ba4d672e/scripts/flare_candidate.py
+Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/5108022a5607c3f8035a5a1ccdb4d96ae839e541/scripts/flare_candidate.py
 (`render`: the export and serve argv) and scripts/flare_run.py (the export, acceptance and serve order), with the
-production values of its v0.7.5 vision deployment (receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json, recipes/flare-production-decision-20261217.json) and env.example. The kit's systemd units, `.env` ledger, TPS-decay power
+production values of its v0.7.5 vision core (receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json) and of its v0.7.8 serving
+binary (recipes/flare-production-decision-20261222.json) and env.example. The kit's systemd units, `.env` ledger, TPS-decay power
 cycle, memory wait and KV floor gate are the creator's host operations; the platform's gang supervision, recipe
 arguments and admission replace them and none of them is reproduced here.
 
@@ -56,7 +57,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 REPOSITORY = "nvidia/GLM-5.3-Flash-FP4-Local"
 MODEL_DIRECTORY = Path("/models")
 STATE_ROOT = Path("/outputs/cache/flare")
+# The creator exports and inspects with the v0.7.5 stack and serves that core with v0.7.8.
 FLARE = "/opt/flare/bin/flare"
+SERVE_FLARE = "/opt/flare/serve/flare"
 IGNITION = "/opt/flare/venv/bin/ignition"
 NODES = "2"
 RECIPE = "glm-5.3-flash"
@@ -460,7 +463,7 @@ def observe(placement: Placement) -> Event:
 
 
 def serve_command(layout: Layout, placement: Placement, arguments: list[str], core: Path | None) -> list[str]:
-    command = [FLARE, "run"]
+    command = [SERVE_FLARE, "run"]
     if placement.rank == 0:
         assert core is not None
         command.append(str(core))
