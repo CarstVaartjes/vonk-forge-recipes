@@ -6,7 +6,7 @@
       "https://github.com/REXL3/REXL3/pull/238"
     ],
     "summary": "REXL3 is an inference engine written in Rust with its own CUDA kernels for the NVIDIA DGX Spark's GB10. Its rexl3-serve program loads a model from a pack of EXL3 weights (a compact trellis-coded format), tokenizes and applies the chat template itself, and serves an OpenAI-compatible API with streaming, tool calls, reasoning returned apart from the answer, a prefix cache and speculative decoding with a companion draft model.",
-    "trade_offs": "The support for Muse Glimmer 1.5 is on a branch of the repository whose pull request is not merged, so the catalog builds that exact commit from source instead of a release. The packs carry no validation receipt, so the server runs them only when asked to with --allow-unvalidated-pack. Text only for this model: the server refuses image input. It does not enforce a forced tool choice, only auto and none."
+    "trade_offs": "The support for Muse Glimmer 1.5 is on a branch of the repository whose pull request is not merged, so the catalog builds that exact commit from source instead of a release. The packs carry no validation receipt, so the server runs them only when asked to with --allow-unvalidated-pack. For this model it takes images sent in the request body, not web links, and refuses video. It does not enforce a forced tool choice, only auto and none."
   },
   "homepage": "https://github.com/REXL3/REXL3",
   "kind": "engine-display",

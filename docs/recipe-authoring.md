@@ -1668,8 +1668,11 @@ any other `model`), so the recipe names the creator's pack name there and in `mo
 instead of calling a tool: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
 this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
 short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
-`/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB
-maximum plus a 2 GiB margin) until the hardware try measures the peak.
+`/opt/vonk/libexec/rexl3-serve`. The packs
+hold a BF16 vision tower, which the kit's own engine commit refuses (it accepts no unknown tensor), so the engine is an `override` in
+`vendored-upstream.json`: drop it once the kit names a commit that loads the tower. The engine takes images as data URLs and refuses an
+unknown `chat_template_kwargs` key, so the image case is `MIS_LOW_V_RED` (`reasoning_effort` low, no template arguments). Memory is an estimate
+from the creator's two-server measurement (the idle free memory less the largest drop after this server starts) until the hardware try measures the peak.
 
 vcruz305's DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: rexl3`, `adapters/deepseek/vcruz305-rexl3-1214-single`, one Spark;
 `tests/recipes/test_rexl3_serve_launcher.py`) installs the creator's default engine, the release v0.1.5 binary that his `setup.sh`
