@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/lfm3-1-7b-sage-rexl3-8-00bpw-vcruz305-rexl3-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "bc093b347ed5f98d0e8d04b6394f56931906b2cf1bd8cf45988c1b7826c3a77c",
+        "source_bundle_sha256": "9810f7b946e1b5f176dbcf5255ea818614c09be0eae9d62d39f19b0911314c71",
+        "runtime_image": {
+          "build_key": "56b525b3643e207d6e6077d4af80d89445a9ffdfcba7070f5c394c5360595f5f",
+          "image_digest": "sha256:8f75b37589c5adcecfb4e2224173f3aa6a579efeab1406c4217e1fb33cadc4d0"
+        },
+        "model_digests": [
+          "a8e5d30b1d1e06ee0a5bb10e7973598881ceac1fe678cd6cf3f28824c9f95343",
+          "b16dba774a4c72377ab5d626f9df09c31dbb7edba4c9b1c60bd684258a52f57b"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.serving_assertion",
+      "cause_summary": "Serving checks failed; needs fix",
+      "evidence_refs": [
+        "4de6d5588e448e571af0e23448c31d88d791fbe0c5ddee9446cd5ffedef5e847"
+      ],
+      "tested_at": "2026-12-23T17:38:04.281102Z",
+      "platform": {
+        "controller_source_sha": "e4546f50d1351cb245c8b3bbd501d4e742577fd6",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
