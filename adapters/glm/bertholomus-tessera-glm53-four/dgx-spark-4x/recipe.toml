@@ -1,0 +1,49 @@
+# title: GLM-5.3 qh322
+# hardware: 4x DGX Spark, 512 GB
+# min_tesserax: 0.8.20
+# nodes: 4
+# tested: 2026-12-23 with tesserax 0.8.20. 3 sessions ran for 40 minutes: 183 requests finished with no errors, with prompts up to 167K tokens and at least 6.7 GiB of memory free on each Spark. It picked the wrong line in 7 of 63 long-list questions, and it often misreads pictures.
+# weights: kindlingai/glm-5.3-exlr8-k2-k3-k4@6caa7018 (GLM-5.3 license)
+# drafter: kindlingai/glm-5.3-kfly@6392786f (CC BY-NC-ND 4.0)
+# vision: kindlingai/glm-5.3-vision@e480535d (CC BY-NC-ND 4.0)
+name = "glm-5.3-dgx-spark-4x-qh322"
+about = "GLM-5.3 744B EXLR8 qh322 with the KFly drafter and vision on 4x DGX Spark, 393,216 pooled FP8 KV, 3 slots"
+
+[weights]
+hf = "kindlingai/glm-5.3-exlr8-k2-k3-k4@6caa70189305b68df01eab77b343823aed4e9186"
+
+[weights.extra]
+draft = "kindlingai/glm-5.3-kfly@6392786fb596d94af7b4241b1d969dc74f10313b"
+vision_path = "kindlingai/glm-5.3-vision@e480535d39975357ccbb7a4398707363ca4b0c5a"
+
+[serve]
+task = "generate"
+served_model_name = "glm-5.3"
+manifest = "qh322"
+slots = 3
+kv_cache_tokens = 393216
+max_model_len = 393216
+kv_dtype = "fp8"
+max_batch_rows = 8192
+moe = "tp"
+sums = "arx"
+sum_wire = "fp8"
+guided = true
+reuse_prefix = true
+sampling_defaults = "model"
+shape = [
+  "fast_mla_attend:fp8_q=1",
+  "fast_mla_attend_64:fp8_q=1,rows=64..16384",
+  "trellis_turned:mx8_f16=1,rows=64..16384",
+  "trellis_mma:mx8_f16=1,rows=64..16384",
+  "picked_trellis_moe_prefill:mx8_f16=1",
+]
+
+[config."generation_config.json"]
+temperature = 1
+top_p = 0.95
+
+[config."draft/config.json".target_vocab]
+file = "dense/exlr8-vocab.safetensors"
+sha256 = "38813e1ae257e31dd763c3bb73ac829f608d57afe89d25896c7c7a0e4f9a2f5f"
+base_sha256 = "cd658b391a5a3458b1d9dcedbb290b66960ddc589086ce19b5b467dd835934a8"
