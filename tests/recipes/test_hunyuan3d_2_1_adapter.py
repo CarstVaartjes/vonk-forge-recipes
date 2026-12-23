@@ -368,27 +368,24 @@ def test_the_geometry_only_glb_is_not_a_pbr_result(
 # --- the patch script -----------------------------------------------------------------------------
 
 
-def _source_tree(root: Path, *, bpy_lines: int = 1) -> None:
-    (root / "hy3dpaint/DifferentiableRenderer").mkdir(parents=True)
-    (root / "hy3dpaint/DifferentiableRenderer/mesh_utils.py").write_text(
-        "import os\n" + "import bpy\n" * bpy_lines + "import cv2\n"
-    )
+def _source_tree(root: Path, *, downloads: int = 1) -> None:
     (root / "hy3dpaint/utils").mkdir(parents=True)
     (root / "hy3dpaint/utils/multiview_utils.py").write_text(
-        "        model_path = huggingface_hub.snapshot_download(\n"
-        "            repo_id=config.multiview_pretrained_path,\n"
-        '            allow_patterns=["hunyuan3d-paintpbr-v2-1/*"],\n'
-        "        )\n"
+        (
+            "        model_path = huggingface_hub.snapshot_download(\n"
+            "            repo_id=config.multiview_pretrained_path,\n"
+            '            allow_patterns=["hunyuan3d-paintpbr-v2-1/*"],\n'
+            "        )\n"
+        )
+        * downloads
     )
 
 
-def test_the_patches_remove_bpy_and_the_download(tmp_path: Path) -> None:
+def test_the_patch_reads_the_mounted_checkpoint_instead_of_downloading(
+    tmp_path: Path,
+) -> None:
     _source_tree(tmp_path)
     prepare.prepare(tmp_path)
-    assert (
-        "bpy"
-        not in (tmp_path / "hy3dpaint/DifferentiableRenderer/mesh_utils.py").read_text()
-    )
     assert (tmp_path / "hy3dpaint/utils/multiview_utils.py").read_text() == (
         "        model_path = config.multiview_pretrained_path\n"
     )
@@ -397,9 +394,9 @@ def test_the_patches_remove_bpy_and_the_download(tmp_path: Path) -> None:
 def test_a_source_layout_that_moved_fails_the_build_instead_of_running_unpatched(
     tmp_path: Path,
 ) -> None:
-    _source_tree(tmp_path, bpy_lines=2)
+    _source_tree(tmp_path, downloads=2)
     with pytest.raises(SystemExit, match="unexpected Hunyuan3D 2.1 source layout"):
         prepare.prepare(tmp_path)
-    _source_tree(tmp_path / "other", bpy_lines=0)
+    _source_tree(tmp_path / "other", downloads=0)
     with pytest.raises(SystemExit, match="unexpected Hunyuan3D 2.1 source layout"):
         prepare.prepare(tmp_path / "other")

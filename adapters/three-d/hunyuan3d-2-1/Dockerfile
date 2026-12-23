@@ -1,7 +1,7 @@
 FROM nvcr.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37
 
 LABEL org.opencontainers.image.source="https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1" \
-      org.opencontainers.image.revision="82920d643c0dc2f7bfd7255f45f62d386edfe60c" \
+      org.opencontainers.image.revision="cb8965df64dd1b462fd77cbe86d7728e6b2e23ef" \
       org.opencontainers.image.licenses="LicenseRef-Tencent-Hunyuan-3D-2.1-Community-License" \
       io.vonk.adapter="hunyuan3d-2-1" \
       io.vonk.agent-protocol.wheel-sha256="9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625"
@@ -24,7 +24,7 @@ COPY vonk_agent_protocol-4.1.0-py3-none-any.whl /tmp/vonk_agent_protocol-4.1.0-p
 # libfreetype6, libharfbuzz0b, libgmp10, libgpg-error0, libcom-err2; opencv-python libgl1, libglib2.0-0,
 # libsm6, libice6, libxext6, libx11-6, libxcb1. libgomp1: OpenMP for the native builds.
 # --ignore-installed: the lock pins wheel, which Debian's python3-wheel owns (pip cannot uninstall it).
-# python-is-python3: compile_mesh_painter.sh runs `python -m pybind11 --includes`.
+# python-is-python3: compile_mesh_painter.sh runs `python`, which must be the one that has pybind11.
 # HOME and XDG_CACHE_HOME: diffusers copies the paint model's custom modules into its cache.
 RUN apt-get update \
     && apt-get install --no-install-recommends --yes \
@@ -71,9 +71,9 @@ RUN apt-get update \
 
 # The creator's source at the pinned commit. The weights are mounted by the recipe.
 RUN curl --fail --location --retry 5 \
-        https://codeload.github.com/Tencent-Hunyuan/Hunyuan3D-2.1/tar.gz/82920d643c0dc2f7bfd7255f45f62d386edfe60c \
+        https://codeload.github.com/Tencent-Hunyuan/Hunyuan3D-2.1/tar.gz/cb8965df64dd1b462fd77cbe86d7728e6b2e23ef \
         --output /tmp/hunyuan3d.tar.gz \
-    && echo "c26df8019841e8715095e680ba72907a515c101a95ad0d4c6ba0553e8b5732b6  /tmp/hunyuan3d.tar.gz" | sha256sum --check --strict \
+    && echo "e17f36add8aa189e2d6289dcb60bfcb52c45fffd22732eb3228af4a565ccae2a  /tmp/hunyuan3d.tar.gz" | sha256sum --check --strict \
     && install --directory --mode=0755 /opt/hunyuan3d \
     && tar --extract --gzip --file /tmp/hunyuan3d.tar.gz --strip-components=1 --directory /opt/hunyuan3d \
     && rm /tmp/hunyuan3d.tar.gz

@@ -2,7 +2,7 @@
 
 Run with the creator's source trees on PYTHONPATH and the adapter's modules in the working
 directory. A missing wheel, shared library or native build fails the image build here, not the
-hardware start (MeshRender hides a failed mesh_inpaint_processor import until first use).
+hardware start (the paint pipeline imports its native modules only when a job starts).
 """
 
 import torchvision_fix
