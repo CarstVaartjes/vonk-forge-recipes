@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "025ac21ae4d2b6d24790f0158af5bd9a1d0a70c40ec5755f896963116046f2b7",
+        "digest": "dc9056a94b1902f7fe1e030758cf8cdc8a7910fa8d642ff7ac4bc7006563149c",
         "repository": "myllmbox/qwen4-35b-a3b-cluster-vllm"
       },
       "context": {
@@ -233,11 +233,11 @@
       "vLLM contributors",
       "RadixArk"
     ],
-    "source_reference": "https://github.com/myllmbox/qwen4-35B-A3B-cluster-recipe/tree/fa0a40317311cea45e3dec88c0010887d29c0752"
+    "source_reference": "https://github.com/myllmbox/qwen4-35B-A3B-cluster-recipe/tree/47226362e4250c309534d15d540412a166102fd6"
   },
   "release": {
-    "released_at": "2026-12-17",
-    "version": "1.3"
+    "released_at": "2026-12-22",
+    "version": "1.4"
   },
   "runtime": {
     "arguments": [
