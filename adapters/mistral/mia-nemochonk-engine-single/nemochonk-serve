@@ -43,10 +43,9 @@ export ROOT HOST PORT MAX_SEQ_LEN MAX_SLOTS MODEL_DIR SOCK_PATH PCA_SIDECAR
 
 if [ ! -f "$PCA_SIDECAR" ]; then
     echo "nemochonk-serve: building the draft-head sidecar (first start only)"
+    trap 'kill $(jobs -p) 2>/dev/null; wait; exit 143' TERM INT
     "$PY_BIN" "$builder" --model-dir "$MODEL_DIR" --out "$PCA_SIDECAR.partial" --rank 256 &
-    build=$!
-    trap 'kill "$build" 2>/dev/null; exit 143' TERM INT
-    if wait "$build"; then
+    if wait $!; then
         mv "$PCA_SIDECAR.partial" "$PCA_SIDECAR"
     else
         # The creator's entrypoint also goes on without it: the engine then drafts with its full output layer, slower.
