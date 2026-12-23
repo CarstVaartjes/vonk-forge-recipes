@@ -121,7 +121,7 @@ def test_rank_zero_exports_once_then_serves_the_cached_core(
     assert key.read_bytes() == launcher.Identity(REVISION).pem
     command = run.executed
     assert command[:3] == [
-        launcher.FLARE,
+        launcher.SERVE_FLARE,
         "run",
         str(launcher.Layout().cores / "models/glm/model.safetensors"),
     ]
@@ -139,7 +139,7 @@ def test_rank_zero_exports_once_then_serves_the_cached_core(
     run.executed.clear()
     assert serve(launcher, 0) == 0
     assert run.calls == [], "a verified core is not exported again"
-    assert run.executed[:2] == [launcher.FLARE, "run"]
+    assert run.executed[:2] == [launcher.SERVE_FLARE, "run"]
 
 
 def test_rank_zero_doubt_deletes_the_core_and_exports_again(
@@ -186,7 +186,7 @@ def test_rank_one_joins_the_export_then_serves_what_rank_zero_serves(
     ]  # nothing, export, nothing after the join, then the serve rendezvous
     assert serve(launcher, 1) == 0
     assert run.calls == ["join"]
-    assert run.executed[:2] == [launcher.FLARE, "run"]
+    assert run.executed[:2] == [launcher.SERVE_FLARE, "run"]
     assert "--rank" in run.executed
     assert run.executed[run.executed.index("--rank") + 1] == "1"
     assert str(launcher.Layout().cores) in run.executed
