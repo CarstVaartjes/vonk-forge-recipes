@@ -164,7 +164,7 @@ def test_rank_0_prepares_once_then_runs_the_creators_rank_and_front_steps(
         "PICO_TOKENIZER": f"{launch.ckpt}/tokenizer.json",
         "PICO_MODEL_NAME": "deepseek-v4.1-flash-1214",
         "PICO_MAX_CTX": "1048576",
-        "PICO_SLOTS": "32",
+        "PICO_SLOTS": str(recipe(SLUG).settings.model_dump()["concurrency"]["value"]),
         "PICO_LISTEN": "127.0.0.1:18893",
         "PICO_TRACK": "kld64",
     }

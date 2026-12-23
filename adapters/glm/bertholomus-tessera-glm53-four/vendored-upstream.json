@@ -1,0 +1,36 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "dgx-spark-4x/recipe.toml",
+        "pattern": "^draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "dgx-spark-4x/recipe.toml",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      },
+      "vision": {
+        "binds": "vision",
+        "datasource": "hf-revision",
+        "file": "dgx-spark-4x/recipe.toml",
+        "pattern": "^vision_path = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "tessera-serve",
+    "licenses/LICENSE.tessera"
+  ],
+  "renamed": {
+    "licenses/LICENSE.recipes": "LICENSE"
+  },
+  "source": {
+    "commit": "6838ad95986dfcee44a40bc3d4aaff298243faa4",
+    "repo": "bertholomus/glm-5.3-exlr8-tessera"
+  }
+}

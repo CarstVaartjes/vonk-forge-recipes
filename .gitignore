@@ -240,6 +240,9 @@ secrets/
 /adapters/glm/atakann-fp4-vllm-dual/LICENSE
 /adapters/glm/atakann-fp4-vllm-dual/peer_watch.py
 /adapters/glm/atakann-tensorfold-1-1-9-dual/LICENSE
+/adapters/glm/bertholomus-tessera-glm53-four/licenses/LICENSE.recipes
+/adapters/glm/bertholomus-tessera-glm53-four/licenses/LICENSE.tessera
+/adapters/glm/bertholomus-tessera-glm53-four/tessera-serve
 /adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.recipes
 /adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.tessera
 /adapters/glm/bertholomus-tessera-glm53f-dual/tessera-serve
