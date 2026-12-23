@@ -1696,6 +1696,8 @@ from the creator's two-server measurement (the idle free memory less the largest
 The creator's two-model kit runs two such servers on one Spark. A kit like that is one recipe per server, combined in a profile, never one recipe:
 `adapters/llm/vcruz305-rexl3-lfm3` is its LFM3 worker, built like the Muse Glimmer image from the branch the kit follows (`bin/env.sh`,
 a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
+Liquid AI says LFM3 1.7B can still write reasoning with thinking off, and the engine splits at `</think>` only when the prompt opened the block, so a
+thinking-off answer can hold a stray `</think>`: the recipe passes `--default-thinking template` (on) and its answer case is `NEM_REASON`.
 
 vcruz305's DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: rexl3`, `adapters/deepseek/vcruz305-rexl3-1214-single`, one Spark;
 `tests/recipes/test_rexl3_serve_launcher.py`) installs the creator's default engine, the release v0.1.5 binary that his `setup.sh`

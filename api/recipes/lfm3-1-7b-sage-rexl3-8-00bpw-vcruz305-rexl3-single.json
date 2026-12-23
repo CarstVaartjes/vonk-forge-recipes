@@ -21,7 +21,7 @@
     },
     "mode": "chat",
     "reasoning": {
-      "default": "off",
+      "default": "on",
       "effort": null,
       "keys": [
         "enable_thinking"
