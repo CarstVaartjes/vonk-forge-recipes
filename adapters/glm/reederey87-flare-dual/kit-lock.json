@@ -33,7 +33,7 @@
       "datasource": "git-ref",
       "kind": "commit",
       "ref": "ba5776820a0dca643d7e05670f39bd5b9db4b3a6",
-      "repo": "local-inference-lab/hyperflare-recipes"
+      "repo": "local-inference-lab/hyperflare-blackwell-recipes"
     }
   },
   "kit": {

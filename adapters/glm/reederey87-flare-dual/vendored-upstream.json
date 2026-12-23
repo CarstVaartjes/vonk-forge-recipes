@@ -30,7 +30,7 @@
         "datasource": "git-ref",
         "file": "receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json",
         "pattern": "^  \"hyperflare_recipes_revision\": \"(?P<version>[0-9a-f]{40})\",$",
-        "repo": "local-inference-lab/hyperflare-recipes"
+        "repo": "local-inference-lab/hyperflare-blackwell-recipes"
       }
     },
     "whole": false

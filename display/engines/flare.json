@@ -3,7 +3,7 @@
     "differs": "NVIDIA's own README compares Flare with vLLM: vLLM covers a much wider range of models, hardware and deployment patterns, while Flare narrows its focus to selected models and local workloads and is not meant to replace production engines. It is also separate from TensorRT-LLM, NVIDIA's general serving library. Like the community single-model Spark engines (gr8, spark-engine, dsgb10) it is specialised, but it reuses standard PyTorch model code when preparing a model instead of rewriting each model from scratch.",
     "sources": [
       "https://github.com/NVIDIA/hyperflare-inference",
-      "https://github.com/local-inference-lab/hyperflare-recipes",
+      "https://github.com/local-inference-lab/hyperflare-blackwell-recipes",
       "https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark"
     ],
     "summary": "Flare is NVIDIA's serving engine from its Hyperflare repository, made for running models on a single workstation-class machine or a small cluster of them, the DGX Spark's GB10 chip included. Its target is agent-style work: long chats, coding assistants and many tool calls in a row. A model is prepared once ahead of time by a Python step (Ignition, built on PyTorch) into a packaged \"core\", which a lean Rust program then serves with no Python running. NVIDIA labels the project an early research prototype, opened up to gather feedback.",

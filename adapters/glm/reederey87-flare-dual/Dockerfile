@@ -23,7 +23,7 @@ ARG FLARE_ARCHIVE_SHA256=76905522df272ad0ebfcec44821c7c5f1f8723fc6c262abc82c8dc0
 ARG FLARE_SERVE_COMMIT=4c89a8c92da7b4f54bf927141b76bcf8487c9c3d
 ARG FLARE_SERVE_ARCHIVE_SHA256=6c5bc92ebcbdf42d8d603e0c5ee4cfa5993ba0c19d5cf1c83e3ed852c61dbf23
 ARG RECIPES_COMMIT=ba5776820a0dca643d7e05670f39bd5b9db4b3a6
-ARG RECIPES_ARCHIVE_SHA256=bf7d5d59f92034aee75a04d0f07e639c30a996bcd26d3921a1890753e28807f8
+ARG RECIPES_ARCHIVE_SHA256=ac3ffcebbd10d7aa8bbbffe7f7382eb91123c83a0f2887dc009a535e9ccb5087
 ARG FLASHINFER_COMMIT=2a609f33da9d1704204503b8eb5a30cceb9d9133
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6
@@ -62,7 +62,7 @@ RUN curl -fsSL --retry 3 -o /tmp/flare.tar.gz "https://codeload.github.com/NVIDI
     && echo "${FLARE_ARCHIVE_SHA256}  /tmp/flare.tar.gz" | sha256sum -c - \
     && mkdir flare \
     && tar -xzf /tmp/flare.tar.gz -C flare --strip-components=1 \
-    && curl -fsSL --retry 3 -o /tmp/recipes.tar.gz "https://codeload.github.com/local-inference-lab/hyperflare-recipes/tar.gz/${RECIPES_COMMIT}" \
+    && curl -fsSL --retry 3 -o /tmp/recipes.tar.gz "https://codeload.github.com/local-inference-lab/hyperflare-blackwell-recipes/tar.gz/${RECIPES_COMMIT}" \
     && echo "${RECIPES_ARCHIVE_SHA256}  /tmp/recipes.tar.gz" | sha256sum -c - \
     && mkdir hyperflare-recipes \
     && tar -xzf /tmp/recipes.tar.gz -C hyperflare-recipes --strip-components=1 \
