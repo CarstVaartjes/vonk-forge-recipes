@@ -57,6 +57,66 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Every expert the model picks is used (the creator's default).",
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "args": [
+            {
+              "name": "trim-off",
+              "value": "0.30"
+            },
+            {
+              "name": "trim-on",
+              "value": "0.15"
+            }
+          ],
+          "help": "Leaves out up to 30% of the expert weight with thinking off and 15% with thinking on. The creator reports 69.9 instead of 58.7 tokens a second for prose and 143.8 instead of 112.9 for code with one user, and fewer exact matches in his editing test (85.3% instead of 89.1%).",
+          "label": "On",
+          "value": "on"
+        }
+      ],
+      "help": "The creator's speed mode (TRIM_OFF and TRIM_ON): for each written token the engine leaves out the lightest experts. It never does this while reading the prompt. Lossy; off is the creator's default.",
+      "label": "Speed mode",
+      "name": "speed_mode"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Text only; image requests are refused (the creator's default).",
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "args": [
+            {
+              "name": "vision",
+              "value": 1
+            }
+          ],
+          "help": "Reads PNG, JPEG and WebP images sent inside the request as data URLs, up to 16 images and 4,096 image tokens in one request. The creator saw about 0.4 GB less free memory on the first Spark.",
+          "label": "On",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 126815747840,
+              "reserve_bytes": 8000000000
+            }
+          },
+          "value": "on"
+        }
+      ],
+      "help": "Whether the server also reads images (the creator's VISION setting). Off is the creator's default.",
+      "label": "Image input",
+      "name": "vision"
+    }
+  ],
   "provenance": {
     "attribution": [
       "Blackwellboy",
@@ -65,11 +125,11 @@
       "dealignai",
       "DeepSeek AI"
     ],
-    "source_reference": "https://github.com/Blackwellboy/dsv41-1214-oceans12-be/tree/38fda73a510fb35402a2febc2489008545e65289"
+    "source_reference": "https://github.com/Blackwellboy/dsv41-1214-oceans12-be/tree/5848264307ae4406b1475ad937dd01ba64b45523"
   },
   "release": {
-    "released_at": "2026-12-21",
-    "version": "0.1.0"
+    "released_at": "2026-12-22",
+    "version": "0.2.0"
   },
   "runtime": {
     "arguments": [
@@ -106,12 +166,17 @@
       {
         "name": "trim-off",
         "setting": null,
-        "value": "0.30"
+        "value": "0"
       },
       {
         "name": "trim-on",
         "setting": null,
-        "value": "0.15"
+        "value": "0"
+      },
+      {
+        "name": "vision",
+        "setting": null,
+        "value": 0
       }
     ],
     "engine": "janght-cuda",
@@ -158,7 +223,7 @@
             "working_bytes": 110000000000
           },
           "memory": {
-            "peak_bytes": 124990259200,
+            "peak_bytes": 126415747840,
             "reserve_bytes": 8000000000
           }
         }
@@ -175,7 +240,7 @@
             "working_bytes": 110000000000
           },
           "memory": {
-            "peak_bytes": 124990259200,
+            "peak_bytes": 125715747840,
             "reserve_bytes": 8000000000
           }
         }
