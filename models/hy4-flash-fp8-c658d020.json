@@ -29,6 +29,69 @@
       "size_bytes": 60993
     },
     {
+      "id": "test-hy-v4-flash-template-6fa2375e47a7-bcfda4bce6",
+      "path": "finetune/llama_factory_support/tests/test_hy_v4_flash_template.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "6fa2375e47a714837841f12ecd01a1c175dff8367568592f683a2056fca1301c",
+      "size_bytes": 4091
+    },
+    {
+      "id": "test-hy-v4-vl-plugin-296f7803ba0b-4709d95320",
+      "path": "finetune/llama_factory_support/tests/test_hy_v4_vl_plugin.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "296f7803ba0b8dcb3d1f9640015339d0574d192121af496eaf2aac4ccbc1ef6c",
+      "size_bytes": 3728
+    },
+    {
+      "id": "test-lf-grad-norm-patch-aa3a5b5e706e-d4e029c8f0",
+      "path": "finetune/llama_factory_support/tests/test_lf_grad_norm_patch.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "aa3a5b5e706e97ea0561bb3ddb5d67445bccc0d4982f419cf52ea0e3f92fbe98",
+      "size_bytes": 2414
+    },
+    {
+      "id": "test-hy-v4-flash-vl-template-3ec04970d67d-0231a988ed",
+      "path": "finetune/ms_swift_support/tests/test_hy_v4_flash_vl_template.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "3ec04970d67d1a7e9a2facc30fb268149d7cfdeb9f772897e49ef7601f854987",
+      "size_bytes": 5184
+    },
+    {
+      "id": "test-swift-grad-norm-patch-fedbc3b83527-84b6b4236e",
+      "path": "finetune/ms_swift_support/tests/test_swift_grad_norm_patch.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "fedbc3b835273d5f9facd743e2b1fe46c57ba71e76c053e45a48eed18e6d3e8c",
+      "size_bytes": 2458
+    },
+    {
+      "id": "test-checkpoint-files-ef630d264c25-74204e7919",
+      "path": "finetune/tests/test_checkpoint_files.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "ef630d264c259268bb7ef71260473e6f6c01329ab3bb9cc20001d71864fa3eda",
+      "size_bytes": 3439
+    },
+    {
+      "id": "test-vl-truncation-d60485e1e0dd-817b6e1e92",
+      "path": "finetune/tests/test_vl_truncation.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "d60485e1e0ddfcae7ede9662e2fef6ec475a0e54be05a0f24a473e7671243bef",
+      "size_bytes": 5527
+    },
+    {
       "id": "generation-config-38dbc352f801-97dd3d578b",
       "path": "generation_config.json",
       "roles": [
@@ -1416,14 +1479,13 @@
       "slug": "hy4-flash-fp8"
     },
     "publisher": "tencent",
-    "slug": "hy4-flash-fp8-8ae0de27",
-    "variant": "Hy4 flash FP8 8ae0de27",
-    "version": "Hy4 flash FP8 8ae0de27"
+    "slug": "hy4-flash-fp8-c658d020",
+    "variant": "Hy4 flash FP8 c658d020",
+    "version": "Hy4 flash FP8 c658d020"
   },
   "kind": "model",
-  "requires_token": false,
   "source": {
     "repository": "https://huggingface.co/tencent/Hy4-flash-FP8",
-    "revision": "8ae0de2741c06143d5f6132f980c52cc46abf287"
+    "revision": "c658d020bd502f2d388328caf73dbda42668de54"
   }
 }

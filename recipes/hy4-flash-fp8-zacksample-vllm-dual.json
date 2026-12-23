@@ -45,10 +45,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "c660d7847c36a6e9ca3b8c65c8429b0d18d4c09104d27156bd4f60f5bf3790ab",
+        "content_sha256": "96a555d20a023328b94460e2ca4374410a7ccc527e44f78e173c2b52ce46a0e9",
         "kind": "model",
         "publisher": "tencent",
-        "slug": "hy4-flash-fp8-8ae0de27"
+        "slug": "hy4-flash-fp8-c658d020"
       }
     }
   ],
@@ -61,8 +61,8 @@
     "source_reference": "https://github.com/ZackSample/hy4-flash-dgx-sparks/tree/a0e88d769cdb1f9f4bbfdc06e1a621a6a1ffe169"
   },
   "release": {
-    "released_at": "2026-11-26",
-    "version": "1.0.2"
+    "released_at": "2026-12-23",
+    "version": "1.0.3"
   },
   "runtime": {
     "arguments": [
@@ -184,7 +184,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 287083040000,
+            "artifact_bytes": 287083066841,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 65000000000
@@ -201,7 +201,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 287083040000,
+            "artifact_bytes": 287083066841,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 65000000000
