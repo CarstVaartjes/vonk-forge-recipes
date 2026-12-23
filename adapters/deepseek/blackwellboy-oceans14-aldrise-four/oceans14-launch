@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for Blackwellboy/dsv41-1214-oceans14-be: the kit's `oceans14 start` for the one rank placed on
+# this Spark, with its profile (profiles/oceans14-tp4.env), and install.sh's memory-table step before it.
+#
+#   arguments  --host H --port P (BIND and PORT; rank 0 only), --max-ctx N (MAX_SEQ_LEN, the longest conversation; also
+#              DSV41_BATCH_SLOT_MAX_SEQ, which the profile keeps equal to it), --max-batch N (DSV41_MAX_BATCH), --preset NAME (PRESET:
+#              one of the engine's own configs/NAME.json). Anything else refuses.
+#   prepare    this rank's two Engram tables (about 51 GB) with the kit's pack_engram_checked, from the read-only checkpoint into
+#              $XDG_CACHE_HOME/oceans14/r<rank>, through a staging directory renamed into place once complete: a run killed
+#              mid-way prepares again and a complete one is reused. A stop (TERM) during it ends it at once.
+#   settings   the preset's DSV41_* values, then the profile's exports on top, the same on every rank.
+#   network    the engine probes every active RDMA port of the host and keeps those whose own IPv4 address matches
+#              DSV41_ROCE_CIDR. That list is this rank's addresses on the devices the platform names (NCCL_IB_HCA), read from their GID
+#              table at NCCL_IB_GID_INDEX, each as /32, so no other port is used; a device without an IPv4 GID there is
+#              skipped. Rank 0's address is VONK_PEER_ADDRS[0]; its handshake port is VONK_MASTER_PORT, and the engine's second
+#              ring takes that port + 1000.
+#   start gate every rank waits until every rank's tables are ready (start_gate.py at VONK_MASTER_PORT + 1): the engine gives
+#              up on a missing peer after about five minutes.
+set -euo pipefail
+
+CKPT=/models/target
+DRAFT=/models/draft/fp8_u11_spark_super.safetensors
+ALD=/opt/aldrise
+GATE=/opt/vonk/bin/start_gate.py
+SYSFS=/sys
+
+fail() {
+  echo "oceans14-launch: $*" >&2
+  exit 2
+}
+
+host= port= max_seq= batch= preset=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host=$2; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --max-ctx) max_seq=$2; shift 2 ;;
+    --max-batch) batch=$2; shift 2 ;;
+    --preset) preset=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$host" ] && [ -n "$port" ] && [ -n "$max_seq" ] && [ -n "$batch" ] && [ -n "$preset" ] ||
+  fail "--host, --port, --max-ctx, --max-batch and --preset are required"
+[ -f "$ALD/configs/$preset.json" ] || fail "the engine has no preset $preset"
+[ -f "$CKPT/model.safetensors.index.json" ] || fail "no checkpoint at $CKPT"
+[ -f "$DRAFT" ] || fail "no draft file at $DRAFT"
+
+# --- placement --------------------------------------------------------------------------------------------------------
+[ "${VONK_WORLD_SIZE:-}" = 4 ] || fail "Ocean's 14 runs on four Sparks, not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+rank=${VONK_RANK:?oceans14-launch: VONK_RANK is not set}
+case "$rank" in 0 | 1 | 2 | 3) ;; *) fail "VONK_RANK must be 0-3" ;; esac
+local_addr=${VONK_LOCAL_ADDR:?oceans14-launch: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?oceans14-launch: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?oceans14-launch: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = 4 ] || fail "VONK_PEER_ADDRS must name four ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+hca=${NCCL_IB_HCA:?oceans14-launch: NCCL_IB_HCA is not set; the RoCE mesh needs its RDMA devices}
+gid_index=${NCCL_IB_GID_INDEX:?oceans14-launch: NCCL_IB_GID_INDEX is not set}
+cidrs=
+IFS=, read -r -a entries <<< "${hca#=}"
+for entry in "${entries[@]}"; do
+  gid=$(cat "$SYSFS/class/infiniband/${entry%%:*}/ports/1/gids/$gid_index" 2>/dev/null) || continue
+  # An IPv4-mapped GID: 0000:0000:0000:0000:0000:ffff:c0a8:640b is 192.168.100.11.
+  [[ $gid =~ ^(0000:){5}ffff:([0-9a-f]{2})([0-9a-f]{2}):([0-9a-f]{2})([0-9a-f]{2})$ ]] || continue
+  cidrs+=${cidrs:+,}$((16#${BASH_REMATCH[2]})).$((16#${BASH_REMATCH[3]})).$((16#${BASH_REMATCH[4]})).$((16#${BASH_REMATCH[5]}))/32
+done
+[ -n "$cidrs" ] || fail "no device of NCCL_IB_HCA ('$NCCL_IB_HCA') has an IPv4 address at GID index $gid_index"
+
+# --- prepare: this rank's memory tables -------------------------------------------------------------------------------
+root=${XDG_CACHE_HOME:-/outputs/cache}/oceans14
+tables=$root/r$rank
+if [ ! -d "$tables" ]; then
+  staging=$tables.partial
+  rm -rf "$staging"
+  mkdir -p "$staging"
+  echo "oceans14-launch: preparing rank $rank's memory tables from $CKPT into $tables (first start of this checkpoint and rank)" >&2
+  # As a child, so that a stop (TERM) ends it at once.
+  "$ALD/bin/pack_engram_checked" --model-dir "$CKPT" --out-dir "$staging" --tp-size 4 --rank "$rank" &
+  packer=$!
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
+  wait "$packer"
+  trap - TERM INT
+  mv "$staging" "$tables"
+fi
+
+# --- start gate: every rank prepared ----------------------------------------------------------------------------------
+gate_port=$((master_port + 1))
+python3 "$GATE" open "$local_addr" "$gate_port" &
+python3 "$GATE" wait "$gate_port" "${addrs[@]}"
+
+# --- the engine -------------------------------------------------------------------------------------------------------
+settings=$(python3 -c '
+import json, sys
+for key, value in json.load(open(sys.argv[1])).items():
+    print(f"{key}={value}")' "$ALD/configs/$preset.json")
+while IFS= read -r setting; do export "${setting?}"; done <<< "$settings"
+export DSV41_MAX_BATCH=$batch DSV41_BATCH_SLOT_MAX_SEQ=$max_seq DSV41_PACKED_CACHE=0 DSV41_MTP_OVERLAY_HOT=$DRAFT
+export DSV41_ROCE_CIDR=$cidrs DSV41_RDMA_GID_INDEX=$gid_index
+role=()
+[ "$rank" != 0 ] || role=(--host "$host" --port "$port")
+cd "$ALD"
+exec "$ALD/bin/aldrise_dsv41_v2" --spark-fast --tp-size 4 --rank "$rank" --head-ip "${addrs[0]}" --rdma-port "$master_port" \
+  --model-dir "$CKPT" --engram-dir "$tables" --tokmap assets/engram_tokmap.bin --max-seq-len "$max_seq" "${role[@]}"

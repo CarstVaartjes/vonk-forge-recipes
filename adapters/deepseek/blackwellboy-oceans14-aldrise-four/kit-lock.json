@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "draft": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "50871d35759120041a44f75085956276b41e67e3",
+      "repo": "ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121",
+      "revision": "50871d35759120041a44f75085956276b41e67e3"
+    },
+    "engine": {
+      "commit": "4a33fee1765e394ee517bd1fcc73297e848ee5af",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "4a33fee1765e394ee517bd1fcc73297e848ee5af",
+      "repo": "Aldrise/aldrise-dsv41-spark"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "01c54b3f3a9c33dae654f06f91df1248471afce0",
+      "repo": "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED",
+      "revision": "01c54b3f3a9c33dae654f06f91df1248471afce0"
+    }
+  },
+  "kit": {
+    "commit": "169640ec545240102e7fa68d512ec5a3bac832ee",
+    "repo": "Blackwellboy/dsv41-1214-oceans14-be"
+  }
+}

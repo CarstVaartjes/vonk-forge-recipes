@@ -1,0 +1,5 @@
+#!/bin/sh
+# Entrypoint of the Ocean's 14 recipe: the launcher (oceans14-launch) runs under the peer watchdog. Rank 0 ends the engine and
+# exits 1 when another rank is lost (the platform restarts the group); ranks 1-3 hold the beacons rank 0 watches.
+set -eu
+exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/oceans14-launch "$@"

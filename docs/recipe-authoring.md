@@ -1535,6 +1535,22 @@ with the launcher's nine `OVERRIDES`, and `server_ipc.py --preload-vision` with 
 `Q4_PRELOAD_VISION=1` to the server only. The server loads the checkpoint's processor and tokenizer code
 (`trust_remote_code=True`) from the pinned Model, offline, with its module cache under `HF_HOME` in `/outputs/cache`.
 
+Blackwellboy's Ocean's 14 recipe (`runtime.engine: aldrise`, `adapters/deepseek/blackwellboy-oceans14-aldrise-four`,
+`tests/recipes/test_oceans14_launcher.py`) serves dealignai's uncensored DeepSeek-V4.1-Flash-1214 as published on four
+Sparks with ALDRISE Engine DSV41, another engine of the same project. The image builds the engine from the commit the
+kit's `install.sh` pins (`ENGINE_REV`, a `git-ref` in `kit-lock.json`; the Dockerfile `ARG` carries the commit and its
+codeload archive digest) with the kit's one patch, for `armv9-a` instead of the build host's `-march=native`, and the
+kit's table packer whose last disk flush is fatal. The recipe binds two Models, both `hf-revision` declarations of
+`install.sh`: the checkpoint at `/models/target` and ALDRISE's draft file at `/models/draft`. `aldrise-serve` runs
+`oceans14-launch` under the peer watchdog. The launcher packs this rank's two Engram tables once into
+`$XDG_CACHE_HOME/oceans14/r<rank>` (a staging directory renamed into place; about 51 GB, which `working_bytes` covers),
+waits at the start gate on `VONK_MASTER_PORT + 1`, exports the engine preset and then the kit's profile over it, and
+gives the engine only the addresses of the `NCCL_IB_HCA` devices (`DSV41_ROCE_CIDR`, each as /32, read from their GID
+tables), because it otherwise takes every active RDMA port. Its handshake uses `VONK_MASTER_PORT` and that port + 1000.
+The engine also runs on a ring of direct cables, but the creator tested only a switch, so `fabric_ring` stays unset.
+The peak is an estimate from the creator's lowest free memory. The engine ignores `tool_choice` and `response_format`
+and reads no images, so the API lists `auto` only, no structured output and text input.
+
 drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
 `tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
 installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
@@ -1696,6 +1712,8 @@ from the creator's two-server measurement (the idle free memory less the largest
 The creator's two-model kit runs two such servers on one Spark. A kit like that is one recipe per server, combined in a profile, never one recipe:
 `adapters/llm/vcruz305-rexl3-lfm3` is its LFM3 worker, built like the Muse Glimmer image from the branch the kit follows (`bin/env.sh`,
 a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
+Liquid AI says LFM3 1.7B can still write reasoning with thinking off, and the engine splits at `</think>` only when the prompt opened the block, so a
+thinking-off answer can hold a stray `</think>`: the recipe passes `--default-thinking template` (on) and its answer case is `NEM_REASON`.
 
 vcruz305's DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: rexl3`, `adapters/deepseek/vcruz305-rexl3-1214-single`, one Spark;
 `tests/recipes/test_rexl3_serve_launcher.py`) installs the creator's default engine, the release v0.1.5 binary that his `setup.sh`
