@@ -1,0 +1,37 @@
+{
+  "source": {
+    "repo": "Blackwellboy/dsv41-1214-oceans14-be",
+    "commit": "169640ec545240102e7fa68d512ec5a3bac832ee"
+  },
+  "ours": [
+    "oceans14-launch",
+    "oceans14-serve",
+    "peer_watch.py",
+    "scan-sm121.py",
+    "start_gate.py"
+  ],
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "install.sh",
+        "pattern": "^ENGINE_REV=\"(?P<version>[0-9a-f]{40})\"",
+        "repo_pattern": "^ENGINE_REPO=\"\\$\\{ENGINE_REPO:-https://github\\.com/(?P<repo>\\S+?)\\.git\\}\"$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "install.sh",
+        "pattern": "^HF_REV=\"(?P<version>[0-9a-f]{40})\"$",
+        "repo_pattern": "^HF_REPO=\"(?P<repo>[\\w.-]+/[\\w.-]+)\"$"
+      },
+      "draft": {
+        "binds": "draft",
+        "datasource": "hf-revision",
+        "file": "install.sh",
+        "pattern": "^DRAFT_REPO=\"[^\"]+\"; DRAFT_REV=\"(?P<version>[0-9a-f]{40})\"$",
+        "repo_pattern": "^DRAFT_REPO=\"(?P<repo>[\\w.-]+/[\\w.-]+)\";"
+      }
+    }
+  }
+}

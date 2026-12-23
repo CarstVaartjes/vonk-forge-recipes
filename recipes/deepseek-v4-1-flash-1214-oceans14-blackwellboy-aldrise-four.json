@@ -1,0 +1,275 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/deepseek/blackwellboy-oceans14-aldrise-four"
+      },
+      "dockerfile": "adapters/deepseek/blackwellboy-oceans14-aldrise-four/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-oceans14-blackwellboy-aldrise-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "deepseek-v4.1-flash-1214"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "474774fe8a443c6eac93ce54fab76d50cbe77e5c1a8be2dd74d6ba8716bea0c7",
+        "kind": "model",
+        "publisher": "dealignai",
+        "slug": "deepseek-v4-1-flash-1214-uncensored-01c54b3f"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "fp8-u11-spark-super-59c4db4dbc3e-5f4b9662e2",
+          "id": "draft-overlay",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "draft",
+      "model": {
+        "content_sha256": "f6a70c79daeb3962c88c6b3035d918b135ab811cfe69a0e2835700c84b350805",
+        "kind": "model",
+        "publisher": "aldrise",
+        "slug": "deepseek-v4-1-flash-1214-aldrise-sm121-50871d35"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The creator's default preset.",
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "args": [
+            {
+              "name": "preset",
+              "value": "interactive_agent_flags"
+            }
+          ],
+          "help": "Keeps two chats warm instead of one, so an agent's side request does not push out the main chat; keeps the read text when thinking is switched on or off; and ends thinking after 16,384 tokens or half of the reply limit. Uses up to 2.5 GiB more memory on each Spark.",
+          "label": "On",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 121536425984,
+              "reserve_bytes": 8000000000
+            },
+            "worker": {
+              "peak_bytes": 121536425984,
+              "reserve_bytes": 8000000000
+            }
+          },
+          "value": "on"
+        }
+      ],
+      "help": "The engine's own preset for coding agents (configs/interactive_agent_flags.json), which the creator suggests for that use. Off is the creator's default.",
+      "label": "Coding agent preset",
+      "name": "coding_agent"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Blackwellboy",
+      "ALDRISE (engine and draft file)",
+      "dealignai",
+      "Lyber AI",
+      "DeepSeek AI"
+    ],
+    "source_reference": "https://github.com/Blackwellboy/dsv41-1214-oceans14-be/tree/169640ec545240102e7fa68d512ec5a3bac832ee"
+  },
+  "release": {
+    "released_at": "2026-12-23",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "max-ctx",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-batch",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "preset",
+        "setting": null,
+        "value": "golden_w72_flags"
+      }
+    ],
+    "engine": "aldrise",
+    "entrypoint": [
+      "/opt/vonk/bin/oceans14-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 270336
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 518244708548,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 50000000000
+          },
+          "memory": {
+            "peak_bytes": 118852071424,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 518244708548,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 50000000000
+          },
+          "memory": {
+            "peak_bytes": 118852071424,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "deepseek-v4.1-flash-1214"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
