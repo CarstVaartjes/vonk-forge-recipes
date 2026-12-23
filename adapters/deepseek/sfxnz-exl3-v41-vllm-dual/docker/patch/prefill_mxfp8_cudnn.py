@@ -3,9 +3,10 @@
 Wave 1 falsification on GB10 sm_121a (perf7/microbench/mxfp8_backends.json) proved:
   1. FlashInfer mm_mxfp8 backend="cudnn" beats b12x by up to 3.27x at large prefill M
      (qkv_a 3.27x 166.9 TF, shared_gu 3.15x 174.9 TF = 90.2% FP8 SOL, wo_b 1.12-1.20x,
-     wq_b 1.08-1.11x, shared_dn 1.10x) with max_abs=0.0 bit-exact parity using identical
-     F8_128x4 swizzled scales (+108.16 ms / 8K chunk). b12x remains faster on engram_wkv
-     (K=6144, N=12800) and small M (<512), and dense_gemv handles decode M <= 32.
+     wq_b 1.08-1.11x, shared_dn 1.10x, and engram_wkv 6144x12800 ~3.9x faster than b12x
+     at 6K prefill) with bit-exact/near-exact parity using identical F8_128x4 swizzled
+     scales. Small M (<512, including engram_wkv_tp self-check at M=1,4,8,64) stays on
+     b12x, and dense_gemv handles decode M <= 32.
   2. For wo_a grouped MXFP8 ([4, M, 4096] x [4, 1024, 4096], recipe=(1,1,32)),
      4x flashinfer.mm_mxfp8(..., backend="cudnn") runs in 1.694 ms (162.2 TF, 3.30x)
      vs DeepGEMM fp8_einsum 5.597 ms (49.1 TF) -> +78.05 ms / 8K chunk.
@@ -15,8 +16,8 @@ Wave 1 falsification on GB10 sm_121a (perf7/microbench/mxfp8_backends.json) prov
      97.6 TF to 152+ TF):
      Zero-pad A (M) up to fixed 128-aligned buckets {512, 1024, 2048, 2688, 4096, 4352,
      6144, 8192} (and round up to multiples of 512 for M > 8192; zero arbitrary cap),
-     slice out[:M] back, and pre-warm all 8 buckets once after graph capture for every
-     model MXFP8 (K, N) on main_stream.
+     slice out[:M] back, and pre-warm static buckets reachable within the scheduled
+     chunk after graph capture. Unexpected sizes build their plans on first use.
   4. Wave 2 fused MLA handoff:
      When mla_prefill_fused_f8 produces [4, M_bucket, 4096] FP8 + F8_128x4 scales directly
      inside the SM120 attention epilogue, deep_gemm_fp8_o_proj consumes them straight into
@@ -27,7 +28,8 @@ Safety:
   - Only activates for M >= DSV41_PREFILL_MXFP8_CUDNN_MIN_M (default 512).
   - Self-checks dense cudnn vs b12x once on first large-M call (max_abs <= 1e-2) and
     self-checks wo_a 4x cudnn vs DeepGEMM once on first large-M call (rel_rms <= 0.02);
-    any failure or runtime exception disarms the failing sub-path cleanly to stock.
+    a failed check disarms that sub-path. A cuDNN failure after fused MLA retries
+    the same quantized inputs via FlashInfer auto before the wo_b collective.
   - Zero arbitrary limits: M < min_m stays on b12x; M > 8192 rounds up to next 512 multiple.
 
 Attribution (AGENTS.md Sec 8):
@@ -62,20 +64,28 @@ ENV = "DSV41_PREFILL_MXFP8_CUDNN"
 ENV_WOA = "DSV41_PREFILL_WOA_CUDNN"
 ENV_MIN_M = "DSV41_PREFILL_MXFP8_CUDNN_MIN_M"
 ENV_PREWARM = "DSV41_PREFILL_MXFP8_PREWARM"
+ENV_SUBTILE = "DSV41_PREFILL_CUDNN_SUBTILE"
 
 DEFAULT_MIN_M = 512
+SUBTILE_M = 2048
 # Fixed 128-aligned M buckets so F8_128x4 scales align cleanly without repacking and
 # unseen remainder M (e.g. 7867, 7963, 8094, 7715, 2670, 8188) never triggers runtime
 # cuDNN plan rebuilds. 4352 = 4096 + 256 avoids padding 4K+chat prompts (~4120 tokens)
 # all the way to 6144 (+49% wasted compute). M > 8192 rounds up to 512-row increments.
 CUDNN_M_BUCKETS: tuple[int, ...] = (512, 1024, 2048, 2688, 4096, 4352, 6144, 8192)
 PREWARM_BUCKETS: tuple[int, ...] = CUDNN_M_BUCKETS
+SUBTILE_POW2_BUCKETS: tuple[int, ...] = (512, 1024, 2048)
 
-# Shapes where b12x beat cudnn in Wave 1 empirical measurements (engram.wkv):
-KEEP_B12X_SHAPES: frozenset[tuple[int, int]] = frozenset({
-    (6144, 12800),
-    (6144, 25600),
+# Shapes where cuDNN SM120 MXFP8 hits a slow fallback on non-power-of-2 M > 2048
+# (e.g. M=6144: engram_wkv 51 TF vs 3x2048 171 TF; wo_b 92 TF vs 3x2048 167 TF).
+SUBTILE_SHAPES: frozenset[tuple[int, int]] = frozenset({
+    (6144, 12800),  # engram_wkv (TP=2)
+    (4096, 5120),   # wo_b
 })
+
+# Shapes forced to stay on b12x even at M >= min_m (empty: engram_wkv 6144x12800 and
+# 6144x25600 route to cuDNN at M >= min_m while staying on b12x for M < min_m).
+KEEP_B12X_SHAPES: frozenset[tuple[int, int]] = frozenset()
 
 _FUSED_WOA_TLS = threading.local()
 
@@ -84,6 +94,7 @@ _STATE: dict[str, Any] = {
     "dense_checked": False,
     "woa_armed": False,
     "woa_checked": False,
+    "woa_min_m": DEFAULT_MIN_M,
     "prewarm_done": False,
     "min_m": DEFAULT_MIN_M,
 }
@@ -110,6 +121,89 @@ def prewarm_enabled(env=None) -> bool:
     return raw == "1"
 
 
+def subtile_enabled(env=None) -> bool:
+    """Default ON: split non-power-of-2 M > 2048 into 2048-row power-of-2 subtiles for SUBTILE_SHAPES."""
+    env = os.environ if env is None else env
+    raw = env.get(ENV_SUBTILE, "")
+    if raw == "":
+        return True
+    return raw == "1"
+
+
+def should_subtile_m(
+    m: int,
+    m_bucket: int,
+    k: int,
+    n: int,
+    *,
+    is_enabled: bool | None = None,
+) -> bool:
+    """True when (k, n) hits a slow non-power-of-2 cuDNN fallback at m_bucket > SUBTILE_M."""
+    if is_enabled is None:
+        is_enabled = subtile_enabled()
+    if not is_enabled:
+        return False
+    if (k, n) not in SUBTILE_SHAPES:
+        return False
+    return m > SUBTILE_M and m_bucket > SUBTILE_M
+
+
+def plan_m_subtiles(m: int, subtile_m: int = SUBTILE_M) -> list[tuple[int, int, int]]:
+    """Split m rows into (r0, r1, chunk_bucket) with power-of-2 chunk_bucket in (512, 1024, 2048)."""
+    if m <= 0:
+        raise ValueError(f"m must be >= 1, got {m}")
+    if subtile_m <= 0 or (subtile_m & (subtile_m - 1)) != 0 or subtile_m % 128 != 0:
+        raise ValueError(f"subtile_m={subtile_m} must be a power-of-2 multiple of 128")
+    plan: list[tuple[int, int, int]] = []
+    r0 = 0
+    while r0 < m:
+        r1 = min(r0 + subtile_m, m)
+        chunk_m = r1 - r0
+        if chunk_m == subtile_m:
+            chunk_bucket = subtile_m
+        else:
+            chunk_bucket = select_cudnn_bucket(chunk_m, SUBTILE_POW2_BUCKETS)
+        plan.append((r0, r1, chunk_bucket))
+        r0 = r1
+    return plan
+
+
+def slice_mxfp8_subtile(
+    a_pad,
+    sf_pad,
+    r0: int,
+    r1: int,
+    chunk_bucket: int,
+    m_bucket: int,
+    k: int,
+    *,
+    pad_fn=None,
+):
+    """Return (a_chunk [chunk_bucket, k], sf_chunk [chunk_bucket * k_padded]) for rows [r0, r1).
+
+    Because F8_128x4 swizzling is independent across 128-row macro-tiles, slicing on any
+    128-row boundary (such as 2048 = 16 * 128) is zero-copy and bit-exact whenever
+    r0 + chunk_bucket <= m_bucket (including all 3 chunks of M=6144). Only a tail chunk
+    whose power-of-2 bucket exceeds m_bucket copies into a zero-padded buffer.
+    """
+    if r0 % 128 != 0 or chunk_bucket % 128 != 0 or m_bucket % 128 != 0:
+        raise ValueError(
+            f"r0={r0}, chunk_bucket={chunk_bucket}, m_bucket={m_bucket} must be multiples of 128"
+        )
+    k_padded = ((k // 32 + 3) // 4) * 4
+    sf_flat = sf_pad.reshape(-1)
+    sf_start = r0 * k_padded
+    if r0 + chunk_bucket <= m_bucket:
+        a_chunk = a_pad[r0 : r0 + chunk_bucket]
+        sf_chunk = sf_flat[sf_start : sf_start + chunk_bucket * k_padded]
+        return a_chunk, sf_chunk
+    avail = m_bucket - r0
+    a_rem = a_pad[r0:m_bucket]
+    sf_rem = sf_flat[sf_start : m_bucket * k_padded]
+    pfn = pad_mxfp8_for_cudnn if pad_fn is None else pad_fn
+    return pfn(a_rem, sf_rem, avail, chunk_bucket, k)
+
+
 def min_m(env=None) -> int:
     env = os.environ if env is None else env
     val = int(env.get(ENV_MIN_M, "") or DEFAULT_MIN_M)
@@ -127,6 +221,26 @@ def select_cudnn_bucket(m: int, buckets: tuple[int, ...] = CUDNN_M_BUCKETS) -> i
             return b
     # Above the largest static bucket, quantize to 512-row increments (no arbitrary cap).
     return ((m + 511) // 512) * 512
+
+
+def prewarm_buckets(runner) -> tuple[int, ...]:
+    """Select boot-only buckets. Never narrow runtime dispatch or scheduler capacity."""
+    scheduler = getattr(runner, "scheduler_config", None)
+    limit = getattr(scheduler, "max_num_batched_tokens", None)
+    if type(limit) is not int or limit <= 0:
+        return PREWARM_BUCKETS
+    threshold = min_m()
+    if limit < threshold:
+        return ()
+    # A non-bucket chunk (e.g. 4097) uses the next padded shape (4352).
+    largest = select_cudnn_bucket(limit)
+    chosen = [b for b in PREWARM_BUCKETS if threshold <= b <= largest]
+    if subtile_enabled() and largest > SUBTILE_M:
+        for sb in SUBTILE_POW2_BUCKETS:
+            if sb not in chosen:
+                chosen.append(sb)
+        chosen.sort()
+    return tuple(chosen)
 
 
 def select_mm_backend(
@@ -191,6 +305,8 @@ def stash_fused_woa(
     heads_per_group: int,
     x_q_gtd,
     x_sf_g,
+    *,
+    wo_a,
 ) -> None:
     """Thread-local handoff from mla_prefill_fused_f8 to deep_gemm_fp8_o_proj."""
     _FUSED_WOA_TLS.pending = (
@@ -200,6 +316,7 @@ def stash_fused_woa(
         m_bucket,
         n_groups,
         heads_per_group,
+        wo_a,
         x_q_gtd,
         x_sf_g,
     )
@@ -210,30 +327,32 @@ def clear_fused_woa() -> None:
     _FUSED_WOA_TLS.pending = None
 
 
-def consume_fused_woa(o, positions, n_groups: int, heads_per_group: int, m: int):
-    """Consume pending fused MLA output iff it matches (o, positions, m, G, H/G).
+def consume_fused_woa(o, positions, n_groups: int, heads_per_group: int, m: int, *, wo_a):
+    """Consume a single handoff for the exact producer output, positions and layer.
 
-    Always clears the thread-local slot so a mismatched entry can never leak across layers.
+    A missing handoff means stock MLA wrote BF16. A mismatched handoff proves
+    no such thing, since fused MLA usually leaves that allocation unwritten.
     """
     pending = getattr(_FUSED_WOA_TLS, "pending", None)
     if pending is None:
         return None
     _FUSED_WOA_TLS.pending = None
-    o_ptr, pos_ptr, pm, m_bucket, pg, phg, x_q_gtd, x_sf_g = pending
+    o_ptr, pos_ptr, pm, m_bucket, pg, phg, owner, x_q_gtd, x_sf_g = pending
     if (
         o_ptr == int(o.data_ptr())
         and pos_ptr == int(positions.data_ptr())
         and pm == m
         and pg == n_groups
         and phg == heads_per_group
+        and owner is wo_a
     ):
         return m_bucket, x_q_gtd, x_sf_g
-    return None
+    raise RuntimeError("Fused MLA output does not match the consuming projection")
 
 
-def woa_cudnn_ready(wo_a, n_groups: int, o_lora_rank: int, einsum_recipe: tuple[int, int, int]) -> bool:
+def woa_cudnn_ready(wo_a, n_groups: int, o_lora_rank: int, einsum_recipe: tuple[int, int, int], *, m: int) -> bool:
     """True iff wo_a cuDNN is armed, self-checked, and ready to consume fused MLA FP8 output."""
-    if not _STATE["woa_armed"] or not _STATE["woa_checked"]:
+    if not _STATE["woa_armed"] or not _STATE["woa_checked"] or m < _STATE["woa_min_m"]:
         return False
     if einsum_recipe != (1, 1, 32):
         return False
@@ -290,6 +409,54 @@ def _disarm_woa(reason: str) -> None:
     if _STATE["woa_armed"]:
         _STATE["woa_armed"] = False
         print(f"dsv41: prefill mxfp8 cudnn wo_a DISABLED -> DeepGEMM ({reason})", flush=True)  # LOG_DISARMED
+
+
+def _dense_self_check_metrics(output: Any, ref: Any) -> tuple[bool, float, float, float]:
+    """Check cuDNN dense output vs auto reference with BF16-ULP-aware tolerance.
+
+    A single BF16 ULP at magnitude >= 2.0 is 0.015625 (> 1e-2), which previously caused
+    one TP rank to disarm on random warmup prompts while the peer rank passed.
+    """
+    import torch
+
+    finite = bool(torch.isfinite(output).all().item())
+    diff = output.float() - ref.float()
+    max_abs = float(diff.abs().max().item()) if diff.numel() else 0.0
+    ref_f = ref.float()
+    ref_abs_max = float(ref_f.abs().max().item()) if ref_f.numel() else 0.0
+    rms = float(torch.sqrt((diff * diff).mean()).item()) if diff.numel() else 0.0
+    ref_rms = (float(torch.sqrt((ref_f * ref_f).mean()).item()) if ref_f.numel() else 0.0) + 1e-12
+    rel_rms = rms / ref_rms
+    tol_abs = max(1e-2, 0.02 * ref_abs_max)
+    ok = finite and (max_abs <= 1e-2 or (max_abs <= tol_abs and rel_rms <= 1e-2))
+    return ok, max_abs, rel_rms, tol_abs
+
+
+def _tp_all_ok(local_ok: bool, device: Any) -> bool:
+    """Synchronize a one-time self-check verdict across TP ranks to prevent collective desync."""
+    import torch
+
+    dist = getattr(torch, "distributed", None)
+    if dist is None or not dist.is_available() or not dist.is_initialized():
+        return local_ok
+    group = None
+    world_size = 1
+    try:
+        from vllm.distributed.parallel_state import get_tp_group
+
+        tp_group = get_tp_group()
+        world_size = int(getattr(tp_group, "world_size", 1))
+        group = getattr(tp_group, "device_group", None)
+    except Exception:  # noqa: BLE001
+        try:
+            world_size = int(dist.get_world_size())
+        except Exception:  # noqa: BLE001
+            return local_ok
+    if world_size <= 1:
+        return local_ok
+    flag = torch.tensor([1 if local_ok else 0], dtype=torch.int32, device=device)
+    dist.all_reduce(flag, op=dist.ReduceOp.MIN, group=group)
+    return bool(int(flag.item()) == 1)
 
 
 _TRITON_INV_ROPE_KERNEL = None
@@ -520,12 +687,24 @@ def fused_inv_rope_mxfp8_swizzled(
 
 def _get_woa_swizzled_weights(wo_a, n_groups: int, o_lora_rank: int):
     """Cache per-group column-major weight views and F8_128x4 swizzled UE8M0 scales on wo_a."""
+    import torch
+
+    mx6_st = getattr(wo_a, "_dsv41_mxfp6", None)
+    w = wo_a.weight  # [n_groups, o_lora_rank, k] float8_e4m3fn
+    if hasattr(w, "numel") and w.numel() == 0 and mx6_st is not None:
+        k = int(mx6_st.k)
+        if k % 128 != 0 or o_lora_rank % 128 != 0 or int(mx6_st.n) != n_groups * o_lora_rank:
+            return None
+        w_f8, w_sf_swz = mx6_st.materialize_mxfp8(swizzle_128x4=True)
+        w_3d = w_f8.view(n_groups, o_lora_rank, k)
+        sf_group_bytes = (o_lora_rank // 128) * (k // 128) * 512
+        w_cols = [w_3d[g].transpose(0, 1) for g in range(n_groups)]
+        w_sfs = [w_sf_swz[g * sf_group_bytes : (g + 1) * sf_group_bytes] for g in range(n_groups)]
+        return (w_cols, w_sfs)
+
     cached = getattr(wo_a, "_dsv41_woa_cudnn_cache", None)
     if cached is not None:
         return cached
-    import torch
-
-    w = wo_a.weight  # [n_groups, o_lora_rank, k] float8_e4m3fn
     ws = wo_a.weight_scale if hasattr(wo_a, "weight_scale") else wo_a.weight_scale_inv
     if w.dim() != 3 or int(w.shape[0]) != n_groups or int(w.shape[1]) != o_lora_rank:
         return None
@@ -560,33 +739,91 @@ def _get_woa_swizzled_weights(wo_a, n_groups: int, o_lora_rank: int):
 def collect_prewarm_shapes(model, *, include_woa: bool = True) -> list[tuple[int, int]]:
     """Collect unique prefill MXFP8 (K, N) shapes from model modules for cuDNN plan prewarm.
 
-    Skips KEEP_B12X_SHAPES, lm_head (N > 32768), and dspark_main_proj (K > 8192) which never
-    execute at large prefill M (lm_head runs on logits_indices; dspark_main_proj is sliced to M<=128).
+    Inspects both live FP8 weights (including engram_wkv_tp 6144x12800 / 6144x25600) and
+    dense_gemv_mxfp6 layers whose original FP8 weights were freed (`weight.numel() == 0`)
+    before capture_model so cuDNN plan prewarm covers every active prefill GEMM.
+    Skips KEEP_B12X_SHAPES, draft-only MXFP4 layers, lm_head (N > 32768), and
+    dspark_main_proj (K > 8192) which never execute at large prefill M.
     """
     import torch
 
+    def _add_if_valid(k: int, n: int) -> None:
+        if (
+            k >= 128
+            and n >= 32
+            and k % 32 == 0
+            and k <= 8192
+            and n <= 32768
+            and (k, n) not in KEEP_B12X_SHAPES
+        ):
+            shapes.add((k, n))
+
     shapes: set[tuple[int, int]] = set()
     for mod in model.modules():
+        mx6_st = getattr(mod, "_dsv41_mxfp6", None)
+        if mx6_st is not None and mx6_st is not False:
+            if getattr(mx6_st, "is_mx4", False):
+                continue
+            k_mx = int(getattr(mx6_st, "k", 0))
+            n_mx = int(getattr(mx6_st, "n", 0))
+            is_woa = getattr(mx6_st, "key", None) == ("wo_a",) or getattr(mx6_st, "name", None) == "wo_a"
+            if is_woa:
+                if include_woa and n_mx % 4 == 0:
+                    _add_if_valid(k_mx, n_mx // 4)
+            else:
+                _add_if_valid(k_mx, n_mx)
+            continue
+
         w = getattr(mod, "weight", None)
         if w is None or not isinstance(w, torch.Tensor):
             continue
         if w.ndim == 2 and w.dtype == torch.float8_e4m3fn and hasattr(mod, "weight_scale"):
-            n, k = int(w.shape[0]), int(w.shape[1])
-            if (
-                k >= 128
-                and n >= 32
-                and k % 32 == 0
-                and k <= 8192
-                and n <= 32768
-                and (k, n) not in KEEP_B12X_SHAPES
-            ):
-                shapes.add((k, n))
+            _add_if_valid(int(w.shape[1]), int(w.shape[0]))
         elif include_woa and w.ndim == 3 and int(w.shape[0]) == 4:
             # wo_a grouped projection [4, o_lora_rank=1024, k=4096] (may still be bf16 before first call)
-            n, k = int(w.shape[1]), int(w.shape[2])
-            if k >= 128 and n >= 32 and k % 32 == 0 and k <= 8192 and n <= 32768:
-                shapes.add((k, n))
+            _add_if_valid(int(w.shape[2]), int(w.shape[1]))
     return sorted(shapes)
+
+
+def _build_cudnn_plans(shapes, buckets, device) -> int:
+    """Keep all scratch storage and its last tensor views inside this frame."""
+    import flashinfer
+    import torch
+
+    max_m = max(buckets)
+    max_k = max(k for k, _ in shapes)
+    max_n = max(n for _, n in shapes)
+    max_k_padded = ((max_k // 32 + 3) // 4) * 4
+    # Max K and max N often belong to different projections. Only one actual
+    # weight matrix and one padded scale table are in use at any point.
+    padded = [(k, n, ((k // 32 + 3) // 4) * 4, ((n + 127) // 128) * 128) for k, n in shapes]
+    b_size = max(k * n for k, n in shapes)
+    b_sf_size = max(kp * np for _, _, kp, np in padded)
+    a_pool = torch.zeros((max_m * max_k,), dtype=torch.float8_e4m3fn, device=device)
+    b_pool = torch.zeros((b_size,), dtype=torch.float8_e4m3fn, device=device)
+    a_sf_pool = torch.full((max_m * max_k_padded,), 127, dtype=torch.uint8, device=device)
+    b_sf_pool = torch.full((b_sf_size,), 127, dtype=torch.uint8, device=device)
+    out_pool = torch.empty((max_m * max_n,), dtype=torch.bfloat16, device=device)
+    plans_built = 0
+    for k, n, k_padded, n_padded in padded:
+        b_view = b_pool[: n * k].view(n, k).transpose(0, 1)
+        b_sf = b_sf_pool[: n_padded * k_padded]
+        for m_b in buckets:
+            a_view = a_pool[: m_b * k].view(m_b, k)
+            a_sf = a_sf_pool[: m_b * k_padded]
+            out_view = out_pool[: m_b * n].view(m_b, n)
+            flashinfer.mm_mxfp8(
+                a_view,
+                b_view,
+                a_sf,
+                b_sf,
+                out=out_view,
+                out_dtype=torch.bfloat16,
+                backend="cudnn",
+            )
+            plans_built += 1
+    torch.cuda.synchronize(device)
+    return plans_built
 
 
 def prewarm_model_cudnn_plans(
@@ -596,54 +833,30 @@ def prewarm_model_cudnn_plans(
     buckets: tuple[int, ...] = PREWARM_BUCKETS,
     stream=None,
 ) -> int:
-    """Pre-build cuDNN MXFP8 execution plans for all static prefill M buckets so live prefill has 0 build stalls."""
+    """Pre-build selected cuDNN MXFP8 execution plans without retaining scratch views."""
     from contextlib import nullcontext
-    import flashinfer
     import torch
 
+    if not buckets:
+        return 0
     shapes = collect_prewarm_shapes(model, include_woa=woa_enabled())
-    if not shapes or not buckets:
+    if not shapes:
         return 0
     if device is None:
         device = next((p.device for p in model.parameters() if p.is_cuda), torch.device("cuda"))
-    max_m = max(buckets)
-    max_k = max(k for k, _ in shapes)
-    max_n = max(n for _, n in shapes)
-    max_k_padded = ((max_k // 32 + 3) // 4) * 4
-    max_n_padded = ((max_n + 127) // 128) * 128
-
     t0 = time.monotonic()
-    plans_built = 0
     stream_ctx = torch.cuda.stream(stream) if stream is not None else nullcontext()
     with stream_ctx:
-        a_pool = torch.zeros((max_m * max_k,), dtype=torch.float8_e4m3fn, device=device)
-        b_pool = torch.zeros((max_n * max_k,), dtype=torch.float8_e4m3fn, device=device)
-        a_sf_pool = torch.full((max_m * max_k_padded,), 127, dtype=torch.uint8, device=device)
-        b_sf_pool = torch.full((max_n_padded * max_k_padded,), 127, dtype=torch.uint8, device=device)
-        out_pool = torch.empty((max_m * max_n,), dtype=torch.bfloat16, device=device)
         try:
-            for k, n in shapes:
-                k_padded = ((k // 32 + 3) // 4) * 4
-                n_padded = ((n + 127) // 128) * 128
-                b_view = b_pool[: n * k].view(n, k).transpose(0, 1)
-                b_sf = b_sf_pool[: n_padded * k_padded]
-                for m_b in buckets:
-                    a_view = a_pool[: m_b * k].view(m_b, k)
-                    a_sf = a_sf_pool[: m_b * k_padded]
-                    out_view = out_pool[: m_b * n].view(m_b, n)
-                    flashinfer.mm_mxfp8(
-                        a_view,
-                        b_view,
-                        a_sf,
-                        b_sf,
-                        out=out_view,
-                        out_dtype=torch.bfloat16,
-                        backend="cudnn",
-                    )
-                    plans_built += 1
-            torch.cuda.synchronize(device)
+            plans_built = _build_cudnn_plans(shapes, buckets, device)
+        except Exception as exc:
+            # A failed plan can keep the builder's tensor locals alive through
+            # its traceback. Release completed frames before the allocator trim.
+            import traceback
+
+            traceback.clear_frames(exc.__traceback__)
+            raise
         finally:
-            del a_pool, b_pool, a_sf_pool, b_sf_pool, out_pool
             torch.cuda.empty_cache()
 
     dt_ms = (time.monotonic() - t0) * 1000.0
@@ -680,7 +893,11 @@ def _install_dense() -> str:
             return orig_apply(self, layer, x, bias)
 
         weight = layer.weight
-        n, k = int(weight.shape[0]), int(weight.shape[1])
+        mx6_st = getattr(layer, "_dsv41_mxfp6", None)
+        if weight.numel() == 0 and mx6_st is not None:
+            n, k = int(mx6_st.n), int(mx6_st.k)
+        else:
+            n, k = int(weight.shape[0]), int(weight.shape[1])
         qa = as_quantized_activation(x, self.input_quant_key())
         if qa is not None:
             input_mxfp8, input_scale = qa.data, qa.scale
@@ -697,23 +914,70 @@ def _install_dense() -> str:
             return orig_apply(self, layer, x, bias)
 
         try:
-            if qa is None:
-                input_mxfp8, input_scale = mxfp8_e4m3_quantize(
-                    x.view(-1, k), is_sf_swizzled_layout=True
-                )
             m_bucket = select_cudnn_bucket(m)
-            a_pad, sf_pad = pad_mxfp8_for_cudnn(input_mxfp8, input_scale, m, m_bucket, k)
-            w_contig = weight if weight.is_contiguous() else weight.contiguous()
-            w_scale = layer.weight_scale
-            output_pad = vllm_flashinfer.mm_mxfp8(
-                a_pad,
-                w_contig.t(),
-                sf_pad,
-                w_scale,
-                out_dtype=out_dtype,
-                backend="cudnn",
-            )
-            output = output_pad[:m]
+            if weight.numel() == 0 and mx6_st is not None:
+                w_contig, w_scale = mx6_st.materialize_mxfp8(swizzle_128x4=True)
+            else:
+                w_contig = weight if weight.is_contiguous() else weight.contiguous()
+                w_scale = layer.weight_scale
+
+            if should_subtile_m(m, m_bucket, k, n):
+                import flashinfer
+
+                w_t = w_contig.t()
+                output = torch.empty((m, n), dtype=out_dtype, device=x.device if qa is None else input_mxfp8.device)
+                if qa is None:
+                    x2d = x.view(-1, k)
+                    for r0, r1, chunk_bucket in plan_m_subtiles(m):
+                        c_mx, c_sf = mxfp8_e4m3_quantize(x2d[r0:r1], is_sf_swizzled_layout=True)
+                        a_chunk, sf_chunk = pad_mxfp8_for_cudnn(c_mx, c_sf, r1 - r0, chunk_bucket, k)
+                        if r1 - r0 == chunk_bucket:
+                            flashinfer.mm_mxfp8(
+                                a_chunk, w_t, sf_chunk, w_scale,
+                                out=output[r0:r1], out_dtype=out_dtype, backend="cudnn",
+                            )
+                        else:
+                            out_chunk = flashinfer.mm_mxfp8(
+                                a_chunk, w_t, sf_chunk, w_scale,
+                                out_dtype=out_dtype, backend="cudnn",
+                            )
+                            output[r0:r1].copy_(out_chunk[: r1 - r0])
+                else:
+                    a_pad, sf_pad = pad_mxfp8_for_cudnn(input_mxfp8, input_scale, m, m_bucket, k)
+                    for r0, r1, chunk_bucket in plan_m_subtiles(m):
+                        a_chunk, sf_chunk = slice_mxfp8_subtile(
+                            a_pad, sf_pad, r0, r1, chunk_bucket, m_bucket, k
+                        )
+                        if r1 - r0 == chunk_bucket:
+                            flashinfer.mm_mxfp8(
+                                a_chunk, w_t, sf_chunk, w_scale,
+                                out=output[r0:r1], out_dtype=out_dtype, backend="cudnn",
+                            )
+                        else:
+                            out_chunk = flashinfer.mm_mxfp8(
+                                a_chunk, w_t, sf_chunk, w_scale,
+                                out_dtype=out_dtype, backend="cudnn",
+                            )
+                            output[r0:r1].copy_(out_chunk[: r1 - r0])
+                if not _STATE["dense_checked"] and qa is None:
+                    input_mxfp8, input_scale = mxfp8_e4m3_quantize(
+                        x.view(-1, k), is_sf_swizzled_layout=True
+                    )
+            else:
+                if qa is None:
+                    input_mxfp8, input_scale = mxfp8_e4m3_quantize(
+                        x.view(-1, k), is_sf_swizzled_layout=True
+                    )
+                a_pad, sf_pad = pad_mxfp8_for_cudnn(input_mxfp8, input_scale, m, m_bucket, k)
+                output_pad = vllm_flashinfer.mm_mxfp8(
+                    a_pad,
+                    w_contig.t(),
+                    sf_pad,
+                    w_scale,
+                    out_dtype=out_dtype,
+                    backend="cudnn",
+                )
+                output = output_pad[:m]
             if not _STATE["dense_checked"]:
                 ref = vllm_flashinfer.mm_mxfp8(
                     input_mxfp8,
@@ -723,15 +987,22 @@ def _install_dense() -> str:
                     out_dtype=out_dtype,
                     backend="auto",
                 )
-                max_abs = float((output.float() - ref.float()).abs().max().item())
-                if not torch.isfinite(output).all().item() or max_abs > 1e-2:
-                    _disarm_dense(f"self-check mismatch M={m} M_b={m_bucket} K={k} N={n} max_abs={max_abs:.4e}")
+                local_ok, max_abs, rel_rms, tol_abs = _dense_self_check_metrics(output, ref)
+                all_ok = _tp_all_ok(local_ok, output.device)
+                if not all_ok:
+                    reason = (
+                        f"self-check mismatch M={m} M_b={m_bucket} K={k} N={n} "
+                        f"max_abs={max_abs:.4e} tol={tol_abs:.4e} rel_rms={rel_rms:.4e}"
+                        if not local_ok
+                        else f"peer TP rank failed self-check M={m} M_b={m_bucket} K={k} N={n}"
+                    )
+                    _disarm_dense(reason)
                     output = ref
                 else:
                     _STATE["dense_checked"] = True
                     print(
                         f"dsv41: prefill mxfp8 cudnn dense self-check ok (M={m}, M_b={m_bucket}, K={k}, N={n}, "
-                        f"max_abs={max_abs:.2e}, min_m={_STATE['min_m']})",
+                        f"max_abs={max_abs:.2e}, rel_rms={rel_rms:.2e}, min_m={_STATE['min_m']})",
                         flush=True,
                     )
         except Exception as exc:  # noqa: BLE001
@@ -772,6 +1043,30 @@ def rebind_woa_callers(wrapped_fn, orig_fn) -> int:
     return rebound
 
 
+def _project_groups(mm, x, scales, w_cols, w_sfs, out, backend: str) -> None:
+    for g in range(out.shape[0]):
+        mm(
+            x[g],
+            w_cols[g],
+            scales[g],
+            w_sfs[g],
+            out=out[g],
+            out_dtype=out.dtype,
+            backend=backend,
+        )
+
+
+class _LocalProjection:
+    """Get stock wo_a output without entering wo_b's tensor-parallel reduction."""
+
+    def __init__(self, wo_b):
+        # The stock first-call diagnostic logs wo_b.weight.dtype.
+        self.weight = getattr(wo_b, "weight", None)
+
+    def __call__(self, x):
+        return x
+
+
 def _install_woa() -> str:
     import flashinfer
     import torch
@@ -785,7 +1080,9 @@ def _install_woa() -> str:
     orig_fn = cur_fn
     _STATE["woa_armed"] = True
     _STATE["woa_checked"] = False
-    threshold_m = _STATE["min_m"]
+    # Rebinding a caller or installing the dense path can update min_m later.
+    # The MLA producer must check the threshold this wrapper actually uses.
+    threshold_m = _STATE["woa_min_m"] = _STATE["min_m"]
 
     def deep_gemm_fp8_o_proj(
         o,
@@ -803,13 +1100,15 @@ def _install_woa() -> str:
         tma_aligned_scales: bool,
     ):
         m = int(o.shape[0])
-        fused = consume_fused_woa(o, positions, n_groups, heads_per_group, m)
+        fused = consume_fused_woa(o, positions, n_groups, heads_per_group, m, wo_a=wo_a)
         if (
             not _STATE["woa_armed"]
             or m < threshold_m
             or einsum_recipe != (1, 1, 32)
             or torch.cuda.is_current_stream_capturing()
         ):
+            if fused is not None:
+                raise RuntimeError("Fused MLA handoff reached an ineligible wo_a projection")
             return orig_fn(
                 o, positions, cos_sin_cache, wo_a, wo_b,
                 n_groups=n_groups, heads_per_group=heads_per_group,
@@ -820,20 +1119,15 @@ def _install_woa() -> str:
 
         # On first eager call per layer, fix_o_proj_woa_fp8 requants emulated BF16 wo_a in-place
         # to float8_e4m3fn [n_groups, o_lora_rank, k] + float32 weight_scale [n_groups, o_lora_rank, k//32].
-        if wo_a.weight.dtype == torch.bfloat16 and hasattr(o_proj_mod, "_woa_try_requant"):
+        if fused is None and wo_a.weight.dtype == torch.bfloat16 and hasattr(o_proj_mod, "_woa_try_requant"):
             o_proj_mod._woa_try_requant(wo_a, n_groups, o_lora_rank)
 
-        if wo_a.weight.dtype != torch.float8_e4m3fn:
-            return orig_fn(
-                o, positions, cos_sin_cache, wo_a, wo_b,
-                n_groups=n_groups, heads_per_group=heads_per_group,
-                nope_dim=nope_dim, rope_dim=rope_dim,
-                o_lora_rank=o_lora_rank, einsum_recipe=einsum_recipe,
-                tma_aligned_scales=tma_aligned_scales,
-            )
-
-        cached = _get_woa_swizzled_weights(wo_a, n_groups, o_lora_rank)
+        cached = None
+        if wo_a.weight.dtype == torch.float8_e4m3fn:
+            cached = _get_woa_swizzled_weights(wo_a, n_groups, o_lora_rank)
         if cached is None:
+            if fused is not None:
+                raise RuntimeError("Fused MLA handoff lost its wo_a weights")
             return orig_fn(
                 o, positions, cos_sin_cache, wo_a, wo_b,
                 n_groups=n_groups, heads_per_group=heads_per_group,
@@ -845,6 +1139,8 @@ def _install_woa() -> str:
         try:
             w_cols, w_sfs = cached
             if fused is not None:
+                if not _STATE["woa_checked"]:
+                    raise RuntimeError("Fused MLA handoff reached an unchecked wo_a projection")
                 m_bucket, x_q_gtd, x_sf_g = fused
             else:
                 m_bucket = select_cudnn_bucket(m)
@@ -855,44 +1151,20 @@ def _install_woa() -> str:
                     m_bucket=m_bucket,
                 )
             z_g = torch.empty((n_groups, m_bucket, o_lora_rank), device=o.device, dtype=torch.bfloat16)
-            for g in range(n_groups):
-                flashinfer.mm_mxfp8(
-                    x_q_gtd[g],
-                    w_cols[g],
-                    x_sf_g[g],
-                    w_sfs[g],
-                    out=z_g[g],
-                    out_dtype=torch.bfloat16,
-                    backend="cudnn",
-                )
-            z = z_g[:, :m, :].transpose(0, 1).contiguous()  # [M, n_groups, o_lora_rank]
-            out = wo_b(z.flatten(1))
-
-            if not _STATE["woa_checked"]:
-                ref = orig_fn(
-                    o, positions, cos_sin_cache, wo_a, wo_b,
-                    n_groups=n_groups, heads_per_group=heads_per_group,
-                    nope_dim=nope_dim, rope_dim=rope_dim,
-                    o_lora_rank=o_lora_rank, einsum_recipe=einsum_recipe,
-                    tma_aligned_scales=tma_aligned_scales,
-                )
-                diff = out.float() - ref.float()
-                max_abs = float(diff.abs().max().item())
-                rms = float(torch.sqrt((diff * diff).mean()).item())
-                ref_rms = float(torch.sqrt((ref.float() ** 2).mean()).item()) + 1e-12
-                rel_rms = rms / ref_rms
-                if not torch.isfinite(out).all().item() or rel_rms > 0.02:
-                    _disarm_woa(f"self-check mismatch M={m} M_b={m_bucket} rel_rms={rel_rms:.4e} max_abs={max_abs:.4e}")
-                    return ref
-                _STATE["woa_checked"] = True
-                print(
-                    f"dsv41: prefill mxfp8 cudnn wo_a self-check ok (M={m}, M_b={m_bucket}, G={n_groups}, "
-                    f"N={o_lora_rank}, rel_rms={rel_rms:.4e}, max_abs={max_abs:.4e})",
-                    flush=True,
-                )
-            return out
+            try:
+                _project_groups(flashinfer.mm_mxfp8, x_q_gtd, x_sf_g, w_cols, w_sfs, z_g, "cudnn")
+            except Exception as exc:  # noqa: BLE001
+                if fused is None:
+                    raise
+                # Stock MLA did not produce BF16 o. Overwrite every group from
+                # the actual FP8 payload, including any partially written result.
+                _disarm_woa(f"retrying fused input via auto after {repr(exc)[:240]}")
+                _project_groups(flashinfer.mm_mxfp8, x_q_gtd, x_sf_g, w_cols, w_sfs, z_g, "auto")
+            z = z_g[:, :m, :].transpose(0, 1).contiguous().flatten(1)
         except Exception as exc:  # noqa: BLE001
             _disarm_woa(repr(exc)[:240])
+            if fused is not None:
+                raise
             return orig_fn(
                 o, positions, cos_sin_cache, wo_a, wo_b,
                 n_groups=n_groups, heads_per_group=heads_per_group,
@@ -900,6 +1172,39 @@ def _install_woa() -> str:
                 o_lora_rank=o_lora_rank, einsum_recipe=einsum_recipe,
                 tma_aligned_scales=tma_aligned_scales,
             )
+
+        # Compare local projections before wo_b. Both a success and a local
+        # fallback must enter the same number of tensor-parallel collectives.
+        if fused is None and not _STATE["woa_checked"]:
+            ref = orig_fn(
+                o, positions, cos_sin_cache, wo_a, _LocalProjection(wo_b),
+                n_groups=n_groups, heads_per_group=heads_per_group,
+                nope_dim=nope_dim, rope_dim=rope_dim,
+                o_lora_rank=o_lora_rank, einsum_recipe=einsum_recipe,
+                tma_aligned_scales=tma_aligned_scales,
+            )
+            diff = z.float() - ref.float()
+            max_abs = float(diff.abs().max().item())
+            rms = float(torch.sqrt((diff * diff).mean()).item())
+            ref_rms = float(torch.sqrt((ref.float() ** 2).mean()).item()) + 1e-12
+            rel_rms = rms / ref_rms
+            local_ok = bool(torch.isfinite(z).all().item() and rel_rms <= 0.02)
+            all_ok = _tp_all_ok(local_ok, z.device)
+            if not all_ok:
+                reason = (
+                    f"self-check mismatch M={m} M_b={m_bucket} rel_rms={rel_rms:.4e} max_abs={max_abs:.4e}"
+                    if not local_ok
+                    else f"peer TP rank failed self-check M={m} M_b={m_bucket}"
+                )
+                _disarm_woa(reason)
+                return wo_b(ref)
+            _STATE["woa_checked"] = True
+            print(
+                f"dsv41: prefill mxfp8 cudnn wo_a self-check ok (M={m}, M_b={m_bucket}, G={n_groups}, "
+                f"N={o_lora_rank}, rel_rms={rel_rms:.4e}, max_abs={max_abs:.4e})",
+                flush=True,
+            )
+        return wo_b(z)
 
     deep_gemm_fp8_o_proj._dsv41_woa_cudnn = True
     deep_gemm_fp8_o_proj.__wrapped__ = orig_fn
@@ -909,7 +1214,7 @@ def _install_woa() -> str:
 
 
 def install_prewarm() -> str:
-    """Wrap GPUModelRunner.capture_model to pre-build cuDNN MXFP8 plans for PREWARM_BUCKETS once at boot."""
+    """Build cuDNN MXFP8 plans for the configured chunk once at boot."""
     if not enabled() or not prewarm_enabled():
         return "prewarm disabled"
 
@@ -927,6 +1232,7 @@ def install_prewarm() -> str:
                 prewarm_model_cudnn_plans(
                     self.model,
                     getattr(self, "device", None),
+                    buckets=prewarm_buckets(self),
                     stream=getattr(self, "main_stream", None),
                 )
             except Exception as exc:  # noqa: BLE001

@@ -1,5 +1,5 @@
 # sfxnz DeepSeek-V4.1-Flash-1214 EXL3 2.78 bpw for two DGX Sparks (vLLM TP=2), Vonk Forge packaging.
-# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark at b06a666655efaed7cd1bcf5658cd33002eeb4559
+# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark at ca2e30b137510a5c741672147c8abb3e24a842f8
 #
 # The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e23-1214; only the
 # two patch COPY sources are prefixed with docker/ because our build context is the adapter directory, and its
@@ -10,7 +10,7 @@
 FROM docker.io/vllm/vllm-openai@sha256:d84a123255b822fc22508635218000187221794f59c0694c33b0650d1e377d58
 
 LABEL org.opencontainers.image.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark" \
-      org.opencontainers.image.revision="b06a666655efaed7cd1bcf5658cd33002eeb4559" \
+      org.opencontainers.image.revision="ca2e30b137510a5c741672147c8abb3e24a842f8" \
       org.opencontainers.image.licenses="MIT AND AGPL-3.0" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -68,7 +68,7 @@ RUN apt-get update \
 # use (~1-2 min per rank).
 RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/moe_prefill_tc.py \
       --prebuild /opt/dsv41-moe-prefill-tc --arch 121a \
- && python3 -c "import sys, torch; sys.path.insert(0, '/opt/dsv41-patch'); import moe_prefill_tc as m; tag = m.source_tag(); mod = m._load_prebuilt(tag); assert mod is not None and int(mod.ABI) == 1 and hasattr(mod, 'moe_prefill_tc') and hasattr(mod, 'moe_prefill_tc_fp8') and hasattr(mod, 'moe_prefill_tc_fp8_rmix'), tag; print('moe_prefill_tc prebuilt ok', tag)" \
+ && python3 -c "import sys, torch; sys.path.insert(0, '/opt/dsv41-patch'); import moe_prefill_tc as m; tag = m.source_tag(); mod = m._load_prebuilt(tag); assert mod is not None and int(mod.ABI) == 1 and hasattr(mod, 'moe_prefill_tc') and hasattr(mod, 'moe_prefill_tc_fp8') and hasattr(mod, 'moe_prefill_tc_fp8_rmix') and hasattr(mod, 'moe_prefill_tc_rmix_split') and hasattr(mod, 'moe_prefill_tc_rmix_stripes'), tag; print('moe_prefill_tc prebuilt ok', tag)" \
  && find /opt/dsv41-moe-prefill-tc -name '*.o' -delete
 
 # Prebuild dense_gemv, dspark_mxfp4_moe, engram_native (O_DIRECT + Linux AIO), direct_loader C++17,
@@ -90,10 +90,17 @@ RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv.py
  && nvcc -O3 -std=c++20 -gencode=arch=compute_121a,code=sm_121a --cubin /opt/dsv41-patch/engram_cg_wait.cu -o /opt/dsv41-engram-cg/engram_cg_wait.cubin \
  && python3 -c "import sys; sys.path.insert(0, '/opt/dsv41-patch'); from pathlib import Path; import mhc_prefill as m; m.prebuild_cubin(Path('/opt/dsv41-mhc-prefill'), 'sm_121a')"
 
+# Ours: the kit compiles its two newest kernels (MXFP6/MXFP4 dense layers, CUDA router) on the first start of each Spark.
+# Prebuild them where the kit's own loaders look first, so the first start does not compile them and the scan below covers them.
+RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv_mxfp6.py \
+      --prebuild /opt/dsv41-dense-gemv-mxfp6 --arch 121a \
+ && TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 -c "import sys; sys.path.insert(0, '/opt/dsv41-patch'); import router_gemv as r; tag = r.cuda_source_tag(); r.build_cuda_ext(r.CUDA_PREBUILT_ROOT + '/' + tag, r.CUDA_MODULE_PREFIX + tag, arch='121a', verbose=True)" \
+ && find /opt/dsv41-dense-gemv-mxfp6 /opt/dsv41-router-gemv-cuda -name '*.o' -delete
+
 # Build-time sm_121 kernel scan (scan-sm121.py: cubins sm_121[af] / sm_120[f], PTX not arch-specific and <= 121, or
 # sm_121a; every file with device code needs a loadable image; each file's listing is echoed). Covered: the two
 # extension modules compiled above (the vllm-exl3 plugin and ExLlamaV3, built with TORCH_CUDA_ARCH_LIST=12.1a) and the
-# prebuilt tensor-core MoE prefill, dense GEMV, DSpark MXFP4 MoE and fused MLA prefill FP8 modules. Not covered: the mHC
+# prebuilt tensor-core MoE prefill, dense GEMV, MXFP6 dense GEMV, CUDA router, DSpark MXFP4 MoE and fused MLA prefill FP8 modules. Not covered: the mHC
 # det, DSpark fused Markov and mHC prefill cubins, which NVRTC compiles above for --gpu-architecture=sm_121a only, and the Engram CUDA-graph wait cubin, which nvcc compiles above for sm_121a only (the
 # native Engram and direct-loader modules are host code), and the base image's own libraries.
 COPY scan-sm121.py /opt/scan-sm121.py
@@ -101,7 +108,7 @@ RUN export PATH="$PATH:/usr/local/cuda/bin" \
  && python3 /opt/scan-sm121.py \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('vllm_exl3_c').origin)")" \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('exllamav3_ext').origin)")" \
-      $(find /opt/dsv41-moe-prefill-tc /opt/dsv41-dense-gemv /opt/dsv41-dspark-mxfp4-moe /opt/dsv41-mla-fused-f8 -name '*.so') \
+      $(find /opt/dsv41-moe-prefill-tc /opt/dsv41-dense-gemv /opt/dsv41-dense-gemv-mxfp6 /opt/dsv41-router-gemv-cuda /opt/dsv41-dspark-mxfp4-moe /opt/dsv41-mla-fused-f8 -name '*.so') \
  && rm /opt/scan-sm121.py
 
 ENV VLLM_PLUGINS=vllm_exl3
@@ -136,6 +143,11 @@ COPY --chmod=0755 dsv41-vllm-wrapper.py /opt/vonk/bin/vllm
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY NOTICE /opt/vonk/NOTICE.upstream
+COPY LICENSES /opt/vonk/LICENSES.upstream
+
+# Caps the size of a web-link image vLLM downloads for a request.
+COPY cap-vllm-media.py /tmp/cap-vllm-media.py
+RUN python3 /tmp/cap-vllm-media.py && rm /tmp/cap-vllm-media.py
 
 # Upstream's sitecustomize.py rewrites vLLM sources at interpreter start
 # (idempotent: it writes only when the text changes). The Vonk container root is
@@ -168,17 +180,32 @@ RUN env \
         DSV41_ENGRAM_WILLNEED_MIN_ROWS=512 \
         DSV41_ENGRAM_DEFER=0 \
         DSV41_ENGRAM_NATIVE_STAGE=1 \
+        DSV41_ENGRAM_NATIVE_MAX_TOKENS=32 \
         DSV41_ENGRAM_NATIVE_POLL=0 \
         DSV41_ENGRAM_EARLY_HASH=1 \
         DSV41_ENGRAM_PREFILL_AHEAD=1 \
         DSV41_ENGRAM_PREFILL_DIRECT=1 \
         DSV41_ENGRAM_ASYNC_CHUNK0=1 \
-        DSV41_ENGRAM_NATIVE_MAX_TOKENS=32 \
         DSV41_ATTN_T2R_DEDUP=1 \
         DSV41_MOE_PREP_FUSED=1 \
         DSV41_MOE_PREFILL_TC=1 \
         DSV41_MOE_PREFILL_BF16_OUT=1 \
         DSV41_MOE_PREFILL_FP8=1 \
+        DSV41_MOE_PREFILL_RV17=1 \
+        DSV41_MOE_PREFILL_GU128=2 \
+        DSV41_DENSE_MXFP6=1 \
+        DSV41_DENSE_MXFP6_FREE_FP8=1 \
+        DSV41_DRAFT_MXFP4=1 \
+        DSV41_PREFILL_RS2=1 \
+        DSV41_PREFILL_RS2_MIN_ROWS=1024 \
+        DSV41_PREFILL_RS2_FP8_AG=1 \
+        DSV41_PREFILL_FAST_PAD=1 \
+        DSV41_PREFILL_CUDNN_SUBTILE=1 \
+        DSV41_INDEXER_GROUPED_SPLITS=0 \
+        DSV41_UMA_SOFT_GIB=3 \
+        DSV41_RMIX_REQUIRED=1 \
+        DSV41_MOE_RMIX_FIXED=0 \
+        DSV41_MOE_RMIX_FP16_DN=0 \
         DSV41_MHC_PREFILL_FUSED=1 \
         DSV41_CANDIDATE_MASK_BOUNDED=1 \
         DSV41_INDEXER_WP_GEMV=1 \
@@ -190,8 +217,10 @@ RUN env \
         DSV41_PREFIX_REPLY_RETAIN=1 \
         DSV41_SCHED_PREFILL_CAP=2048 \
         DSV41_SCHED_DECODE_STEPS=1 \
+        DSV41_SCHED_FAIR_PREFILL=0 \
         DSV41_ENGRAM_WKV_TP=1 \
-        DSV41_ROUTER_GEMV=0 \
+        DSV41_ROUTER_GEMV=1 \
+        DSV41_ROUTER_GEMV_CUDA=1 \
         DSV41_MAIN_PROJ_OVERLAP=0 \
         DSV41_LOAD_PF_G8=0 \
         DSV41_STREAM_FEED=1 \
@@ -202,13 +231,12 @@ RUN env \
         DSV41_WOA_PREPACK=1 \
         DSV41_DSPARK_TAIL_NGRAM=0 \
         DSV41_DSPARK_TAIL_NGRAM_POS=3 \
-        DSV41_DSPARK_SOFTMAX_VERIFY=0 \
         DSV41_DSPARK_REFINE_PASS=0 \
         DSV41_DSPARK_CONF_GATE=0 \
         DSV41_DSPARK_ADAPTIVE=1 \
         DSV41_DSPARK_MXFP4_GEMV=1 \
         DSV41_DSPARK_MXFP4_GEMV_VERIFY=1 \
-        DSV41_DSPARK_PER_BATCH_DRAFT=0 \
+        DSV41_DSPARK_PER_BATCH_DRAFT=1 \
         DSV41_MLA_IO_WARPS=0 \
         DSV41_MLA_CHUNKS_PER_BLOCK=0 \
         DSV41_DENSE_DG_SMALLM=0 \
@@ -222,7 +250,7 @@ RUN env \
         DSV41_PREFILL_EMPTY_CACHE_MEMAVAIL_GIB=4 \
         DSV41_PREFILL_EMPTY_CACHE_HOLD=1 \
         DSV41_PREFILL_EMPTY_CACHE_FLOOR_GIB=3 \
-        DSV41_PREFILL_EMPTY_CACHE_GROWTH_MIB=150 \
+        DSV41_PREFILL_EMPTY_CACHE_GROWTH_MIB=1024 \
         DSV41_PREFILL_EMPTY_CACHE_COUNT_PCP=1 \
         DSV41_PREFILL_MEM_LOG=0 \
         DSV41_PREFILL_MEM_PROBE=0 \
@@ -230,20 +258,58 @@ RUN env \
         DSV41_MODEL_LOOP_RELEASE=1 \
         DSV41_ATTN_OUT_DEFER=1 \
         DSV41_ENGRAM_POST_INPLACE=1 \
-        DSV41_ENGRAM_TOKMAP_CACHE=1 \
-        DSV41_APISERVER_PREWARM=1 \
-        DSV41_POST_LOAD_TRIM=1 \
         DSV41_ENGRAM_WKV_ROWS=0 \
         VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=256 \
         VLLM_MAX_STOP_STRINGS=16 \
+        DSV41_P2B_COOP=2 \
+        DSV41_ALLOW_CUDA_GRAPHS=1 \
+        VLLM_USE_BREAKABLE_CUDAGRAPH=1 \
+        VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN=256 \
+        DSV41_NCCL_EAGER_TWIN=1 \
+        DSV41_NCCL_GRAPH_MAX_CTAS=4 \
+        DSV41_PM_QOS_US=20 \
+        DSV41_AR_L2_PREFETCH=0 \
+        NCCL_MAX_NCHANNELS=8 \
+        NCCL_BUFFSIZE=1048576 \
+        NCCL_LL128_BUFFSIZE=262144 \
+        NCCL_PROTO=^LL128 \
+        NCCL_CROSS_NIC=0 \
+        DSV41_JIT_CACHE_DIR=/outputs/cache/dsv41-jit \
+        DSV41_ODIRECT_LOAD=1 \
+        KV_CACHE_MEMORY=3758096384 \
+        DSV41_KV_PREALLOC_BYTES=3758096384 \
+        DSV41_KV_PACED_ZERO=0 \
+        DSV41_ODIRECT_COLOAD=1 \
+        DSV41_ENGRAM_TOKMAP_CACHE=1 \
+        DSV41_APISERVER_PREWARM=1 \
+        DSV41_POST_LOAD_TRIM=1 \
         DSV41_FAST_LOAD=1 \
         DSV41_FAST_KV_PLANNER=1 \
         DSV41_BOOT_SELFTEST_CACHE=1 \
         DSV41_HEADLESS_INPROC=1 \
+        DSV41_STARTUP_TP_GUARD=0 \
         DSV41_POST_CAPTURE_TRIM=1 \
         DSV41_VISION_RANK0_ONLY=0 \
         DSV41_VISION_LAZY_LOAD=1 \
-        DSV41_STARTUP_ZYGOTE=1 \
+        DSV41_VISION_NO_PAD=1 \
+        DSV41_VISION_STREAM_BLOCKS=0 \
+        DSV41_UMA_POOL_PACING=0 \
+        DSV41_ROUTE_TRAFFIC=0 \
+        DSV41_DSPARK_ROUTE_AUDIT=0 \
+        DSV41_DSPARK_RESIDENT=0 \
+        DSV41_ENGRAM_DECODE_DIRECT=0 \
+        DSV41_POST_LOAD_PINNED_TRIM=0 \
+        DSV41_DSPARK_ANCHOR_ONLY_TAU=0 \
+        DSV41_HEAD_INPROC=1 \
+        DSV41_API_INPROC=1 \
+        DSV41_DSPARK_DEFER_VOCAB=0 \
+        DSV41_ASYM_EMBED=0 \
+        DSV41_ROPE_RUNTIME=0 \
+        DSV41_PRIORITY_GRAPHS=0 \
+        DSV41_GRAPH_CONCURRENCY=1-4 \
+        DSV41_CED_WAVEFRONT=0 \
+        DSV41_DSPARK_TIER_FAST=0 \
+        DSV41_STARTUP_ZYGOTE=0 \
         DSV41_DIRECT_LOADER=1 \
         DSV41_NVME_KV_OFFLOAD=0 \
         DSV41_NVME_KV_DIR=/outputs/cache/dsv41-kv-slabs \
@@ -253,6 +319,7 @@ RUN env \
         DSV41_PREFILL_MXFP8_CUDNN_MIN_M=512 \
         DSV41_PREFILL_MXFP8_PREWARM=1 \
         DSV41_MLA_PREFILL_FUSED_F8=1 \
+        DSV41_MLA_PREFILL_F8_FAST=1 \
         DSV41_ENGRAM_WKV_COLLAPSE=1 \
         DSV41_PREFILL_DSPARK_SLICE=1 \
         DSV41_PREFILL_DSPARK_SLICE_MIN_TOKENS=256 \
@@ -280,22 +347,6 @@ RUN env \
         DSV41_SAM_PATTERN_WIN=32 \
         DSV41_SAM_HYSTERESIS_MISS=3 \
         DSV41_SAM_COOLDOWN_STEPS=2 \
-        DSV41_P2B_COOP=2 \
-        DSV41_ALLOW_CUDA_GRAPHS=1 \
-        VLLM_USE_BREAKABLE_CUDAGRAPH=1 \
-        VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN=256 \
-        DSV41_NCCL_EAGER_TWIN=1 \
-        DSV41_NCCL_GRAPH_MAX_CTAS=4 \
-        DSV41_PM_QOS_US=20 \
-        DSV41_AR_L2_PREFETCH=0 \
-        NCCL_MAX_NCHANNELS=8 \
-        NCCL_BUFFSIZE=1048576 \
-        NCCL_LL128_BUFFSIZE=262144 \
-        NCCL_PROTO=^LL128 \
-        NCCL_CROSS_NIC=0 \
-        DSV41_JIT_CACHE_DIR=/outputs/cache/dsv41-jit \
-        DSV41_ODIRECT_LOAD=1 \
-        DSV41_ODIRECT_COLOAD=1 \
         python3 -c "pass" \
  && chmod -R a+rX /opt/dsv41-patch \
  && install --directory --mode=0755 /outputs \
