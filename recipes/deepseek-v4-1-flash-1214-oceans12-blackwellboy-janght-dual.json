@@ -101,11 +101,11 @@
               "value": 1
             }
           ],
-          "help": "Reads PNG, JPEG and WebP images sent inside the request as data URLs, up to 16 images and 4,096 image tokens in one request. The creator saw about 0.4 GB less free memory on the first Spark.",
+          "help": "Reads PNG, JPEG and WebP images sent inside the request as data URLs, up to 16 images and 4,096 image tokens in one request. The creator saw about 0.4 GB less free memory on the first Spark; the memory figure for this choice adds that and is an estimate.",
           "label": "On",
           "memory": {
             "entrypoint": {
-              "peak_bytes": 126815747840,
+              "peak_bytes": 125390259200,
               "reserve_bytes": 8000000000
             }
           },
@@ -223,7 +223,7 @@
             "working_bytes": 110000000000
           },
           "memory": {
-            "peak_bytes": 126415747840,
+            "peak_bytes": 124990259200,
             "reserve_bytes": 8000000000
           }
         }
@@ -240,7 +240,7 @@
             "working_bytes": 110000000000
           },
           "memory": {
-            "peak_bytes": 125715747840,
+            "peak_bytes": 124990259200,
             "reserve_bytes": 8000000000
           }
         }
