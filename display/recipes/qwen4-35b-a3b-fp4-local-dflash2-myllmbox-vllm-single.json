@@ -1,0 +1,32 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter",
+    "ple"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with the creator's default tier (qwen4-35B-A3B-recipe v1.4): NVIDIA's FP4-Local checkpoint (about 34 GB, quantization-aware distilled for local Blackwell systems: NVFP4 experts, MXFP8 attention, shared experts, output head and vision attention), served by the creator's own public vLLM image (v1.4, linux/arm64 by digest; vLLM main with the creator's Qwen4 and GB10 patches for DFlash2 drafting, the NVFP4 KV cache, tuned kernels, its own weight loader and prefill and decode speedups, compiled into the image and not published; only the Vonk launcher, the runtime user and the shared media download step are added). As the creator runs it: RadixArk's Qwen4-35B-A3B-Dflash2 block drafter proposing up to seven tokens, with the draft depth moving between 2 and 7 by each request's recent acceptance (MBX_DEPTH_MODE dynamic), the original BF16 n-gram (Engram) table taken from Qwen's own BF16 release instead of the checkpoint's NVFP4 one (only the eleven shards that hold it, about 42 GB, with its index and configuration; MBX_PLE_BF16), held in GPU memory inside the 0.80 memory utilization (it takes room from the KV pool), the creator's own weight loader loading the weights exactly as shipped, NVFP4 KV cache, an FP8 sparse-indexer cache, Marlin MoE backend with the expert scales kept compressed, the MXFP8 layers on b12x's kernels, BF16 GDN state, block size 1344, 300,000-token window (the model's own is 1,048,576), sixteen sequences, 16,384 batched tokens (also the image and video encoder budget), prefix caching, the qwen4 tool-call and reasoning parsers and the Rust frontend. Thinking is on by default (reasoning effort high); a request lowers it or turns it off with chat_template_kwargs reasoning_effort low or off. Text, image and video input. The drafter's head is left as shipped because the checkpoint's own output head is already MXFP8, and PyTorch's expandable segments are off: the creator reports they run this checkpoint out of memory while the vision encoder is profiled. The creator's run script also waits for 100 GB of free memory, evicts the checkpoint and the n-gram table from the page cache and pins the server to the GB10's ten fast cores; the platform owns host memory handling, and the creator's optional host setting vm.compaction_proactiveness=0 (tune-host.sh, needs root) is not applied. Memory is declared from the vLLM budget plus the platform margin, an estimate until a hardware try measures it; the BF16 table sits inside that budget. Licences (information only): the creator's repository carries no licence (shown as none); vLLM Apache-2.0; the weights Apache-2.0 (NVIDIA's derivative of Qwen's); the BF16 n-gram table Apache-2.0 (Qwen's). The creator measured this tier on one Spark with v1.4: 96, 144 and 206 tokens per second (thinking, answer, peak) on a thinking-on request; with thinking off, 174 on code and 76 on prose at one stream, 790 and 464 in total at sixteen; 5,330 tokens per second of prefill at 128k; 0.25 s to the first token at 1k; and a KV pool of 2,820,000 tokens.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp4-local-dflash2-myllmbox-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "b12x",
+    "dflash2",
+    "engram",
+    "fp4-local",
+    "multimodal",
+    "mxfp8",
+    "myllmbox",
+    "nvfp4",
+    "nvidia",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B FP4-Local DFlash2 vLLM one Spark (myllmbox)"
+}
