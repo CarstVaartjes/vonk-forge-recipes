@@ -1496,11 +1496,13 @@ Sparks and gives both ranks the same `DS41J_PREFILL_CHUNK`, so the ranks meet on
 rank 0 leads): rank 1 sends its `MemAvailable`, rank 0 picks and answers, and the meeting is also the start gate (the worker's
 connection to the head retries for only about 20 s). `--peers` is both `VONK_PEER_ADDRS` entries at `VONK_MASTER_PORT`, the
 engine's only port; `--verbs` is the `NCCL_IB_HCA` device names (at most two, no GID: the engine picks it), paired by position.
-The context and concurrency are bound to `--max-model-len` and `--max-slots`; the KV pool, served name and the creator's lossy
-trims (`TRIM_OFF` 0.30, `TRIM_ON` 0.15) are fixed arguments. The front end has no `response_format` support and forces no tool
-call (a named `tool_choice` is prompt text), so the API offers `auto` only and no structured output. The peak is the 119,200 MB
-the creator's launcher wants available for its 8,192-token chunk (the creator publishes no lowest `MemAvailable`), above the
-admission maximum, so the recipe runs on otherwise idle Sparks.
+The context and concurrency are bound to `--max-model-len` and `--max-slots`; the KV pool and served name are fixed arguments.
+The creator's lossy trims are off by default (`TRIM_OFF` and `TRIM_ON` 0); his speed mode (0.30 and 0.15) and his image input
+(`--vision`) are options, both off by default as his are. The front end has no `response_format` support and forces no tool
+call (a named `tool_choice` is prompt text), so the API offers `auto` only and no structured output. The peak on both roles is the 119,200 MB
+the creator's launcher wants available for its 8,192-token chunk, which covers what our Sparks measured; image input adds
+0.4 GB on rank 0, an estimate from the creator's reading. It is above the admission maximum, so the recipe runs on otherwise
+idle Sparks.
 
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,

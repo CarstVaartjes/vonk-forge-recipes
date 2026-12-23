@@ -12,9 +12,9 @@
 # the driver library comes from the host), its linux/arm64 image by digest. libibverbs1 + ibverbs-providers: the engine links
 # libibverbs for its RoCE transport over the two ConnectX-7 rails (install.sh requires both); python3: the start meeting.
 # Thin layer on top: the Vonk placement wrapper (janght-serve), the start meeting (chunk_meet.py) and the non-root user.
-ARG OCEANS12_COMMIT=38fda73a510fb35402a2febc2489008545e65289
-ARG OCEANS12_ARCHIVE_SHA256=d5ef4c83a42ebdccd629fabac198b85932d52fd138050ebc6ad2bbcd88755446
-ARG OCEANS12_ENGINE_SHA256=992bbb043b6bf33b05c80660361e730894e290fcdbcc831f8d865cbdab67650c
+ARG OCEANS12_COMMIT=5848264307ae4406b1475ad937dd01ba64b45523
+ARG OCEANS12_ARCHIVE_SHA256=05fcd1150246283bccfb1e5501f2160ed4a768119cac995eac01ce868930e112
+ARG OCEANS12_ENGINE_SHA256=e8e817b2bc246d2a0620e179ac1ba067daeb6da1562105d78d4b38ae3ad35227
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS engine
 ARG OCEANS12_COMMIT
@@ -55,7 +55,8 @@ RUN apt-get update \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 COPY --from=engine /opt/janght/ /opt/janght/
-COPY --from=engine /src/NOTICE.md /src/licenses/ds41-fast.txt /src/licenses/janght-cuda.txt /usr/share/doc/oceans12/
+COPY --from=engine /src/NOTICE.md /src/licenses/ds41-fast.txt /src/licenses/janght-cuda.txt \
+     /src/licenses/webp-reader.txt /usr/share/doc/oceans12/
 # libcuda (the driver) comes from the host at run time; ds41j_worker finds libds41j.so through LD_LIBRARY_PATH, as the creator
 # starts it.
 RUN ! LD_LIBRARY_PATH=/opt/janght ldd /opt/janght/libds41j.so /opt/janght/ds41-serve /opt/janght/ds41j_worker \

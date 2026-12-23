@@ -5,7 +5,7 @@
 #   arguments  --host H --port P (rank 0's HTTP bind; the Controller binds the port to the host endpoint), --max-model-len N
 #              (DS41_MAX_MODEL_LEN), --kv-tokens N (KV_TOKENS: DS41_KV_TOKENS, DS41J_KV_POOL_TOKENS and the worker's
 #              --kv-tokens), --max-slots N (MAX_SLOTS), --model-name NAME (MODEL_NAME), --trim-off F and --trim-on F (TRIM_OFF,
-#              TRIM_ON: the lossy expert trims). Anything else refuses.
+#              TRIM_ON: his lossy speed mode, 0 = off), --vision 0|1 (VISION: ds41-serve's --vision). Anything else refuses.
 #   placement  two Sparks, the rank from VONK_RANK. --peers is both VONK_PEER_ADDRS entries (rank order) at VONK_MASTER_PORT:
 #              rank 0 listens there and rank 1 connects to it (the engine takes no other port). --verbs is the platform's RDMA
 #              devices (read, never set): the NCCL_IB_HCA entries, at most two, each without the "=" prefix and ":port" suffix,
@@ -22,8 +22,9 @@
 #              the same DS41J_PREFILL_CHUNK. chunk_meet.py does that at VONK_MASTER_PORT + 1 once both packs are ready, and is
 #              the start gate too: the worker retries its connection to the head for only about 20 s, so neither engine may
 #              start while the other rank still prepares.
-#   environment `oceans12 start`'s env byte for byte: DS41J_PROFILE=0, DS41J_RAM_PREFIX_GIB=0, DS41_MIN_FREE_MIB=1024, the
-#              Engram tables read in place from the checkpoint's engram/ folder (DS41J_ENGRAM_DIR), LD_LIBRARY_PATH the engine
+#   environment `oceans12 start`'s env byte for byte: DS41J_PROFILE=0, DS41J_RAM_PREFIX_GIB=0, DS41_MIN_FREE_MIB=1024,
+#              DS41J_CKPT_MAX=160 (his cap on saved chats), DS41_DEFAULT_TOP_P=0.95 and DS41_DEFAULT_TOP_K=20 (for requests
+#              that send none), the Engram tables read in place from the checkpoint's engram/ folder (DS41J_ENGRAM_DIR), LD_LIBRARY_PATH the engine
 #              directory and /usr/local/cuda/lib64. Not carried: the API key (the platform's gateway owns access), the GPU-busy
 #              and same-engine-file checks (one image, the platform owns placement), BIND=127.0.0.1 (the Controller binds).
 set -euo pipefail
@@ -40,7 +41,7 @@ fail() {
   exit 2
 }
 
-host= port= max_len= kv= slots= name= trim_off= trim_on=
+host= port= max_len= kv= slots= name= trim_off= trim_on= vision=
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || fail "$1 needs a value"
   case "$1" in
@@ -52,6 +53,7 @@ while [ $# -gt 0 ]; do
     --model-name) name=$2 ;;
     --trim-off) trim_off=$2 ;;
     --trim-on) trim_on=$2 ;;
+    --vision) vision=$2 ;;
     *) fail "unknown argument $1" ;;
   esac
   shift 2
@@ -59,6 +61,11 @@ done
 [ -n "$host" ] && [ -n "$port" ] && [ -n "$max_len" ] && [ -n "$kv" ] && [ -n "$slots" ] && [ -n "$name" ] &&
   [ -n "$trim_off" ] && [ -n "$trim_on" ] ||
   fail "--host, --port, --max-model-len, --kv-tokens, --max-slots, --model-name, --trim-off and --trim-on are required"
+case "$vision" in
+  0) images=() ;;
+  1) images=(--vision) ;;
+  *) fail "--vision must be 0 or 1" ;;
+esac
 
 # --- placement --------------------------------------------------------------------------------------------------------
 [ "${VONK_WORLD_SIZE:-}" = 2 ] || fail "Ocean's 12 runs on two Sparks (TP2), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
@@ -128,13 +135,14 @@ fi
 
 # --- the engine -------------------------------------------------------------------------------------------------------
 export LD_LIBRARY_PATH=$ENGINE:/usr/local/cuda/lib64 DS41J_PROFILE=0 DS41_MAX_MODEL_LEN=$max_len DS41_KV_TOKENS=$kv \
-  DS41J_KV_POOL_TOKENS=$kv DS41J_RAM_PREFIX_GIB=0 DS41_MIN_FREE_MIB=1024 DS41_MAX_SLOTS=$slots \
-  DS41J_ENGRAM_DIR=$CKPT/engram DS41J_TRIM_OFF=$trim_off DS41J_TRIM_ON=$trim_on DS41J_PREFILL_CHUNK=$chunk
+  DS41J_KV_POOL_TOKENS=$kv DS41J_RAM_PREFIX_GIB=0 DS41_MIN_FREE_MIB=1024 DS41J_CKPT_MAX=160 DS41_MAX_SLOTS=$slots \
+  DS41J_ENGRAM_DIR=$CKPT/engram DS41J_TRIM_OFF=$trim_off DS41J_TRIM_ON=$trim_on DS41J_PREFILL_CHUNK=$chunk \
+  DS41_DEFAULT_TOP_P=0.95 DS41_DEFAULT_TOP_K=20
 # The creator's launch: exec, so a stop reaches the engine directly. The pack is complete by construction (staged, then
 # renamed into place), so a failed or stopped run keeps it and the next start reuses it.
 if [ "$rank" = 0 ]; then
   exec "$ENGINE/ds41-serve" --lib "$ENGINE/libds41j.so" --pack "$pack/rank0.ds41j" --rank 0 --world-size 2 \
-    --bind "$host:$port" --allow-remote-bind --max-slots "$slots" --model-name "$name" --tokenizer "$pack/tokenizer.json" \
+    --bind "$host:$port" --allow-remote-bind "${images[@]}" --max-slots "$slots" --model-name "$name" --tokenizer "$pack/tokenizer.json" \
     --peers "$peers" --verbs "$verbs"
 fi
 exec "$ENGINE/ds41j_worker" --pack "$pack/rank1.ds41j" --rank 1 --world-size 2 --peers "$peers" --verbs "$verbs" \

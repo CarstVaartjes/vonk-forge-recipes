@@ -32,7 +32,8 @@ head -c "$((10 + rank - ${SHORT_PACK:-0}))" /dev/zero > "$out/rank$rank.ds41j"
 """
 FAKE_ENGINE = """#!/bin/bash
 echo "$(basename "$0") $* ENV $DS41J_PREFILL_CHUNK $DS41_MAX_MODEL_LEN $DS41_KV_TOKENS $DS41J_KV_POOL_TOKENS $DS41_MAX_SLOTS" \
-  "$DS41_MIN_FREE_MIB $DS41J_RAM_PREFIX_GIB $DS41J_PROFILE $DS41J_ENGRAM_DIR $DS41J_TRIM_OFF $DS41J_TRIM_ON $LD_LIBRARY_PATH" >> "$LOG"
+  "$DS41_MIN_FREE_MIB $DS41J_RAM_PREFIX_GIB $DS41J_PROFILE $DS41J_ENGRAM_DIR $DS41J_TRIM_OFF $DS41J_TRIM_ON $LD_LIBRARY_PATH" \
+  "$DS41J_CKPT_MAX $DS41_DEFAULT_TOP_P $DS41_DEFAULT_TOP_K" >> "$LOG"
 """
 CHECKPOINT_FILES = (
     "config.json",
@@ -43,8 +44,8 @@ CHECKPOINT_FILES = (
 )
 
 
-def _recipe_argv() -> list[str]:
-    recipe = read_recipe(read_recipe_document(RECIPE))
+def _recipe_argv(choices: dict[str, str]) -> list[str]:
+    recipe = read_recipe(read_recipe_document(RECIPE)).with_option_choices(choices)
     settings = recipe.settings.model_dump()
     argv: list[str] = []
     for argument in recipe.runtime.arguments:
@@ -85,7 +86,11 @@ class Pair:
         return self.tmp / f"spark{rank}"
 
     def popen(
-        self, rank: int, mem_mb: int, env: dict[str, str]
+        self,
+        rank: int,
+        mem_mb: int,
+        env: dict[str, str],
+        choices: dict[str, str] | None = None,
     ) -> subprocess.Popen[str]:
         spark = self.spark(rank)
         spark.mkdir(exist_ok=True)
@@ -126,7 +131,7 @@ class Pair:
             **env,
         }
         return subprocess.Popen(
-            ["bash", str(launcher), *_recipe_argv()],
+            ["bash", str(launcher), *_recipe_argv(choices or {})],
             env=environ,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -137,9 +142,10 @@ class Pair:
         self,
         mem_mb: tuple[int, int] = (121000, 121000),
         env: dict[str, str] | None = None,
+        choices: dict[str, str] | None = None,
     ) -> list[str]:
         """Start both ranks; return each rank's stderr after both ended (success asserted)."""
-        ranks = [self.popen(rank, mem_mb[rank], env or {}) for rank in (0, 1)]
+        ranks = [self.popen(rank, mem_mb[rank], env or {}, choices) for rank in (0, 1)]
         errors = [rank.communicate(timeout=60)[1] for rank in ranks]
         for rank, error in zip(ranks, errors, strict=True):
             assert rank.returncode == 0, error
@@ -193,9 +199,12 @@ def test_both_ranks_pack_meet_on_the_smaller_memory_and_start_the_creators_launc
         "0",
         "0",
         f"{pair.ckpt}/engram",
-        "0.30",
-        "0.15",
+        "0",
+        "0",
         f"{pair.engine}:/usr/local/cuda/lib64",
+        "160",
+        "0.95",
+        "20",
     ]
     serve, env = _engine_line(pair.log(0))
     assert env == expected_env
@@ -232,6 +241,14 @@ def test_both_ranks_pack_meet_on_the_smaller_memory_and_start_the_creators_launc
             "a complete pack is reused"
         )
         assert _engine_line(pair.log(rank))[1][0] == "8192"
+
+
+def test_the_options_reach_the_engine(pair: Pair) -> None:
+    pair.run(choices={"speed_mode": "on", "vision": "on"})
+    for rank in (0, 1):
+        argv, env = _engine_line(pair.log(rank))
+        assert env[9:11] == ["0.30", "0.15"], "both ranks trim alike"
+        assert ("--vision" in argv) is (rank == 0), "only the server reads images"
 
 
 def test_a_failed_pack_is_never_promoted_and_the_next_start_packs_again(
