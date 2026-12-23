@@ -1,0 +1,6 @@
+# docker/Dockerfile of the kit: numpy, pillow, opencv-python-headless and mistral-common[opencv] (pre-release allowed), without its
+# huggingface_hub (only the weight download uses it).
+numpy
+pillow
+opencv-python-headless
+mistral-common[opencv]>=2.0.0rc1

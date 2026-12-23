@@ -1652,6 +1652,16 @@ plus per session its state and the K/V cache at 512K, plus a 4 GiB margin) and t
 encoder the first image loads, since the creator publishes no MemAvailable measurement; it is an estimate until the hardware try.
 The engine accepts images (data URLs only), so the recipe API document lists image input.
 
+MiaAI-Lab's NemoChonk Nano recipe (`runtime.engine: nemochonk-engine`, `adapters/mistral/mia-nemochonk-engine-single`,
+`tests/recipes/test_nemochonk_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload archive) as the
+creator's `docker/Dockerfile` does, with the Python packages hash-locked at the commit's date. `nemochonk-serve` turns `--max-seq-len`
+(`context_tokens`), `--slots` (`concurrency`), `--host` and `--port` into the creator's variables and execs its `docker/entrypoint.sh`, which
+supervises the engine and the HTTP server. The PCA draft-head sidecar is built from the checkpoint on the first start, into the cache, and
+renamed into place when complete. The recipe environment states the defaults of the kit's `scripts/config.sh` that decide memory, plus
+`NC_DENSE_PREFILL_MX8=15` and `NC_MOE_PREFILL_QMMA=1`, which `scripts/start.sh` sets on a Spark and the container entrypoint does not. The cache
+pool is shared (16,384 pages of 256 tokens), so the window costs only the 32 x window x 4 byte score buffer. Peak memory is the creator's
+resident GPU figure plus that difference and the 8 GB runtime overhead, an estimate until the hardware try.
+
 vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
 `tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged
 pull request head; AGPL-3.0, so the image labels name the kit and engine sources) from its codeload archive, checked by sha256, with

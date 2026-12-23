@@ -1,0 +1,15 @@
+{
+  "about": {
+    "differs": "nemochonk-engine is one of the engines written for a single model, like Nosia, which serves the same one. Both read Mistral's checkpoint directly with their own CUDA kernels instead of running a general Python stack such as vLLM or SGLang. Nosia is one Rust program with a fixed cache per session; nemochonk-engine is a C++ program with a Python server in front, and its requests share one cache.",
+    "sources": [
+      "https://github.com/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark"
+    ],
+    "summary": "nemochonk-engine is MiaAI-Lab's inference engine for Mistral 5 Nano Preview, written in C++ and CUDA for the GPU of the NVIDIA DGX Spark and for the RTX PRO 6000. It converts the checkpoint to its own layout while loading, drafts ahead with the model's own MTP layer, and serves chat with streaming, images, reasoning and tool calls through an OpenAI-compatible server that uses Mistral's own tokenizer package.",
+    "trade_offs": "It does one thing: one model on one GPU. There is no structured output, reasoning cannot be turned off, and an answer cut off at the token limit is reported as if it had ended by itself. The project is days old and changes often, and it publishes neither releases nor an image, so the catalog builds it from a pinned commit."
+  },
+  "homepage": "https://github.com/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark",
+  "kind": "engine-display",
+  "slug": "nemochonk-engine",
+  "spdx": "Apache-2.0",
+  "title": "nemochonk-engine"
+}

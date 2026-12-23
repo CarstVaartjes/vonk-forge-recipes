@@ -60,6 +60,7 @@ from vonk_forge_contracts.unrecognised import UnrecognisedWord
 # document states ``max_input_tokens`` and the engine has no entry here.
 CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "atlas": ("max-seq-len",),
+    "nemochonk-engine": ("max-seq-len",),
     "gr8": ("max-model-len", "cap"),
     "vllm": ("max-model-len",),
     "sglang": ("context-length",),
@@ -102,6 +103,7 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
     "basalt": "max-running",
     "aldrise": "max-batch",
     "nosia": "sessions",
+    "nemochonk-engine": "slots",
     "rexl3": "slots",
     "hibana": "max-batch",
     "janght-cuda": "max-slots",

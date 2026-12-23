@@ -265,6 +265,7 @@ def _coverage_group(engine: str, interface: str, signals: list[str]) -> str:
         "janght-cuda",
         "kimi-fast",
         "llama-cpp",
+        "nemochonk-engine",
         "nosia",
         "pytorch-server",
         "qwengb10",
