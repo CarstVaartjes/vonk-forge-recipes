@@ -13,16 +13,6 @@ def replace_exact(path: Path, old: str, new: str, expected: int = 1) -> None:
     path.write_text(value.replace(old, new), encoding="utf-8")
 
 
-def patch_bpy_import(root: Path) -> None:
-    """Drop the top-level bpy import, which has no aarch64 wheel.
-
-    bpy is used only by the Blender helpers (``convert_obj_to_glb`` and its callees), which
-    ``save_glb=False`` never calls; ``export_pbr_glb.py`` writes the GLB instead.
-    """
-
-    replace_exact(root / "hy3dpaint/DifferentiableRenderer/mesh_utils.py", "import bpy\n", "")
-
-
 def patch_multiview_download(root: Path) -> None:
     """Read the mounted paint checkpoint instead of calling snapshot_download."""
 
@@ -37,7 +27,6 @@ def patch_multiview_download(root: Path) -> None:
 
 
 def prepare(root: Path) -> None:
-    patch_bpy_import(root)
     patch_multiview_download(root)
 
 
