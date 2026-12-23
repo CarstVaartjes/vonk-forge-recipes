@@ -1,0 +1,54 @@
+# title: GLM-5.3-Flash bit201
+# hardware: 1x DGX Spark, 128 GB
+# min_tesserax: 0.8.20
+# tested: 2026-12-22 with tesserax 0.8.19. 8 sessions ran for 50 minutes with a slightly larger KV pool (1,269,760): 288 requests finished with no errors, and at least 6.3 GiB of memory stayed free. Checked again on 0.8.20 with this KV size: no errors in a 5 minute load test.
+# weights: kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa283 (MIT)
+# drafter: kindlingai/glm-5.3-flash-kfly@4feb4069 (CC BY-NC-ND 4.0)
+name = "glm-5.3-flash-dgx-spark-1x-bit201"
+about = "GLM-5.3-Flash EXLR8 bit201 + KFly v0.2 on 1x DGX Spark GB10 (128 GB) with 1,179,648 pooled FP8 KV (8 slots, 1M context)"
+
+[weights]
+hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa2832184da76a0262f100caf67140db03bca"
+extra = { draft = "kindlingai/glm-5.3-flash-kfly@4feb4069f118b264b734add35fe7f661c4edcc94" }
+
+[lower]
+compute = "bf16"
+shape = [
+  ["spec:gumbel_coupled", 1],
+  ["spec:draft_temp_cap", 400],
+  ["batch:rows", 8192],
+  ["batch:prefill_rows", 8192],
+  ["batch:tail_fold", 25],
+  ["picked_trellis_moe_prefill:bm,rows=256..65536", 128],
+  ["picked_trellis_moe_prefill:fused_cast,rows=256..65536", 1],
+  ["picked_trellis_moe_prefill:down_acc,rows=256..65536", 2],
+  ["fast_mla_attend_64:kv_l1,rows=256..65536", 1],
+  ["fast_mla_attend_64:fp8_q,rows=256..65536", 1],
+  ["fast_group_index:score_batch,rows=256..65536", 1024],
+  ["fast_group_index:tile_groups,rows=256..65536", 256],
+]
+
+[lower.pins]
+activations = "bf16"
+
+[serve]
+task = "generate"
+served_model_name = "glm-5.3-flash"
+spec_adaptive = true
+reuse_prefix = true
+guided = true
+default_reasoning_effort = "low"
+sampling_defaults = "model"
+manifest = "bit201"
+head_dtype = "int4_g32"
+dtype = ":operand=bf16"
+slots = 8
+kv_cache_tokens = 1179648
+max_model_len = 1048576
+kv_dtype = "fp8"
+
+[config."generation_config.json"]
+top_p = 0.95
+temperature = 0.8
+top_k = 20
+min_p = 0
