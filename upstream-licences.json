@@ -98,6 +98,12 @@
         "adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE"
       ]
     },
+    "bertholomus/glm-5.3-flash-exlr8-tessera": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/bertholomus/glm-5.3-flash-exlr8-tessera/LICENSE"
+      ]
+    },
     "Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ": {
       "license": "Apache-2.0",
       "texts": [

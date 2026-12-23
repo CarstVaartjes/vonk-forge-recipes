@@ -1,0 +1,93 @@
+# title: GLM-5.3-Flash bit349
+# hardware: 2x DGX Spark, 256 GB
+# min_tesserax: 0.8.20
+# nodes: 2
+# tested: 2026-12-23 with tesserax 0.8.20. 16 sessions ran for 48 minutes: 449 requests finished with no errors, and at least 6.4 GiB of memory stayed free on each Spark.
+# weights: kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa283 (MIT)
+# drafter: kindlingai/glm-5.3-flash-kfly@4feb4069 (CC BY-NC-ND 4.0)
+name = "glm-5.3-flash-dgx-spark-2x-bit349"
+about = "GLM-5.3-Flash EXLR8 bit349 + KFly v0.2 on 2x DGX Spark GB10 TP=2 ARX RoCEv2 (256 GB) with 2,883,584 pooled FP8 KV (16 slots, 1M context)"
+
+[weights]
+hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa2832184da76a0262f100caf67140db03bca"
+extra = { draft = "kindlingai/glm-5.3-flash-kfly@4feb4069f118b264b734add35fe7f661c4edcc94" }
+
+[lower]
+compute = "bf16"
+barred = ["tiled_32x32_w16_mxfp8", "bf16_64x64_mxfp8"]
+shape = [
+  ["picked_trellis_moe_prefill:bm,rows=2048..65536", 128],
+  ["picked_trellis_moe_prefill:down_acc,rows=128..65536", 2],
+  ["picked_trellis_moe_prefill:fused_cast", 1],
+  ["picked_trellis_moe_prefill:min_rows_per_expert,rows=33..127", 1],
+  ["mhc_post_rms:enable,rows=1..255", 0],
+  ["ranks:own_rows", 256],
+  ["ranks:split_rows", 2048],
+  ["fast_mla_attend:fp8_q,rows=128..65536", 1],
+  ["fast_mla_attend_64:fp8_q,rows=128..65536", 1],
+  ["fast_group_index:score_batch,rows=128..65536", 512],
+  ["fast_group_index:tile_groups,rows=128..65536", 256],
+  ["batch:prefill_rows", 4096],
+  ["spec:gumbel_coupled", 1],
+  ["spec:draft_temp_cap", 400],
+  ["picked_trellis_decode:fused_gu_books", 1],
+  ["picked_trellis_decode:fused_gu_min_ctas", 512],
+  ["picked_trellis_decode:batch_sk_lo", 768],
+  ["picked_trellis_decode:batch_sk_hi", 1536],
+  ["trellis_turned:split_min_blk_mid,rows=3..12", 2],
+]
+
+[lower.pins]
+activations = "bf16"
+
+[draft.lower]
+compute = "bf16"
+dtype = [
+  [":operand", "bf16"],
+]
+shape = [
+  ["batch:rows", 8192],
+  ["picked_trellis_moe_prefill:bm,rows=2048..65536", 128],
+  ["picked_trellis_moe_prefill:down_acc,rows=128..65536", 2],
+  ["picked_trellis_moe_prefill:fused_cast", 1],
+  ["picked_trellis_moe_prefill:min_rows_per_expert,rows=33..127", 1],
+  ["mhc_post_rms:enable,rows=1..255", 0],
+  ["ranks:own_rows", 256],
+  ["ranks:split_rows", 2048],
+  ["fast_mla_attend:fp8_q,rows=128..65536", 1],
+  ["fast_mla_attend_64:fp8_q,rows=128..65536", 1],
+  ["fast_group_index:score_batch,rows=128..65536", 512],
+  ["fast_group_index:tile_groups,rows=128..65536", 256],
+  ["batch:prefill_rows", 4096],
+  ["picked_trellis_decode:fused_gu_books", 1],
+  ["picked_trellis_decode:fused_gu_min_ctas", 512],
+  ["picked_trellis_decode:batch_sk_lo", 768],
+  ["picked_trellis_decode:batch_sk_hi", 1536],
+  ["trellis_turned:split_min_blk_mid,rows=3..12", 2],
+]
+
+[serve]
+task = "generate"
+served_model_name = "glm-5.3-flash"
+spec_adaptive = true
+reuse_prefix = true
+guided = true
+default_reasoning_effort = "low"
+sampling_defaults = "model"
+manifest = "bit349"
+weight_dtype = "mxfp8"
+head_dtype = "fp8_g128"
+max_batch_rows = 8192
+moe = "tp"
+sums = "arx"
+sum_wire = "bf16"
+slots = 16
+kv_cache_tokens = 2883584
+max_model_len = 1048576
+kv_dtype = "fp8"
+
+[config."generation_config.json"]
+top_p = 0.95
+temperature = 0.8
+top_k = 20
+min_p = 0

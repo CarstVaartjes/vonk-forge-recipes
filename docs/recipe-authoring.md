@@ -1286,6 +1286,10 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 wrapper's `--recipe` refuses; the test finds the vendored file by that install path), where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
+A creator who tests their own settings on KindlingAI's weights (bertholomus, `adapters/glm/bertholomus-tessera-glm53f-single`) publishes one
+flat `recipe.toml` per machine: it takes the same context and the `d969ab4b` wrapper on any Spark count, because it states its KV pool and
+dtype itself and nothing is rendered. Compare it first with every variant of KindlingAI's newest definition, not only the ones we carry
+(`kindling_v2.flat_recipe`): the same fields apart from the name and description are a copy, not a new recipe. Mount what tesserax reads for the named manifest (`hub.rs` `exlr8_files`) and check the total against the download size the creator states.
 KindlingAI publishes each model as one v2 definition, `<model>/model.json` (a base, variants, components with a ladder of
 rungs) with its `<model>/overlays.json` (patches by backend and device architecture, `scoped` by variant, node count and
 fabric). An adapter that runs one vendors both files at their kit paths
@@ -1492,11 +1496,13 @@ Sparks and gives both ranks the same `DS41J_PREFILL_CHUNK`, so the ranks meet on
 rank 0 leads): rank 1 sends its `MemAvailable`, rank 0 picks and answers, and the meeting is also the start gate (the worker's
 connection to the head retries for only about 20 s). `--peers` is both `VONK_PEER_ADDRS` entries at `VONK_MASTER_PORT`, the
 engine's only port; `--verbs` is the `NCCL_IB_HCA` device names (at most two, no GID: the engine picks it), paired by position.
-The context and concurrency are bound to `--max-model-len` and `--max-slots`; the KV pool, served name and the creator's lossy
-trims (`TRIM_OFF` 0.30, `TRIM_ON` 0.15) are fixed arguments. The front end has no `response_format` support and forces no tool
-call (a named `tool_choice` is prompt text), so the API offers `auto` only and no structured output. The peak is the 119,200 MB
-the creator's launcher wants available for its 8,192-token chunk (the creator publishes no lowest `MemAvailable`), above the
-admission maximum, so the recipe runs on otherwise idle Sparks.
+The context and concurrency are bound to `--max-model-len` and `--max-slots`; the KV pool and served name are fixed arguments.
+The creator's lossy trims are off by default (`TRIM_OFF` and `TRIM_ON` 0); his speed mode (0.30 and 0.15) and his image input
+(`--vision`) are options, both off by default as his are. The front end has no `response_format` support and forces no tool
+call (a named `tool_choice` is prompt text), so the API offers `auto` only and no structured output. The peak on both roles is the 119,200 MB
+the creator's launcher wants available for its 8,192-token chunk, which covers what our Sparks measured; image input adds
+0.4 GB on rank 0, an estimate from the creator's reading. It is above the admission maximum, so the recipe runs on otherwise
+idle Sparks.
 
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,
@@ -1673,6 +1679,10 @@ hold a BF16 vision tower, which the kit's own engine commit refuses (it accepts 
 `vendored-upstream.json`: drop it once the kit names a commit that loads the tower. The engine takes images as data URLs and refuses an
 unknown `chat_template_kwargs` key, so the image case is `MIS_LOW_V_RED` (`reasoning_effort` low, no template arguments). Memory is an estimate
 from the creator's two-server measurement (the idle free memory less the largest drop after this server starts) until the hardware try measures the peak.
+
+The creator's two-model kit runs two such servers on one Spark. A kit like that is one recipe per server, combined in a profile, never one recipe:
+`adapters/llm/vcruz305-rexl3-lfm3` is its LFM3 worker, built like the Muse Glimmer image from the branch the kit follows (`bin/env.sh`,
+a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
 
 vcruz305's DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: rexl3`, `adapters/deepseek/vcruz305-rexl3-1214-single`, one Spark;
 `tests/recipes/test_rexl3_serve_launcher.py`) installs the creator's default engine, the release v0.1.5 binary that his `setup.sh`

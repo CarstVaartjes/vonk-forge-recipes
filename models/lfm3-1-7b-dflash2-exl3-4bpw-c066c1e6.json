@@ -1,0 +1,78 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-4d28ca14dedc-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c",
+      "size_bytes": 10574
+    },
+    {
+      "id": "readme-0b4efc799d2b-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0b4efc799d2b5c985ccbb9a1959c51f268cb4773ad6bcaa7a0d8aaaa779cf968",
+      "size_bytes": 25508
+    },
+    {
+      "id": "config-606d41e0c076-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "606d41e0c076ed9629abe7021c0677f344a1591a854ea6c7577feb6fae27f87b",
+      "size_bytes": 1367
+    },
+    {
+      "id": "model-9486900afd4c-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9486900afd4cdf5710a2a6d6d8caab153a0e0178812cf35f58065cce1fc49ffd",
+      "size_bytes": 383366420
+    },
+    {
+      "id": "native-model-config-aa7a36c815c6-8323a43a0c",
+      "path": "native_model_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "aa7a36c815c6c37f732e75045d5de6e76a329bd31f030f3f921e28b0c653d04d",
+      "size_bytes": 450
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "exl3-4bpw"
+  },
+  "identity": {
+    "model": {
+      "publisher": "liquidai",
+      "slug": "lfm3-1-7b-dflash2"
+    },
+    "publisher": "vcruz305",
+    "slug": "lfm3-1-7b-dflash2-exl3-4bpw-c066c1e6",
+    "variant": "LFM3 1.7B DFlash2 EXL3 4bpw c066c1e6",
+    "version": "LFM3 1.7B DFlash2 EXL3 4bpw c066c1e6"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/vcruz305/LFM3-1.7B-DFlash2-EXL3-4bpw-h3-bidir",
+    "revision": "c066c1e6ddfb7258aefaa5fac450c18d2186bb01"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "bin/env.sh",
+        "pattern": "^LFM3_REXL3_BRANCH=\"\\$\\{LFM3_REXL3_BRANCH:-(?P<version>[\\w./-]+)\\}\"",
+        "repo_pattern": "^REXL3_REPO=\"\\$\\{REXL3_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "rexl3-serve",
+    "scan-sm121.py"
+  ]
+}

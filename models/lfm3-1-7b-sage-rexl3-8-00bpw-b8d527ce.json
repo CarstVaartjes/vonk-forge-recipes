@@ -1,0 +1,141 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-34448b82c17d-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "size_bytes": 1570
+    },
+    {
+      "id": "license-4d28ca14dedc-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c",
+      "size_bytes": 10574
+    },
+    {
+      "id": "readme-0d78c90167a0-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0d78c90167a0aec3a62f9ad7ebe61e3bd56176c18580f0f27f581e4baf1d1466",
+      "size_bytes": 59892
+    },
+    {
+      "id": "chat-template-9587f19b9e5a-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "9587f19b9e5a7bff8fb919556267f33fa886c7dce6818a68fe074175b616a094",
+      "size_bytes": 12463
+    },
+    {
+      "id": "config-76c107c349ac-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "76c107c349ac6118790322b36d9b9bf5d64d99c62cff021682a44ec48185060a",
+      "size_bytes": 1513
+    },
+    {
+      "id": "configuration-lfm3-176cced35657-cd6c533f3c",
+      "path": "configuration_lfm3.py",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "176cced35657aedfea7d7002221360582d1c05fcaca882c21508bc3a73b282e5",
+      "size_bytes": 6113
+    },
+    {
+      "id": "generation-config-0095ba7158e9-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "0095ba7158e938b1e2d3082d412f00d8be85e42cbbd7608b63866f7a081cf270",
+      "size_bytes": 328
+    },
+    {
+      "id": "lfm3-conv-80d4a985382a-f1d8bf65f9",
+      "path": "lfm3_conv.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "80d4a985382a22774212759248a6b4c737bfbf9c2a47b3dd7f797dda748e4bb4",
+      "size_bytes": 8532
+    },
+    {
+      "id": "model-fa5e30006815-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "fa5e30006815d7ed34fc0294d229a3c9a64bfa60faeb8aff0b482a2825595b6e",
+      "size_bytes": 2256189628
+    },
+    {
+      "id": "modeling-lfm3-e8cd5254ea99-e062eb94c9",
+      "path": "modeling_lfm3.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "e8cd5254ea99ce6bd731b57b10908c2e8b5010ce8315341f895a38484885eeab",
+      "size_bytes": 42359
+    },
+    {
+      "id": "special-tokens-map-7946f864cbfb-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "7946f864cbfb62a1b041bda937244210a1a87f4a6cab3a48b791131b2cd57f88",
+      "size_bytes": 92
+    },
+    {
+      "id": "tokenizer-7e226e34bfac-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "7e226e34bface23ccf6e495d157bf77186c1c30a7659880e1a8994db528c3701",
+      "size_bytes": 17908635
+    },
+    {
+      "id": "tokenizer-config-bf028f813efc-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "bf028f813efc6137bc07ed045cafe71820df9a5e26a38e39954706ed1e30a457",
+      "size_bytes": 1545
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "sage-rexl3-8-00bpw"
+  },
+  "identity": {
+    "model": {
+      "publisher": "liquidai",
+      "slug": "lfm3-1-7b"
+    },
+    "publisher": "vcruz305",
+    "slug": "lfm3-1-7b-sage-rexl3-8-00bpw-b8d527ce",
+    "variant": "LFM3 1.7B SAGE REXL3 8.00bpw b8d527ce",
+    "version": "LFM3 1.7B SAGE REXL3 8.00bpw b8d527ce"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/vcruz305/LFM3-1.7B-SAGE-REXL3-8.00bpw",
+    "revision": "b8d527ce572bf227e8c1bb42e53ab8646a10d231"
+  }
+}

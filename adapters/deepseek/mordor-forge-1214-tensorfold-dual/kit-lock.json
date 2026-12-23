@@ -1,10 +1,10 @@
 {
   "dependencies": {
     "engine": {
-      "commit": "8b581bcf58d75d55458d87a1c6b32b1e52f57658",
+      "commit": "a4eb8a21a75fe58af2036e6d9a7822417cd2e003",
       "datasource": "git-ref",
       "kind": "tag",
-      "ref": "v1214-spark-rc2.7",
+      "ref": "v1214-spark-rc2.9",
       "repo": "Gdetrane/TensorFold"
     },
     "image": {
@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "6fad86c1bb8b9f981910377eb6357cbdeac1416c",
+    "commit": "d9e0813e0b03ee6a1aa9d80d5c748f5f393e3876",
     "repo": "mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks"
   }
 }

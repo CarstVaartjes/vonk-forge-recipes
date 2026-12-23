@@ -1,0 +1,294 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-38762e3777f4-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "38762e3777f4ec00a6f769062a7c3f704fb78ce08303ecff88558da4c49cf9ea",
+      "size_bytes": 19127
+    },
+    {
+      "id": "apache-2-0-cfc7749b96f6-963dcc022d",
+      "path": "LICENSES/Apache-2.0.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    {
+      "id": "mit-upstream-30b85b6b9659-09aee5942d",
+      "path": "LICENSES/MIT-upstream.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "30b85b6b9659f2e78aa259f8faf5d920a68dee7c9ced3fa6dba1f19f2bc4fca1",
+      "size_bytes": 1070
+    },
+    {
+      "id": "readme-3ec2f93227fd-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "3ec2f93227fd0247f09158100a9a3bb0735de15d09a4218ecc596e2d5e361d43",
+      "size_bytes": 6487
+    },
+    {
+      "id": "sha256sums-9711527e3922-e6351d3766",
+      "path": "SHA256SUMS",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "9711527e3922ea8eb51ae0a37157d10a523fbc7c05bf4764b1a6ddc01cb26148",
+      "size_bytes": 2924
+    },
+    {
+      "id": "third-party-notices-7b380a9aa498-d448b8e7fe",
+      "path": "THIRD_PARTY_NOTICES.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7b380a9aa498963e111fde0433e93ae40917bf8dd64f21eab91f52c9aa736b50",
+      "size_bytes": 2838
+    },
+    {
+      "id": "exlr8-vocab-3213d4a8be24-979774f613",
+      "path": "dense/exlr8-vocab.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3213d4a8be240994a71cda2e4064c52ddf85529581e3cd297bf18dd6c56237b0",
+      "size_bytes": 1270423552
+    },
+    {
+      "id": "config-f6559e188060-a3bbeb225a",
+      "path": "drafter/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f6559e188060ae4ae9b9d960e1e58d155a2dfb4a59049476abd36d9383a69fd7",
+      "size_bytes": 3186
+    },
+    {
+      "id": "exlr8-dense-000-99346d222ffb-0a301e2871",
+      "path": "drafter/dense/exlr8-dense-000.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "99346d222ffbb23482184fe5087e0c6415187183fc67afc77e0bcb93001faef0",
+      "size_bytes": 113549120
+    },
+    {
+      "id": "exlr8-dense-001-735f1a3c3a8d-de01685533",
+      "path": "drafter/dense/exlr8-dense-001.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "735f1a3c3a8d57bf5c58f7301172c425eaf23da4d532e1b817f207b8d4f8ad6d",
+      "size_bytes": 113549120
+    },
+    {
+      "id": "exlr8-dense-002-e7629ed7cbdc-9f9fc1fde0",
+      "path": "drafter/dense/exlr8-dense-002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e7629ed7cbdce193501b490eef257852aa8e3e1a27457a1fd1cc1e9ba92c1539",
+      "size_bytes": 113549120
+    },
+    {
+      "id": "exlr8-dense-003-996fc142913f-5ec0a6e829",
+      "path": "drafter/dense/exlr8-dense-003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "996fc142913fb4759af5d5b02aa9b92594a2ff42b3bc39373921416a331b1461",
+      "size_bytes": 113549120
+    },
+    {
+      "id": "exlr8-dense-004-96ec95bc7767-746a7a40ed",
+      "path": "drafter/dense/exlr8-dense-004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "96ec95bc776780b6b419e00013eb4c00a29c37628c47b1c0eb6a1fd79e223b71",
+      "size_bytes": 113549120
+    },
+    {
+      "id": "exlr8-dense-005-29765d17c3b0-ebffbb0546",
+      "path": "drafter/dense/exlr8-dense-005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "29765d17c3b014aded050af9739537b1a84322a600a507f2c43876ba1dcc5e22",
+      "size_bytes": 113549120
+    },
+    {
+      "id": "exlr8-vocab-07da0be5415d-3c6f33c8be",
+      "path": "drafter/dense/exlr8-vocab.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "07da0be5415d5867b71e57ff6036e4e67d423443b25f14030ba3ec42b7757f09",
+      "size_bytes": 446309696
+    },
+    {
+      "id": "license-826146d4fbac-92f63b7441",
+      "path": "hashes/LICENSE.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "826146d4fbac86cc3dc6a51d001dd724ad2afe3eb67223595de09a3611268606",
+      "size_bytes": 74
+    },
+    {
+      "id": "licenses--apache-2-0-txt-e7fde2b16bd9-1ba0fa3175",
+      "path": "hashes/LICENSES__Apache-2.0.txt.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e7fde2b16bd9c036bfcba514528fa98523f3c5aeeb709771b46d052d24803f5d",
+      "size_bytes": 90
+    },
+    {
+      "id": "licenses--mit-upstream-txt-65965aebfc07-fe5630beec",
+      "path": "hashes/LICENSES__MIT-upstream.txt.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "65965aebfc079a853f4d33019f506f9007d8921b9b3b3cc9c6c838dadf519187",
+      "size_bytes": 92
+    },
+    {
+      "id": "readme-md-34614745cf3b-ef29f13b85",
+      "path": "hashes/README.md.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "34614745cf3b883255d453259e42159632b1db4761311e38e30840b0187c4a0c",
+      "size_bytes": 76
+    },
+    {
+      "id": "third-party-notices-md-f1c1aeb53adf-565373f14e",
+      "path": "hashes/THIRD_PARTY_NOTICES.md.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f1c1aeb53adf92cd05520c200a9922f91aec48b4089cec9c7fc1b19d1b53d1df",
+      "size_bytes": 89
+    },
+    {
+      "id": "dense--exlr8-vocab-safetensors-2c48a8342629-d6e9328ca6",
+      "path": "hashes/dense__exlr8-vocab.safetensors.sha256",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "2c48a8342629c33ba8e1cfdd1142945e7dc71f713c6a6547fd3312e698d8d747",
+      "size_bytes": 96
+    },
+    {
+      "id": "drafter--config-json-396ab50cae27-fa9b2d4d55",
+      "path": "hashes/drafter__config.json.sha256",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "396ab50cae2748dab0112683486b2a6cb42acf36779c8fbb488d0e69914917c0",
+      "size_bytes": 86
+    },
+    {
+      "id": "drafter--dense--exlr8-dense-000-safeten-b70e0fe9ea89-d8fd9ce122",
+      "path": "hashes/drafter__dense__exlr8-dense-000.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b70e0fe9ea897fd88c6381eadc2937a082153b5b87a322a7020a2539f9779569",
+      "size_bytes": 108
+    },
+    {
+      "id": "drafter--dense--exlr8-dense-001-safeten-959a8416004c-65fa8e528c",
+      "path": "hashes/drafter__dense__exlr8-dense-001.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "959a8416004c6806c9f8fd2484a1a299dac0e156eae757d1569cfc4a0d0045e8",
+      "size_bytes": 108
+    },
+    {
+      "id": "drafter--dense--exlr8-dense-002-safeten-58cc94e5d01e-c699605aa3",
+      "path": "hashes/drafter__dense__exlr8-dense-002.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "58cc94e5d01eca9250cd61220d8b1a286a9f24730ddfb34ec2aeafce5aa3e108",
+      "size_bytes": 108
+    },
+    {
+      "id": "drafter--dense--exlr8-dense-003-safeten-b9d747b722e1-1d1400da30",
+      "path": "hashes/drafter__dense__exlr8-dense-003.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b9d747b722e1eb3c56cb0e5363a502414e5f7621889d90bc8ce0c69996f70d6d",
+      "size_bytes": 108
+    },
+    {
+      "id": "drafter--dense--exlr8-dense-004-safeten-175cb8340b51-ac3de6b273",
+      "path": "hashes/drafter__dense__exlr8-dense-004.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "175cb8340b513c47e6b9e63af3cf2f13765497711b3c95b8277f6a5ee91d630d",
+      "size_bytes": 108
+    },
+    {
+      "id": "drafter--dense--exlr8-dense-005-safeten-dfe6af127a81-e10f0bba8c",
+      "path": "hashes/drafter__dense__exlr8-dense-005.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "dfe6af127a8195b97a6bef520d9c4a38418b78be58e7c9e00436800796ab7064",
+      "size_bytes": 108
+    },
+    {
+      "id": "drafter--dense--exlr8-vocab-safetensors-e361d935edd6-53edee3270",
+      "path": "hashes/drafter__dense__exlr8-vocab.safetensors.sha256",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e361d935edd6be59b61cb17e3065d6743b350545bd49086359f2fd27bba6304e",
+      "size_bytes": 104
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "exlr8"
+  },
+  "identity": {
+    "model": {
+      "publisher": "kindlingai",
+      "slug": "glm-5-3-flash-kfly"
+    },
+    "publisher": "kindlingai",
+    "slug": "glm-5-3-flash-kfly-4feb4069",
+    "variant": "GLM 5.3 Flash KFly 4feb4069",
+    "version": "GLM 5.3 Flash KFly 4feb4069"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/kindlingai/glm-5.3-flash-kfly",
+    "revision": "4feb4069f118b264b734add35fe7f661c4edcc94"
+  }
+}
