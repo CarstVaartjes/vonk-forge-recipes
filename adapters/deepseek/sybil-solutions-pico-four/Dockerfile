@@ -10,10 +10,10 @@
 # user, and the engine's own Engram hash-map writer (engine/engram/py/make_hashmap_stdlib.py of Picom-code/pico-dgx-ds4 at the
 # image's engine commit, vendored byte for byte): the engine needs the map (RANK<r>_HASHMAP) and the image does not carry the
 # script that the engine's README names for making it.
-FROM ghcr.io/sybil-solutions/pico-dgx-ds4-spark@sha256:134672c0fff5f4a6f6f01dd83201d859a0601a4edd6fbfb33dfa4ed06d5677ae
+FROM ghcr.io/sybil-solutions/pico-dgx-ds4-spark@sha256:aa7c21caac12bcd5015cc687e5edb7d09a6f21190ff34744efe635274c2fba4f
 
 LABEL org.opencontainers.image.source="https://github.com/sybil-solutions/local-ai-registry" \
-      org.opencontainers.image.revision="e1fc3e2d67206992d8b0b69f269442d974eeaeb4" \
+      org.opencontainers.image.revision="79270bea996614bfbc8d05368a62db73a8a8371e" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 

@@ -2,9 +2,9 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:134672c0fff5f4a6f6f01dd83201d859a0601a4edd6fbfb33dfa4ed06d5677ae",
+      "digest": "sha256:aa7c21caac12bcd5015cc687e5edb7d09a6f21190ff34744efe635274c2fba4f",
       "kind": "digest",
-      "ref": "sha256:2c14a6b12858df9944dbd3ab4948c2123ee339e5ce1f6d88e15b1541a876d531",
+      "ref": "sha256:e3406a09835bb50fa0751d8edf7e891790de965e78730704ea025f969bf90206",
       "repo": "ghcr.io/sybil-solutions/pico-dgx-ds4-spark"
     },
     "model": {
@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "e1fc3e2d67206992d8b0b69f269442d974eeaeb4",
+    "commit": "79270bea996614bfbc8d05368a62db73a8a8371e",
     "repo": "sybil-solutions/local-ai-registry"
   }
 }

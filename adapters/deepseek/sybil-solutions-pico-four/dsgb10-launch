@@ -5,7 +5,7 @@
 #
 #   arguments  --port P (the front end's port; the Controller binds it to the host endpoint port), --model-name NAME
 #              (PICO_MODEL_NAME: the one name dsfront serves), --max-ctx N (PICO_MAX_CTX), --slots N (PICO_SLOTS). Anything
-#              else refuses. The launch's other settings (PICO_TRACK, PICO_THINKING and its DSGB10_* variables) are the
+#              else refuses. The launch's other settings (its other PICO_* and its DSGB10_* variables) are the
 #              recipe's environment, which the entrypoint reads as it reads the container's.
 #   prepare    the setup's conversion for this rank alone, from the read-only checkpoint (/models/target) into
 #              $XDG_CACHE_HOME/dsgb10/ds41f-1214/r<rank>: weights/rank<r>.dsw (the image's dsw_convert with its defaults),
