@@ -1708,14 +1708,14 @@ image build without a GPU and scanned with `scan-sm121.py --require`; the platfo
 copies that build into the writable `TORCH_EXTENSIONS_DIR` (`/outputs/cache/torch_extensions`) once and a kernel with no copy compiles at first
 use there (nvcc, a host compiler and ninja stay in the image). `hibana-serve` mirrors the kit's `tools/serve.py`: it calls
 `hibana.api.server.serve` directly (the `hibana serve` command relaxes the acceptance of drafted tokens), with `--max-context` bound to
-`context_tokens` (the creator's `MAX_CONTEXT`, the model's configured million) and `--max-batch` to `concurrency` (`MAX_BATCH`, 8). The recipe
-environment is every value of the kit's `tools/engine.env` plus `HIBANA_MODEL_PATH`, `HIBANA_MODEL_ALIAS` (the engine does not check a request's
+`context_tokens` (the creator's `MAX_CONTEXT`, the model's configured million) and `--max-batch` to `concurrency` (`MAX_BATCH`, 12). The recipe
+environment is every value of the kit's `tools/engine.env` (`HIBANA_COPY_DEPTH=1` needs `HIBANA_SPEC=8`, so they move together) plus `HIBANA_MODEL_PATH`, `HIBANA_MODEL_ALIAS` (the engine does not check a request's
 `model`; it reports this name), `PYTORCH_CUDA_ALLOC_CONF`, `TOKENIZERS_PARALLELISM` and `PYTHONUNBUFFERED`; the kit's privileged cache drop, its
 100 GiB MemAvailable gate and its 3 GiB watchdog are not carried, and the host is `0.0.0.0`. The server answers chat completions, completions and
 the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
-creator's measurement: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the peak is the node's memory,
-minus 12 GiB and 2 GiB).
+creator's measurement at the kit's first release: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the
+peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for later kits, and the recipe keeps the higher, proven peak.
 
 prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
 seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
