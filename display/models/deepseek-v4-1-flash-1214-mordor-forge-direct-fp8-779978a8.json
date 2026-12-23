@@ -11,7 +11,7 @@
   "family_title": "DeepSeek",
   "identity": {
     "publisher": "mordor-forge",
-    "slug": "deepseek-v4-1-flash-1214-mordor-forge-direct-fp8-6280d50d"
+    "slug": "deepseek-v4-1-flash-1214-mordor-forge-direct-fp8-779978a8"
   },
   "kind": "model-display",
   "license": {
@@ -21,7 +21,7 @@
       "DeepSeek-AI"
     ],
     "spdx": "MIT AND Apache-2.0",
-    "url": "https://huggingface.co/mordor-forge/DeepSeek-V4.1-Flash-1214-2xSpark-FP8/blob/6280d50d9f3277e6200c14d051abcae835275a25/NOTICE"
+    "url": "https://huggingface.co/mordor-forge/DeepSeek-V4.1-Flash-1214-2xSpark-FP8/blob/779978a8791ad48152a5b415b92e6f49682f4144/NOTICE"
   },
   "lineage": {
     "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
