@@ -1,0 +1,11 @@
+{
+  "ours": [
+    "nemochonk-serve",
+    "requirements.in",
+    "requirements.lock"
+  ],
+  "source": {
+    "commit": "771f3318552337db2d72003996c1f6b4ac14e70e",
+    "repo": "MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark"
+  }
+}

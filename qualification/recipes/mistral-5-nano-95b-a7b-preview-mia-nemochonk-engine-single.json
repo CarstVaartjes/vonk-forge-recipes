@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/mistral-5-nano-95b-a7b-preview-mia-nemochonk-engine-single",
+  "service_recipes": {
+    "alias": "nemochonk-engine",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries; reasoning_effort low for short probes; tool calls with tool_choice auto, required or named, streamed or not; temperature 1 with min_p 0.005 and a greedy probe"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "MIS_LOW_T_REPORT",
+      "MIS_LOW_V_RED"
+    ]
+  }
+}

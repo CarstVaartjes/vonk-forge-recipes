@@ -1,0 +1,57 @@
+#!/bin/bash
+# The Vonk Forge launcher for MiaAI-Lab's nemochonk-engine: nemochonk-serve --host H --port P --max-seq-len N --slots S.
+#
+# It hands the creator's own container entrypoint (docker/entrypoint.sh, unchanged) its settings and becomes it. That script
+# starts the engine on a Unix socket, waits for it, starts the HTTP server and ends the container when either one ends.
+# Only what the platform owns differs: the checkpoint is the read-only mount /models, so the socket goes to the scratch
+# directory and the draft-head sidecar (a 66 MiB file made from the checkpoint's output layer) to the cache, where later
+# starts find it. The sidecar is built here rather than by the entrypoint, which writes it in place: a start stopped halfway
+# would leave a cut-off file the engine rejects on every later start.
+set -euo pipefail
+
+fail() {
+    echo "nemochonk-serve: $*" >&2
+    exit 2
+}
+
+HOST="" PORT="" MAX_SEQ_LEN="" MAX_SLOTS=""
+while [ $# -gt 0 ]; do
+    [ $# -ge 2 ] || fail "$1 has no value"
+    case $1 in
+        --host) HOST=$2 ;;
+        --port) PORT=$2 ;;
+        --max-seq-len) MAX_SEQ_LEN=$2 ;;
+        --slots) MAX_SLOTS=$2 ;;
+        *) fail "unknown argument $1" ;;
+    esac
+    shift 2
+done
+[ -n "$HOST" ] || fail "--host is missing"
+for number in "$PORT" "$MAX_SEQ_LEN" "$MAX_SLOTS"; do
+    [[ $number =~ ^[1-9][0-9]*$ ]] || fail "--port, --max-seq-len and --slots each need a number"
+done
+
+ROOT=${ROOT:-/opt/nemochonk}
+MODEL_DIR=${MODEL_DIR:-/models}
+SOCK_PATH=${TMPDIR:-/tmp}/nemochonk_engine.sock
+builder=$ROOT/scripts/build_pca_head.py
+cache=${XDG_CACHE_HOME:-/outputs/cache}/nemochonk-engine
+PCA_SIDECAR=$cache/nc_pca256.bin
+mkdir -p "$cache" "$HOME"
+export ROOT HOST PORT MAX_SEQ_LEN MAX_SLOTS MODEL_DIR SOCK_PATH PCA_SIDECAR
+
+if [ ! -f "$PCA_SIDECAR" ]; then
+    echo "nemochonk-serve: building the draft-head sidecar (first start only)"
+    trap 'kill $(jobs -p) 2>/dev/null; wait; exit 143' TERM INT
+    "$PY_BIN" "$builder" --model-dir "$MODEL_DIR" --out "$PCA_SIDECAR.partial" --rank 256 &
+    if wait $!; then
+        mv "$PCA_SIDECAR.partial" "$PCA_SIDECAR"
+    else
+        # The creator's entrypoint also goes on without it: the engine then drafts with its full output layer, slower.
+        echo "nemochonk-serve: the sidecar build failed; serving without it" >&2
+        export SKIP_PCA=1
+    fi
+    trap - TERM INT
+fi
+
+exec "$ROOT/docker/entrypoint.sh" serve
