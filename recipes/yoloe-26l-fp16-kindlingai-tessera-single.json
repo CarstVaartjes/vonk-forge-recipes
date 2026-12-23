@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "9dfa671a02087fb9002050233a57dbf795075a6d0d7ce8c003a51453c6d3c602",
+        "digest": "4db6aec81cf92ee8da4a43f0197288f3718bc4c66cd10e35853c979e2a80c5b1",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -79,8 +79,8 @@
     "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/yoloe-26l"
   },
   "release": {
-    "released_at": "2026-12-21",
-    "version": "0.8.18"
+    "released_at": "2026-12-23",
+    "version": "0.8.20"
   },
   "runtime": {
     "arguments": [
