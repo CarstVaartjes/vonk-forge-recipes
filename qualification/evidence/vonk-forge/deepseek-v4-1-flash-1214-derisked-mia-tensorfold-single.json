@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/deepseek-v4-1-flash-1214-derisked-mia-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "eb50553775e19bacea9f64356b088ccef1cce189252eea3387a13afd3a3ff350",
+        "source_bundle_sha256": "2c3676d3fcfa0a67fafd9ee01b3ab3f9426d919be030744c16b0903dcaa81796",
+        "runtime_image": {
+          "build_key": "7f939f53eafc0695eab3461f4eb4401bdd0a28e4a80bcea99d13c0475ff2873d",
+          "image_digest": "sha256:4939a43debdf5569bab611bb11915959a439b1ae1860cda5b825609952f28146"
+        },
+        "model_digests": [
+          "0050bd74faa52f86915a9bba2b2b5bd0bffd7e8cd8f32b9ad9eedd1109a161f9",
+          "4bda6097f01fea941ca599b354b1257b866b72173c64256a4fc7407469d3dd5a"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "3c82ee39fed5aed38b8b18868fa3ee124725cdfbf5e5ec33a42980a18799bd3e"
+      ],
+      "tested_at": "2026-12-23T19:02:47.703357Z",
+      "platform": {
+        "controller_source_sha": "4494db1c8667951788f549657e42664ee14661d9",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "eb50553775e19bacea9f64356b088ccef1cce189252eea3387a13afd3a3ff350",
+      "role": "entrypoint",
+      "steady_bytes": 126824673280
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "eb50553775e19bacea9f64356b088ccef1cce189252eea3387a13afd3a3ff350",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-23T19:03:13.964735Z",
+      "cold_first_request_ms": 1321.8,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 75,
+            "ttft_ms": 485.3,
+            "tokens_per_second": 66.87,
+            "last_token_ms": 8127.0,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "gap": "busy"
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7583,
+            "ttft_ms": 4220.8,
+            "prefill_tokens_per_second": 1796.58
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "gap": "busy"
+        },
+        {
+          "lane": "needle-32k",
+          "gap": "busy"
+        },
+        {
+          "lane": "burst-c4",
+          "gap": "busy"
+        },
+        {
+          "lane": "tool-call",
+          "gap": "busy"
+        },
+        {
+          "lane": "vision",
+          "gap": "busy"
+        }
+      ]
+    }
+  ]
+}
