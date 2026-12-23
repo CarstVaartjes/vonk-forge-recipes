@@ -5,7 +5,7 @@
 #   arguments  --host H --port P (BIND and PORT; rank 0 only), --max-ctx N (MAX_SEQ_LEN, the longest conversation; also
 #              DSV41_BATCH_SLOT_MAX_SEQ, which the profile keeps equal to it), --max-batch N (DSV41_MAX_BATCH), --preset NAME (PRESET:
 #              one of the engine's own configs/NAME.json). Anything else refuses.
-#   prepare    this rank's two Engram tables (48 GB) with the kit's pack_engram_checked, from the read-only checkpoint into
+#   prepare    this rank's two Engram tables (about 51 GB) with the kit's pack_engram_checked, from the read-only checkpoint into
 #              $XDG_CACHE_HOME/oceans14/r<rank>, through a staging directory renamed into place once complete: a run killed
 #              mid-way prepares again and a complete one is reused. A stop (TERM) during it ends it at once.
 #   settings   the preset's DSV41_* values, then the profile's exports on top, the same on every rank.

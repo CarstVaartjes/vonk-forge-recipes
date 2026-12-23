@@ -8,7 +8,7 @@
 # http_server.o is compiled for armv9-a (both core types of a GB10) and not with -march=native, which would follow the build host.
 # Bases: nvcr.io/nvidia/cuda 13.0.2 devel and runtime (ubuntu24.04; the engine asks for CUDA 13), linux/arm64 by digest; cudart,
 # cuBLAS and cuBLASLt come from the runtime image, the driver library from the host. A build-time sm_121 kernel scan follows
-# (scan-sm121.py). Thin layer on top: the Vonk placement wrapper (oceans14-serve, oceans14-launch), the start gate, the peer
+# (scan-sm121.py). Thin layer on top: the Vonk placement wrapper (aldrise-serve, oceans14-launch), the start gate, the peer
 # watchdog and the non-root user.
 ARG OCEANS14_COMMIT=169640ec545240102e7fa68d512ec5a3bac832ee
 ARG OCEANS14_ARCHIVE_SHA256=9b252aed6c5e181b00fbc491d8ba5ff3558a75b0f3f9ba4b701af534673ed658
@@ -77,7 +77,7 @@ COPY --from=engine /src/kit/NOTICE.md /opt/vonk/licenses/oceans14/
 # A shared library the runtime base lacks fails the image build; libcuda and libnvidia-* come from the host at run time.
 RUN ! ldd /opt/aldrise/bin/aldrise_dsv41_v2 /opt/aldrise/bin/pack_engram_checked \
       | grep "not found" | grep -v -e libcuda.so -e libnvidia
-COPY --chmod=0755 oceans14-serve oceans14-launch /opt/vonk/bin/
+COPY --chmod=0755 aldrise-serve oceans14-launch /opt/vonk/bin/
 COPY start_gate.py peer_watch.py /opt/vonk/bin/
 
 ENV PYTHONDONTWRITEBYTECODE=1

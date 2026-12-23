@@ -159,7 +159,7 @@
     ],
     "engine": "aldrise",
     "entrypoint": [
-      "/opt/vonk/bin/oceans14-serve"
+      "/opt/vonk/bin/aldrise-serve"
     ],
     "environment": [],
     "lifecycle": {
@@ -198,7 +198,7 @@
             "artifact_bytes": 518244708548,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
-            "working_bytes": 50000000000
+            "working_bytes": 55000000000
           },
           "memory": {
             "peak_bytes": 118852071424,
@@ -215,7 +215,7 @@
             "artifact_bytes": 518244708548,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
-            "working_bytes": 50000000000
+            "working_bytes": 55000000000
           },
           "memory": {
             "peak_bytes": 118852071424,

@@ -4,8 +4,8 @@
     "commit": "169640ec545240102e7fa68d512ec5a3bac832ee"
   },
   "ours": [
+    "aldrise-serve",
     "oceans14-launch",
-    "oceans14-serve",
     "peer_watch.py",
     "scan-sm121.py",
     "start_gate.py"
