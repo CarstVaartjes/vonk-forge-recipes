@@ -20,13 +20,13 @@
       "size_bytes": 11358
     },
     {
-      "id": "readme-8017f6420646-b335630551",
+      "id": "readme-fe4ca75fb108-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "8017f64206469b7ff0f7b27c3fa79fe9ec324dae2af29adc645c26c3ce0df577",
-      "size_bytes": 4410
+      "sha256": "fe4ca75fb108ce246f69dc72e6a735557b7ad9c3285fce33ddbd6224c1cd366f",
+      "size_bytes": 5450
     },
     {
       "id": "chat-template-ea996e9c9830-00824420d1",
@@ -56,8 +56,8 @@
       "size_bytes": 178
     },
     {
-      "id": "model-00001-of-00012-688de034f03e-e235f22bf0",
-      "path": "model-00001-of-00012.safetensors",
+      "id": "model-00001-of-00013-688de034f03e-47027bc6a4",
+      "path": "model-00001-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -65,8 +65,8 @@
       "size_bytes": 4791647364
     },
     {
-      "id": "model-00002-of-00012-f8311ce51ff5-63b9232469",
-      "path": "model-00002-of-00012.safetensors",
+      "id": "model-00002-of-00013-f8311ce51ff5-9557582c81",
+      "path": "model-00002-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -74,8 +74,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00003-of-00012-63c68ae26348-0d09615476",
-      "path": "model-00003-of-00012.safetensors",
+      "id": "model-00003-of-00013-63c68ae26348-685e2b1a02",
+      "path": "model-00003-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -83,8 +83,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00004-of-00012-8f375458fdf3-d08e48c277",
-      "path": "model-00004-of-00012.safetensors",
+      "id": "model-00004-of-00013-8f375458fdf3-490a023f25",
+      "path": "model-00004-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -92,8 +92,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00005-of-00012-7616c3932b10-85a9aa348b",
-      "path": "model-00005-of-00012.safetensors",
+      "id": "model-00005-of-00013-7616c3932b10-bcc8badd72",
+      "path": "model-00005-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -101,8 +101,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00006-of-00012-9fcd22fbfd27-758dbe5f7f",
-      "path": "model-00006-of-00012.safetensors",
+      "id": "model-00006-of-00013-9fcd22fbfd27-120488f450",
+      "path": "model-00006-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -110,8 +110,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00007-of-00012-354e900da21f-b6157fc53e",
-      "path": "model-00007-of-00012.safetensors",
+      "id": "model-00007-of-00013-354e900da21f-7d5203840b",
+      "path": "model-00007-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -119,8 +119,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00008-of-00012-2067efb7a5d2-891b9c236c",
-      "path": "model-00008-of-00012.safetensors",
+      "id": "model-00008-of-00013-2067efb7a5d2-91f9b8c570",
+      "path": "model-00008-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -128,8 +128,8 @@
       "size_bytes": 1275666400
     },
     {
-      "id": "model-00009-of-00012-0b9f27b0a889-5fb18cad8c",
-      "path": "model-00009-of-00012.safetensors",
+      "id": "model-00009-of-00013-0b9f27b0a889-dff74d072a",
+      "path": "model-00009-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -137,8 +137,8 @@
       "size_bytes": 1275666400
     },
     {
-      "id": "model-00010-of-00012-d04285fc3e62-a516c1bea9",
-      "path": "model-00010-of-00012.safetensors",
+      "id": "model-00010-of-00013-d04285fc3e62-8ff0115785",
+      "path": "model-00010-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -146,8 +146,8 @@
       "size_bytes": 1275666464
     },
     {
-      "id": "model-00011-of-00012-e8f56b4e21eb-ab33a3ad40",
-      "path": "model-00011-of-00012.safetensors",
+      "id": "model-00011-of-00013-e8f56b4e21eb-c294fe3a38",
+      "path": "model-00011-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -155,8 +155,8 @@
       "size_bytes": 1275666464
     },
     {
-      "id": "model-00012-of-00012-9f11a54fecfd-0e7b720cca",
-      "path": "model-00012-of-00012.safetensors",
+      "id": "model-00012-of-00013-9f11a54fecfd-e9cdb80d52",
+      "path": "model-00012-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -164,13 +164,22 @@
       "size_bytes": 1032545856
     },
     {
-      "id": "model-safetensors-index-3740c3ddff72-0a05be8238",
+      "id": "model-00013-of-00013-2231bfd30161-8bcff86841",
+      "path": "model-00013-of-00013.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2231bfd30161328d073e20673d09e61fe519677a42c22014f2d2752d441f9f2b",
+      "size_bytes": 3843787392
+    },
+    {
+      "id": "model-safetensors-index-97276ea74053-0a05be8238",
       "path": "model.safetensors.index.json",
       "roles": [
         "configuration"
       ],
-      "sha256": "3740c3ddff7200dc8fb7745b37aeb9f70add71e3443538b99f8b64d75a4d0218",
-      "size_bytes": 180333
+      "sha256": "97276ea74053005008efa79552af66eba1013252094ce31f4df7888ede04b239",
+      "size_bytes": 250707
     },
     {
       "id": "processor-config-784f0c92dc2a-27f0cb76af",
@@ -210,13 +219,13 @@
       "slug": "muse-glimmer-1-5-30b"
     },
     "publisher": "vcruz305",
-    "slug": "muse-glimmer-1-5-30b-sage-rexl3-4-38bpw-7b10e9f6",
-    "variant": "Muse Glimmer 1.5 30B SAGE REXL3 4.38bpw 7b10e9f6",
-    "version": "Muse Glimmer 1.5 30B SAGE REXL3 4.38bpw 7b10e9f6"
+    "slug": "muse-glimmer-1-5-30b-sage-rexl3-4-38bpw-4f9468c1",
+    "variant": "Muse Glimmer 1.5 30B SAGE REXL3 4.38bpw 4f9468c1",
+    "version": "Muse Glimmer 1.5 30B SAGE REXL3 4.38bpw 4f9468c1"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw",
-    "revision": "7b10e9f6be68938d4c8d5ef124bf3c34f9f7f0a5"
+    "revision": "4f9468c171128d96fb716e49c2e228ae1d7aa559"
   }
 }

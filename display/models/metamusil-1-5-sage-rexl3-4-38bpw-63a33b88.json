@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Abliterated derivative of Meta's Muse Glimmer 1.5 30B by Blackfrost-AI and vcruz305 (their own unpublished abliteration process, which removes the model's refusals), in vcruz305's SAGE mixed-precision REXL3 (EXL3 trellis) quantization at 4.38 bits per weight (about 16 GiB), with the vision tower in BF16 (another 3.6 GiB), so it takes images as well as text. The weights differ from Meta's own, and the model answers requests the base model would decline. It is served by REXL3's rexl3-serve with a DFlash-2 draft, and carries no validation receipt, so the server needs --allow-unvalidated-pack. Information only.",
+  "family_title": "Muse Glimmer",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "metamusil-1-5-sage-rexl3-4-38bpw-63a33b88"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "Blackfrost-AI",
+      "Meta"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/vcruz305/METAMUSIL-1.5-SAGE-REXL3-4.38bpw/blob/63a33b887fbfe7e5806002e11c052c43a52da3c6/LICENSE"
+  },
+  "lineage": {
+    "base_model": "meta-models/Muse-Glimmer-1.5-30B",
+    "family": "muse",
+    "generation": "Muse",
+    "line": "muse-glimmer-30b",
+    "model": "muse-glimmer-1-5-30b",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "METAMUSIL 1.5 SAGE REXL3 4.38bpw (abliterated)",
+  "tags": [
+    "abliterated",
+    "metamusil-1-5",
+    "muse-glimmer",
+    "rexl3",
+    "vcruz305"
+  ]
+}

@@ -5,7 +5,11 @@
         "datasource": "git-ref",
         "file": "dgx-spark/scripts/env.sh",
         "pattern": "^export REXL3_COMMIT=\"\\$\\{REXL3_COMMIT:-(?P<version>[0-9a-f]{40})\\}\"",
-        "repo_pattern": "^export REXL3_REPO=\"\\$\\{REXL3_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+        "repo_pattern": "^export REXL3_REPO=\"\\$\\{REXL3_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\"",
+        "override": {
+          "ref": "2395bf032ade3e61f669b7af009532cd0e3b5c2f",
+          "reason": "the commit the kit names refuses the packs' vision tower at start (unknown tensors), and the text-only pack revisions the kit names are no longer published; this later commit of the same branch loads the tower and is the one the creator runs with these packs in vcruz305/TWOMODELS-ONESPARK-Muse-Glimmer-1.5-and-LFM3-REXL3"
+        }
       }
     }
   },

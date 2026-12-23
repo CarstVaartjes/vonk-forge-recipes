@@ -10,7 +10,8 @@
     "smoke_cases": [
       "M0",
       "NEM_A391_OFF",
-      "LOW_T_WEATHER"
+      "LOW_T_WEATHER",
+      "MIS_LOW_V_RED"
     ]
   }
 }
