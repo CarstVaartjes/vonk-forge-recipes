@@ -1,0 +1,23 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipe.yaml",
+        "pattern": "^  image: (?P<repo>[^:@\\s]+):(?P<version>v[0-9][\\w.]*)\\s"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "cap-vllm-media.py",
+    "peer_watch.py",
+    "vllm-wrapper.py",
+    "vonk-muse-glimmer-1-5-chat-template.jinja"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "c8f8c829c88107702156ffe8ea97bd9299a188dd",
+    "repo": "myllmbox/Muse-Glimmer-1.5-30B-NVFP4-cluster-recipe"
+  }
+}
