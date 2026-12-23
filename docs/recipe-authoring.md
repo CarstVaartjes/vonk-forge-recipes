@@ -1286,6 +1286,10 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 wrapper's `--recipe` refuses; the test finds the vendored file by that install path), where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
+A creator who tests their own settings on KindlingAI's weights (bertholomus, `adapters/glm/bertholomus-tessera-glm53f-single`) publishes one
+flat `recipe.toml` per machine: it takes the same context and the `d969ab4b` wrapper on any Spark count, because it states its KV pool and
+dtype itself and nothing is rendered. Compare it with KindlingAI's own selection first (`kindling_v2.flat_recipe`): the same fields as a recipe
+we carry are a copy, not a new recipe. Mount what tesserax reads for the named manifest (`hub.rs` `exlr8_files`) and check the total against the download size the creator states.
 KindlingAI publishes each model as one v2 definition, `<model>/model.json` (a base, variants, components with a ladder of
 rungs) with its `<model>/overlays.json` (patches by backend and device architecture, `scoped` by variant, node count and
 fabric). An adapter that runs one vendors both files at their kit paths

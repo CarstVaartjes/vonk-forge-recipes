@@ -840,6 +840,11 @@
       "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
     ],
+    "adapters/_shared/LICENSE.bertholomus": [
+      "adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.recipes",
+      "adapters/glm/bertholomus-tessera-glm53f-single/licenses/LICENSE.recipes",
+      "adapters/qwen/bertholomus-tessera-qwen4-k4-single/licenses/LICENSE.recipes"
+    ],
     "adapters/_shared/LICENSE.creator": [
       "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.recipes",
       "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.recipes",
@@ -895,6 +900,8 @@
       "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.tessera",
       "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.tessera",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/licenses/LICENSE.tessera",
+      "adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.tessera",
+      "adapters/glm/bertholomus-tessera-glm53f-single/licenses/LICENSE.tessera",
       "adapters/glm/kindlingai-tessera-glm53-four/licenses/LICENSE.tessera",
       "adapters/glm/kindlingai-tessera-glm53f-dual/licenses/LICENSE.tessera",
       "adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.tessera",
@@ -912,6 +919,7 @@
       "adapters/mistral/kindlingai-tessera-nano-exlr8-single/licenses/LICENSE.tessera",
       "adapters/mistral/kindlingai-tessera-nano-single/licenses/LICENSE.tessera",
       "adapters/nemotron/kindlingai-tessera-parse-k4-single/licenses/LICENSE.tessera",
+      "adapters/qwen/bertholomus-tessera-qwen4-k4-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-embed-2b-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-embed-8b-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/licenses/LICENSE.tessera",
@@ -1136,6 +1144,9 @@
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single/vllm-wrapper"
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
+      "adapters/glm/bertholomus-tessera-glm53f-dual/tessera-serve",
+      "adapters/glm/bertholomus-tessera-glm53f-single/tessera-serve",
+      "adapters/qwen/bertholomus-tessera-qwen4-k4-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
     ],
     "adapters/_shared/dacf4766-spark-engine-serve": [

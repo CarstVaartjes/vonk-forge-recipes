@@ -1,0 +1,29 @@
+{
+  "capabilities": [
+    "speculative-decoding"
+  ],
+  "description": "KindlingAI's KFly drafter for GLM 5.3 Flash: a six-layer speculative drafter in EXLR8 K4 plus the paired target vocabulary file tessera loads in place of the one in KindlingAI's EXLR8 release of the model. It is a helper for speculative decoding, not a model to chat with.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "glm-5-3-flash-kfly-4feb4069"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Modal Labs",
+      "Z.AI"
+    ],
+    "spdx": "CC-BY-NC-ND-4.0",
+    "url": "https://huggingface.co/kindlingai/glm-5.3-flash-kfly/blob/4feb4069f118b264b734add35fe7f661c4edcc94/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.3 Flash KFly",
+  "tags": [
+    "kindlingai",
+    "glm"
+  ]
+}

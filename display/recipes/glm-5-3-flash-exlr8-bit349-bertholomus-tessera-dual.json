@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "GLM-5.3-Flash on two DGX Sparks in bertholomus' own tested setup for KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), at tensor parallel 2 (routed experts split by tensor parallelism, sums over RDMA on the ConnectX ports the platform names, BF16 on the wire). It runs KindlingAI's EXLR8 release of the model at its bit349 manifest (3.49 bits a routed weight on average, MXFP8 dense tier, FP8 head) with the creator's recipe file byte for byte: BF16 compute, an FP8 KV pool of 2,883,584 tokens shared by sixteen slots of up to 1,048,576 tokens each, prefix reuse, guided decoding, adaptive speculative decoding with KindlingAI's KFly drafter, the creator's own kernel and batch settings, reasoning effort low when a request names none, and the creator's sampling defaults when a request omits them (temperature 0.8, top_p 0.95, top_k 20, min_p 0). It differs from KindlingAI's own two-Spark recipe in the drafter, the kernel settings, a larger KV pool and twice the slots. Each Spark mounts the weight files the bit349 manifest reads, 277.82 GB, and the drafter, 2.40 GB. It runs tessera's published release image (ghcr.io/kindlingai/tessera, by digest) at the version the creator tested; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower (the creator needed about 39 minutes with an empty cache). Memory: the creator's lowest free memory was 6.4 GiB on the first Spark and 10.3 GiB on the second in a 48-minute test with sixteen sessions and pictures; the declared peaks follow those figures and are estimates until the hardware try measures them. The creator reports 84.7 tok/s for one request writing code, 134.7 tok/s in total at eight sessions and about 2,700 tok/s reading a prompt, measured with a larger KV pool, and warns that a long request can wait more than half an hour when all sixteen sessions are busy. Text and image input (data URLs; no video). Thinking is on unless a request sets chat_template_kwargs enable_thinking (or thinking) to false or reasoning_effort to none; reasoning_effort takes low, high or max. Structured output (response_format) is served through guided decoding, and tool calls are served. Licences, for information: the weights MIT (Z.AI), the KFly drafter CC BY-NC-ND 4.0 (non-commercial use), the engine MIT, the creator's recipe files Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-exlr8-bit349-bertholomus-tessera-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "exlr8",
+    "glm-5.3",
+    "kfly",
+    "reasoning",
+    "roce",
+    "spark",
+    "tessera",
+    "tool-use",
+    "two-spark",
+    "vision"
+  ],
+  "title": "GLM 5.3 Flash EXLR8 bit349 tessera two Sparks (bertholomus)"
+}

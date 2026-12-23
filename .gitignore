@@ -237,6 +237,12 @@ secrets/
 /adapters/glm/atakann-fp4-vllm-dual/LICENSE
 /adapters/glm/atakann-fp4-vllm-dual/peer_watch.py
 /adapters/glm/atakann-tensorfold-1-1-9-dual/LICENSE
+/adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.recipes
+/adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.tessera
+/adapters/glm/bertholomus-tessera-glm53f-dual/tessera-serve
+/adapters/glm/bertholomus-tessera-glm53f-single/licenses/LICENSE.recipes
+/adapters/glm/bertholomus-tessera-glm53f-single/licenses/LICENSE.tessera
+/adapters/glm/bertholomus-tessera-glm53f-single/tessera-serve
 /adapters/glm/bizuayeu-sage-tensorfold-dual/licenses/LICENSE.tensorfold
 /adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback
 /adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE
@@ -775,6 +781,9 @@ secrets/
 /adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/LICENSE
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py
+/adapters/qwen/bertholomus-tessera-qwen4-k4-single/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-k4-single/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-k4-single/tessera-serve
 /adapters/qwen/blackwellboy-be-basalt-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-hibana-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-vllm-dual/peer_watch.py

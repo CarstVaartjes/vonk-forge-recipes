@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4 35B-A3B on one DGX Spark in the setup bertholomus tested for KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL). It runs KindlingAI's EXLR8 v2 release of the model at its k4 manifest (4 bits a weight) with the creator's recipe file byte for byte: BF16 compute, an FP8 KV pool of 4,194,304 tokens shared by sixteen slots of up to 1,048,576 tokens each, prefix reuse, guided decoding, adaptive speculative decoding with KindlingAI's EXLR8 k4 release of the DFlash2 drafter, and the creator's sampling defaults when a request omits them (temperature 0.8, 1.0 while thinking, top_p 0.95, top_k 20, min_p 0.05). The settings are those of KindlingAI's own one-Spark k4 variant; KindlingAI's one-Spark recipe in this library runs the larger bit555 manifest instead, which needs far more memory. The recipe mounts the k4 weight files, the dense, vision and MTP weights and the 40.96 GB n-gram table, plus the 0.41 GB drafter, 62.63 GB in all; the table is read from the read-only model files and is not memory. It runs tessera's published release image (ghcr.io/kindlingai/tessera, by digest) at the version the creator tested; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator's lowest free memory was 31.4 GiB in a 50-minute test with sixteen sessions; the declared peak follows it and is an estimate until the hardware try measures it. The creator reports 147.6 tok/s for one request writing code, 386.2 tok/s in total at eight sessions and about 3,500 tok/s reading a prompt, and found that exact lookups in lists of 190,000 tokens or more miss a third to a half of the time. Text and image input (data URLs; no video). Structured output (response_format) is served through guided decoding, and tool calls are served. Licences, for information: the weights and the drafter Apache-2.0 (Qwen, RadixArk), the engine MIT, the creator's recipe files Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-exlr8-k4-bertholomus-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "exlr8",
+    "image-input",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B EXLR8 k4 tessera one Spark (bertholomus)"
+}
