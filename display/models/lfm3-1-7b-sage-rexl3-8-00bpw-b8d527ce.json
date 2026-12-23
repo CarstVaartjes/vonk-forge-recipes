@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "vcruz305's SAGE mixed-precision REXL3 (EXL3 trellis) quantization of Liquid AI's LFM3 1.7B at 8 bits per weight (about 2.1 GiB), a small text model for local agents and tool calls with a 262,144-token context. It is served by REXL3's rexl3-serve with a DFlash-2 draft, and carries no validation receipt, so the server needs --allow-unvalidated-pack.",
+  "family_title": "LFM",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "lfm3-1-7b-sage-rexl3-8-00bpw-b8d527ce"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "LiquidAI"
+    ],
+    "spdx": "LicenseRef-LFM-1.0",
+    "url": "https://huggingface.co/vcruz305/LFM3-1.7B-SAGE-REXL3-8.00bpw/blob/b8d527ce572bf227e8c1bb42e53ab8646a10d231/LICENSE"
+  },
+  "lineage": {
+    "base_model": "LiquidAI/LFM3-1.7B",
+    "family": "lfm",
+    "generation": "LFM3",
+    "line": "lfm-1-7b",
+    "model": "lfm3-1-7b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "LFM3 1.7B SAGE REXL3 8.00bpw",
+  "tags": [
+    "liquidai",
+    "lfm"
+  ]
+}

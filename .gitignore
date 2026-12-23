@@ -488,6 +488,8 @@ secrets/
 /adapters/llm/r0b0tlab-muse-nvfp4-vllm-single/LICENSE.upstream
 /adapters/llm/r0b0tlab-xyz-aquila-mini-vllm-single/LICENSE
 /adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/vonk-muse-glimmer-1-5-chat-template.jinja
+/adapters/llm/vcruz305-rexl3-lfm3/rexl3-serve
+/adapters/llm/vcruz305-rexl3-lfm3/scan-sm121.py
 /adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve
 /adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py
 /adapters/mimo/atakann-nvfp4-vllm-dual/LICENSE

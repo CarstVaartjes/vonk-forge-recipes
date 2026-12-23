@@ -1671,6 +1671,10 @@ short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open
 `/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB
 maximum plus a 2 GiB margin) until the hardware try measures the peak.
 
+The creator's two-model kit runs two such servers on one Spark. A kit like that is one recipe per server, combined in a profile, never one recipe:
+`adapters/llm/vcruz305-rexl3-lfm3` is its LFM3 worker, built like the Muse Glimmer image from the branch the kit follows (`bin/env.sh`,
+a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
+
 vcruz305's DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: rexl3`, `adapters/deepseek/vcruz305-rexl3-1214-single`, one Spark;
 `tests/recipes/test_rexl3_serve_launcher.py`) installs the creator's default engine, the release v0.1.5 binary that his `setup.sh`
 downloads, instead of building it: the release's commit is not a commit of the public repository (the tag points at another one), so

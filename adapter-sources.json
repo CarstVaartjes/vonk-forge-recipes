@@ -838,6 +838,7 @@
     ],
     "adapters/_shared/9de5beaf-rexl3-serve": [
       "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
+      "adapters/llm/vcruz305-rexl3-lfm3/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
     ],
     "adapters/_shared/LICENSE.creator": [
@@ -1432,6 +1433,7 @@
       "adapters/llm/ajensenwaud-muspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
       "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/scan-sm121.py",
+      "adapters/llm/vcruz305-rexl3-lfm3/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/scan-sm121.py",
       "adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py",
