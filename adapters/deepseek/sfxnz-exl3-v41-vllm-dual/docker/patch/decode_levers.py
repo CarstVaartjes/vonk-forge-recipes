@@ -321,8 +321,18 @@ def _install_engram_native_stage(env) -> None:
     print(f"dsv41: engram native stage: {engram_native_stage.install()}", flush=True)
 
 
+def _install_engram_cg_overlap(env) -> None:
+    if (env.get("DSV41_ENGRAM_CG_OVERLAP", "0") or "0") != "1":
+        return
+    import engram_cg_overlap
+
+    print(f"dsv41: engram cg overlap: {engram_cg_overlap.install()}", flush=True)
+
+
 def _install_moe_prefill_tc(env) -> None:
     if (env.get("DSV41_MOE_PREFILL_TC", "0") or "0") != "1":
+        if env.get("DSV41_RMIX_REQUIRED") == "1":
+            raise RuntimeError("per-expert mixed-K requires DSV41_MOE_PREFILL_TC=1")
         return
     import moe_prefill_tc
 
@@ -380,6 +390,7 @@ def install(env=None) -> None:
         ("p2b_coop", _check_p2b_coop),
         ("engram-prefill-ahead", _install_engram_prefill_ahead),
         ("engram-native-stage", _install_engram_native_stage),
+        ("engram-cg-overlap", _install_engram_cg_overlap),
         ("attn-t2r-dedup", _install_t2r_dedup),
         ("moe-prep-fused", _install_moe_prep_fused),
         ("candidate-mask-bounded", _install_candidate_mask_bounded),
@@ -397,5 +408,10 @@ def install(env=None) -> None:
     ):
         try:
             step(env)
-        except Exception as exc:  # noqa: BLE001 - one lever never blocks the others
+        except Exception as exc:  # noqa: BLE001 - optional levers can fail independently
+            if name == "moe-prefill-tc" and "1" in (
+                    env.get("DSV41_RMIX_REQUIRED"), env.get("DSV41_MOE_RMIX_FIXED"),
+                    env.get("DSV41_MOE_RMIX_FP16_DN")):
+                # The requested route arithmetic is part of the numerical contract.
+                raise
             print(f"dsv41: decode lever {name} FAILED, lever is OFF: {exc!r}", flush=True)

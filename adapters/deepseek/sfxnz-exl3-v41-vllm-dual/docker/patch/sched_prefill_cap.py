@@ -11,7 +11,7 @@ per chunk. A new turn that arrives meanwhile is not admitted before the prefill'
 chunk: the prefill leaves input_budget at 0 and the loops stop at `input_budget <=
 draft_slots` (:562, :787).
 
-DSV41_SCHED_PREFILL_CAP=X (tokens; unset or 0 = off, else >= MIN_CAP; recipe 2048): while the scheduler
+DSV41_SCHED_PREFILL_CAP=X (tokens, unset or 0 = off, recipe 2048): while the scheduler
 holds more than one request (running + waiting, Scheduler.get_request_counts), every
 prefilling request schedules at most X tokens per step. The cap is the stock per-request
 one: schedule() runs with scheduler_config.long_prefill_token_threshold set to X (or to a
@@ -20,7 +20,8 @@ after the call. A prefill alone in the scheduler keeps the whole budget. These a
 semantics of vLLM 0.32's long_prefill_token_threshold (0.32rc1 scheduler.py:640-655: the
 cap is not applied when only one request is eligible), so on 0.32 the knob maps to
 --long-prefill-token-threshold X. With p prefilling requests a step carries up to p * X
-prefill tokens.
+prefill tokens. For tiny shares, the shared threshold must still admit a
+complete decode and any indivisible multimodal item plus its lookahead.
 
 Decoder replay tail (decoder_replay.py, end-anchored W >= its exact minimum, armed on this
 scheduler): rows before a prompt's last W run layers 0..cut only (21 of 40 on 1017), its
@@ -28,7 +29,7 @@ last W rows run every layer. While a prefilling or waiting request's next chunk 
 its last W rows (remaining < W + X), the cap for that step is X * (cut + 1) / layers, so
 a tail chunk costs about what an X-token chunk before the tail costs.
 
-DSV41_SCHED_DECODE_STEPS=n (unset or 0 = off, max MAX_DECODE_STEPS; recipe 1): after a step that
+DSV41_SCHED_DECODE_STEPS=n (unset or 0 = off, recipe 1): after a step that
 carried prefill tokens while a request was decoding, the next n steps defer prefill work
 through the stock data-parallel prefill-balancing path, schedule(throttle_prefills=True)
 (:552-556 defer_prefills, :587-591 running chunks skipped, :957-960 new prefills not
@@ -36,13 +37,13 @@ admitted). Those steps run the decoding requests alone, at a CUDA-graph size. Th
 path does not defer while requests wait that could not be admitted (prefill_capacity_bound,
 :1223-1224); such a step carries prefill and restarts the count.
 
-A step "carried prefill" when a request in it was scheduled more than 1 + k tokens (a
-decode step schedules at most 1 + k); a prompt's last chunk of <= 1 + k tokens does not
-count.
+A step "carried prefill" when a request in it was scheduled more than 1 + k tokens
+or a tiny share left a scheduled prompt unfinished. A prompt's last chunk of
+<= 1 + k tokens does not count.
 
-Output tokens: this is scheduling only. A request alone in the scheduler is scheduled
-exactly as stock. With other requests present, chunk boundaries and batch composition
-change; greedy outputs can then differ only through the serve's non-batch-invariance.
+Output tokens: this is scheduling only. A lone request keeps the stock threshold
+unless a positive CLI value clips a verify or indivisible image. Chunk boundaries can
+change batch composition and greedy output on a batch-sensitive backend.
 
 Install refuses (one LOG_DISARMED line, the scheduler left stock) unless the image's
 Scheduler.schedule reads the threshold at its running and waiting sites, takes
@@ -61,10 +62,6 @@ LOG_DISARMED = "dsv41: sched prefill cap DISABLED ->"
 
 ENV_CAP = "DSV41_SCHED_PREFILL_CAP"
 ENV_STEPS = "DSV41_SCHED_DECODE_STEPS"
-# Below ~256 rows a prefill step still reads every routed expert (~11 ms per layer at 256
-# rows as at 1024), so prefill throughput collapses; smaller values are a typo.
-MIN_CAP = 256
-MAX_DECODE_STEPS = 8
 
 # Lines of the image's Scheduler.schedule the wrapper relies on (verbatim, stripped).
 CONTRACT = (
@@ -83,10 +80,10 @@ def knobs(env=None) -> tuple[int, int]:
     env = os.environ if env is None else env
     cap = int(env.get(ENV_CAP, "") or 0)
     steps = int(env.get(ENV_STEPS, "") or 0)
-    if cap != 0 and cap < MIN_CAP:
-        raise ValueError(f"{ENV_CAP}={cap} must be 0 (off) or >= {MIN_CAP}")
-    if not 0 <= steps <= MAX_DECODE_STEPS:
-        raise ValueError(f"{ENV_STEPS}={steps} must be in 0..{MAX_DECODE_STEPS}")
+    if cap < 0:
+        raise ValueError(f"{ENV_CAP}={cap} must be nonnegative")
+    if steps < 0:
+        raise ValueError(f"{ENV_STEPS}={steps} must be nonnegative")
     return cap, steps
 
 
@@ -165,8 +162,11 @@ def contract_problem(schedule_src: str, schedule_params, async_overrides: bool, 
     return None
 
 
-def wrap(orig, cap: int, steps: int):
+def wrap(orig, cap: int, steps: int, *, fair: bool = False):
     """Scheduler.schedule with the cap and the decode-only steps (state on the instance)."""
+
+    if fair:
+        from fair_prefill import fair_plan
 
     @functools.wraps(orig)
     def schedule(self, throttle_prefills: bool = False):
@@ -175,20 +175,67 @@ def wrap(orig, cap: int, steps: int):
         cfg = self.scheduler_config
         base = cfg.long_prefill_token_threshold
         n = sum(self.get_request_counts())
+        boundary = None
+        narrowed = False
         if cap and n > 1:
             prefills = [r for r in self.running if r.is_prefill_chunk] + list(self.waiting) + list(self.skipped_waiting)
-            thr = threshold(base, step_cap(cap, _geometry(self), prefills), n)
+            share = step_cap(cap, _geometry(self), prefills)
+            thr = threshold(base, share, n)
+            if fair and prefills:
+                proposed, boundary = fair_plan(self, thr)
+                if proposed < thr:
+                    if not getattr(self, "_dsv41_fair_logged", False):
+                        print(f"dsv41: fair prefill engaged (rows={proposed} prior={thr} requests={n})", flush=True)
+                        self._dsv41_fair_logged = True
+                    narrowed = True
+                    thr = proposed
         else:
             thr = base
-        if thr != base:
-            cfg.long_prefill_token_threshold = thr
+
+        # The CLI threshold also clips running decodes and padded one-token
+        # admissions. Enforce both minima after merging it, including at C1.
+        if thr > 0:
+            thr = max(thr, 1 + self.num_spec_tokens)
+            if getattr(cfg, "disable_chunked_mm_input", False):
+                queued = list(self.skipped_waiting) + list(self.waiting)
+                # An ineligible image must not inflate a shared text chunk.
+                if boundary is not None or narrowed or len(self.running) >= self.max_num_running_reqs:
+                    slots = self.max_num_running_reqs if boundary is None else boundary
+                    queued = queued[:max(0, slots - len(self.running))]
+                for r in [r for r in self.running if r.is_prefill_chunk] + queued:
+                    for item in r.mm_features:
+                        thr = max(thr, item.mm_position.length + self.num_prefill_lookahead)
+
+        # The pinned scheduler tests max_num_running_reqs at admission and
+        # asserts len(running) fits. No configuration or queue limit changes.
+        if boundary is not None:
+            slots = self.max_num_running_reqs
+            assert len(self.running) <= boundary <= slots and boundary > 0
+            self.max_num_running_reqs = boundary
         try:
+            if thr != base:
+                cfg.long_prefill_token_threshold = thr
             out = orig(self, throttle_prefills or defer)
         finally:
+            if boundary is not None:
+                self.max_num_running_reqs = slots
             if thr != base:
                 cfg.long_prefill_token_threshold = base
+        if fair:
+            prior = getattr(self, "_dsv41_fair_ids", ())
+            if narrowed or prior:
+                scheduled = out.num_scheduled_tokens
+                self._dsv41_fair_ids = {
+                    r.request_id for r in self.running
+                    if (r.is_prefill_chunk or r.num_in_flight_tokens > 1 + self.num_spec_tokens)
+                    and (r.request_id in prior or (narrowed and r.request_id in scheduled))
+                }
         if steps:
-            if carried_prefill(out.num_scheduled_tokens, self.num_spec_tokens):
+            scheduled = out.num_scheduled_tokens
+            if carried_prefill(scheduled, self.num_spec_tokens) or (
+                0 < thr <= 1 + self.num_spec_tokens
+                and any(r.is_prefill_chunk and r.request_id in scheduled for r in self.running)
+            ):
                 self._dsv41_decode_steps_owed = steps if decoding(self.running) else 0
             elif defer:
                 self._dsv41_decode_steps_owed = owe - 1
@@ -212,6 +259,10 @@ def install(env=None) -> str:
     import inspect
 
     cap, steps = knobs(env)
+    env = os.environ if env is None else env
+    fair = env.get("DSV41_SCHED_FAIR_PREFILL", "0")
+    if fair not in ("0", "1") or (fair == "1" and not cap):
+        raise ValueError("DSV41_SCHED_FAIR_PREFILL requires 0 or 1 and a positive cap when enabled")
     if not cap and not steps:
         return "off"
     from vllm.v1.core.sched import async_scheduler as async_mod
@@ -231,6 +282,13 @@ def install(env=None) -> str:
     if problem is not None:
         print("dsv41: sched prefill cap DISABLED -> stock scheduling: %s" % problem, flush=True)
         return "refused"
-    cls.schedule = wrap(cls.schedule, cap, steps)
+    if fair == "1":
+        from fair_prefill import report_installation, supported
+        if not supported(src):
+            report_installation(False)
+            fair = "0"
+    cls.schedule = wrap(cls.schedule, cap, steps, fair=fair == "1")
+    if fair == "1":
+        report_installation(True)
     print("dsv41: sched prefill cap armed (%s)" % describe(cap, steps), flush=True)
     return "armed"
