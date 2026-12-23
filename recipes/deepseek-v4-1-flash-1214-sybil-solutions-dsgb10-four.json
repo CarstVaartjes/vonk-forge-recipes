@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "134672c0fff5f4a6f6f01dd83201d859a0601a4edd6fbfb33dfa4ed06d5677ae",
+        "digest": "aa7c21caac12bcd5015cc687e5edb7d09a6f21190ff34744efe635274c2fba4f",
         "repository": "ghcr.io/sybil-solutions/pico-dgx-ds4-spark"
       },
       "context": {
@@ -59,11 +59,11 @@
       "Picom-code (Pico)",
       "Sybil Solutions"
     ],
-    "source_reference": "https://github.com/sybil-solutions/local-ai-registry/blob/e1fc3e2d67206992d8b0b69f269442d974eeaeb4/registry/launches/pico-dgx-ds4-deepseek-v4.1-flash-1214-1024k-4x.json"
+    "source_reference": "https://github.com/sybil-solutions/local-ai-registry/blob/79270bea996614bfbc8d05368a62db73a8a8371e/registry/launches/pico-dgx-ds4-deepseek-v4.1-flash-1214-1024k-4x.json"
   },
   "release": {
-    "released_at": "2026-12-17",
-    "version": "1.0.0"
+    "released_at": "2026-12-23",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -102,32 +102,40 @@
         "value": "1"
       },
       {
-        "name": "DSGB10_COPY",
-        "value": "0"
+        "name": "PICO_BIG_SLOTS",
+        "value": "1"
       },
       {
-        "name": "DSGB10_COPY_SHARED",
-        "value": "0"
+        "name": "PICO_PREFILL_ROWS",
+        "value": "8192"
       },
       {
         "name": "DSGB10_WIDE",
-        "value": "256"
+        "value": "1024"
       },
       {
-        "name": "DSGB10_ATTN_WIDE_SPLIT",
+        "name": "DSGB10_WIDE_SP4",
+        "value": "192"
+      },
+      {
+        "name": "DSGB10_AR_AG_FP8",
         "value": "1"
       },
       {
-        "name": "DSGB10_MIXED_PREFILL",
+        "name": "DSGB10_AG_QNORM_FP8",
         "value": "1"
       },
       {
-        "name": "DSGB10_MIXED_OVERLAP",
-        "value": "1"
+        "name": "DSGB10_WIDE_HEAD8",
+        "value": "2"
       },
       {
-        "name": "DSGB10_AR_BULK_OPT",
-        "value": "1"
+        "name": "DSGB10_WIDE_HEAD8_MIN",
+        "value": "64"
+      },
+      {
+        "name": "DSGB10_DRAFT_WENTS",
+        "value": "192"
       },
       {
         "name": "DSGB10_DRAFT_TOP3",
@@ -135,10 +143,10 @@
       },
       {
         "name": "DSGB10_DRAFT_OEA_CAP",
-        "value": "32"
+        "value": "24"
       },
       {
-        "name": "DSGB10_HEADG_256",
+        "name": "DSGB10_DRAFT_OEA_HARD",
         "value": "1"
       },
       {
@@ -146,16 +154,52 @@
         "value": "3"
       },
       {
+        "name": "DSGB10_DRAFT_HI",
+        "value": "6"
+      },
+      {
         "name": "DSGB10_DRAFT_MAXB",
         "value": "7"
       },
       {
-        "name": "DSGB10_DRAFT_OEA_HARD",
-        "value": "0"
+        "name": "DSGB10_DRAFT_HEAD8_FP8",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_AR_FP8",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_PREP1",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_ATTN1",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_ACC_GEMM",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_STAGE",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_MARKOV_SWIZZLE",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_PAUSE_EMIT_AHEAD",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_PAUSE_KEEP_DRAFTS",
+        "value": "1"
       },
       {
         "name": "DSGB10_OEA_CAP_PROFILE",
-        "value": "72,72,56,56,56,56,53,53,53,53,53,56,56,56,56,56,61,61,61,61,61,61,61,61,61,57,57,57,57,57,60,60,60,60,60,73,73,73,85,85"
+        "value": "80,80,56,56,56,56,53,53,53,53,53,56,56,56,56,56,61,61,61,61,61,61,61,61,61,57,57,57,57,57,60,60,60,60,60,78,78,78,92,92"
       }
     ],
     "lifecycle": {
@@ -165,7 +209,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 32
+      "value": 256
     },
     "context_tokens": {
       "change_effect": "restart",

@@ -36,7 +36,7 @@
     "ds41f-4xgx10-switchless/engine/engram/py/make_hashmap_stdlib.py": "vendored byte for byte from the engine repository at the commit the image's pico.upstream.commit label names (MIT): the engine README's step that writes the Engram hash map the engine reads (RANK<r>_HASHMAP); the creator's image does not carry it"
   },
   "source": {
-    "commit": "e1fc3e2d67206992d8b0b69f269442d974eeaeb4",
+    "commit": "79270bea996614bfbc8d05368a62db73a8a8371e",
     "repo": "sybil-solutions/local-ai-registry"
   }
 }
