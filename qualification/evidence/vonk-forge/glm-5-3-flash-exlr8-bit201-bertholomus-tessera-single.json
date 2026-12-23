@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-exlr8-bit201-bertholomus-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "a3b165aab02daca0be136378c4e6412c36dd8e6b24ebadf60bc4e41366808554",
+        "source_bundle_sha256": "6c677e196157e0798c4493f9df305c2a5ed35860a83cee53464234261d3e8178",
+        "runtime_image": {
+          "build_key": "209bbaf7288c5aa3f4f1450a0ae271bcc7d08b2450f653f6dedf956f11c7d3ba",
+          "image_digest": "sha256:d8b36443e744f125db30a565c41fbc6a858de1c32de7ccdeebfee0c7cd734f61"
+        },
+        "model_digests": [
+          "2e4bdf97aa3ee822573149c560e3d6f34b00f3b7b9d3bc3ea202f2e8db950452",
+          "88158299eaab8133925957c5f6978b3331f316346e564a6b769ff7ccc271ad23"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "4ad7f83fb82b24c0280dfe1faf032bd063cdd9fab73d923f48937f8817035af1"
+      ],
+      "tested_at": "2026-12-23T18:45:27.406773Z",
+      "platform": {
+        "controller_source_sha": "4494db1c8667951788f549657e42664ee14661d9",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "a3b165aab02daca0be136378c4e6412c36dd8e6b24ebadf60bc4e41366808554",
+      "role": "entrypoint",
+      "steady_bytes": 111856435200
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "a3b165aab02daca0be136378c4e6412c36dd8e6b24ebadf60bc4e41366808554",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-23T18:46:47.943624Z",
+      "cold_first_request_ms": 1992.6,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 6,
+            "ttft_ms": 343.2,
+            "tokens_per_second": 57.95,
+            "last_token_ms": 9160.5,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 1,
+            "ttft_ms": 416.2,
+            "tokens_per_second": 28.98,
+            "last_token_ms": 18048.9,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7790,
+            "ttft_ms": 4732.1,
+            "prefill_tokens_per_second": 1646.2,
+            "replay_ttft_ms": 105.4,
+            "replay_speedup": 44.91
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 31298,
+            "ttft_ms": 17884.9,
+            "prefill_tokens_per_second": 1749.97,
+            "replay_ttft_ms": 292.4,
+            "replay_speedup": 61.16
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 17921.2
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 497,
+            "aggregate_tokens_per_second": 32.23,
+            "max_gap_ms": 1478.3,
+            "last_token_ms": 15418.9
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 660.8
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 370.9,
+            "output_tokens": 1
+          }
+        }
+      ]
+    }
+  ]
+}
