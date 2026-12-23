@@ -483,6 +483,9 @@ secrets/
 /adapters/llm/mia-ornith-b12x-single/LICENSE
 /adapters/llm/mia-ornith-b12x-single/patches/kernel.py
 /adapters/llm/mia-ornith-b12x-single/patches/kernel.py.b12x
+/adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/peer_watch.py
+/adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/vllm-wrapper.py
+/adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/vonk-muse-glimmer-1-5-chat-template.jinja
 /adapters/llm/myllmbox-muse-glimmer-1-5-vllm-single/vonk-muse-glimmer-1-5-chat-template.jinja
 /adapters/llm/r0b0tlab-laguna-s-vllm-single/LICENSE
 /adapters/llm/r0b0tlab-muse-nvfp4-vllm-single/LICENSE.upstream

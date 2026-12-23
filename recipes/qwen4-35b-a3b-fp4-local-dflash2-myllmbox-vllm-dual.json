@@ -1,0 +1,646 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "dc9056a94b1902f7fe1e030758cf8cdc8a7910fa8d642ff7ac4bc7006563149c",
+        "repository": "myllmbox/qwen4-35b-a3b-cluster-vllm"
+      },
+      "context": {
+        "path": "adapters/qwen/myllmbox-qwen4-vllm-dual"
+      },
+      "dockerfile": "adapters/qwen/myllmbox-qwen4-vllm-dual/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp4-local-dflash2-myllmbox-vllm-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/Qwen4-35B-A3B-FP4-Local"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "61fb22f699d3b194ad636156a097abbec4b35d9679ab68eed207c6af16ed2857",
+        "kind": "model",
+        "publisher": "nvidia",
+        "slug": "qwen4-35b-a3b-fp4-local-nvidia-fffdb878"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/Qwen4-35B-A3B-Dflash2"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "00d443c21bd1165fa43412d2ce35ebedd87db58e5419277bf0f3c656d9a5c402",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-162f0a55"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-14f1a7430d1a-587cb980af",
+          "id": "ple-config-14f1a7430d1a-587cb980af",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00033-8c92922add67-e0895bf2ca",
+          "id": "ple-model-00001-of-00033-8c92922add67-e0895bf2ca",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00033-d2a8ff40a2b7-8c5d3c23fd",
+          "id": "ple-model-00002-of-00033-d2a8ff40a2b7-8c5d3c23fd",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00003-of-00033-cfd22a6460b6-e4381e6ebc",
+          "id": "ple-model-00003-of-00033-cfd22a6460b6-e4381e6ebc",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00004-of-00033-04315039a4bf-1e359e110f",
+          "id": "ple-model-00004-of-00033-04315039a4bf-1e359e110f",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00005-of-00033-41d12065433d-6968e629a5",
+          "id": "ple-model-00005-of-00033-41d12065433d-6968e629a5",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00006-of-00033-d1ed925b6c04-d8e6a739be",
+          "id": "ple-model-00006-of-00033-d1ed925b6c04-d8e6a739be",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00007-of-00033-0bd48269eebf-28f3c34a99",
+          "id": "ple-model-00007-of-00033-0bd48269eebf-28f3c34a99",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00008-of-00033-c1db7c60efe1-537e0081ee",
+          "id": "ple-model-00008-of-00033-c1db7c60efe1-537e0081ee",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00009-of-00033-e46d2f21ee3b-c4024900c2",
+          "id": "ple-model-00009-of-00033-e46d2f21ee3b-c4024900c2",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00010-of-00033-5351b09ce9de-2d1853fac3",
+          "id": "ple-model-00010-of-00033-5351b09ce9de-2d1853fac3",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00011-of-00033-fffcdb3f48d0-8778b87bc9",
+          "id": "ple-model-00011-of-00033-fffcdb3f48d0-8778b87bc9",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-0e83dee470bc-0a05be8238",
+          "id": "ple-model-safetensors-index-0e83dee470bc-0a05be8238",
+          "mount": {
+            "target": "/models/Qwen4-35B-A3B"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "ple",
+      "model": {
+        "content_sha256": "d58dc784e51f6493e1e627b6453d093db0e76d6a8302fd1630c4e3c2cd0030bc",
+        "kind": "model",
+        "publisher": "qwen",
+        "slug": "qwen4-35b-a3b-c93e56b8"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "myllmbox",
+      "Qwen contributors",
+      "vLLM contributors",
+      "RadixArk",
+      "NVIDIA"
+    ],
+    "source_reference": "https://github.com/myllmbox/qwen4-35B-A3B-cluster-recipe/tree/47226362e4250c309534d15d540412a166102fd6"
+  },
+  "release": {
+    "released_at": "2026-12-22",
+    "version": "1.4"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "mbx"
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 2
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.80"
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"cpu_offload\":false}"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "nvfp4"
+      },
+      {
+        "name": "attention-config",
+        "setting": null,
+        "value": {
+          "indexer_kv_dtype": "fp8"
+        }
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "marlin"
+      },
+      {
+        "name": "kernel-config",
+        "setting": null,
+        "value": "{\"linear_backend_per_quant\": {\"mxfp8\": \"b12x\"}}"
+      },
+      {
+        "name": "mm-encoder-tp-mode",
+        "setting": null,
+        "value": "data"
+      },
+      {
+        "name": "mamba-ssm-cache-dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "block-size",
+        "setting": null,
+        "value": 1344
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "use-replayssm",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7,\"rejection_sample_method\":\"block\",\"draft_sample_method\":\"probabilistic\",\"kv_cache_dtype\":\"bfloat16\"}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models/Qwen4-35B-A3B-FP4-Local"
+    ],
+    "environment": [
+      {
+        "name": "MBX_DEPTH_MODE",
+        "value": "dynamic"
+      },
+      {
+        "name": "MBX_DEPTH_MIN",
+        "value": "2"
+      },
+      {
+        "name": "MBX_DEPTH_START",
+        "value": "7"
+      },
+      {
+        "name": "MBX_DEPTH_WINDOW",
+        "value": "48"
+      },
+      {
+        "name": "MBX_DEPTH_PROMOTE",
+        "value": "35,20"
+      },
+      {
+        "name": "MBX_DEPTH_DEMOTE",
+        "value": "8,4"
+      },
+      {
+        "name": "MBX_DEPTH_CEIL",
+        "value": "[4 -> 6, 8 -> 5]"
+      },
+      {
+        "name": "MBX_DEPTH_SYNCFREE",
+        "value": "1"
+      },
+      {
+        "name": "MBX_DEPTH_AGREE_INIT",
+        "value": "1"
+      },
+      {
+        "name": "MBX_DFLASH_DRAFT_HEAD",
+        "value": "off"
+      },
+      {
+        "name": "MBX_CSF_VISUAL_BF16",
+        "value": "0"
+      },
+      {
+        "name": "MBX_MARLIN_CSF",
+        "value": "1"
+      },
+      {
+        "name": "MBX_LOADER_EMPTY_CACHE",
+        "value": "1"
+      },
+      {
+        "name": "MBX_LOADER_PREPARE",
+        "value": "0"
+      },
+      {
+        "name": "MBX_PLE_BF16",
+        "value": "/models/Qwen4-35B-A3B"
+      },
+      {
+        "name": "VLLM_USE_RUST_FRONTEND",
+        "value": "1"
+      },
+      {
+        "name": "PYTHONUNBUFFERED",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "65536"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "TORCH_NCCL_ASYNC_ERROR_HANDLING",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC",
+        "value": "180"
+      },
+      {
+        "name": "VLLM_ENABLE_ROCE_ALLREDUCE",
+        "value": "1"
+      },
+      {
+        "name": "B12X_ROCE_CACHE_DIR",
+        "value": "/outputs/cache/b12x-roce"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_QPS_PER_CONNECTION",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_SPLIT_DATA_ON_QPS",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 300000
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 16384
+    }
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 77215794437,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 114930585191,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 77215794437,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 114930585191,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint",
+      "worker"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

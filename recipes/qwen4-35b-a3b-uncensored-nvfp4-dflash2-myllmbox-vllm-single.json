@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "b2c464fd722f5c441c7b8378b0af701564c072b1cbd807763f057339087c2c61",
+        "digest": "7430bf165d80f82c5ccdb7b526b3578081c352f82390c5667f0a1fc9edb43412",
         "repository": "myllmbox/qwen4-35b-a3b-vllm"
       },
       "context": {
@@ -219,11 +219,11 @@
       "RadixArk",
       "benthecarman"
     ],
-    "source_reference": "https://github.com/myllmbox/qwen4-35B-A3B-recipe/tree/7f6019e9176300b5ff9ed2a09322cacbcc974ad1"
+    "source_reference": "https://github.com/myllmbox/qwen4-35B-A3B-recipe/tree/4beeac22cb389747261020ec679fa9936df5d37b"
   },
   "release": {
-    "released_at": "2026-12-17",
-    "version": "1.3"
+    "released_at": "2026-12-22",
+    "version": "1.4"
   },
   "runtime": {
     "arguments": [
