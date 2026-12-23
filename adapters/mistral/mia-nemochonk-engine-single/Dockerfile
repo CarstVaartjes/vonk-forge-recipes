@@ -30,8 +30,9 @@ LABEL org.opencontainers.image.title="nemochonk-engine for one DGX Spark" \
       org.opencontainers.image.revision="771f3318552337db2d72003996c1f6b4ac14e70e" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
+# ca-certificates: the server fetches https image links with Python's own urllib.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-venv \
+    && apt-get install -y --no-install-recommends ca-certificates python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.lock /tmp/requirements.lock
 RUN python3 -m venv /opt/venv \
