@@ -9,10 +9,12 @@
     },
     "whole": false
   },
-  "ours": [],
+  "ours": [
+    "cap-vllm-media.py"
+  ],
   "renamed": {},
   "source": {
-    "commit": "7f6019e9176300b5ff9ed2a09322cacbcc974ad1",
+    "commit": "4beeac22cb389747261020ec679fa9936df5d37b",
     "repo": "myllmbox/qwen4-35B-A3B-recipe"
   }
 }

@@ -1,13 +1,16 @@
-FROM myllmbox/qwen4-35b-a3b-vllm@sha256:b2c464fd722f5c441c7b8378b0af701564c072b1cbd807763f057339087c2c61
+FROM myllmbox/qwen4-35b-a3b-vllm@sha256:7430bf165d80f82c5ccdb7b526b3578081c352f82390c5667f0a1fc9edb43412
 
-# myllmbox's qwen4-35B-A3B-recipe (v1.3) runs its own public image myllmbox/qwen4-35b-a3b-vllm:v1.3 (recipe.yaml, server.image):
+# myllmbox's qwen4-35B-A3B-recipe (v1.4) runs its own public image myllmbox/qwen4-35b-a3b-vllm:v1.4 (recipe.yaml, server.image):
 # vLLM main f247de72 (vllm/vllm-openai:qwen4) with the creator's Qwen4/GB10 patches (DFlash2 drafting support and tuning,
 # NVFP4 KV cache, tuned kernels, the mbx loader and prefill/decode optimizations), compiled into the image and not
-# published. We pin that image's linux/arm64 manifest (kit-lock.json) and patch nothing. We add the Vonk launcher, the
-# writable cache paths and the runtime user.
+# published. We pin that image's linux/arm64 manifest (kit-lock.json) and add the Vonk launcher, the writable cache paths,
+# the runtime user and the shared media download step.
 LABEL org.opencontainers.image.source="https://github.com/myllmbox/qwen4-35B-A3B-recipe" \
-      org.opencontainers.image.revision="7f6019e9176300b5ff9ed2a09322cacbcc974ad1" \
+      org.opencontainers.image.revision="4beeac22cb389747261020ec679fa9936df5d37b" \
       io.vonk.vllm.build-commit="f247de72ba79b767ef778ec3b8ae042f77f56c13"
+
+COPY cap-vllm-media.py /tmp/cap-vllm-media.py
+RUN python3 /tmp/cap-vllm-media.py && rm /tmp/cap-vllm-media.py
 
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi \

@@ -2,14 +2,14 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:025ac21ae4d2b6d24790f0158af5bd9a1d0a70c40ec5755f896963116046f2b7",
+      "digest": "sha256:dc9056a94b1902f7fe1e030758cf8cdc8a7910fa8d642ff7ac4bc7006563149c",
       "kind": "tag",
-      "ref": "v1.3",
+      "ref": "v1.4",
       "repo": "myllmbox/qwen4-35b-a3b-cluster-vllm"
     }
   },
   "kit": {
-    "commit": "fa0a40317311cea45e3dec88c0010887d29c0752",
+    "commit": "47226362e4250c309534d15d540412a166102fd6",
     "repo": "myllmbox/qwen4-35B-A3B-cluster-recipe"
   }
 }

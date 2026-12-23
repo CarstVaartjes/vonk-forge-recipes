@@ -10,12 +10,13 @@
     "whole": false
   },
   "ours": [
+    "cap-vllm-media.py",
     "peer_watch.py",
     "vllm-wrapper.py"
   ],
   "renamed": {},
   "source": {
-    "commit": "fa0a40317311cea45e3dec88c0010887d29c0752",
+    "commit": "47226362e4250c309534d15d540412a166102fd6",
     "repo": "myllmbox/qwen4-35B-A3B-cluster-recipe"
   }
 }
