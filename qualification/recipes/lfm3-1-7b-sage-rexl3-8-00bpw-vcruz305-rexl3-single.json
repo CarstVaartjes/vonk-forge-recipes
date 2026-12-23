@@ -4,7 +4,7 @@
     "alias": "lfm3-1-7b-sage",
     "smoke_cases": [
       "M0",
-      "NEM_A391_OFF",
+      "NEM_REASON",
       "NEM_TOOL"
     ]
   }

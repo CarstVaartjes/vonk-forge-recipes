@@ -87,7 +87,7 @@
   },
   "release": {
     "released_at": "2026-12-23",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -135,6 +135,11 @@
         "name": "spec",
         "setting": null,
         "value": "auto"
+      },
+      {
+        "name": "default-thinking",
+        "setting": null,
+        "value": "template"
       },
       {
         "name": "prefill-chunk",
