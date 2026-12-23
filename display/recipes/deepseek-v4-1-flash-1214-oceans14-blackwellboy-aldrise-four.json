@@ -1,0 +1,24 @@
+{
+  "alignment": "abliterated",
+  "component_bindings": [],
+  "description": "Ocean's 14 by Blackwellboy: dealignai and Lyber AI's uncensored DeepSeek V4.1 Flash 1214 on four DGX Sparks. The weights are used as published, at full precision (nothing is compressed further), so the model is split over the memory of the four Sparks. The engine is ALDRISE Engine DSV41, a C++ and CUDA server written for this one model on this one kind of cluster; the creator adds one small fix for prompts sent as token numbers.\n\nThis recipe needs the four Sparks linked through one 200G switch. The engine can also run on Sparks joined in a ring by direct cables, but the creator tested only a switch, and this recipe does not offer the ring.\n\nSpeed, from the creator, on four Sparks and one 200G switch with thinking off: about 70 tokens a second for prose and 114 for code with one user; 182 and 275 in total with eight users. Reading a new prompt runs at about 14,500 tokens a second for 32,000 tokens and 16,100 for 110,000. Editing files is where it stands out: the engine copies text that is already in the prompt, so sending back a 300-line file with one word renamed ran at 427 to 1,157 tokens a second. It drafts ahead with ALDRISE's own draft file; the large model still checks every guess.\n\nA prompt and its reply together can be up to 270,336 tokens, for up to eight conversations at once. The creator has not tested this release above 128,000 tokens, and found it weak at joining two facts from different places in a long text, so check what matters against the source.\n\nOn the first start each Spark makes its own memory tables once (about 51 GB on its disk); later starts reuse them, and the creator reports a start of about 40 to 60 seconds. Each Spark also holds the full weights (about 476 GiB) and the draft file, so it needs roughly 590 GB of free disk.\n\nMemory: the creator saw about 9 GiB free on a Spark at the lowest point. The recipe's figure is worked out from that and is an estimate until it is measured here.\n\nServes OpenAI chat and text completions and the Anthropic Messages API (including token counting), with streaming, tool calls and stop sequences. Text only: this engine does not read images, although the model can. Thinking is on by default; a request turns it off with enable_thinking false. Clients should set max_tokens: without it a chat reply stops after 256 tokens. Tools are called when the model decides to; tool_choice and response_format are ignored, so a forced call and structured output are not offered. The creator sends top_p 0.95 and top_k 20 with each request.\n\nOptional: the engine's preset for coding agents, which keeps two chats warm and limits how long the model thinks.\n\nLicences, for information: the engine and draft file are Apache-2.0. The weights are under dealignai-community-v0.3, which allows personal use and use inside your own business, not hosting the model for other people.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-oceans14-blackwellboy-aldrise-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1214",
+    "aldrise",
+    "blackwellboy",
+    "dealignai",
+    "deepseek",
+    "four-spark",
+    "reasoning",
+    "roce",
+    "speculative-decoding",
+    "tool-use",
+    "uncensored"
+  ],
+  "title": "Ocean's 14 B.E.: DeepSeek V4.1 Flash 1214 Uncensored four Sparks (Blackwellboy, ALDRISE)"
+}

@@ -1,13 +1,14 @@
 {
   "about": {
-    "differs": "Like qwengb10, basalt and spark-engine, which also serve Qwen4 35B-A3B on DGX Sparks, ALDRISE is an engine built for one model rather than a general server such as vLLM or SGLang. It runs the model on one Spark with its own re-quantized experts, published as a separate set of sidecar files beside RadixArk's NVFP4 checkpoint, and drafts tokens with several small domain-specific draft models at once.",
+    "differs": "Like qwengb10, basalt and spark-engine, ALDRISE is built for one model at a time rather than being a general server such as vLLM or SGLang. For Qwen4 it publishes its own re-quantized experts as a separate set of sidecar files beside RadixArk's NVFP4 checkpoint and drafts with several small domain-specific models at once. For DeepSeek V4.1 Flash it has its own direct links between the four Sparks and copies text that is already in the prompt, which makes file edits very fast.",
     "sources": [
+      "https://github.com/Aldrise/aldrise-dsv41-spark",
       "https://github.com/Aldrise/aldrise-qwen4-spark",
-      "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121",
-      "https://github.com/amarjeet/dgx-spark-recipes/tree/6fb127ad90425254a89175f3cad11172e7f5fddd/recipes/Qwen4-35B-A3B-Aldrise"
+      "https://github.com/amarjeet/dgx-spark-recipes/tree/6fb127ad90425254a89175f3cad11172e7f5fddd/recipes/Qwen4-35B-A3B-Aldrise",
+      "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121"
     ],
-    "summary": "ALDRISE is a CUDA and C++ inference engine written for a single model, Qwen4 35B-A3B, on a single DGX Spark (the GB10 GPU). The engine process loads the model and talks over a local socket to a small C++ server that answers OpenAI-style requests. It replaces the model's routed experts with its own lower-bit versions and uses several small draft models, one per kind of text (code, web, prose), for speculative decoding: they guess a few words ahead for the large model to check in one go.",
-    "trade_offs": "Being built for this one model and GPU, it supports streaming, reasoning and tool calls for it and runs nothing else. Its C++ server takes text only; the project's image-capable server is a separate Python program. The compressed experts change the model's weights, and the published measurements of their effect on answer quality are the project's own."
+    "summary": "ALDRISE is a family of CUDA and C++ inference engines, each written for a single model on the DGX Spark's GB10 GPU: one for Qwen4 35B-A3B on one Spark, and one (ALDRISE Engine DSV41) for DeepSeek V4.1 Flash 1214 on four Sparks, linked through a switch or in a ring of direct cables. The Qwen4 engine replaces the model's routed experts with its own lower-bit versions; the DeepSeek engine runs the published weights as they are and splits them over the four Sparks. Both use small draft models that guess a few words ahead for the large model to check in one go.",
+    "trade_offs": "Being built for these models and this GPU, it supports streaming, reasoning and tool calls for them and runs nothing else. Its C++ servers take text only; the Qwen4 project's image-capable server is a separate Python program. For Qwen4 the compressed experts change the model's weights, and the published measurements of their effect on answer quality are the project's own. The DeepSeek engine needs four Sparks on fast 200G links, and stops at 270,336 tokens by default."
   },
   "homepage": "https://github.com/Aldrise/aldrise-qwen4-spark",
   "kind": "engine-display",
