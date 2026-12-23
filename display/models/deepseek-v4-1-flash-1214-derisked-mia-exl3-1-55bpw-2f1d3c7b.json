@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Mia AI Lab's adaptive EXL3 mul1 quantization (about 1.55 bits per weight on the routed experts) of Blackfrost Research's DERISKED DeepSeek V4.1 Flash 1214, sized for one DGX Spark. Blackfrost edited DeepSeek's weights directly for cybersecurity work, so it refuses and answers differently from the original. It includes the vision encoder and three drafter layers at about 1.5 bits per weight. The Engram tables are supplied separately from DeepSeek's original checkpoint, where they are identical.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "mia-ailab",
+    "slug": "deepseek-v4-1-flash-1214-derisked-mia-exl3-1-55bpw-2f1d3c7b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Mia-AiLab",
+      "Blackfrost Research",
+      "DeepSeek-AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-1214-DERISKED-One-DGX-Spark/blob/2f1d3c7b0bf13c9bdac6915864c37c87e10e6766/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Blackfrost-Research/DeepSeek-V4.1-Flash-1214-DERISKED-FP8",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek-ai",
+    "deepseek"
+  ]
+}
