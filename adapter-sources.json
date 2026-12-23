@@ -736,6 +736,7 @@
       "adapters/nvidia/minimax-m3-nvfp4-eagle3-nvidia-vllm-four/vllm-wrapper"
     ],
     "adapters/_shared/50d091c5-vonk-muse-glimmer-1-5-chat-template.jinja": [
+      "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/vonk-muse-glimmer-1-5-chat-template.jinja",
       "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-single/vonk-muse-glimmer-1-5-chat-template.jinja",
       "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/vonk-muse-glimmer-1-5-chat-template.jinja"
     ],
@@ -1046,6 +1047,7 @@
       "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
       "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
+      "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
@@ -1349,6 +1351,7 @@
       "adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-ds41/peer_watch.py",
       "adapters/llm/fly9i-spark-engine/peer_watch.py",
+      "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/peer_watch.py",
       "adapters/mimo/atakann-nvfp4-vllm-dual/peer_watch.py",
       "adapters/mimo/drowzeys-pro-arvq-four/peer_watch.py",
       "adapters/mimo/tonyd2wild-vllm-dual/peer_watch.py",
