@@ -10,7 +10,7 @@
 # (/opt/vonk/tessera/examples/recipes/<its name>; the creator's name has dots, which the wrapper's --recipe refuses, so
 # the directory is qwen-image-2-1-exlr8-gb10x1), with the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:9dfa671a02087fb9002050233a57dbf795075a6d0d7ce8c003a51453c6d3c602
+FROM ghcr.io/kindlingai/tessera@sha256:4db6aec81cf92ee8da4a43f0197288f3718bc4c66cd10e35853c979e2a80c5b1
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
       org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
