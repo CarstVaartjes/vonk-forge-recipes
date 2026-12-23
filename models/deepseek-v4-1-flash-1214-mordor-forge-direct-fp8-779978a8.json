@@ -20,21 +20,21 @@
       "size_bytes": 2872
     },
     {
-      "id": "readme-712acb4b20b3-b335630551",
+      "id": "readme-e997747e49cb-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "712acb4b20b383660cdbb16f990bac1d9dd408e96b157f0efbd3b004ffb9d8a4",
-      "size_bytes": 49126
+      "sha256": "e997747e49cba805596ef3aa20979fc2296123e3d97c64aa4f1c2635c3b7ea7b",
+      "size_bytes": 63872
     },
     {
-      "id": "sha256sums-6f0d5416e2bd-d19ad56930",
+      "id": "sha256sums-05676eba0540-d19ad56930",
       "path": "SHA256SUMS.txt",
       "roles": [
         "metadata"
       ],
-      "sha256": "6f0d5416e2bd98aba997065b2182bd178d8dff9b2d2a35279305d6261f7b437d",
+      "sha256": "05676eba05401f547398b5b5ce77003c183ff7fe67368461dde5645bf31a7b9d",
       "size_bytes": 43559
     },
     {
@@ -119,13 +119,13 @@
       "size_bytes": 695
     },
     {
-      "id": "hero-spec-card-b9751073b260-06084ac50a",
+      "id": "hero-spec-card-db0404814bf4-06084ac50a",
       "path": "assets/hero-spec-card.png",
       "roles": [
         "metadata"
       ],
-      "sha256": "b9751073b2604289c1271ecb45b4998da41aa8b8e5a1fef5b40bc69b9898db13",
-      "size_bytes": 5535886
+      "sha256": "db0404814bf42a838af08824e36aaadd67abdc9cfb87cc849c5355c997d5164d",
+      "size_bytes": 4626570
     },
     {
       "id": "license-f2c6c6028156-21204184fa",
@@ -2342,12 +2342,12 @@
       "size_bytes": 649872
     },
     {
-      "id": "manifest-3f26a985d727-ffa5b716b5",
+      "id": "manifest-f07d8c6f647c-ffa5b716b5",
       "path": "manifest.json",
       "roles": [
         "configuration"
       ],
-      "sha256": "3f26a985d727e27010efc28139cce92e5bdfdab1711d7a2831a366c19cd0f6ad",
+      "sha256": "f07d8c6f647c15fad367b182b66eef658660fedf05328782a0bc3f3ed3b8e868",
       "size_bytes": 86052
     },
     {
@@ -3063,13 +3063,13 @@
       "slug": "deepseek-v4-1-flash-1214"
     },
     "publisher": "mordor-forge",
-    "slug": "deepseek-v4-1-flash-1214-mordor-forge-direct-fp8-6280d50d",
-    "variant": "1214-6280d50d",
-    "version": "1214-6280d50d"
+    "slug": "deepseek-v4-1-flash-1214-mordor-forge-direct-fp8-779978a8",
+    "variant": "1214-779978a8",
+    "version": "1214-779978a8"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/mordor-forge/DeepSeek-V4.1-Flash-1214-2xSpark-FP8",
-    "revision": "6280d50d9f3277e6200c14d051abcae835275a25"
+    "revision": "779978a8791ad48152a5b415b92e6f49682f4144"
   }
 }
