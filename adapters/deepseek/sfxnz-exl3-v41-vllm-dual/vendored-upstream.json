@@ -11,13 +11,14 @@
     "whole": false
   },
   "ours": [
+    "cap-vllm-media.py",
     "dsv41-vllm-wrapper.py",
     "peer_watch.py",
     "scan-sm121.py",
     "test_dsv41_sfxnz_wrapper.py"
   ],
   "source": {
-    "commit": "b06a666655efaed7cd1bcf5658cd33002eeb4559",
+    "commit": "ca2e30b137510a5c741672147c8abb3e24a842f8",
     "repo": "sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark"
   }
 }

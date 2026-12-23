@@ -544,6 +544,12 @@
         "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/licenses/NOTICE"
       ]
     },
+    "MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark/LICENSE"
+      ]
+    },
     "MiaAI-Lab/Nemotron-3.5-Bolt-TensorFold-DGX-Spark": {
       "license": "MIT",
       "texts": [

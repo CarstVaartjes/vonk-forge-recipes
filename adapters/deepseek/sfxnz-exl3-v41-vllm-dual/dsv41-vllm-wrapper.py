@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
+from hashlib import sha256
 from ipaddress import ip_address
 from pathlib import Path
 
@@ -54,6 +56,19 @@ def apply_switches(arguments: list[str], headless: bool) -> None:
         arguments.extend(("--mm-processor-cache-gb", "0"))
 
 
+def derive_environment(arguments: list[str]) -> None:
+    """Set the values upstream's run.sh works out from its own launch settings.
+
+    Engram's prefetch buffers hold one decode step: one slot per request, and as many tokens as the draft plus one
+    each. The kit's boot self-test cache is keyed by its environment, so the engine arguments join that key.
+    """
+    requests = int(value(arguments, "--max-num-seqs") or 0)
+    drafted = json.loads(value(arguments, "--speculative-config") or "{}").get("num_speculative_tokens", 0)
+    os.environ["DSV41_ENGRAM_RMAX"] = str(requests)
+    os.environ["DSV41_ENGRAM_PREFETCH_CAP"] = str(requests * (drafted + 1))
+    os.environ["DSV41_BOOT_RUNTIME_ID"] = sha256("\0".join(arguments).encode()).hexdigest()
+
+
 def main() -> None:
     arguments = sys.argv[1:]
     node_count = value(arguments, "--nnodes")
@@ -100,6 +115,7 @@ def main() -> None:
             raise SystemExit(f"immutable model artifact is missing: {path}")
 
     apply_switches(arguments, headless)
+    derive_environment(arguments)
     arguments.extend(("--master-addr", master, "--master-port", port))
     os.environ["VLLM_HOST_IP"] = local
     os.environ["MASTER_ADDR"] = master

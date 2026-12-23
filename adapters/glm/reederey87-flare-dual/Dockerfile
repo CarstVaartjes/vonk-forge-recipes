@@ -1,10 +1,13 @@
 # Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark, Apache-2.0): NVIDIA's Flare
-# (NVIDIA/hyperflare-inference a0df39ba, v0.7.5) serving a core that Ignition exports on the two Sparks. The creator publishes no
+# (NVIDIA/hyperflare-inference 4c89a8c9, v0.7.8) serving a core that Ignition exports on the two Sparks with the v0.7.5 stack. The creator publishes no
 # image of this path (its scripts/flare_build_binary_arm.sh, flare_native_deps.sh and the stack-075 window kit build on the Spark),
 # so this builds the same pieces, pinned the way its v0.7.5 vision production pins them (stack-075, RELEASES of
-# https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/773e213ad6d3d7790eb427ffd8849994ba4d672e/scripts/flare_refresh_stack.py
+# https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/5108022a5607c3f8035a5a1ccdb4d96ae839e541/scripts/flare_refresh_stack.py
 # and the launch of .../scripts/flare_candidate.py at the same commit; a change to that RELEASES list is a reason to review this recipe):
-#   - the serving binary: flare a0df39ba with the creator's patches/stack-075/flare-mixed-prefill-cap.patch (a decode-aware cap on
+#   - the serving binary: flare 4c89a8c9 with the creator's patches/flare-078-mixed-prefill-cap.patch (a decode-aware cap on prefill
+#     tokens per step; the kit's native arm 789188f6, recipes/flare-production-decision-20261222.json). The creator serves the core
+#     of the v0.7.5 stack with it (REVIEWED_PAIRINGS in its scripts/flare_run.py) and did not export again;
+#   - the exporting binary, which Ignition starts: flare a0df39ba with the creator's patches/stack-075/flare-mixed-prefill-cap.patch (a decode-aware cap on
 #     prefill tokens per step; the kit's native arm 1b719af9), `cargo build --release --locked --manifest-path flare-cli/Cargo.toml`;
 #   - the export stack, Python 3.12: hyperflare-recipes ba577682, ignition and flare-heliopause from flare a0df39ba, flashinfer
 #     2a609f33 (BUILD_NVEP=0, FLASHINFER_BUILD_NO_PIP=1, CUTE_DSL_ARCH=sm_121a), the Python packages locked in requirements.lock (our
@@ -17,19 +20,23 @@
 # the non-root user.
 ARG FLARE_COMMIT=a0df39ba0943e6fa75072600f3da433b0c1167f5
 ARG FLARE_ARCHIVE_SHA256=76905522df272ad0ebfcec44821c7c5f1f8723fc6c262abc82c8dc08164a5505
+ARG FLARE_SERVE_COMMIT=4c89a8c92da7b4f54bf927141b76bcf8487c9c3d
+ARG FLARE_SERVE_ARCHIVE_SHA256=6c5bc92ebcbdf42d8d603e0c5ee4cfa5993ba0c19d5cf1c83e3ed852c61dbf23
 ARG RECIPES_COMMIT=ba5776820a0dca643d7e05670f39bd5b9db4b3a6
-ARG RECIPES_ARCHIVE_SHA256=bf7d5d59f92034aee75a04d0f07e639c30a996bcd26d3921a1890753e28807f8
+ARG RECIPES_ARCHIVE_SHA256=ac3ffcebbd10d7aa8bbbffe7f7382eb91123c83a0f2887dc009a535e9ccb5087
 ARG FLASHINFER_COMMIT=2a609f33da9d1704204503b8eb5a30cceb9d9133
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6
 ARG FLARE_COMMIT
 ARG FLARE_ARCHIVE_SHA256
+ARG FLARE_SERVE_COMMIT
+ARG FLARE_SERVE_ARCHIVE_SHA256
 ARG RECIPES_COMMIT
 ARG RECIPES_ARCHIVE_SHA256
 ARG FLASHINFER_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark" \
-      org.opencontainers.image.revision="773e213ad6d3d7790eb427ffd8849994ba4d672e" \
+      org.opencontainers.image.revision="5108022a5607c3f8035a5a1ccdb4d96ae839e541" \
       org.opencontainers.image.licenses="Apache-2.0" \
       io.vonk.source-archive-sha256="${FLARE_ARCHIVE_SHA256}"
 
@@ -55,7 +62,7 @@ RUN curl -fsSL --retry 3 -o /tmp/flare.tar.gz "https://codeload.github.com/NVIDI
     && echo "${FLARE_ARCHIVE_SHA256}  /tmp/flare.tar.gz" | sha256sum -c - \
     && mkdir flare \
     && tar -xzf /tmp/flare.tar.gz -C flare --strip-components=1 \
-    && curl -fsSL --retry 3 -o /tmp/recipes.tar.gz "https://codeload.github.com/local-inference-lab/hyperflare-recipes/tar.gz/${RECIPES_COMMIT}" \
+    && curl -fsSL --retry 3 -o /tmp/recipes.tar.gz "https://codeload.github.com/local-inference-lab/hyperflare-blackwell-recipes/tar.gz/${RECIPES_COMMIT}" \
     && echo "${RECIPES_ARCHIVE_SHA256}  /tmp/recipes.tar.gz" | sha256sum -c - \
     && mkdir hyperflare-recipes \
     && tar -xzf /tmp/recipes.tar.gz -C hyperflare-recipes --strip-components=1 \
@@ -96,7 +103,7 @@ RUN /opt/flare/venv/bin/python -m pip install --no-cache-dir --no-deps --no-buil
     && /opt/flare/venv/bin/python -c "import torch, flashinfer, b12x, ignition, hyperflare_recipes, flare_heliopause" \
     && test -x /opt/flare/venv/bin/ignition
 
-# The serving binary: a separate patched copy of the same flare tree (the creator's native arm 1b719af9).
+# The exporting binary: a separate patched copy of the same flare tree (the creator's native arm 1b719af9).
 RUN test "$(sha256sum /opt/flare/patches/flare-mixed-prefill-cap.patch | cut -d' ' -f1)" = 0714e51279fad1b7e18ab31789039975ea16e540000a316a547902203ad87029 \
     && mkdir -p /opt/flare/native \
     && cp -a /opt/flare/src/flare/. /opt/flare/native/ \
@@ -106,6 +113,22 @@ RUN test "$(sha256sum /opt/flare/patches/flare-mixed-prefill-cap.patch | cut -d'
     && install -D -m 0755 flare-cli/target/release/flare /opt/flare/bin/flare \
     && ! ldd /opt/flare/bin/flare | grep 'not found' \
     && /opt/flare/bin/flare --version \
+    && cd / && rm -rf /opt/flare/native /root/.cargo/registry /root/.cargo/git
+
+# The serving binary (the creator's native arm 789188f6), outside the export stack's PATH so that Ignition never starts it.
+COPY patches/flare-078-mixed-prefill-cap.patch /opt/flare/patches/
+RUN echo "5913ba7b207a5f5c7fefcc0ad70f4712cc97c408be316b01ddffcd2b6a94fa3c  /opt/flare/patches/flare-078-mixed-prefill-cap.patch" | sha256sum -c - \
+    && curl -fsSL --retry 3 -o /tmp/flare.tar.gz "https://codeload.github.com/NVIDIA/hyperflare-inference/tar.gz/${FLARE_SERVE_COMMIT}" \
+    && echo "${FLARE_SERVE_ARCHIVE_SHA256}  /tmp/flare.tar.gz" | sha256sum -c - \
+    && mkdir -p /opt/flare/native \
+    && tar -xzf /tmp/flare.tar.gz -C /opt/flare/native --strip-components=1 \
+    && rm /tmp/flare.tar.gz \
+    && cd /opt/flare/native \
+    && patch -p1 --no-backup-if-mismatch < /opt/flare/patches/flare-078-mixed-prefill-cap.patch \
+    && cargo build --release --locked --manifest-path flare-cli/Cargo.toml \
+    && install -D -m 0755 flare-cli/target/release/flare /opt/flare/serve/flare \
+    && ! ldd /opt/flare/serve/flare | grep 'not found' \
+    && /opt/flare/serve/flare --version \
     && cd / && rm -rf /opt/flare/native /root/.cargo/registry /root/.cargo/git
 
 RUN install -D -m 0644 /opt/flare/src/flare/LICENSE /opt/vonk/licenses/flare/LICENSE \

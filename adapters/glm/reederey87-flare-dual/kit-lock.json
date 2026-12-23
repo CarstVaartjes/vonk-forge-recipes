@@ -7,6 +7,13 @@
       "ref": "a0df39ba0943e6fa75072600f3da433b0c1167f5",
       "repo": "NVIDIA/hyperflare-inference"
     },
+    "flare_serve": {
+      "commit": "4c89a8c92da7b4f54bf927141b76bcf8487c9c3d",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "4c89a8c92da7b4f54bf927141b76bcf8487c9c3d",
+      "repo": "NVIDIA/hyperflare-inference"
+    },
     "flashinfer": {
       "commit": "2a609f33da9d1704204503b8eb5a30cceb9d9133",
       "datasource": "git-ref",
@@ -26,11 +33,11 @@
       "datasource": "git-ref",
       "kind": "commit",
       "ref": "ba5776820a0dca643d7e05670f39bd5b9db4b3a6",
-      "repo": "local-inference-lab/hyperflare-recipes"
+      "repo": "local-inference-lab/hyperflare-blackwell-recipes"
     }
   },
   "kit": {
-    "commit": "773e213ad6d3d7790eb427ffd8849994ba4d672e",
+    "commit": "5108022a5607c3f8035a5a1ccdb4d96ae839e541",
     "repo": "Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark"
   }
 }
