@@ -7,7 +7,7 @@
       "https://github.com/myllmbox/Muse-Glimmer-1.5-30B-NVFP4-recipe",
       "https://github.com/myllmbox/Muse-Glimmer-1.5-30B-NVFP4-cluster-recipe"
     ],
-    "summary": "myllmbox is a GitHub account that publishes run kits for DGX Spark, each for one Spark and, in a separate cluster repository, for two Sparks over RDMA. The qwen4-35B-A3B kits run Qwen4-35B-A3B from a prebuilt vLLM image with the DFlash2 drafter, an NVFP4 KV cache and dynamic draft depth, and let the user pick NVIDIA's FP4-Local checkpoint, an NVFP4 checkpoint or Qwen's FP8. The Muse-Glimmer-1.5-30B-NVFP4 kits run Meta's Muse Glimmer 1.5 30B with its DFlash-2 drafter, also from the creator's own vLLM images."
+    "summary": "myllmbox is a GitHub account that publishes run kits for models on local NVIDIA hardware. The qwen4-35B-A3B kits, one repository for one DGX Spark and one for two over RDMA, run Qwen4-35B-A3B from a prebuilt vLLM image with the DFlash2 drafter, an NVFP4 KV cache and dynamic draft depth, and let the user pick NVIDIA's FP4-Local checkpoint, an NVFP4 checkpoint or Qwen's FP8. The Muse-Glimmer-1.5-30B-NVFP4 kits, also for one and two Sparks, run Meta's Muse Glimmer 1.5 30B with its DFlash-2 drafter, also from the creator's own vLLM images."
   },
   "homepage": "https://github.com/myllmbox",
   "kind": "creator-display",
