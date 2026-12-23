@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Full GLM-5.3 (744B MoE) on four DGX Sparks in bertholomus' own tested setup for KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), at tensor parallel 4 (routed experts split by tensor parallelism, sums over RDMA on the ConnectX ports the platform names, FP8 on the wire). It runs KindlingAI's EXLR8 1.0 release of the model at its tuned qh322 manifest (3.22 bits a routed weight on average, plus tuned norms and expert scales) with the creator's recipe file byte for byte: an FP8 KV pool of 393,216 tokens shared by three slots, so one chat can use up to 393,216 tokens while the others are idle, prefix reuse, guided decoding, KindlingAI's KFly speculative drafter paired with the target's vocabulary by sha256, KindlingAI's GLM-5.3 vision tower, and the creator's sampling defaults when a request omits them (temperature 1.0, top_p 0.95). KindlingAI publishes the same weights and kernel settings as its qh322 variant but states no KV pool, context or slot count for four Sparks; those numbers are what the creator chose and load-tested. Each Spark mounts the weight files the qh322 manifest reads, the drafter and the vision tower, about 627 GB. It runs tessera's published release image (ghcr.io/kindlingai/tessera, by digest) at the version the creator tested; kernels compile at run time through NVRTC into a cache under the run's writable state, and the creator's first start took almost two hours after the download, with weights read over the network and long stretches without output. Memory: the creator's lowest free memory was 6.7 GiB on each Spark in a 40-minute test with three sessions, and while loading free memory fell to about 1 GiB with up to 16 GB of swap in use. The declared peak follows the first figure and the load peak and minimum swap (23 GiB) follow the second; all are estimates until a hardware try measures them. The creator reports 67.0 tok/s for one request writing code, 74.1 tok/s in total for two, and 1,544 tok/s reading a 32K prompt; in the creator's load test the longest wait for an answer was 4.4 minutes and the model picked the wrong line in 7 of 63 long-list questions. Text and image input (data URLs; no video), but the creator warns that this early vision tower often misreads pictures. Thinking is on by default and a request turns it off with chat_template_kwargs enable_thinking (or thinking) false; reasoning_effort takes low, high or max (max when none is given). Structured output (response_format) is served through guided decoding, and tool calls are served. Licences, for information: the weights are under Z.AI's GLM-5.3 License (KindlingAI's exlr8 additions also CC BY 4.0), the KFly drafter and the vision tower CC BY-NC-ND 4.0 (non-commercial use), the engine MIT, the creator's recipe files Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-exlr8-qh322-bertholomus-tessera-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "exlr8",
+    "four-spark",
+    "glm-5.3",
+    "kfly",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tessera",
+    "tool-use",
+    "vision"
+  ],
+  "title": "GLM 5.3 EXLR8 qh322 tessera four Sparks (bertholomus)"
+}

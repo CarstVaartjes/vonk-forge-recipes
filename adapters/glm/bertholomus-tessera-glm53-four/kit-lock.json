@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "6392786fb596d94af7b4241b1d969dc74f10313b",
+      "repo": "kindlingai/glm-5.3-kfly",
+      "revision": "6392786fb596d94af7b4241b1d969dc74f10313b"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "6caa70189305b68df01eab77b343823aed4e9186",
+      "repo": "kindlingai/glm-5.3-exlr8-k2-k3-k4",
+      "revision": "6caa70189305b68df01eab77b343823aed4e9186"
+    },
+    "vision": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "e480535d39975357ccbb7a4398707363ca4b0c5a",
+      "repo": "kindlingai/glm-5.3-vision",
+      "revision": "e480535d39975357ccbb7a4398707363ca4b0c5a"
+    }
+  },
+  "kit": {
+    "commit": "6838ad95986dfcee44a40bc3d4aaff298243faa4",
+    "repo": "bertholomus/glm-5.3-exlr8-tessera"
+  }
+}
