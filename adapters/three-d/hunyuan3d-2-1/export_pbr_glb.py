@@ -2,7 +2,7 @@
 
 The creator's own GLB writers cannot run here: ``DifferentiableRenderer.mesh_utils.convert_obj_to_glb``
 needs bpy (no aarch64 build), and ``convert_utils.create_glb_with_pbr_materials`` embeds the images as
-``data:`` URIs holding JPEG bytes under a PNG media type, which the GLB validation refuses. This module
+``data:`` URIs, which the GLB validation refuses. This module
 keeps the creator's material mapping (``convert_utils.combine_metallic_roughness``: R = 255,
 G = roughness, B = metallic) and lets trimesh embed the images in the binary chunk. Both textures are
 written as PNG, so nothing is compressed a second time.

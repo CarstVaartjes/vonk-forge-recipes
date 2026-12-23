@@ -1,8 +1,8 @@
-# REXL3/REXL3 (AGPL-3.0-only, commit fedf876e of the creator's required branch engine/muse-glimmer-1-5, upstream pull request #238, not
+# REXL3/REXL3 (AGPL-3.0-only, commit 2395bf03 of the creator's required branch engine/muse-glimmer-1-5, upstream pull request #238, not
 # merged): rexl3-serve, a Rust and CUDA engine that serves EXL3 and SAGE-REXL3 packs with its own OpenAI-compatible server, here for
 # vcruz305's Muse Glimmer 1.5 30B packs and the DFlash-2 draft on one DGX Spark (GB10, sm_121). The creator's kit
-# (vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe, folder dgx-spark) builds the engine on the Spark with scripts/setup.sh; this builds the
-# same commit the same way: the CUDA 13.0 toolchain, Rust 1.89.0, REXL3_CUDA_ARCH=sm_121 and
+# (vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe, folder dgx-spark) builds the engine on the Spark with scripts/setup.sh; this builds a
+# later commit of the same branch the same way: the CUDA 13.0 toolchain, Rust 1.89.0, REXL3_CUDA_ARCH=sm_121 and
 # `cargo build --release --locked --bin rexl3-serve`, then installs the binary under /opt/vonk/libexec behind the launcher
 # /opt/vonk/bin/rexl3-serve (the kit's `ulimit -n 65536`, then exec).
 # Differences from the kit's build: the source is the commit's codeload archive checked by sha256 (it has no .git, so REXL3_COMMIT
@@ -10,11 +10,11 @@
 # image is built on a host that is not the Spark that runs it, and the engine's arithmetic does not depend on the CPU target.
 # The build asserts that `rexl3-serve --version` reports the commit and sm_121, as setup.sh does, and scans the binary's device code
 # for an image a GB10 loads (scan-sm121.py).
-# The kit declares the engine commit in dgx-spark/scripts/env.sh (REXL3_COMMIT, a git-ref in kit-lock.json); this ARG and the archive
-# digest are moved by hand with the lock.
-# Source: https://github.com/REXL3/REXL3/tree/fedf876e8c60907e3b8d0f1f077384d73b43bf2a
-ARG REXL3_COMMIT=fedf876e8c60907e3b8d0f1f077384d73b43bf2a
-ARG REXL3_ARCHIVE_SHA256=09297b29a243b35707876ae21a0f4cd184d57e387dad04f25b24a4781ae0c235
+# The kit declares the engine commit in dgx-spark/scripts/env.sh (REXL3_COMMIT, a git-ref in kit-lock.json). That commit refuses the
+# packs' vision tower, so vendored-upstream.json overrides it; this ARG and the archive digest are moved by hand with the lock.
+# Source: https://github.com/REXL3/REXL3/tree/2395bf032ade3e61f669b7af009532cd0e3b5c2f
+ARG REXL3_COMMIT=2395bf032ade3e61f669b7af009532cd0e3b5c2f
+ARG REXL3_ARCHIVE_SHA256=521904cff39ec009c2de36be568619b3e04f2de0bead954cb266fb410a0bbbc7
 ARG REXL3_CUDA_ARCH=sm_121
 
 # The CUDA devel base fetches and unpacks the archive (the rust slim base has no curl).
@@ -69,7 +69,7 @@ LABEL org.opencontainers.image.title="REXL3 rexl3-serve for Muse Glimmer 1.5" \
       org.opencontainers.image.revision="6bbcea98a0d90fb7d2d74295dfc6605b2c326cc0" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       io.vonk.rexl3.source="https://github.com/REXL3/REXL3" \
-      io.vonk.rexl3.revision="fedf876e8c60907e3b8d0f1f077384d73b43bf2a" \
+      io.vonk.rexl3.revision="2395bf032ade3e61f669b7af009532cd0e3b5c2f" \
       ai.vonkforge.runtime-interface="v1"
 COPY --from=build /libs/ /usr/local/cuda/targets/sbsa-linux/lib/
 COPY --from=source /src/LICENSE /src/NOTICE /src/THIRD_PARTY_NOTICES.md /usr/share/doc/rexl3/

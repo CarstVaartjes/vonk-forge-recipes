@@ -1668,8 +1668,11 @@ any other `model`), so the recipe names the creator's pack name there and in `mo
 instead of calling a tool: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
 this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
 short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
-`/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB
-maximum plus a 2 GiB margin) until the hardware try measures the peak.
+`/opt/vonk/libexec/rexl3-serve`. The packs
+hold a BF16 vision tower, which the kit's own engine commit refuses (it accepts no unknown tensor), so the engine is an `override` in
+`vendored-upstream.json`: drop it once the kit names a commit that loads the tower. The engine takes images as data URLs and refuses an
+unknown `chat_template_kwargs` key, so the image case is `MIS_LOW_V_RED` (`reasoning_effort` low, no template arguments). Memory is an estimate
+from the creator's two-server measurement (the idle free memory less the largest drop after this server starts) until the hardware try measures the peak.
 
 vcruz305's DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: rexl3`, `adapters/deepseek/vcruz305-rexl3-1214-single`, one Spark;
 `tests/recipes/test_rexl3_serve_launcher.py`) installs the creator's default engine, the release v0.1.5 binary that his `setup.sh`
@@ -1708,14 +1711,15 @@ image build without a GPU and scanned with `scan-sm121.py --require`; the platfo
 copies that build into the writable `TORCH_EXTENSIONS_DIR` (`/outputs/cache/torch_extensions`) once and a kernel with no copy compiles at first
 use there (nvcc, a host compiler and ninja stay in the image). `hibana-serve` mirrors the kit's `tools/serve.py`: it calls
 `hibana.api.server.serve` directly (the `hibana serve` command relaxes the acceptance of drafted tokens), with `--max-context` bound to
-`context_tokens` (the creator's `MAX_CONTEXT`, the model's configured million) and `--max-batch` to `concurrency` (`MAX_BATCH`, 8). The recipe
-environment is every value of the kit's `tools/engine.env` plus `HIBANA_MODEL_PATH`, `HIBANA_MODEL_ALIAS` (the engine does not check a request's
+`context_tokens` (the creator's `MAX_CONTEXT`, the model's configured million) and `--max-batch` to `concurrency` (`MAX_BATCH`, 12). The recipe
+environment is every value of the kit's `tools/engine.env` (`HIBANA_COPY_DEPTH=1` needs `HIBANA_SPEC=8`, so they move together) plus `HIBANA_MODEL_PATH`, `HIBANA_MODEL_ALIAS` (the engine does not check a request's
 `model`; it reports this name), `PYTORCH_CUDA_ALLOC_CONF`, `TOKENIZERS_PARALLELISM` and `PYTHONUNBUFFERED`; the kit's privileged cache drop, its
 100 GiB MemAvailable gate and its 3 GiB watchdog are not carried, and the host is `0.0.0.0`. The server answers chat completions, completions and
 the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
-creator's measurement: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the peak is the node's memory,
-minus 12 GiB and 2 GiB).
+creator's measurement at the kit's first release: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the
+peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for
+kit 1.2.0, and the recipe keeps the higher figure until a hardware try measures the new one.
 
 prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
 seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`

@@ -20,13 +20,13 @@
       "size_bytes": 11358
     },
     {
-      "id": "readme-42a6bb42ec7f-b335630551",
+      "id": "readme-de2eb69b801f-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "42a6bb42ec7f9f6e3720e5724fd879a761f78138a80e4c595d76a16fd1ecfd64",
-      "size_bytes": 4802
+      "sha256": "de2eb69b801f415e1c6dafd2f8648c1753ab18ed45927f9be7d5f4a2e7684a35",
+      "size_bytes": 5611
     },
     {
       "id": "metamusil-1-5-banner-b4f0c5c73b06-0fd708607f",
@@ -65,8 +65,8 @@
       "size_bytes": 178
     },
     {
-      "id": "model-00001-of-00012-93fb1b1c5c54-e235f22bf0",
-      "path": "model-00001-of-00012.safetensors",
+      "id": "model-00001-of-00013-93fb1b1c5c54-47027bc6a4",
+      "path": "model-00001-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -74,8 +74,8 @@
       "size_bytes": 4791647364
     },
     {
-      "id": "model-00002-of-00012-9f0f95d8fa3a-63b9232469",
-      "path": "model-00002-of-00012.safetensors",
+      "id": "model-00002-of-00013-9f0f95d8fa3a-9557582c81",
+      "path": "model-00002-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -83,8 +83,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00003-of-00012-8d1bf05d615c-0d09615476",
-      "path": "model-00003-of-00012.safetensors",
+      "id": "model-00003-of-00013-8d1bf05d615c-685e2b1a02",
+      "path": "model-00003-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -92,8 +92,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00004-of-00012-33e0950bcfa0-d08e48c277",
-      "path": "model-00004-of-00012.safetensors",
+      "id": "model-00004-of-00013-33e0950bcfa0-490a023f25",
+      "path": "model-00004-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -101,8 +101,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00005-of-00012-300cc4fe8cb3-85a9aa348b",
-      "path": "model-00005-of-00012.safetensors",
+      "id": "model-00005-of-00013-300cc4fe8cb3-bcc8badd72",
+      "path": "model-00005-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -110,8 +110,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00006-of-00012-60c20da3e082-758dbe5f7f",
-      "path": "model-00006-of-00012.safetensors",
+      "id": "model-00006-of-00013-60c20da3e082-120488f450",
+      "path": "model-00006-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -119,8 +119,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00007-of-00012-26aad80fe6f6-b6157fc53e",
-      "path": "model-00007-of-00012.safetensors",
+      "id": "model-00007-of-00013-26aad80fe6f6-7d5203840b",
+      "path": "model-00007-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -128,8 +128,8 @@
       "size_bytes": 1092609600
     },
     {
-      "id": "model-00008-of-00012-c1b6c056b533-891b9c236c",
-      "path": "model-00008-of-00012.safetensors",
+      "id": "model-00008-of-00013-c1b6c056b533-91f9b8c570",
+      "path": "model-00008-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -137,8 +137,8 @@
       "size_bytes": 1275666400
     },
     {
-      "id": "model-00009-of-00012-edbc74c5f5fd-5fb18cad8c",
-      "path": "model-00009-of-00012.safetensors",
+      "id": "model-00009-of-00013-edbc74c5f5fd-dff74d072a",
+      "path": "model-00009-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -146,8 +146,8 @@
       "size_bytes": 1275666400
     },
     {
-      "id": "model-00010-of-00012-dd38aadb1564-a516c1bea9",
-      "path": "model-00010-of-00012.safetensors",
+      "id": "model-00010-of-00013-dd38aadb1564-8ff0115785",
+      "path": "model-00010-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -155,8 +155,8 @@
       "size_bytes": 1275666464
     },
     {
-      "id": "model-00011-of-00012-abd86f7f85ef-ab33a3ad40",
-      "path": "model-00011-of-00012.safetensors",
+      "id": "model-00011-of-00013-abd86f7f85ef-c294fe3a38",
+      "path": "model-00011-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -164,8 +164,8 @@
       "size_bytes": 1275666464
     },
     {
-      "id": "model-00012-of-00012-dc64e21b432b-0e7b720cca",
-      "path": "model-00012-of-00012.safetensors",
+      "id": "model-00012-of-00013-dc64e21b432b-e9cdb80d52",
+      "path": "model-00012-of-00013.safetensors",
       "roles": [
         "weights"
       ],
@@ -173,13 +173,22 @@
       "size_bytes": 1032545856
     },
     {
-      "id": "model-safetensors-index-3740c3ddff72-0a05be8238",
+      "id": "model-00013-of-00013-2231bfd30161-8bcff86841",
+      "path": "model-00013-of-00013.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2231bfd30161328d073e20673d09e61fe519677a42c22014f2d2752d441f9f2b",
+      "size_bytes": 3843787392
+    },
+    {
+      "id": "model-safetensors-index-97276ea74053-0a05be8238",
       "path": "model.safetensors.index.json",
       "roles": [
         "configuration"
       ],
-      "sha256": "3740c3ddff7200dc8fb7745b37aeb9f70add71e3443538b99f8b64d75a4d0218",
-      "size_bytes": 180333
+      "sha256": "97276ea74053005008efa79552af66eba1013252094ce31f4df7888ede04b239",
+      "size_bytes": 250707
     },
     {
       "id": "processor-config-784f0c92dc2a-27f0cb76af",
@@ -219,13 +228,13 @@
       "slug": "metamusil-1-5"
     },
     "publisher": "vcruz305",
-    "slug": "metamusil-1-5-sage-rexl3-4-38bpw-be1840a1",
-    "variant": "METAMUSIL 1.5 SAGE REXL3 4.38bpw be1840a1",
-    "version": "METAMUSIL 1.5 SAGE REXL3 4.38bpw be1840a1"
+    "slug": "metamusil-1-5-sage-rexl3-4-38bpw-63a33b88",
+    "variant": "METAMUSIL 1.5 SAGE REXL3 4.38bpw 63a33b88",
+    "version": "METAMUSIL 1.5 SAGE REXL3 4.38bpw 63a33b88"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/vcruz305/METAMUSIL-1.5-SAGE-REXL3-4.38bpw",
-    "revision": "be1840a19af7c703cf7df31ce88dabd7d6929d07"
+    "revision": "63a33b887fbfe7e5806002e11c052c43a52da3c6"
   }
 }

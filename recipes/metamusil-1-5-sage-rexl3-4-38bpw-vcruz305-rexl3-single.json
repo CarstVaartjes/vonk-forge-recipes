@@ -51,10 +51,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "4511b05547a3e216e27198eb4a0b3550952dddc106daa2e6770049423627052f",
+        "content_sha256": "a6ffc038708d56028d30d3943f66ff66d3db5da6eed1dbe227fda6d1bb679930",
         "kind": "model",
         "publisher": "vcruz305",
-        "slug": "metamusil-1-5-sage-rexl3-4-38bpw-be1840a1"
+        "slug": "metamusil-1-5-sage-rexl3-4-38bpw-63a33b88"
       }
     },
     {
@@ -87,8 +87,8 @@
     "source_reference": "https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe/tree/6bbcea98a0d90fb7d2d74295dfc6605b2c326cc0/dgx-spark"
   },
   "release": {
-    "released_at": "2026-12-20",
-    "version": "1.0.1"
+    "released_at": "2026-12-23",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -201,13 +201,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 19279206202,
+            "artifact_bytes": 23123064777,
             "image_bytes": 6000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 5000000000
           },
           "memory": {
-            "peak_bytes": 36507222016,
+            "peak_bytes": 57941340160,
             "reserve_bytes": 0
           }
         }
