@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "speculative-decoding"
+  ],
+  "description": "vcruz305's DFlash-2 speculative draft for LFM3 1.7B in EXL3 at 4 bits per weight, a companion of the SAGE REXL3 pack. It is a helper for speculative decoding, not a model to chat with.",
+  "family_title": "LFM",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "lfm3-1-7b-dflash2-exl3-4bpw-c066c1e6"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "LiquidAI"
+    ],
+    "spdx": "LicenseRef-LFM-1.0",
+    "url": "https://huggingface.co/vcruz305/LFM3-1.7B-DFlash2-EXL3-4bpw-h3-bidir/blob/c066c1e6ddfb7258aefaa5fac450c18d2186bb01/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "LFM3 1.7B DFlash-2 draft",
+  "tags": [
+    "liquidai",
+    "lfm"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "b212188476e69c6c75d4996a48e2bdea8dd23d9b",
+      "datasource": "git-ref",
+      "kind": "branch",
+      "ref": "engine/lfm3-family",
+      "repo": "REXL3/REXL3"
+    }
+  },
+  "kit": {
+    "commit": "2f71220590cfd9db6489440bfaca28783fdad6c5",
+    "repo": "vcruz305/TWOMODELS-ONESPARK-Muse-Glimmer-1.5-and-LFM3-REXL3"
+  }
+}

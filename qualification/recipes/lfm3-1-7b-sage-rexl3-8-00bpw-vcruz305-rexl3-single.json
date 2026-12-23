@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/lfm3-1-7b-sage-rexl3-8-00bpw-vcruz305-rexl3-single",
+  "service_recipes": {
+    "alias": "lfm3-1-7b-sage",
+    "smoke_cases": [
+      "M0",
+      "NEM_A391_OFF",
+      "NEM_TOOL"
+    ]
+  }
+}
