@@ -17,7 +17,16 @@ import pytest
 from repo_root import ROOT
 
 LAUNCHER = ROOT / "adapters/mistral/mia-nemochonk-engine-single/nemochonk-serve"
-ARGS = "--host 0.0.0.0 --port 8888 --max-seq-len 1048576 --slots 8".split()
+ARGS = [
+    "--host",
+    "0.0.0.0",
+    "--port",
+    "8888",
+    "--max-seq-len",
+    "1048576",
+    "--slots",
+    "8",
+]
 ENTRYPOINT = """#!/bin/bash
 printf '%s\\n' "$1" "$HOST" "$PORT" "$MAX_SEQ_LEN" "$MAX_SLOTS" "$MODEL_DIR" "$SOCK_PATH" "$PCA_SIDECAR" "${SKIP_PCA:-}" > "$ENTRY_LOG"
 exit 7
@@ -34,7 +43,17 @@ while os.environ["BUILD"] == "hang" and os.getppid() == parent:
     time.sleep(0.02)
 out.write(" whole")
 """
-FIELDS = "command host port context slots model socket sidecar skip".split()
+FIELDS = [
+    "command",
+    "host",
+    "port",
+    "context",
+    "slots",
+    "model",
+    "socket",
+    "sidecar",
+    "skip",
+]
 
 
 class Launch:
