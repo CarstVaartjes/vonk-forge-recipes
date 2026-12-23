@@ -1715,7 +1715,8 @@ environment is every value of the kit's `tools/engine.env` (`HIBANA_COPY_DEPTH=1
 the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
 creator's measurement at the kit's first release: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the
-peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for later kits, and the recipe keeps the higher, proven peak.
+peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for
+kit 1.2.0, and the recipe keeps the higher figure until a hardware try measures the new one.
 
 prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
 seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
