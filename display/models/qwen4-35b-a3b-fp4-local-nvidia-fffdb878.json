@@ -1,0 +1,50 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "NVIDIA's FP4-Local checkpoint of Qwen4 35B-A3B, made with Model Optimizer and quantization-aware distillation for local Blackwell systems such as DGX Spark (about 34 GB). Mixed precision: routed experts, the n-gram embedding table and the vision encoder's MLPs in NVFP4; attention, shared experts, the output head and the vision attention in MXFP8; routers, norms and embeddings in BF16. A natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "nvidia",
+    "slug": "qwen4-35b-a3b-fp4-local-nvidia-fffdb878"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/nvidia/Qwen4-35B-A3B-FP4-Local/blob/fffdb878884da620f04712f9f7c787ef8c5cd546/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "NVIDIA Qwen4 35B-A3B FP4-Local",
+  "tags": [
+    "qwen",
+    "qwen4",
+    "nvidia",
+    "multimodal",
+    "reasoning",
+    "moe",
+    "fp4-local",
+    "nvfp4",
+    "mxfp8"
+  ]
+}
