@@ -220,3 +220,19 @@ def test_a_dockerfile_it_cannot_edit_is_a_review(
 def test_an_image_that_names_no_release_is_a_review(tmp_path: Path) -> None:
     write_tree(tmp_path)
     assert refresh(tmp_path, None)["small"].reasons
+
+
+def test_a_label_that_steps_past_0_8_21_without_the_image_moves_nothing(
+    tmp_path: Path,
+) -> None:
+    write_tree(tmp_path)
+    build = {"context": {"path": CONTEXT}, "dockerfile": f"{CONTEXT}/Dockerfile"}
+    stepped = {"release": {"version": "0.8.21"}, "execution": {"build": build}}
+    target = refresh_model.Target("huggingface", "o/m", NEW, "d", None, None, "u")
+    move = refresh_model.Item("model", "huggingface", "o/m", OLD, target)
+    result = refresh_model.Assessment("small")
+    edits: dict[str, bytes | None] = {}
+    catalog = refresh_catalog_view.Catalog(tmp_path)
+    assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+    assessor._move_tessera_wrapper(stepped, [move], result, edits)
+    assert (edits, result.reasons) == ({}, [])

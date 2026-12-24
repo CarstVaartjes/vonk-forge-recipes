@@ -12,6 +12,7 @@ import os
 import shlex
 import subprocess
 from collections.abc import Mapping
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,7 @@ from repo_root import ROOT
 from test_tessera_serve_wrapper import launches, placement, runs_v2, tessera_recipes
 
 from recipe_tooling import kindling_v2, tessera_wrapper, vendored_kit_recipe
+from recipe_tooling.build_context import adapter_dockerfiles
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
@@ -388,8 +390,9 @@ def test_each_adapter_ships_the_wrapper_its_release_needs_and_checks_it(document
     if allowed != (JSON_WRAPPER,):
         return
     # The image build drives its own tesserax through the wrapper for every declared selection
-    # whose definition it installs (an adapter may hold several Dockerfiles).
+    # but those of a definition only another of the adapter's Dockerfiles installs.
     dockerfile = ROOT / document.execution.build.dockerfile
+    others = [path for path in adapter_dockerfiles(context) if path != dockerfile]
     text = dockerfile.read_text()
     checks = [
         shlex.split(command)
@@ -412,7 +415,10 @@ def test_each_adapter_ships_the_wrapper_its_release_needs_and_checks_it(document
     ]
     for chosen in vendored_kit_recipe.successors(ROOT, document):
         definition = context / kindling_v2.files(chosen.model)[0]
-        if not vendored_kit_recipe.installed_paths(context, dockerfile, definition):
+        installs = partial(
+            vendored_kit_recipe.installed_paths, context, file=definition
+        )
+        if not installs(dockerfile) and any(map(installs, others)):
             continue
         rungs = {name: rung or "none" for name, rung in chosen.components.items()}
         assert (chosen.variant, rungs, str(chosen.nodes)) in checked
