@@ -1,10 +1,10 @@
-FROM ghcr.io/remsky/kokoro-fastapi-gpu@sha256:97a6f3dab7b3a9508f0fc1c08946ae90495344316f77291b1e99b654c14ea015
+FROM ghcr.io/remsky/kokoro-fastapi-gpu@sha256:851af52ab26f75f1e4de6a4557fc7b21a22db7ad7f99ca67a8edb36317bcab76
 
 # The creator's image ends as appuser; the thin layer below installs as root.
 USER root
 
 LABEL org.opencontainers.image.source="https://github.com/remsky/Kokoro-FastAPI" \
-      org.opencontainers.image.revision="f2a5270d2ccd9590bc87e2393c774814f23fe7a1" \
+      org.opencontainers.image.revision="38426e128e7cd3282ebd25e37bbe213304785256" \
       org.opencontainers.image.version="v0.10.0" \
       org.opencontainers.image.licenses="Apache-2.0" \
       io.vonk.upstream-image="ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0 (linux/arm64, CUDA 12.9)"
