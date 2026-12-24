@@ -1313,8 +1313,8 @@ From 0.8.21 `tesserax ... recipe` prints the selection as a one-variant `model.j
 `adapters/_shared/ef2273c2-tessera-serve` reads that. Its Dockerfile also runs the wrapper with `--check` for every selection the adapter
 declares (`VONK_WORLD_SIZE=N` before it on N Sparks): the wrapper renders with the image's own tesserax and has tesserax read the
 render back, without a GPU or mounts, so a release the wrapper cannot drive fails the image build of the refresh pull request, not the
-start on a Spark. A refresh that moves a recipe to 0.8.21 or later moves its `tessera-serve` to that file in `adapter-sources.json` and
-adds the step. An older release ships `adapters/_shared/23f0641a-tessera-serve` or
+start on a Spark. The refresher does neither: its refresh across 0.8.21 fails that test and becomes a review, where a person moves the recipe's
+`tessera-serve` to that file in `adapter-sources.json` and adds the step. An older release ships `adapters/_shared/23f0641a-tessera-serve` or
 `adapters/_shared/b4f8728a-tessera-serve`. The second is the same
 wrapper, whose render also passes `--arch sm_121` (the 0.8.21 wrapper always does). From 0.8.15 tesserax gives a machine described with `--vram-gib` no
 architecture of its own. Without it the creator's per-rank sizes, filed under `sm_121`, do not match and tesserax refuses

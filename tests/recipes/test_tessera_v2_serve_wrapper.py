@@ -402,7 +402,9 @@ def test_each_adapter_ships_the_wrapper_its_release_needs_and_checks_it(document
                 if "--components" in words
                 else None
             ),
-            next((w[17:] for w in words if w.startswith("VONK_WORLD_SIZE=")), "1"),
+            dict(w.split("=", 1) for w in words if "=" in w).get(
+                "VONK_WORLD_SIZE", "1"
+            ),
         )
         for words in checks
     ]
