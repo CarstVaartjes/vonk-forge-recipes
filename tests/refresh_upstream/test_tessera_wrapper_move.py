@@ -147,10 +147,11 @@ def test_reaching_0_8_21_moves_the_wrapper_and_checks_every_selection(
 
     serve = "/opt/vonk/bin/tessera-serve"
     assert (tmp_path / CONTEXT / "tessera-serve").read_text() == WRAPPERS["ef2273c2"]
+    small = [serve, "--recipe", "kit-small", "--variant", "k4", "--check"]
+    large = ["VONK_WORLD_SIZE=2", serve, "--recipe", "kit-large", "--variant", "k4"]
     assert checks(tmp_path, "Dockerfile") == [
-        [serve, "--recipe", "kit-small", "--variant", "k4", "--check"],
-        ["VONK_WORLD_SIZE=2", serve, "--recipe", "kit-large", "--variant", "k4"]
-        + ["--components", "ple=bf16", "--check"],
+        small,
+        [*large, "--components", "ple=bf16", "--check"],
     ]
     fast = [serve, "--recipe", "kit-fast", "--variant"]
     assert checks(tmp_path, "Dockerfile.fast") == [
