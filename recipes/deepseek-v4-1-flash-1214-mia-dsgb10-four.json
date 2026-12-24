@@ -92,13 +92,14 @@
       "DeepSeek-AI",
       "blaesus (Andy Shu)",
       "Picom-code (Pico)",
+      "knapcio (ds41-fast)",
       "MiaAI-Lab"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/b338f887fa36a5d562d135f04c4b956a63e9d636"
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/42bba0ee57a47bd974f962eb9af20098bd58645b"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "1.6"
+    "released_at": "2026-12-24",
+    "version": "1.9.1"
   },
   "runtime": {
     "arguments": [

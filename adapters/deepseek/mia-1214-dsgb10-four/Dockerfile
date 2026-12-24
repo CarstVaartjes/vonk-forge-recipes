@@ -25,8 +25,8 @@
 # crc32c_stdin.cpp, built here with g++ -O2 and without the creator's -march=native (the image is built on a host
 # that is not the Spark that runs it, and the source carries its own `target("+crc")`). dsgb10-launch runs them only when
 # KEYS_WO_B_SIDECAR is set; every other recipe on this adapter never reaches them.
-ARG MIA_COMMIT=b338f887fa36a5d562d135f04c4b956a63e9d636
-ARG MIA_ARCHIVE_SHA256=5bd1aceb1abfe1034d7fd690183e4af2f09e49b6134f0dd48d82b2a890c834b8
+ARG MIA_COMMIT=42bba0ee57a47bd974f962eb9af20098bd58645b
+ARG MIA_ARCHIVE_SHA256=8e4449cb2029823d87cb59338671a77bd5e8c4b3f6cd5cc5c0efebec4cb6580d
 
 FROM docker.io/library/rust@sha256:e566673f94ee3013baae79d08125b5ca1e66e9be2db8d4e07f2e4f81b5b99807 AS sources
 ARG MIA_COMMIT
@@ -73,7 +73,7 @@ RUN apt-get update \
 COPY --from=sources /opt/mia /opt/mia
 WORKDIR /opt/mia/ds41f-4xgx10-switchless
 RUN test -x /usr/local/cuda-13.0/bin/nvcc \
-    && cmake -S engine -B engine/build \
+    && cmake -S engine -B engine/build -DDSGB10_RANKS=4 \
     && cmake --build engine/build --target dsgb10_rank dsw_convert engram_pack -j"$(nproc)" \
     && test -x engine/build/server/dsgb10_rank \
     && test -x engine/build/weights/dsw_convert \

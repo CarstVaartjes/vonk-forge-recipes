@@ -1,15 +1,41 @@
 #!/usr/bin/env bash
-# Default configuration for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark (TP=4).
+# Default configuration for DeepSeek-V4.1-Flash-1214 on four or eight DGX Sparks.
 # Copy scripts/local.sh.example to scripts/local.sh to override locally (gitignored).
 # Exported environment variables always take precedence over scripts/local.sh.
 
 # --- Nodes (rank 0 is this Spark) -------------------------------------------------------------------------------------
+: "${TP_RANKS:=4}"
 : "${WORKER:=spark2}"
 : "${WORKER2:=spark3}"
 : "${WORKER3:=spark4}"
+case "$TP_RANKS" in
+  4)
+    : "${ENGRAM_RAM:=0}"
+    : "${FLEET_FILE:=$HOME/fleet.conf}"
+    : "${ENGINE_BUILD_DIR:=engine/build}"
+    ;;
+  8)
+    : "${ENGRAM_RAM:=1}"
+    : "${WORKER4:=spark5}"
+    : "${WORKER5:=spark6}"
+    : "${WORKER6:=spark7}"
+    : "${WORKER7:=spark8}"
+    : "${FLEET_FILE:=$HOME/fleet-tp8.conf}"
+    : "${ENGINE_BUILD_DIR:=engine/build-tp8}"
+    : "${LOG_ARCHIVE_DIR:=$HOME/dsgb10/archives-tp8}"
+    : "${VISION_REMOTE_DIR:=dsgb10/vision-tp8}"
+    export WORKER WORKER2 WORKER3 WORKER4 WORKER5 WORKER6 WORKER7
+    ;;
+  *) printf '[E_CONFIG] TP_RANKS must be 4 or 8 (got: %s)\n' "$TP_RANKS" >&2; exit 1 ;;
+esac
+export TP_RANKS ENGINE_BUILD_DIR
 
 # --- Fabric: switch (default, ./start.sh) or ring (./start-switchless.sh) ---------------------------------------------
 : "${FABRIC_MODE:=switch}"          # switch | ring
+if [[ "$TP_RANKS" == 8 && "$FABRIC_MODE" != switch ]]; then
+  printf '[E_CONFIG] TP=8 requires FABRIC_MODE=switch (got: %s)\n' "$FABRIC_MODE" >&2
+  exit 1
+fi
 : "${NEXT_DEV0:=rocep1s0f1}"        # switch: both rails on f1; ring: f0 -> next, f1 <- prev
 : "${NEXT_DEV1:=roceP2p1s0f1}"
 : "${PREV_DEV0:=rocep1s0f1}"
@@ -38,7 +64,9 @@ if [[ "$DERISKED" == 1 && "$CHECKPOINT_DIR" == "$HOME/models/hf/DeepSeek-V4.1-Fl
   printf '[E_CONFIG] DERISKED=1 cannot reuse the regular CHECKPOINT_DIR (%s); remove CHECKPOINT_DIR from scripts/local.sh or set a separate path.\n' "$CHECKPOINT_DIR" >&2
   exit 1
 fi
-: "${FLEET_FILE:=$HOME/fleet.conf}"
+if [[ "$TP_RANKS" == 8 && "$WEIGHTS_SUBDIR" != *-tp8 ]]; then
+  WEIGHTS_SUBDIR+="-tp8"
+fi
 
 # --- Endpoint ---------------------------------------------------------------------------------------------------------
 : "${PORT:=8888}"
@@ -51,6 +79,10 @@ fi
 : "${ENCODING:=1214}"               # 1214 = DeepSeek-V4.1-Flash-1214 tokenize_prompt (prompt-injection safe)
 : "${PREDICTION:=1}"                # 1 = accept OpenAI `prediction` copy-draft field
 : "${THINKING:=0}"                  # 0 = off unless requested; 1 = on by default
+: "${TEMPERATURE:=}"                # empty = dsfront default (1.0); or explicit server default temperature
+: "${TOP_P:=}"                      # empty = dsfront default (0.95); or explicit server default top_p
+: "${BODY_TIMEOUT_S:=600}"          # max seconds to receive an HTTP request body (--body-timeout-s; 0 = off)
+: "${SESSION_DISK:=1}"              # 1 = persist/spill sessions on disk; 0 = RAM-only privacy mode (--disk-gib 0 --keep-gib 0, no table file)
 : "${TABLE_SESSIONS:=512}"          # frontend prefix-reuse table session cap (--table-sessions)
 : "${TABLE_TOKENS:=16777216}"       # frontend prefix-reuse table aggregate token cap (--table-tokens)
 : "${SESSION_MARGIN_GIB:=}"         # host/device headroom kept outside the session store (auto: 4 with VISION=1, 2 with VISION=0; relaxes toward 2 GiB if store < 1 GiB)
@@ -65,6 +97,10 @@ fi
 : "${VISION_MAX_ROWS:=55000}"       # max image tokens per request (~50 full-res images)
 : "${VISION_MAX_ROWS_IN_FLIGHT:=55000}"
 : "${VISION_CACHE_MB:=1024}"        # host-RAM cache of encoded image rows, keyed by image sha256 (0 = off)
+: "${VISION_ADAPTIVE_TOKENS:=0}"    # 1 = smoothly lower per-image token cap to fit max_rows instead of HTTP 400
+: "${VISION_IDLE_UNLOAD_S:=0}"      # 0 = keep vision weights resident; >0 = unload after idle seconds
+: "${VISION_MALLOC_TUNING:=1}"      # 1 = bound glibc malloc arenas (MALLOC_ARENA_MAX=2) for vision sidecar
+: "${VISION_WARMUP:=}"              # empty = default warm-up; 0 = skip warm-up; 1 = explicit warm-up (warns if VISION_IDLE_UNLOAD_S>0)
 : "${VISION_PYTHON:=auto}"          # auto = find python with torch+PIL+safetensors, or explicit path
 : "${VISION_HOST:=}"                # empty = run the encoder on rank 0; or an SSH target (e.g. the value of WORKER3) to run it there
 : "${VISION_BIND:=}"                # with VISION_HOST: a private IPv4 address of that host to listen on (use its fabric address)
@@ -84,6 +120,7 @@ fi
 : "${OEA:=off}"                       # off = strictly lossless multi-user MoE; set 4,12,9 for +15-16% c16 tok/s
 : "${NON_BOS_GUARD:=0}"               # 1 = opt-in: mask 22 BOS-spine experts (19 layers) for non-BOS tokens to prevent short-prompt stutter/collapse
 : "${END_EARLY:=1}"                 # 1 = send DONE on the step a request finishes (DSGB10_END_EARLY=1, lossless)
+: "${LOW_POWER_WAITS:=0}"           # 1 = the engine's busy host threads wait in WFET between polls instead of spinning (same tokens, cooler CPU)
 : "${COPY_DRAFTS:=1}"
 : "${GSAMPLE:=2}"
 : "${GCOUPLE:=0}"

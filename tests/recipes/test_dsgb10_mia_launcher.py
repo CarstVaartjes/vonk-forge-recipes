@@ -9,6 +9,7 @@ the recipe itself. The fakes and helpers are the Pico launcher test's.
 
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,25 +27,16 @@ from test_dsgb10_launcher import (
     FAKE_PACK,
     Launch,
     _fake,
+    _free_port,
     _line,
     _moved,
     _placement,
 )
+from test_dsgb10_rank import FAKE_VISION
 
 ADAPTER = ROOT / "adapters/deepseek/mia-1214-dsgb10-four"
 SLUG = "deepseek-v4-1-flash-1214-mia-dsgb10-four"
 KEYS_SLUG = "deepseek-v4-1-flash-1214-keys-abliterated-drowzeys-dsgb10-four"
-FAKE_VISION = """import os, signal, sys, time
-signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-with open(os.environ["LOG"], "a") as log:
-    log.write("vision_encoder " + " ".join(sys.argv[1:]) + "\\n")
-if os.environ.get("VISION_EXITS_AFTER_FRONT"):  # exit once the front end runs (its TERM trap is set)
-    for _ in range(600):
-        if any(line.startswith("dsfront") for line in open(os.environ["LOG"])):
-            sys.exit(3)
-        time.sleep(0.05)
-time.sleep(60)
-"""
 # The Keys overlay's patch step: it appends to the staged rank file, as the creator's script writes into it.
 FAKE_PATCH = """import os, sys
 args = sys.argv[1:]
@@ -55,12 +47,6 @@ if os.environ.get("PATCH_FAILS"):
 with open(args[args.index("--dsw") + 1], "a") as dsw:
     dsw.write("patched\\n")
 """
-# The front end starts once the engine and the vision encoder have (a fixed log order).
-FAKE_FRONT_AFTER_VISION = FAKE_FRONT.replace(
-    "grep -q '^dsgb10_rank' \"$LOG\" && break",
-    "grep -q '^dsgb10_rank' \"$LOG\" && grep -q '^vision_encoder' \"$LOG\" && break",
-)
-assert FAKE_FRONT_AFTER_VISION != FAKE_FRONT
 # `ip -o` lines: a LAN address, the fabric address, docker's bridge and a public address (the creator keeps private ones only).
 FAKE_IP = """#!/bin/sh
 echo "2: eth0    inet 10.0.0.5/24 brd 10.0.0.255 scope global eth0"
@@ -100,7 +86,7 @@ def launch(tmp_path: Path) -> Launch:
     _fake(src / "engine/build/weights/dsw_convert", FAKE_CONVERT)
     _fake(src / "engine/build/engram/engram_pack", FAKE_PACK)
     _fake(src / "engine/build/server/dsgb10_rank", FAKE_ENGINE)
-    _fake(src / "frontend/target/release/dsfront", FAKE_FRONT_AFTER_VISION)
+    _fake(src / "frontend/target/release/dsfront", FAKE_FRONT)
     _fake(src / "engine/engram/py/make_hashmap_stdlib.py", FAKE_HASHMAP)
     _fake(src / "engine/server/tools/evict_cache.py", FAKE_EVICT)
     _fake(src / "tools/vision/vision_encoder.py", FAKE_VISION)
@@ -137,6 +123,7 @@ def launch(tmp_path: Path) -> Launch:
     bin_dir = tmp_path / "bin"
     _fake(bin_dir / "ip", FAKE_IP)
     _fake(bin_dir / "python3", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    vision_port = str(_free_port())
     log = tmp_path / "log"
 
     def command(rank: int, choices: dict[str, str] | None, env: dict[str, str] | None):
@@ -147,6 +134,7 @@ def launch(tmp_path: Path) -> Launch:
             "HOME": str(tmp_path),
             "LOG": str(log),
             "XDG_CACHE_HOME": str(tmp_path / "cache"),
+            "VISION_PORT": vision_port,
             **recipe_env,
             **_placement(rank),
             **(env or {}),
@@ -183,13 +171,8 @@ def test_rank_0_prepares_once_then_runs_engine_vision_encoder_and_front_end(
     ):
         assert flags in engine
     assert "DSGB10_OEA" not in engine
-    assert _line(log, "vision_encoder").split() == [
-        "vision_encoder",
-        "--model",
-        str(launch.ckpt),
-        *("--host", "127.0.0.1", "--port", "18950", "--max-images", "50"),
-        *("--max-rows", "55000"),
-    ]
+    vision = _line(log, "vision_encoder").split()
+    vision_port = vision[vision.index("--port") + 1]
     words = _line(log, "dsfront").split()
     assert [w for i, w in enumerate(words) if words[i - 1] == "--listen"] == [
         "127.0.0.1:8888",
@@ -201,7 +184,7 @@ def test_rank_0_prepares_once_then_runs_engine_vision_encoder_and_front_end(
         f"--tokenizer {launch.ckpt}/tokenizer.json",
         "--encoding 1214",
         "--model-name DeepSeek-V4.1-Flash-1214",
-        "--vision-addr 127.0.0.1:18950",
+        f"--vision-addr 127.0.0.1:{vision_port}",
     ):
         assert flag in " ".join(words)
 
@@ -236,6 +219,32 @@ def test_the_oea_option_reaches_the_engine(launch) -> None:
     done, log = launch(1, {"oea": "on"})
     assert done.returncode == 0, done.stderr
     assert "--setenv DSGB10_OEA=4,12,9" in _line(log, "dsgb10_rank")
+
+
+def test_the_vision_encoder_starts_as_the_creator_starts_it(launch, tmp_path) -> None:
+    """The creator's own ``start_vision_encoder`` gives the encoder the same arguments and malloc settings."""
+    _, log = launch(0)
+    ours = _line(log, "vision_encoder")
+    _, env = launch.command(0, None, None)
+    _fake(tmp_path / "bin/setsid", '#!/bin/sh\nexec "$@"\n')
+    subprocess.run(
+        [
+            "bash",
+            "-euo",
+            "pipefail",
+            "-c",
+            'source "$0/scripts/common.sh"; load_config; start_vision_encoder; stop_vision_encoder',
+            str(launch.pico),
+        ],
+        env={
+            **env,
+            "CHECKPOINT_DIR": str(launch.ckpt),
+            "VISION_PYTHON": str(tmp_path / "bin/python3"),
+        },
+        check=True,
+        timeout=60,
+    )
+    assert ours == _line(launch.log.read_text().splitlines(), "vision_encoder")
 
 
 def test_a_vision_encoder_that_exits_ends_the_rank(launch) -> None:
