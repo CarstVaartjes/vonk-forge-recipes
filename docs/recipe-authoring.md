@@ -1391,8 +1391,7 @@ torch stack with the kit's vision settings. As in the kit, it starts before the 
 its port is open earlier): a CUDA context created after the engine has taken the unified memory fails with out of memory. An encoder that exits or is not warm within the
 kit's 60 s ends the rank, and `dsgb10-rank` ends all three processes when any exits (`tests/recipes/test_dsgb10_rank.py`). The creator measures no peak at
 16 x 1M: the declared memory is its lowest measured free memory on the first Spark (8.8 GiB under two 40-image requests) plus the
-4 GiB n-gram growth, an estimate the hardware try replaces; workers drop the encoder's 0.8 GiB (the low end of the creator's 0.8-1.3 GiB). The engine allocates its prefill buffers and ring region before it sizes the session store from what is
-left less the kit's margin, so larger buffers shrink the store, not the free memory. The `DERISKED=1` weights are another
+4 GiB n-gram growth, an estimate the hardware try replaces; workers drop the encoder's 0.8 GiB (the low end of the creator's 0.8-1.3 GiB). The `DERISKED=1` weights are another
 recipe on this adapter, not an option.
 drowzeys' Keys `wo_b` overlay is such a recipe (`deepseek-v4-1-flash-1214-keys-abliterated-drowzeys-dsgb10-four`): it sets
 `KEYS_WO_B_SIDECAR` and `WEIGHTS_SUBDIR=ds41f-1214-ablit`, and `dsgb10-launch` then runs the creator's vendored `patch_dsw_wob.py`
