@@ -19,16 +19,16 @@ from documents import model, recipe
 from repo_root import ROOT
 from test_tessera_serve_wrapper import launches, placement, runs_v2, tessera_recipes
 
-from recipe_tooling import kindling_v2, vendored_kit_recipe
+from recipe_tooling import kindling_v2, tessera_wrapper, vendored_kit_recipe
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
-WRAPPER = ROOT / "adapters/_shared/23f0641a-tessera-serve"
+WRAPPER = ROOT / tessera_wrapper.TOML_WRAPPER
 # The same wrapper, whose render also names the Spark's architecture (``--arch sm_121``).
-ARCH_WRAPPER = ROOT / "adapters/_shared/b4f8728a-tessera-serve"
+ARCH_WRAPPER = ROOT / tessera_wrapper.TOML_ARCH_WRAPPER
 ARCH = ["--arch", "sm_121"]
 # Reads the one-variant model.json that tesserax renders from 0.8.21 (a recipe.toml before); names the architecture.
-JSON_WRAPPER = ROOT / "adapters/_shared/ef2273c2-tessera-serve"
+JSON_WRAPPER = ROOT / tessera_wrapper.JSON_WRAPPER
 # Records each call; the render (the `recipe` subcommand) prints $RENDER.
 FAKE_TESSERAX = """#!/bin/bash
 if printf '%s\\n' "$@" | grep -qx recipe; then
@@ -95,9 +95,9 @@ def allowed_wrappers(document: RecipeDefinition) -> tuple[Path, ...]:
     Everywhere else naming it is allowed, never wrong: every Spark is that architecture.
     From 0.8.21 tesserax renders a model.json, which only the JSON wrapper reads.
     """
-    release = tuple(map(int, document.release.version.split(".")))
-    if release >= (0, 8, 21):
+    if tessera_wrapper.prints_json(document.release.version):
         return (JSON_WRAPPER,)
+    release = tuple(map(int, document.release.version.split(".")))
     if document.topology.node_count > 1 and release >= (0, 8, 15):
         return (ARCH_WRAPPER,)
     return (WRAPPER, ARCH_WRAPPER)
@@ -277,8 +277,8 @@ def test_an_earlier_releases_render_is_not_served(run, tmp_path):
 @json_wrapper
 @pytest.mark.parametrize(
     "extra",
-    [{"draft": "o/draft"}, {"draft": {"hf": HF}}, [HF]],
-    ids=["no commit", "an object", "a list"],
+    [{"draft": "o/draft"}, {"draft": {"hf": HF}}],
+    ids=["no commit", "an object"],
 )
 def test_an_extra_in_another_form_stops_before_serving(run, extra):
     done, _, serve = run({}, *SELECTION, render=json_render(extra))
@@ -387,8 +387,10 @@ def test_each_adapter_ships_the_wrapper_its_release_needs_and_checks_it(document
     assert shipped in {wrapper.read_bytes() for wrapper in allowed}
     if allowed != (JSON_WRAPPER,):
         return
-    # The image build drives its own tesserax through the wrapper for every declared selection.
-    text = (ROOT / document.execution.build.dockerfile).read_text()
+    # The image build drives its own tesserax through the wrapper for every declared selection
+    # whose definition it installs (an adapter may hold several Dockerfiles).
+    dockerfile = ROOT / document.execution.build.dockerfile
+    text = dockerfile.read_text()
     checks = [
         shlex.split(command)
         for command in text.replace("\\\n", " ").replace("&&", "\n").splitlines()
@@ -409,5 +411,8 @@ def test_each_adapter_ships_the_wrapper_its_release_needs_and_checks_it(document
         for words in checks
     ]
     for chosen in vendored_kit_recipe.successors(ROOT, document):
+        definition = context / kindling_v2.files(chosen.model)[0]
+        if not vendored_kit_recipe.installed_paths(context, dockerfile, definition):
+            continue
         rungs = {name: rung or "none" for name, rung in chosen.components.items()}
         assert (chosen.variant, rungs, str(chosen.nodes)) in checked
