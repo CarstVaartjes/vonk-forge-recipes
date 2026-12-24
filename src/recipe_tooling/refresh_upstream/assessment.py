@@ -221,7 +221,7 @@ class Assessor:
         edits: dict[str, bytes | None],
     ) -> None:
         """Give an adapter whose image moves to Tessera 0.8.21 or later the wrapper that
-        reads its render, and its Dockerfiles the check step (``tessera_wrapper``); an
+        reads its render, and its Dockerfile the check step (``tessera_wrapper``); an
         adapter that cannot be edited safely is a review. The image says the release: the
         recipe's own label also steps for a move that leaves the image alone."""
         image = next((i for i in moves if i.image or i.kind == "image"), None)
@@ -240,12 +240,13 @@ class Assessor:
                 )
             if not tessera_wrapper.prints_json(image.target.version):
                 return
-            sources, dockerfiles = tessera_wrapper.moved(
+            dockerfile = build["dockerfile"]
+            sources, text = tessera_wrapper.moved(
                 self.catalog.root,
                 context,
-                build["dockerfile"],
+                dockerfile,
                 sources,
-                lambda path: self._pending(path, edits),
+                self._pending(self.catalog.root / dockerfile, edits),
             )
         except (ValueError, KeyError, OSError) as error:
             result.reasons.append(
@@ -254,8 +255,7 @@ class Assessor:
                 "`--check` step by hand if the image is Tessera 0.8.21 or later"
             )
             return
-        for path, text in dockerfiles.items():
-            edits[path.relative_to(self.catalog.root).as_posix()] = text.encode()
+        edits[dockerfile] = text.encode()
         # The path stays declared, so the .gitignore block is unchanged.
         edits[ADAPTER_SOURCES] = adapter_mirror.documents(sources, "")[0].encode()
         result.evidence.append(

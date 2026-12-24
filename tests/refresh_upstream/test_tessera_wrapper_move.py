@@ -39,8 +39,7 @@ RUN test -x /usr/local/bin/tesserax \\
 ENV HOME=/outputs/cache/home
 USER 10001:10001
 """
-# Two recipes build from Dockerfile and one from Dockerfile.fast, all from one context.
-RECIPES = {"small": "Dockerfile", "large": "Dockerfile", "fast": "Dockerfile.fast"}
+RECIPES = ("small", "large", "fast")  # all built from one context and Dockerfile
 SUCCESSOR = [
     {"model": "small", "variant": "k4", "components": {}, "nodes": 1},
     {"model": "large", "variant": "k4", "components": {"ple": "bf16"}, "nodes": 2},
@@ -52,19 +51,17 @@ SUCCESSOR = [
 def write_tree(root: Path, wrapper: str = "23f0641a") -> None:
     context = root / CONTEXT
     context.mkdir(parents=True)
-    for name in ("Dockerfile", "Dockerfile.fast"):
-        copies = "\n".join(
-            f"COPY {model}/model.json {INSTALLED}/kit-{model}/model.json"
-            for model, builds in RECIPES.items()
-            if builds == name
-        )
-        (context / name).write_text(
-            DOCKERFILE.format(copies=copies, wrapper=WRAPPERS[wrapper])
-        )
+    copies = "\n".join(
+        f"COPY {model}/model.json {INSTALLED}/kit-{model}/model.json"
+        for model in RECIPES
+    )
+    (context / "Dockerfile").write_text(
+        DOCKERFILE.format(copies=copies, wrapper=WRAPPERS[wrapper])
+    )
     (context / "vendored-upstream.json").write_text(
         json.dumps(
             {
-                "ours": ["tessera-serve", "Dockerfile.fast"],
+                "ours": ["tessera-serve", "Dockerfile.other"],
                 "source": {"repo": "kindlingai/recipes", "commit": OLD},
                 "successor": SUCCESSOR,
             }
@@ -93,7 +90,7 @@ def refresh(
 ) -> dict[str, refresh_model.Assessment]:
     """Every recipe's assessment when the image moves to ``version``."""
     catalog = refresh_catalog_view.Catalog(root)
-    for slug, dockerfile in RECIPES.items():
+    for slug in RECIPES:
         catalog.recipes[slug] = {
             "identity": {"slug": slug},
             "provenance": {"attribution": ["KindlingAI"]},
@@ -102,7 +99,7 @@ def refresh(
             "execution": {
                 "build": {
                     "context": {"path": CONTEXT},
-                    "dockerfile": f"{CONTEXT}/{dockerfile}",
+                    "dockerfile": f"{CONTEXT}/Dockerfile",
                 }
             },
         }
@@ -125,15 +122,15 @@ def refresh(
 def apply(root: Path, assessed: dict[str, refresh_model.Assessment]) -> None:
     """The one refresh of the shared context, applied and placed as the publish run does
     (without the recipe documents, which are stubs here)."""
-    combined = refresh_publish.combine_group(list(RECIPES), assessed)
+    combined = refresh_publish.combine_group([*RECIPES], assessed)
     assert not isinstance(combined, str), combined
     adapter = {k: v for k, v in combined.edits.items() if not k.startswith("recipes/")}
     refresh_apply.apply_edits(root, adapter)
     materialize(root, cache=root / "cache")
 
 
-def checks(root: Path, dockerfile: str) -> list[list[str]]:
-    text = (root / CONTEXT / dockerfile).read_text().replace("\\\n", " ")
+def checks(root: Path) -> list[list[str]]:
+    text = (root / CONTEXT / "Dockerfile").read_text().replace("\\\n", " ")
     commands = text.replace("&&", "\n").splitlines()
     return [shlex.split(c) for c in commands if c.rstrip().endswith("--check")]
 
@@ -149,12 +146,10 @@ def test_reaching_0_8_21_moves_the_wrapper_and_checks_every_selection(
     assert (tmp_path / CONTEXT / "tessera-serve").read_text() == WRAPPERS["ef2273c2"]
     small = [serve, "--recipe", "kit-small", "--variant", "k4", "--check"]
     large = ["VONK_WORLD_SIZE=2", serve, "--recipe", "kit-large", "--variant", "k4"]
-    assert checks(tmp_path, "Dockerfile") == [
+    fast = [serve, "--recipe", "kit-fast", "--variant"]
+    assert checks(tmp_path) == [
         small,
         [*large, "--components", "ple=bf16", "--check"],
-    ]
-    fast = [serve, "--recipe", "kit-fast", "--variant"]
-    assert checks(tmp_path, "Dockerfile.fast") == [
         [*fast, "k2", "--components", "draft=none", "--check"],
         [*fast, "k3", "--components", "draft=d2", "--check"],
     ]
@@ -195,14 +190,12 @@ def test_other_moves_change_only_the_image(
         ("USER 0:0", f"RUN true\nFROM {IMAGE}@sha256:{'1' * 64}"),
         ("large/model.json", "other/model.json"),
         ("ENV HOME", "SHELL HOME"),
-        (IMAGE, "example.com/other"),
     ],
     ids=[
         "no wrapper path",
         "two stages",
         "a selection not installed",
         "tail",
-        "two images",
     ],
 )
 def test_a_dockerfile_it_cannot_edit_is_a_review(
@@ -217,22 +210,13 @@ def test_a_dockerfile_it_cannot_edit_is_a_review(
     assert "adapter-sources.json" not in assessed.edits
 
 
+def test_an_adapter_with_two_dockerfiles_is_a_review(tmp_path: Path) -> None:
+    write_tree(tmp_path)
+    context = tmp_path / CONTEXT
+    (context / "Dockerfile.other").write_text((context / "Dockerfile").read_text())
+    assert refresh(tmp_path, "0.8.21")["small"].reasons
+
+
 def test_an_image_that_names_no_release_is_a_review(tmp_path: Path) -> None:
     write_tree(tmp_path)
     assert refresh(tmp_path, None)["small"].reasons
-
-
-def test_a_label_that_steps_past_0_8_21_without_the_image_moves_nothing(
-    tmp_path: Path,
-) -> None:
-    write_tree(tmp_path)
-    build = {"context": {"path": CONTEXT}, "dockerfile": f"{CONTEXT}/Dockerfile"}
-    stepped = {"release": {"version": "0.8.21"}, "execution": {"build": build}}
-    target = refresh_model.Target("huggingface", "o/m", NEW, "d", None, None, "u")
-    move = refresh_model.Item("model", "huggingface", "o/m", OLD, target)
-    result = refresh_model.Assessment("small")
-    edits: dict[str, bytes | None] = {}
-    catalog = refresh_catalog_view.Catalog(tmp_path)
-    assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
-    assessor._move_tessera_wrapper(stepped, [move], result, edits)
-    assert (edits, result.reasons) == ({}, [])

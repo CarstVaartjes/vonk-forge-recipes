@@ -3,15 +3,13 @@
 From 0.8.21 ``tesserax ... recipe`` prints a selection as a one-variant ``model.json``, which only
 ``JSON_WRAPPER`` reads; the ``TOML_WRAPPERS`` read the ``recipe.toml`` older releases print. ``moved``
 makes the two edits an adapter needs when its recipes cross that release: the wrapper's declaration
-in ``adapter-sources.json``, and in each Dockerfile that ships the wrapper a step that runs it with
-``--check`` for every declared selection the Dockerfile installs. A context holds one wrapper, so the
-edits depend on the context alone and every recipe that shares it gets the same ones.
+in ``adapter-sources.json``, and in its one Dockerfile a step that runs it with ``--check`` for every
+declared selection. The edits depend on the context alone, so every recipe that shares it gets the same.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
 from pathlib import Path
 
 from recipe_tooling import kindling_v2
@@ -20,7 +18,7 @@ from recipe_tooling.adapter_sources import SHARED, AdapterSources
 from recipe_tooling.build_context import adapter_dockerfiles
 from recipe_tooling.kit_pins.consumers import FROM_LINE
 from recipe_tooling.vendored_kit_recipe import INSTALL_ROOT, installed_paths
-from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
+from recipe_tooling.vendored_manifest import VendoredManifest
 from recipe_tooling.vendored_upstream import MANIFEST
 
 WRAPPER = "tessera-serve"
@@ -61,90 +59,54 @@ def ships_toml_wrapper(sources: AdapterSources, context: str) -> bool:
 
 
 def moved(
-    root: Path,
-    context: str,
-    dockerfile: str,
-    sources: AdapterSources,
-    read: Callable[[Path], str],
-) -> tuple[AdapterSources, dict[Path, str]]:
-    """``sources`` and each edited Dockerfile's text with ``context`` on ``JSON_WRAPPER``.
-
-    ``dockerfile`` is the one the refreshed recipe builds from; ``read`` returns a file's text
-    with the edits already prepared for it.
-    """
-    directory = root / context
-    selections = VendoredManifest.model_validate_json(
-        (directory / MANIFEST).read_bytes()
-    ).successor
-    before = {path: read(path) for path in adapter_dockerfiles(directory)}
-    texts = dict(before)
-    shipping = [
-        path
-        for path, text in texts.items()
-        if path == root / dockerfile
-        or re.search(rf"^COPY\s.*\b{WRAPPER}\s", text, re.MULTILINE)
-    ]
-    checked: list[ManifestSuccessor] = []
-    for path in shipping:
-        here = [s for s in selections if _installed_as(directory, path, s) is not None]
-        texts[path] = _with_step(directory, path, texts[path], here)
-        checked += here
-    images = {m["image"] for path in shipping for m in FROM_LINE.finditer(texts[path])}
-    if len(images) != 1:
-        raise WrapperError(
-            f"the Dockerfiles that ship the wrapper build from {len(images)} images, not one"
-        )
-    if missing := [s for s in selections if s not in checked]:
-        raise WrapperError(
-            "no Dockerfile installs the definition of the declared "
-            + ", ".join(f"{s.model} {s.variant}" for s in missing)
-        )
+    root: Path, context: str, dockerfile: str, sources: AdapterSources, text: str
+) -> tuple[AdapterSources, str]:
+    """``sources`` and the Dockerfile's ``text`` with ``context`` on ``JSON_WRAPPER``."""
+    directory, path = root / context, root / dockerfile
+    if (count := len(adapter_dockerfiles(directory))) != 1:
+        raise WrapperError(f"the adapter has {count} Dockerfiles, not one")
+    text = _with_step(directory, path, text)
     for old in TOML_WRAPPERS:  # the header comment names the wrapper it ships
-        texts = {path: text.replace(old, JSON_WRAPPER) for path, text in texts.items()}
+        text = text.replace(old, JSON_WRAPPER)
     target = f"{context}/{WRAPPER}"
     kept = without(sources, [target])
     shared = {**kept.shared, JSON_WRAPPER: (*kept.shared.get(JSON_WRAPPER, ()), target)}
-    return kept.model_copy(update={"shared": shared}), {
-        path: text for path, text in texts.items() if text != before[path]
-    }
+    return kept.model_copy(update={"shared": shared}), text
 
 
-def _installed_as(
-    directory: Path, dockerfile: Path, selection: ManifestSuccessor
-) -> str | None:
-    """The ``--recipe`` name under which the Dockerfile installs the selection's definition."""
-    definition = directory / kindling_v2.files(selection.model)[0]
-    return next(
-        (
-            path.parent.name
-            for path in sorted(installed_paths(directory, dockerfile, definition))
-            if path.parent.parent == INSTALL_ROOT and path.name == kindling_v2.MODEL
-        ),
-        None,
-    )
+def _installed_as(directory: Path, dockerfile: Path, model: str) -> str:
+    """The ``--recipe`` name under which the Dockerfile installs the model's definition."""
+    definition = directory / kindling_v2.files(model)[0]
+    for path in sorted(installed_paths(directory, dockerfile, definition)):
+        if path.parent.parent == INSTALL_ROOT and path.name == kindling_v2.MODEL:
+            return path.parent.name
+    raise WrapperError(f"the Dockerfile does not install the declared {model}")
 
 
-def _with_step(
-    directory: Path, dockerfile: Path, text: str, selections: list[ManifestSuccessor]
-) -> str:
+def _with_step(directory: Path, dockerfile: Path, text: str) -> str:
     """``text`` with the check step after its last build instruction."""
-    name = dockerfile.name
     wrappers = installed_paths(directory, dockerfile, directory / WRAPPER)
     if len(wrappers) != 1 or (wrapper := min(wrappers)).name != WRAPPER:
-        raise WrapperError(f"{name} does not COPY {WRAPPER} to one path of that name")
-    if not selections:
-        raise WrapperError(f"{name} installs no definition the adapter declares")
+        raise WrapperError(
+            f"the Dockerfile does not COPY {WRAPPER} to one path of that name"
+        )
     if len(FROM_LINE.findall(text)) != 1:
-        raise WrapperError(f"{name} has more than one build stage")
+        raise WrapperError("the Dockerfile has more than one build stage")
     end = max((m.end() for m in _BUILDS.finditer(text)), default=0)
     if not _CONFIGURES.match(text, end):
-        raise WrapperError(f"{name} does not end in image settings after its last RUN")
+        raise WrapperError(
+            "the Dockerfile does not end in image settings after its last build instruction"
+        )
+    manifest = VendoredManifest.model_validate_json((directory / MANIFEST).read_bytes())
+    if not manifest.successor:
+        raise WrapperError("the adapter declares no selection to check")
     checks = ""
-    for selection in selections:
+    for selection in manifest.successor:
+        name = _installed_as(directory, dockerfile, selection.model)
         ranks = f"VONK_WORLD_SIZE={selection.nodes} " if selection.nodes > 1 else ""
         rungs = ",".join(f"{k}={v or 'none'}" for k, v in selection.components.items())
         checks += (
-            f"    && {ranks}{wrapper} --recipe {_installed_as(directory, dockerfile, selection)}"
-            f" --variant {selection.variant}{f' --components {rungs}' if rungs else ''} --check \\\n"
+            f"    && {ranks}{wrapper} --recipe {name} --variant {selection.variant}"
+            f"{f' --components {rungs}' if rungs else ''} --check \\\n"
         )
     return text[:end] + STEP.format(checks=checks) + text[end:]
