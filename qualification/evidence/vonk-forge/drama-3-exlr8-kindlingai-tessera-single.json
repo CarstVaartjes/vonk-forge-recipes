@@ -33,11 +33,11 @@
     },
     {
       "identity": {
-        "content_sha256": "7e24ead323dd5ed284443054a40bcd1f2f87b0fdf2ec275116b45dfc8caa25f2",
-        "source_bundle_sha256": "ee09ded6637a3a0ed2730028dd9924ab7a91e32ef8ecf5a36e9026aff7a6f2df",
+        "content_sha256": "dc6424b2e27f5ff1a03020ddfbe09ee6ae1a9ed98292b2b01e8b11f97de1628b",
+        "source_bundle_sha256": "125b5e9f3e2657017dec6c539a8f1d4f7320512ed4b81c6df6c8b295773b8e35",
         "runtime_image": {
-          "build_key": "92ece9914e41837786ec23bddc6a028cb7fc01f248c801cbe40721ed5eb7f957",
-          "image_digest": "sha256:406b9252d2ea032bb10cc8209a593ba484e7ac4f1c01d8e36d9f109d182b4408"
+          "build_key": "8158682d5ad5d4e3d77556258b4816c9d009ff8fd79917869fe964f6540c8ab7",
+          "image_digest": "sha256:205c7644bdbe270e1c29b6092b99b893983ccd2ecd24b3bc194f614160519b72"
         },
         "model_digests": [
           "9b3b0ba7005c72ee1c391d96ad88e04cca4123327f397e01ecd4c514e7f2358d"
@@ -50,9 +50,9 @@
       "cause_code": "recipe.runtime_exit",
       "cause_summary": "Recipe runtime exited; needs fix",
       "evidence_refs": [
-        "f9c02956e11d6603a5a4c416ade1d56f79c491a3e44681d57daa73fee970791e"
+        "54194ad06e261984a48cbdae0b4190ef1c52b98477b43b17cd7f12ac0412eff9"
       ],
-      "tested_at": "2026-12-24T02:30:10.458653Z",
+      "tested_at": "2026-12-24T14:56:55.422244Z",
       "platform": {
         "controller_source_sha": "4494db1c8667951788f549657e42664ee14661d9",
         "hardware_class": "GB10",
