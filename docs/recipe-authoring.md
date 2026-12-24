@@ -1312,9 +1312,14 @@ Such an adapter vendors no `recipe.toml`: its Dockerfile installs `model.json` a
 From 0.8.21 `tesserax ... recipe` prints the selection as a one-variant `model.json` instead of a `recipe.toml`, and only
 `adapters/_shared/ef2273c2-tessera-serve` reads that. Its Dockerfile also runs the wrapper with `--check` for every selection the adapter
 declares (`VONK_WORLD_SIZE=N` before it on N Sparks): the wrapper renders with the image's own tesserax and has tesserax read the
-render back, without a GPU or mounts, so a release the wrapper cannot drive fails the image build of the refresh pull request, not the
-start on a Spark. The refresher does neither: its refresh across 0.8.21 fails that test and becomes a review, where a person moves the recipe's
-`tessera-serve` to that file in `adapter-sources.json` and adds the step. An older release ships `adapters/_shared/23f0641a-tessera-serve` or
+render back, without a GPU or mounts. That proves the render is produced, in a form the wrapper reads, and that tesserax reads it back: a release
+that breaks one of these fails the image build of the refresh pull request, not the start on a Spark. It does not prove the serve flags, or that
+the render names the extras the recipe mounts. A refresh that brings an adapter with an older wrapper to 0.8.21 or later makes both edits itself
+(`recipe_tooling.tessera_wrapper`): `tessera-serve` moves to that file in `adapter-sources.json`, and the adapter's Dockerfile runs `--check` for every declared selection
+after its last build instruction. Every recipe of the context gets the same edits. It is a review that says why when the image names no
+Tessera release, or the adapter has another shape: more than one Dockerfile or build stage, the wrapper not copied to one `tessera-serve`
+path, a declared selection whose definition is not installed, or something other than image settings after the last build instruction. The refresh pull requests that make this
+move all edit `adapter-sources.json`, so they are armed one at a time. An older release ships `adapters/_shared/23f0641a-tessera-serve` or
 `adapters/_shared/b4f8728a-tessera-serve`. The second is the same
 wrapper, whose render also passes `--arch sm_121` (the 0.8.21 wrapper always does). From 0.8.15 tesserax gives a machine described with `--vram-gib` no
 architecture of its own. Without it the creator's per-rank sizes, filed under `sm_121`, do not match and tesserax refuses
@@ -2170,7 +2175,9 @@ the move is never a no-op. These go to review ("re-pin by hand"): a missing
 asset or `.sha256`, a disagreement, a target that is not a release, or a Dockerfile
 that does not pin the old asset by sha256. A no-op move (nothing the recipe runs changed) whose adapter
 ride-along would add any such reason, or fail to refresh an archive digest label,
-keeps its pin without a reason; the next real move raises the review again. The refresh never leaves a declared
+keeps its pin without a reason; the next real move raises the review again. So does a no-op move whose vendored
+copies differ at the new commit (a README, or a model definition that launches the same): the refresh rewrites no
+copy. The refresh never leaves a declared
 `source.line`; it only notes that a newer line exists. Moving to another line is a
 hand change (engine work) with its own hardware proof.
 A proven recipe moves too: the refresh rewrites its entry in
