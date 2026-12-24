@@ -456,7 +456,9 @@ class NothingRunsTests(unittest.TestCase):
         result = self.assess(comparison(files=("README.md",)), used={}, report=report)
         assert not result.drifted
 
-    def assess_successor(self, upstream_model: dict[str, Any]):
+    def assess_successor(
+        self, upstream_model: dict[str, Any], used: dict[str, str] | None = None
+    ):
         """The refresh of a vendored v2 model definition that changed upstream."""
         adapter = Path(self.enterContext(tempfile.TemporaryDirectory()))
         selection = {"model": "m", "variant": "k4", "components": {}, "nodes": 1}
@@ -475,6 +477,7 @@ class NothingRunsTests(unittest.TestCase):
         ):
             return self.assess(
                 comparison(files=("m/model.json",)),
+                used=used,
                 report=report,
                 adapter=adapter,
                 tree={"README.md": "b" * 40, "m/model.json": "c" * 40},
@@ -484,6 +487,30 @@ class NothingRunsTests(unittest.TestCase):
         result = self.assess_successor(v2_model(bit2={"serve": {"chunk": 64}}))
         assert not result.drifted
         assert not result.reasons
+
+    def test_a_noop_with_a_stale_vendored_copy_keeps_its_pin(self) -> None:
+        # An image moves beside the kit; moving the kit's pin along without its stale
+        # copy would fail check-vendored-upstream.
+        kit = refresh_model.Item("source", "github", "example/recipe", OLD, self.TARGET)
+        image = refresh_model.Item("image", "github", "o/engine", OLD, self.TARGET)
+
+        def moved(_self, _item, _recipe, new_recipe, _result, _edits):
+            new_recipe["image"] = NEW
+
+        with (
+            patch(
+                "recipe_tooling.refresh_upstream.items.collect_items",
+                return_value=refresh_model.Assessment("recipe", items=[kit, image]),
+            ),
+            patch.object(refresh_assessment.Assessor, "_image", moved),
+        ):
+            result = self.assess_successor(
+                v2_model(bit2={"serve": {"chunk": 64}}), used={}
+            )
+        assert result.mechanical, result.reasons
+        written = json.loads(result.edits["recipes/recipe.json"])  # pyright: ignore[reportArgumentType]
+        assert written["image"] == NEW
+        assert written["provenance"]["source_reference"].endswith(OLD)
 
     def test_a_v2_change_to_the_selection_is_a_review(self) -> None:
         assert self.assess_successor(v2_model(k4={"serve": {"chunk": 64}})).reasons
