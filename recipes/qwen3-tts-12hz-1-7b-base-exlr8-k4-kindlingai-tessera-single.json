@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "04fda268304f30fe7ce73a71afacbe6b597fd91498ccce6e27a9da258e87435f",
+        "digest": "f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -492,8 +492,8 @@
     "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/qwen3-tts-1.7b-base"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "0.8.21"
+    "released_at": "2026-12-24",
+    "version": "0.8.23"
   },
   "runtime": {
     "arguments": [
