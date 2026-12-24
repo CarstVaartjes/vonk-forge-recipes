@@ -1,0 +1,154 @@
+#!/bin/bash
+# The Vonk Forge placement wrapper for KindlingAI's tessera recipes defined in its v2 form: one model.json (a base,
+# variants, components with a ladder of rungs) and its overlays.json, vendored byte for byte under /opt/vonk/tessera
+# at examples/recipes/NAME. It launches the selection the recipe pins on the model the platform mounts, and maps what
+# the platform gives a workload onto tesserax's flags:
+#
+#   selection    --recipe NAME, --variant VARIANT and --components NAME=RUNG,... (every component of the variant;
+#                RUNG none for one not used) are handed to tesserax's own resolver (tesserax --recipe DIR --variant V
+#                --component NAME=RUNG ... recipe), which writes that selection for this placement (--gpus and --fabric
+#                mesh on more than one Spark) as a model.json of one variant to $XDG_CACHE_HOME/vonk-tessera/NAME, the
+#                output of tesserax 0.8.21 and later; tesserax refuses a variant, component or rung it does not have.
+#                The render describes a roomy machine (--vram-gib, --host-gib), so the creator's fit estimate never
+#                refuses a selection the recipe runs on a Spark; it names the Spark's architecture (--arch sm_121, as
+#                the creator's tools/check_tesserax.py does), because tesserax reads none from the GPU for a described
+#                machine and then skips the creator's Spark overlays and per-rank sizes.
+#   --check      renders and reads the render back as a launch does, without mounts or a GPU, and serves nothing: the
+#                image build runs it for every selection, so a tesserax this wrapper cannot drive fails the build.
+#   arguments    tesserax serves that recipe (--recipe DIR --model /models/target serve: the release used in place,
+#                Origin::Paired, nothing is fetched) with --host, --port, --max-model-len, --slots, --kv-dtype,
+#                --kv-cache-tokens and --served-model-name, which tesserax applies after the recipe's own values: a KV
+#                recipe passes all four of its KV numbers, so the render's own never apply.
+#   extras       each repository of the render's weights "extra" object ("name": "owner/repo@commit", e.g. a drafter or
+#                a speech codec) is mounted read-only at /models/<name>.
+#                tesserax fetches an extra into its recipes cache (TESSERA_RECIPES, else ~/.cache/tessera/recipes) at
+#                hf/<owner>/<repo>/<commit> unless that directory holds its marker, so the wrapper links the
+#                mounted files there and writes the marker: nothing is fetched, and tesserax passes that directory as
+#                --<name>. The marker is .complete.<manifest> for asr and tts when the render's serve sets
+#                asr_manifest or tts_manifest (tessera frontend/recipe live.rs, companion_manifest: tesserax asks for
+#                those two with their manifest and looks for that marker, hub.rs snapshot), and plain .complete for
+#                every other extra, which tesserax fetches without a manifest.
+#   placement    a run on more than one Spark adds --rank VONK_RANK and --peers, every VONK_PEER_ADDRS entry (rank
+#                order) at VONK_MASTER_PORT, which each rank binds on its own address. The arx sums need RDMA ports:
+#                --verbs takes the devices of the platform's NCCL_IB_HCA (=dev:port,...) with the "=" prefix and the
+#                ":port" suffixes removed, because tessera reads ":n" as a GID index and picks each device's first
+#                RoCE v2 IPv4 GID itself.
+#   writable     the rendered recipe, the kernel cache (TESSERA_KERNEL_CACHE) and tessera's other caches under HOME are
+#                in /outputs/cache.
+set -euo pipefail
+
+recipes=/opt/vonk/tessera/examples/recipes
+mounts=/models
+
+recipe= variant= components= check= host= port= max_model_len= slots= kv_dtype= kv_cache_tokens= served=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --recipe) recipe=$2; shift 2 ;;
+    --recipe=*) recipe=${1#*=}; shift ;;
+    --variant) variant=$2; shift 2 ;;
+    --variant=*) variant=${1#*=}; shift ;;
+    --components) components=$2; shift 2 ;;
+    --components=*) components=${1#*=}; shift ;;
+    --check) check=1; shift ;;
+    --host) host=$2; shift 2 ;;
+    --host=*) host=${1#*=}; shift ;;
+    --port) port=$2; shift 2 ;;
+    --port=*) port=${1#*=}; shift ;;
+    --max-model-len) max_model_len=$2; shift 2 ;;
+    --max-model-len=*) max_model_len=${1#*=}; shift ;;
+    --slots) slots=$2; shift 2 ;;
+    --slots=*) slots=${1#*=}; shift ;;
+    --kv-dtype) kv_dtype=$2; shift 2 ;;
+    --kv-dtype=*) kv_dtype=${1#*=}; shift ;;
+    --kv-cache-tokens) kv_cache_tokens=$2; shift 2 ;;
+    --kv-cache-tokens=*) kv_cache_tokens=${1#*=}; shift ;;
+    --served-model-name) served=$2; shift 2 ;;
+    --served-model-name=*) served=${1#*=}; shift ;;
+    *) echo "tessera-serve: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+case "$recipe" in
+  '' | *[!a-z0-9-]*) echo "tessera-serve: --recipe names one of $recipes/*" >&2; exit 2 ;;
+esac
+[ -f "$recipes/$recipe/model.json" ] || { echo "tessera-serve: no recipe $recipes/$recipe" >&2; exit 2; }
+case "$variant" in
+  '' | *[!A-Za-z0-9._-]*) echo "tessera-serve: --variant names a variant of the recipe" >&2; exit 2 ;;
+esac
+selection=(--recipe "$recipes/$recipe" --variant "$variant")
+if [ -n "$components" ]; then
+  IFS=, read -r -a pairs <<< "$components"
+  for pair in "${pairs[@]}"; do
+    [[ $pair =~ ^[A-Za-z0-9_-]+=[A-Za-z0-9._-]+$ ]] || {
+      echo "tessera-serve: --components takes NAME=RUNG,... ('$pair')" >&2; exit 2
+    }
+    selection+=(--component "$pair")
+  done
+fi
+world=${VONK_WORLD_SIZE:-1}
+render=(recipe --vram-gib 1024 --host-gib 1024 --arch sm_121)
+[ "$world" -le 1 ] || render+=(--gpus "$world" --fabric mesh)
+rendered=${XDG_CACHE_HOME:-$HOME/.cache}/vonk-tessera/$recipe
+# A directory that holds a recipe.toml is read as one: an earlier release's render must not be served.
+rm -rf "$rendered"
+mkdir -p "$rendered"
+tesserax "${selection[@]}" "${render[@]}" > "$rendered/model.json"
+
+# The weights' "extra" object, one "name": "owner/repo@commit" each. Any other form is refused, never guessed.
+json=$(<"$rendered/model.json")
+entries=()
+object='"extra"[[:space:]]*:[[:space:]]*\{([^{}]*)\}'
+if [[ $json =~ $object ]]; then
+  IFS=, read -r -d '' -a entries <<< "${BASH_REMATCH[1]}" || true
+  json=${json/"${BASH_REMATCH[0]}"/}
+fi
+key='"extra"[[:space:]]*:'
+[[ ! $json =~ $key ]] || {
+  echo "tessera-serve: $rendered/model.json declares weights extra in a form this wrapper does not read" >&2; exit 2
+}
+pair='^[[:space:]]*"([a-z][a-z0-9_]*)"[[:space:]]*:[[:space:]]*"([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)@([0-9a-f]{40})"[[:space:]]*$'
+hub=${TESSERA_RECIPES:-$HOME/.cache/tessera/recipes}/hf
+for entry in ${entries[@]+"${entries[@]}"}; do
+  [[ $entry =~ $pair ]] || { echo "tessera-serve: unreadable weights extra entry '$entry'" >&2; exit 2; }
+  name=${BASH_REMATCH[1]} repo=${BASH_REMATCH[2]} commit=${BASH_REMATCH[3]}
+  [ -z "$check" ] || continue
+  [ -d "$mounts/$name" ] || { echo "tessera-serve: extra $name ($repo) is not mounted at $mounts/$name" >&2; exit 2; }
+  staged=$hub/$repo/$commit
+  mkdir -p "$staged"
+  for file in "$mounts/$name"/*; do ln -sfn "$file" "$staged/"; done
+  # Only asr and tts are paired with a manifest, as tesserax's companion_manifest (frontend/recipe/src/live.rs) does.
+  manifest= named='"'$name'_manifest"[[:space:]]*:[[:space:]]*"([A-Za-z0-9._-]*)"'
+  if [ "$name" = asr ] || [ "$name" = tts ]; then
+    [[ ! $json =~ $named ]] || manifest=${BASH_REMATCH[1]}
+  fi
+  : > "$staged/.complete${manifest:+.$manifest}"
+done
+[ -z "$check" ] || exec tesserax --recipe "$rendered" "${render[@]}" > /dev/null
+
+args=(--recipe "$rendered" --model /models/target serve)
+[ -z "$host" ] || args+=(--host "$host")
+[ -z "$port" ] || args+=(--port "$port")
+[ -z "$max_model_len" ] || args+=(--max-model-len "$max_model_len")
+[ -z "$slots" ] || args+=(--slots "$slots")
+[ -z "$kv_dtype" ] || args+=(--kv-dtype "$kv_dtype")
+[ -z "$kv_cache_tokens" ] || args+=(--kv-cache-tokens "$kv_cache_tokens")
+[ -z "$served" ] || args+=(--served-model-name "$served")
+
+if [ "$world" -gt 1 ]; then
+  rank=${VONK_RANK:?tessera-serve: VONK_RANK is not set}
+  : "${VONK_PEER_ADDRS:?tessera-serve: VONK_PEER_ADDRS is not set}"
+  : "${VONK_MASTER_PORT:?tessera-serve: VONK_MASTER_PORT is not set}"
+  hca=${NCCL_IB_HCA:?tessera-serve: NCCL_IB_HCA is not set; the arx sums need its RDMA devices}
+  hca=${hca##*=}
+  peers= verbs=
+  IFS=, read -r -a addrs <<< "$VONK_PEER_ADDRS"
+  for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$VONK_MASTER_PORT; done
+  IFS=, read -r -a devices <<< "$hca"
+  for device in "${devices[@]}"; do verbs+=${verbs:+,}${device%%:*}; done
+  case "$verbs" in
+    '' | *,,*) echo "tessera-serve: no RDMA device list in NCCL_IB_HCA ('$NCCL_IB_HCA')" >&2; exit 2 ;;
+  esac
+  args+=(--rank "$rank" --peers "$peers" --verbs "$verbs")
+fi
+
+mkdir -p "${TESSERA_KERNEL_CACHE:-$HOME/.cache/tessera/kernels}"
+exec tesserax "${args[@]}"

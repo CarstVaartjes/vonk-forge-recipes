@@ -1307,9 +1307,16 @@ the two files by the selections' identity (`kindling_v2.unchanged`: the flat rec
 another machine, card text) moves nothing the recipe runs; a change to a selection, a definition that lost it, or one
 that does not read, is a review (the kit-moved signal judges each model alone).
 Such an adapter vendors no `recipe.toml`: its Dockerfile installs `model.json` and `overlays.json` at
-`/opt/vonk/tessera/examples/recipes/<its name>`, and it ships `adapters/_shared/23f0641a-tessera-serve` or
-`adapters/_shared/b4f8728a-tessera-serve` (`tests/recipes/test_tessera_v2_serve_wrapper.py`). The second is the same
-wrapper, whose render also passes `--arch sm_121`. From 0.8.15 tesserax gives a machine described with `--vram-gib` no
+`/opt/vonk/tessera/examples/recipes/<its name>`, and its Tessera release decides which wrapper it ships
+(`test_each_adapter_ships_the_wrapper_its_release_needs_and_checks_it` in `tests/recipes/test_tessera_v2_serve_wrapper.py`).
+From 0.8.21 `tesserax ... recipe` prints the selection as a one-variant `model.json` instead of a `recipe.toml`, and only
+`adapters/_shared/ef2273c2-tessera-serve` reads that. Its Dockerfile also runs the wrapper with `--check` for every selection the adapter
+declares (`VONK_WORLD_SIZE=N` before it on N Sparks): the wrapper renders with the image's own tesserax and has tesserax read the
+render back, without a GPU or mounts, so a release the wrapper cannot drive fails the image build of the refresh pull request, not the
+start on a Spark. A refresh that moves a recipe to 0.8.21 or later moves its `tessera-serve` to that file in `adapter-sources.json` and
+adds the step. An older release ships `adapters/_shared/23f0641a-tessera-serve` or
+`adapters/_shared/b4f8728a-tessera-serve`. The second is the same
+wrapper, whose render also passes `--arch sm_121` (the 0.8.21 wrapper always does). From 0.8.15 tesserax gives a machine described with `--vram-gib` no
 architecture of its own. Without it the creator's per-rank sizes, filed under `sm_121`, do not match and tesserax refuses
 a render for two or more Sparks (`no measured per-rank size`), so there the second wrapper is required: a refresh that
 moves a multi-Spark recipe to 0.8.15 or later also moves its `tessera-serve` in `adapter-sources.json`. On one Spark both
@@ -1319,8 +1326,9 @@ passes the selection as `recipe`, `variant` and, when the
 variant has components, `components` (`name=rung` for every one, `none` for one not used); an option choice that runs
 another variant passes its own `variant`. The wrapper has tesserax render the selection (`tesserax --recipe <dir>
 --variant V --component name=rung ... recipe`, with `--gpus N --fabric mesh` on N Sparks) into
-`$XDG_CACHE_HOME/vonk-tessera/<name>/recipe.toml`, stops unless the render's `# variant:` and `# components:` lines are
-the selection asked for, stages the render's extras as above and serves it (`tesserax --recipe <render> --model
+`$XDG_CACHE_HOME/vonk-tessera/<name>/` (`model.json`, or `recipe.toml` before 0.8.21), where tesserax refuses a variant, component or
+rung it does not have (the wrappers for older releases also compare the render's `# variant:` and `# components:` lines with the
+selection asked for), stages the render's extras as above and serves it (`tesserax --recipe <render> --model
 /models/target serve`). The render describes a roomy machine (`--vram-gib 1024 --host-gib 1024`), so the creator's fit
 estimate, which is computed from the memory free at that moment, never refuses a selection the recipe runs on a Spark,
 and the served recipe is the selection's flat recipe (`kindling_v2.flat_recipe`); its KV numbers are the resolver's for that roomy machine,

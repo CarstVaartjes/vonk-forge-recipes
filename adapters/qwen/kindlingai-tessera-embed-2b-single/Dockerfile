@@ -6,7 +6,7 @@
 # image ghcr.io/kindlingai/tessera, which the published-image follow moves. This layer adds the creator's model.json and
 # overlays.json of the model, byte for byte, at the path the placement wrapper reads
 # (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to
-# adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe pins, its variant and components,
+# adapters/_shared/ef2273c2-tessera-serve: tesserax renders the selection the recipe pins, its variant and components,
 # into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:04fda268304f30fe7ce73a71afacbe6b597fd91498ccce6e27a9da258e87435f
@@ -25,6 +25,12 @@ RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
+
+# The wrapper renders each selection the recipe launches with this image's tesserax and reads it back, as a start does (no
+# GPU: the cpu backend only answers the hardware probe), so an engine the wrapper cannot drive fails this build.
+RUN export HOME=/tmp/check XDG_CACHE_HOME=/tmp/check TESSERA_BACKEND=cpu \
+    && /opt/vonk/bin/tessera-serve --recipe qwen3-vl-embedding-2b-dgx-spark --variant k4 --check \
+    && rm -rf /tmp/check
 
 # tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
 # /outputs/cache, the platform's writable state. The model is used in place from the read-only /models mounts.
