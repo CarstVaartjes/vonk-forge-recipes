@@ -61,16 +61,16 @@
   "provenance": {
     "attribution": [
       "Baidu",
-      "lastingchild",
+      "lastingchild (Seoul Information Evaluation Co., Ltd.)",
       "Christopher Owen",
       "Local Inference Lab",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/dafbe1a6518eda54c8789d0cb53a884a6fe7a403"
+    "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/5cb66b012d7417f946f08acfa521da7d0bea33f1"
   },
   "release": {
-    "released_at": "2026-12-17",
-    "version": "0.4.7"
+    "released_at": "2026-12-24",
+    "version": "0.5.5"
   },
   "runtime": {
     "arguments": [
@@ -127,7 +127,12 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.901"
+        "value": "0.89"
+      },
+      {
+        "name": "kv-cache-memory-bytes",
+        "setting": null,
+        "value": 20401094656
       },
       {
         "name": "prefill-yield",
@@ -202,6 +207,118 @@
         "value": "1"
       },
       {
+        "name": "SPARK_ERNIE_BATCH_INVARIANT_VERIFY",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_INVARIANT_PREFILL_DENSE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_INVARIANT_PREFILL_MISC",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_PACK_MOE_GATE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_SM121_OPS",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_R0_PRE_WOA_GROUPS",
+        "value": "auto"
+      },
+      {
+        "name": "SPARK_ERNIE_R0_PRE_SMQ",
+        "value": "auto"
+      },
+      {
+        "name": "SPARK_ERNIE_SM121_VHA_QUANT",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_ERNIE_SM121_SIGMOID_QUANT",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_ERNIE_SM121_UNPACK_SLOT",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_ERNIE_DSA_SM121_EXTEND",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_ERNIE_DSA_VHA_2SLICE",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_ERNIE_PACKED_FP4_MOE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_L2_TICKET",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_PREFILL_BLOCK_M",
+        "value": "96"
+      },
+      {
+        "name": "SPARK_ERNIE_HCA_SP_FULL_HEADS",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_SP_LOCAL_FC1",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_PF_DISCARD_MAX_BYTES",
+        "value": "25165824"
+      },
+      {
+        "name": "SPARK_ERNIE_MHC_TILE_ROWS",
+        "value": "384"
+      },
+      {
+        "name": "SPARK_ERNIE_MHC_COOP_GRID",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_ERNIE_MHC_PDL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_HCA_O_STRIP_ROWS",
+        "value": "192"
+      },
+      {
+        "name": "SPARK_ERNIE_HCA_SPLIT_Z_HALF",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_W2_GROUP_SB",
+        "value": "auto"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_W2_G4_MAX_ROWS",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_W2_G2_MAX_ROWS",
+        "value": "9216"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_DIRECT_RS_SLOT",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_MOE_W2_WINDOW_RS",
+        "value": "1"
+      },
+      {
         "name": "MAX_JOBS",
         "value": "8"
       },
@@ -244,6 +361,70 @@
       {
         "name": "VLLM_DS41_L2_PREFETCH_NEXT_BANDS",
         "value": "33-64=0"
+      },
+      {
+        "name": "VLLM_DISABLE_PYNCCL",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ROCE_ALLREDUCE",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_PROXY_CPU",
+        "value": "fast"
+      },
+      {
+        "name": "SPARKNET_ROCE_MESH_WORKER_CPU",
+        "value": "fast"
+      },
+      {
+        "name": "SPARKNET_ROCE_DIRECT_MESH_MB",
+        "value": "896"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
+        "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
+        "value": "2097152"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",
+        "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_MAX_COLLECTIVE_BYTES",
+        "value": "33554432"
+      },
+      {
+        "name": "SPARKNET_ROCE_HOST_WAKE",
+        "value": "0"
+      },
+      {
+        "name": "SPARKNET_ROCE_IDLE_SPIN_MS",
+        "value": "25"
+      },
+      {
+        "name": "SPARKNET_ROCE_PREFILL_POLL_BUSY",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_TIMEOUT_MS",
+        "value": "60000"
+      },
+      {
+        "name": "SPARKNET_MULTI_CTA",
+        "value": "0"
+      },
+      {
+        "name": "SPARKNET_MULTI_CTA_MIN_BYTES",
+        "value": "1048577"
+      },
+      {
+        "name": "SPARKNET_MULTI_CTA_GRID",
+        "value": "16"
       },
       {
         "name": "NCCL_NET",
@@ -323,7 +504,7 @@
       },
       {
         "name": "NCCL_BUFFSIZE",
-        "value": "1048576"
+        "value": "4194304"
       },
       {
         "name": "NCCL_MAX_NCHANNELS",
@@ -340,10 +521,6 @@
       {
         "name": "SPARK_ERNIE_FLASHINDEXER_MIN_KV_LEN",
         "value": "262144"
-      },
-      {
-        "name": "SPARK_ERNIE_TREE_VERIFY",
-        "value": "0"
       },
       {
         "name": "VLLM_NATIVE_CACHE_DIR",
@@ -383,7 +560,7 @@
     "knobs": {},
     "max_batch_tokens": {
       "change_effect": "restart",
-      "value": 8448
+      "value": 16896
     }
   },
   "topology": {

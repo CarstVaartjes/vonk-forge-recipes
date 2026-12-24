@@ -1060,10 +1060,6 @@
       "adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
-    "adapters/_shared/bb24974c-NOTICE": [
-      "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE",
-      "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
-    ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE",
@@ -1075,10 +1071,10 @@
     ],
     "adapters/_shared/c95bae1d-LICENSE": [
       "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE",
-      "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE",
+      "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE-APACHE-2.0",
       "adapters/inkling/mia-tensorfold-single/licenses/LICENSE",
       "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/LICENSE",
-      "adapters/mistral/lastingchild-spark-m5nano-dual/LICENSE"
+      "adapters/mistral/lastingchild-spark-m5nano-dual/LICENSE-APACHE-2.0"
     ],
     "adapters/_shared/cafea160-LICENSE": [
       "adapters/deepseek/0xsero-exl3-vllm-dual/LICENSE",
@@ -1269,10 +1265,6 @@
       "adapters/inkling/knapcio-single/overlay/inkling_wide/third_party/pico/LICENSE",
       "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/third_party/pico/LICENSE",
       "adapters/inkling/knapcio-tp4/overlay/inkling_wide/third_party/pico/LICENSE"
-    ],
-    "adapters/_shared/febd0a02-check-runtime.py": [
-      "adapters/ernie/lastingchild-spark-ernie55-dual/build/check-runtime.py",
-      "adapters/mistral/lastingchild-spark-m5nano-dual/build/check-runtime.py"
     ],
     "adapters/_shared/launch.sh": [
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/launch.sh",

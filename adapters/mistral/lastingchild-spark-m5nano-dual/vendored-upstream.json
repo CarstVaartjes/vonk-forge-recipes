@@ -1,13 +1,14 @@
 {
   "ours": [
     "build/",
+    "cap-vllm-media.py",
     "peer_watch.py",
     "requirements.lock",
     "scan-sm121.py",
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "bba374e141924d73351d34ada6fc2e8cf0f23d86",
+    "commit": "867ba4e2405722dc53b44ea8089f72c203007e8b",
     "repo": "lastingchild/spark-m5nano"
   }
 }
