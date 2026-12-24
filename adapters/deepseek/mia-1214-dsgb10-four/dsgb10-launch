@@ -165,8 +165,10 @@ python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
 
 # --- the creator's service step ---------------------------------------------------------------------------------------
 # build_service_env exports FLEET, DSGB10_ADDR, DSGB10_PORT, DSGB10_ENGINE_ARGS and DSGB10_FRONT_ARGS; the service step is
-# dsgb10-rank at the path of the creator's service.sh. The vision settings go to it as they are.
+# dsgb10-rank at the path of the creator's service.sh. The vision settings of config.sh go to it as they are (the encoder
+# reads VISION_ADAPTIVE_TOKENS and VISION_WARMUP itself).
 FLEET_FILE=$fleet
 build_service_env
-export VISION VISION_PORT VISION_MAX_IMAGES VISION_MAX_ROWS
+export VISION VISION_PORT VISION_MAX_IMAGES VISION_MAX_ROWS VISION_CACHE_MB VISION_IDLE_UNLOAD_S VISION_MALLOC_TUNING \
+  VISION_ADAPTIVE_TOKENS VISION_WARMUP
 exec "$SERVICE_SH" start

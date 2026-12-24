@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for start.sh, start-switchless.sh, stop.sh, status.sh, and scripts/prepare-weights.sh.
+# Shared helpers for start.sh, start-switchless.sh, start-tp8.sh, stop.sh, status.sh, and scripts/prepare-weights.sh.
 
 ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 ENGINE_DIR="$ROOT_DIR/ds41f-4xgx10-switchless"
@@ -13,14 +13,32 @@ fail() { printf '[%s] [%s] %s\n' "$(date '+%F %T')" "$1" "${*:2}" >&2; exit 1; }
 # then fill in defaults from scripts/config.sh.
 load_config() {
   local saved_vars=(
-    WORKER WORKER2 WORKER3 FABRIC_MODE NEXT_DEV0 NEXT_DEV1 PREV_DEV0 PREV_DEV1 GID_INDEX
+    TP_RANKS ENGINE_BUILD_DIR ENGRAM_RAM WORKER WORKER2 WORKER3 WORKER4 WORKER5 WORKER6 WORKER7
+    DSGB10_V16 DSGB10_V17 DSGB10_V18 DSGB10_TP8_W2_PACK288 DSGB10_TP8_PF_UP9 DSGB10_TP8_CED_A2A DSGB10_TP8_DOWN_RG56
+    DSGB10_TP8_PF_LOCAL_WOB DSGB10_TP8_PF_LOCAL_WOB256 DSGB10_TP8_PF_TOA_XPOSE DSGB10_TP8_PF_LAST39 DSGB10_TP8_PF_SKIP39
+    DSGB10_PF_CED_A2A DSGB10_PF_LOCAL_WOB DSGB10_PF_LOCAL_WOB256 DSGB10_PF_TOA_XPOSE DSGB10_PF_LAST39 DSGB10_PF_SKIP39 DSGB10_PF_DMR_DISCARD
+    DSGB10_TP4_PF_M16 DSGB10_PF_AB_RAGGED DSGB10_PF_AB_4K DSGB10_PF_AB_WO_K0 DSGB10_PF_DMR_RSB DSGB10_PF_PAIRED DSGB10_PF_L2_PERSIST_MIB DSGB10_PF_PAIRED_SH_SIDE DSGB10_PF_PAIRED_ASYNC_AG0 DSGB10_PF_L2_MISS_NORM DSGB10_PF_MHC_PERS DSGB10_PF_IDX_HIST
+    DSGB10_TP4_DOWN_RG64 DSGB10_TP4_DRAFT_RG64 DSGB10_TP4_DRAFT_RG64_REG
+    DSGB10_TP8_DOWN_RG64 DSGB10_TP8_DRAFT_RG64 DSGB10_TP8_DRAFT_RG64_REG DSGB10_TP8_COST_V18
+    DSGB10_TP8_DMR_DISCARD DSGB10_TP8_DMR_EF5 DSGB10_TP8_AR_WIDE_V18
+    DSGB10_TP8_PAIR_COST DSGB10_TP8_COST_V17 DSGB10_L2PF DSGB10_DRAFT_MAXB DSGB10_DOWN_RG32
+    DSGB10_AR_FUSE_RS DSGB10_AR_BULK DSGB10_DRAFT_AR_BULK DSGB10_TP8_MOE9 DSGB10_PF_W2_P24A
+    DSGB10_TP8_SINGLE_RAIL DSGB10_ENGRAM_RAM PREFILL_ROWS DSGB10_PF_DMR_RSB DSGB10_PF_UP96 DSGB10_PF_LDSM_A
+    DSGB10_PF_W2_DMR DSGB10_PF_AB_FFN DSGB10_PF_AB_WOB3 DSGB10_PF_AB_WO DSGB10_PF_AB_WO_K0 DSGB10_PF_AB_4K
+    DSGB10_PF_WOA_FP8 DSGB10_PF_WOA_PQ DSGB10_PF_ATTN64 DSGB10_PF_SUM4_FUSE
+    DSGB10_PF_SWA_BOUNDARY_AG DSGB10_TP8_COST DSGB10_WIDE_S DSGB10_WIDE_SMIN DSGB10_PAUSE_DRAIN
+    DSGB10_DSPARK_SKIP_ZERO DSGB10_BATCH_MAX_STEP_US DSGB10_EXACT_SOLO DSGB10_COPY_N0
+    DSGB10_CF_GUMBEL_MLP DSGB10_PF_PROFILE
+    FABRIC_MODE NEXT_DEV0 NEXT_DEV1 PREV_DEV0 PREV_DEV1 GID_INDEX
     DERISKED HF_REPO HF_REVISION MODEL_NAME CHECKPOINT_DIR WEIGHTS_SUBDIR FLEET_FILE
     PORT API_KEY_FILE LISTEN_ADDRS MAX_CTX MAX_TOKENS SLOTS BIG_SLOTS ENCODING PREDICTION THINKING
+    TEMPERATURE TOP_P BODY_TIMEOUT_S SESSION_DISK
     TABLE_SESSIONS TABLE_TOKENS VISION VISION_PORT VISION_MAX_IMAGES VISION_MAX_ROWS VISION_MAX_ROWS_IN_FLIGHT VISION_PYTHON
-    VISION_CACHE_MB VISION_HOST VISION_BIND VISION_REMOTE_DIR VISION_REMOTE_PYTHON
+    VISION_CACHE_MB VISION_ADAPTIVE_TOKENS VISION_IDLE_UNLOAD_S VISION_MALLOC_TUNING VISION_WARMUP
+    VISION_HOST VISION_BIND VISION_REMOTE_DIR VISION_REMOTE_PYTHON
     MEMORY_GUARD MEMORY_GUARD_WARN_MIB MEMORY_GUARD_PROTECT_MIB MEMORY_GUARD_DRAIN_MIB MEMORY_GUARD_CRITICAL_MIB
     MEMORY_GUARD_HYSTERESIS_MIB MEMORY_GUARD_RECOVER_S
-    OEA NON_BOS_GUARD END_EARLY COPY_DRAFTS GSAMPLE GCOUPLE CF_MLP_FILE ENGINE_EXTRA_ARGS FRONT_EXTRA_ARGS
+    OEA NON_BOS_GUARD END_EARLY LOW_POWER_WAITS COPY_DRAFTS GSAMPLE GCOUPLE CF_MLP_FILE ENGINE_EXTRA_ARGS FRONT_EXTRA_ARGS
     DRY_RUN REBUILD AUTO_DOWNLOAD FORCE_PREPARE SKIP_SMOKE LOG_KEEP LOG_ARCHIVE_DIR
   )
   local -A exported=()
@@ -39,17 +57,85 @@ load_config() {
     printf -v "$v" '%s' "${exported[$v]}"
   done
 
+  # A shared local.sh commonly pins the legacy four-rank fleet. Keep an explicit caller override.
+  if [[ ${TP_RANKS:-4} == 8 && -z ${exported[FLEET_FILE]:-} && ${FLEET_FILE:-} == "$HOME/fleet.conf" ]]; then
+    unset FLEET_FILE
+  fi
+  # Use config.sh's 16/16 defaults on TP=8 even when a shared local.sh
+  # shrinks the four-rank pool. Preserve each caller override independently.
+  if [[ ${TP_RANKS:-4} == 8 ]]; then
+    [[ -v exported[SLOTS] ]] || unset SLOTS
+    [[ -v exported[BIG_SLOTS] ]] || unset BIG_SLOTS
+  fi
   # shellcheck source=scripts/config.sh
   source "$ROOT_DIR/scripts/config.sh"
+  SERVICE_ROOT="$HOME/dsgb10/service"
+  RANK_HOSTS=(local "$WORKER" "$WORKER2" "$WORKER3")
+  if [[ "$TP_RANKS" == 8 ]]; then
+    RANK_HOSTS+=("$WORKER4" "$WORKER5" "$WORKER6" "$WORKER7")
+  fi
 }
 
-workers() {
-  printf '%s\n' "$WORKER" "$WORKER2" "$WORKER3"
+fleet_service_dir() {
+  local f="$1" fallback="$2" dir=""
+  if [[ -r "$f" ]]; then
+    dir=$(awk -F= '/^[[:blank:]]*SERVICE_DIR=/ { sub(/[[:blank:]]*(#.*)?$/, "", $2); print $2; exit }' "$f")
+  fi
+  dir="${dir:-$fallback}"
+  case "$dir" in
+    "~") printf '%s\n' "$HOME" ;;
+    "~/"*) printf '%s\n' "$HOME/${dir#\~/}" ;;
+    *) printf '%s\n' "$dir" ;;
+  esac
 }
+
+service_dir_active() {
+  local dir="$1" p=""
+  [[ -d "$dir/run" ]] || return 1
+  p=$(cat "$dir/run/supervisor.pid" 2>/dev/null || true)
+  if [[ -n "$p" ]] && kill -0 "$p" 2>/dev/null \
+     && tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q "service.sh _supervise"; then
+    return 0
+  fi
+  [[ -f "$dir/run/rank0.pid" || -f "$dir/run/front.pid" ]]
+}
+
+# Auto-detect an active TP=8 service when TP_RANKS was not explicitly set by the caller.
+detect_active_tp_ranks() {
+  [[ -z "${TP_RANKS:-}" ]] || return 0
+
+  if [[ -n "${FLEET_FILE:-}" && -r "$FLEET_FILE" ]] && grep -q '^RANK7_SSH=' "$FLEET_FILE"; then
+    export TP_RANKS=8 FABRIC_MODE=switch
+    return 0
+  fi
+
+  if [[ -n "${DSGB10_HOME:-}" ]] && service_dir_active "$DSGB10_HOME" \
+     && grep -q '^RANK7_SSH=' "$DSGB10_HOME/bin/fleet.conf" 2>/dev/null; then
+    export TP_RANKS=8 FABRIC_MODE=switch
+    return 0
+  fi
+
+  local tp4_dir tp8_dir
+  tp4_dir=$(fleet_service_dir "${FLEET_FILE:-$HOME/fleet.conf}" "$HOME/dsgb10/service")
+  tp8_dir=$(fleet_service_dir "$HOME/fleet-tp8.conf" "$HOME/dsgb10/service-tp8")
+  if [[ "$tp8_dir" != "$tp4_dir" ]] && ! service_dir_active "$tp4_dir" && service_dir_active "$tp8_dir"; then
+    export TP_RANKS=8 FABRIC_MODE=switch
+    log "Detected active TP=8 service in $tp8_dir."
+    return 0
+  fi
+}
+
+workers_list() {
+  printf '%s\n' "${RANK_HOSTS[@]:1}"
+}
+
+workers() { workers_list; }
 
 all_ranks_ssh() {
-  # Prints "0 local", "1 $WORKER", "2 $WORKER2", "3 $WORKER3"
-  printf '0 local\n1 %s\n2 %s\n3 %s\n' "$WORKER" "$WORKER2" "$WORKER3"
+  local r
+  for ((r=0; r<TP_RANKS; r++)); do
+    printf '%s %s\n' "$r" "${RANK_HOSTS[r]}"
+  done
 }
 
 run_on_rank() {
@@ -72,52 +158,88 @@ acquire_lifecycle_lock() {
   export DSGB10_LOCK_HELD=1
 }
 
+spark8_error() {
+  fail E_SPARK8 "$1
+Configure spark8 (rank 7) with 10.80.0.8 and 10.81.0.8, passwordless SSH alias '$WORKER7' and kho=off on the kernel command line.
+Copy ds41f-4xgx10-switchless/fleet/tp8-switch.conf.example to ~/fleet-tp8.conf if needed.
+Verify RANK7_* and remove the PLACEHOLDER comment in your configured fleet file ($FLEET_FILE)."
+}
+
 check_fleet_consistency() {
-  [[ -f "$FLEET_FILE" ]] \
-    || fail E_CONFIG "Fleet file not found: $FLEET_FILE (copy ds41f-4xgx10-switchless/fleet/homelab.conf or set FLEET_FILE in scripts/local.sh)."
-  local w_arr=("$WORKER" "$WORKER2" "$WORKER3")
   local r expected got
-  for r in 1 2 3; do
-    expected="${w_arr[$((r - 1))]}"
-    got=$(awk -F= -v k="RANK${r}_SSH" '$1==k {print $2; exit}' "$FLEET_FILE")
+  if [[ "$TP_RANKS" == 8 ]]; then
+    [[ -f "$FLEET_FILE" ]] || spark8_error "TP=8 fleet file missing: $FLEET_FILE."
+    if [[ "$DRY_RUN" != 1 ]] && grep -qi 'placeholder' "$FLEET_FILE"; then
+      spark8_error "spark8 is still marked as a placeholder."
+    fi
+    FLEET="$FLEET_FILE"
+    # Use the service's strict parser before contacting any workers or preparing weights.
+    source "$ENGINE_DIR/engine/server/fleet.sh"
+    fleet_load "$FLEET_FILE" || fail E_CONFIG "Invalid TP=8 fleet: $FLEET_FILE"
+    SERVICE_ROOT=${DSGB10_HOME:-$(fleet_local "$FLEET_SERVICE_DIR")}
+  elif [[ ! -f "$FLEET_FILE" ]]; then
+    fail E_CONFIG "Fleet file not found: $FLEET_FILE (copy ds41f-4xgx10-switchless/fleet/homelab.conf or set FLEET_FILE in scripts/local.sh)."
+  fi
+  for ((r=1; r<TP_RANKS; r++)); do
+    expected="${RANK_HOSTS[r]}"
+    if [[ "$TP_RANKS" == 8 ]]; then
+      got="${FLEET_WORKERS[r-1]}"
+    else
+      got=$(awk -F= -v k="RANK${r}_SSH" '$1==k {print $2; exit}' "$FLEET_FILE")
+    fi
     [[ -n "$got" ]] || fail E_CONFIG "$FLEET_FILE is missing RANK${r}_SSH."
     [[ "$got" == "$expected" ]] \
       || fail E_CONFIG "Fleet mismatch: $FLEET_FILE has RANK${r}_SSH=$got but WORKER config has $expected."
   done
-  for r in 0 1 2 3; do
+  [[ "$TP_RANKS" != 8 ]] || return 0  # fleet_load already checked every model path
+  for ((r=0; r<TP_RANKS; r++)); do
     got=$(awk -F= -v k="RANK${r}_WEIGHTS" '$1==k {print $2; exit}' "$FLEET_FILE")
     [[ -n "$got" ]] || fail E_CONFIG "$FLEET_FILE is missing RANK${r}_WEIGHTS."
   done
 }
 
+check_spark8() {
+  [[ "$TP_RANKS" == 8 && "$DRY_RUN" != 1 ]] || return 0
+  run_on_rank 7 "$WORKER7" "
+    grep -qw kho=off /proc/cmdline &&
+    ip -4 -o addr show | grep -qF 'inet $FLEET_RANK7_NEXT_IP0/' &&
+    ip -4 -o addr show | grep -qF 'inet $FLEET_RANK7_NEXT_IP1/'" \
+    || spark8_error "Cannot reach $WORKER7 over SSH or verify both fabric addresses and kho=off."
+}
+
 resolve_fleet_file() {
   local need_rewrite=0 r got
-  for r in 0 1 2 3; do
-    got=$(awk -F= -v k="RANK${r}_WEIGHTS" '$1==k {print $2; exit}' "$FLEET_FILE")
-    if [[ "$got" != *"/$WEIGHTS_SUBDIR/"* ]]; then
-      need_rewrite=1
-      break
+  for ((r=0; r<TP_RANKS; r++)); do
+    if [[ "$TP_RANKS" == 8 ]]; then
+      [[ $(fleet_get "RANK${r}_WEIGHTS") == */"$WEIGHTS_SUBDIR"/* &&
+         $(fleet_get "RANK${r}_ENGRAM") == */"$WEIGHTS_SUBDIR" &&
+         $(fleet_get "RANK${r}_HASHMAP") == */"$WEIGHTS_SUBDIR"/* ]] && continue
+    else
+      got=$(awk -F= -v k="RANK${r}_WEIGHTS" '$1==k {print $2; exit}' "$FLEET_FILE")
+      [[ "$got" == *"/$WEIGHTS_SUBDIR/"* ]] && continue
     fi
+    need_rewrite=1
+    break
   done
   if [[ "$need_rewrite" == 0 ]]; then
     printf '%s\n' "$FLEET_FILE"
     return
   fi
-  local out="$HOME/dsgb10/service/fleet.${WEIGHTS_SUBDIR}.conf"
+  local out="$SERVICE_ROOT/fleet.${WEIGHTS_SUBDIR}.conf"
   if [[ "$DRY_RUN" != 1 ]]; then
     mkdir -p "$(dirname "$out")"
     awk -F= -v sub_dir="$WEIGHTS_SUBDIR" '
-      /^RANK[0-3]_WEIGHTS=/ {
+      /^RANK[0-7]_WEIGHTS=/ {
         r = substr($1, 5, 1)
         printf "RANK%s_WEIGHTS=~/dsgb10/weights/%s/rank%s.dsw\n", r, sub_dir, r
         next
       }
-      /^RANK[0-3]_HASHMAP=/ {
+      /^RANK[0-7]_HASHMAP=/ {
         r = substr($1, 5, 1)
         printf "RANK%s_HASHMAP=~/dsgb10/engram/%s/engram_hashmap.bin\n", r, sub_dir
         next
       }
-      /^RANK[0-3]_ENGRAM=/ {
+      /^RANK[0-7]_ENGRAM=/ {
         r = substr($1, 5, 1)
         printf "RANK%s_ENGRAM=~/dsgb10/engram/%s\n", r, sub_dir
         next
@@ -171,10 +293,13 @@ primary_lan_addr() {
 }
 
 ensure_built() {
-  local eng_bin="$ENGINE_DIR/engine/build/server/dsgb10_rank"
+  local eng_bin="$ENGINE_DIR/$ENGINE_BUILD_DIR/server/dsgb10_rank"
+  local cache="$ENGINE_DIR/$ENGINE_BUILD_DIR/CMakeCache.txt"
   local front_bin="$ENGINE_DIR/frontend/target/release/dsfront"
   local need_eng=0 need_front=0
   if [[ "$REBUILD" == 1 || ! -x "$eng_bin" ]]; then
+    need_eng=1
+  elif [[ "$TP_RANKS" == 8 || -f "$cache" ]] && ! grep -qs "^DSGB10_RANKS:STRING=$TP_RANKS$" "$cache"; then
     need_eng=1
   elif [[ -n "$(find "$ENGINE_DIR/engine" -maxdepth 3 -type f \( -name '*.cu' -o -name '*.cuh' -o -name '*.cpp' -o -name '*.h' -o -name 'CMakeLists.txt' \) -newer "$eng_bin" -print -quit 2>/dev/null)" ]]; then
     need_eng=1
@@ -186,7 +311,7 @@ ensure_built() {
   fi
   if [[ "$need_eng" == 1 ]]; then
     log "Building C++/CUDA engine (sm_121a)..."
-    (cd "$ENGINE_DIR" && cmake -S engine -B engine/build && cmake --build engine/build -j4)
+    (cd "$ENGINE_DIR" && cmake -S engine -B "$ENGINE_BUILD_DIR" -DDSGB10_RANKS="$TP_RANKS" && cmake --build "$ENGINE_BUILD_DIR" -j4 --target dsgb10_rank dsw_convert engram_pack dsw_verify)
   fi
   if [[ "$need_front" == 1 ]]; then
     log "Building Rust frontend (dsfront)..."
@@ -229,13 +354,13 @@ rank_manifest_ok() {
     test \"\$REPO\" = '$HF_REPO' &&
     test \"\$REVISION\" = '$HF_REVISION' &&
     test \"\$(stat -c %s ~/dsgb10/weights/$WEIGHTS_SUBDIR/rank${r}.dsw 2>/dev/null)\" = \"\$DSW_BYTES\" &&
-    test \"\$(stat -c %s ~/dsgb10/engram/$WEIGHTS_SUBDIR/engram-l1-r${r}of4.bin 2>/dev/null)\" = \"\$E1_BYTES\" &&
-    test \"\$(stat -c %s ~/dsgb10/engram/$WEIGHTS_SUBDIR/engram-l14-r${r}of4.bin 2>/dev/null)\" = \"\$E14_BYTES\" &&
+    test \"\$(stat -c %s ~/dsgb10/engram/$WEIGHTS_SUBDIR/engram-l1-r${r}of${TP_RANKS}.bin 2>/dev/null)\" = \"\$E1_BYTES\" &&
+    test \"\$(stat -c %s ~/dsgb10/engram/$WEIGHTS_SUBDIR/engram-l14-r${r}of${TP_RANKS}.bin 2>/dev/null)\" = \"\$E14_BYTES\" &&
     test \"\$(stat -c %s ~/dsgb10/engram/$WEIGHTS_SUBDIR/engram_hashmap.bin 2>/dev/null)\" = \"\$HM_BYTES\"
   " 2>/dev/null
 }
 
-# Returns 0 if all 4 ranks have valid manifests matching HF_REPO + HF_REVISION and tokenizer exists.
+# Returns 0 if all ranks have valid manifests matching HF_REPO + HF_REVISION and tokenizer exists.
 weights_ready() {
   [[ -f "$CHECKPOINT_DIR/tokenizer.json" ]] || return 1
   local r host
@@ -302,6 +427,54 @@ vision_ssh() {
   ssh -n -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$VISION_HOST" "$@"
 }
 
+# Send a lightweight {"ping":true} RPC frame to the vision side-encoder.
+# Unlike a bare TCP connect (which succeeds as soon as the socket binds, before warm-up completes),
+# ping is only answered after warm() has created the CUDA context, loaded weights, and entered serve_forever().
+_vision_ping() {
+  local host="$1" port="$2" timeout="${3:-2}"
+  python3 - "$host" "$port" "$timeout" <<'PY' 2>/dev/null
+import json, socket, struct, sys
+
+host, port, timeout = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
+s = socket.create_connection((host, port), timeout=timeout)
+try:
+    s.settimeout(timeout)
+    payload = b'{"ping":true}'
+    s.sendall(struct.pack("<I", len(payload)) + payload)
+
+    def recv_exact(n):
+        buf = bytearray()
+        while len(buf) < n:
+            chunk = s.recv(n - len(buf))
+            if not chunk:
+                raise EOFError
+            buf += chunk
+        return bytes(buf)
+
+    (hdr_len,) = struct.unpack("<I", recv_exact(4))
+    hdr = json.loads(recv_exact(hdr_len))
+    (data_len,) = struct.unpack("<Q", recv_exact(8))
+    if data_len:
+        recv_exact(data_len)
+    sys.exit(0 if hdr.get("ok") is True else 1)
+finally:
+    s.close()
+PY
+}
+
+# Returns 0 when VISION=0 or the configured vision encoder PID is alive and answers ping.
+vision_is_running() {
+  [[ "$VISION" == 1 ]] || return 0
+  if [[ -n "$VISION_HOST" ]]; then
+    vision_ssh "p=\$(cat '$VISION_REMOTE_DIR/run/vision.pid' 2>/dev/null) && [ -n \"\$p\" ] && kill -0 \"\$p\" 2>/dev/null" 2>/dev/null \
+      && _vision_ping "$VISION_BIND" "$VISION_PORT" 2
+  else
+    local pidf="$SERVICE_ROOT/run/vision.pid" pid=""
+    [[ -f "$pidf" ]] && pid=$(cat "$pidf" 2>/dev/null || true)
+    [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null && _vision_ping 127.0.0.1 "$VISION_PORT" 2
+  fi
+}
+
 # VISION_HOST runs the encoder on another box. Its wire protocol has no authentication, so it listens only
 # on VISION_BIND, which must be a private IPv4 address of that host (its fabric address), never 0.0.0.0.
 check_vision_host() {
@@ -331,7 +504,7 @@ check_vision_host() {
 # to VISION_HOST; the weights go only when their STAMP changed.
 stage_remote_vision() {
   local vpy="$1"
-  local stage="$HOME/dsgb10/service/vision-stage"
+  local stage="$SERVICE_ROOT/vision-stage"
   local tools="$ENGINE_DIR/tools/vision"
   "$vpy" "$tools/stage_vision_weights.py" --model "$CHECKPOINT_DIR" --out "$stage/model" \
     || fail E_VISION "Could not stage the vision weights from $CHECKPOINT_DIR."
@@ -352,29 +525,40 @@ stage_remote_vision() {
 
 start_remote_vision_encoder() {
   check_vision_host
+  if [[ "$VISION_WARMUP" == 1 && "$VISION_IDLE_UNLOAD_S" -gt 0 ]]; then
+    warn W_VISION "VISION_WARMUP=1 has little effect while VISION_IDLE_UNLOAD_S=$VISION_IDLE_UNLOAD_S (>0); set VISION_IDLE_UNLOAD_S=0 to keep weights resident."
+  fi
   # stage_vision_weights.py is pure stdlib Python; no PyTorch venv is required on rank 0.
   stage_remote_vision python3
   stop_vision_encoder || true
   local d="$VISION_REMOTE_DIR"
-  log "Starting vision/video side-encoder on $VISION_HOST at $(vision_addr) (max_images=${VISION_MAX_IMAGES}, max_rows=${VISION_MAX_ROWS}, cache_mb=${VISION_CACHE_MB})..."
-  vision_ssh "cd ~ && setsid nohup '$VISION_REMOTE_PYTHON' '$d/code/vision_encoder.py' --model \"\$HOME/$d/model\" \
+  local v_env=""
+  [[ "$VISION_MALLOC_TUNING" != 1 ]] || v_env+="MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072 "
+  [[ -z "$VISION_WARMUP" ]] || v_env+="VISION_WARMUP='$VISION_WARMUP' "
+  local v_extra="--idle-unload-s '$VISION_IDLE_UNLOAD_S'"
+  [[ "$VISION_ADAPTIVE_TOKENS" != 1 ]] || v_extra+=" --adaptive-tokens"
+  log "Starting vision/video side-encoder on $VISION_HOST at $(vision_addr) (max_images=${VISION_MAX_IMAGES}, max_rows=${VISION_MAX_ROWS}, cache_mb=${VISION_CACHE_MB}, idle_unload_s=${VISION_IDLE_UNLOAD_S}, adaptive_tokens=${VISION_ADAPTIVE_TOKENS})..."
+  vision_ssh "cd ~ || exit 1; setsid nohup env ${v_env}'$VISION_REMOTE_PYTHON' '$d/code/vision_encoder.py' --model \"\$HOME/$d/model\" \
     --host '$VISION_BIND' --port '$VISION_PORT' --max-images '$VISION_MAX_IMAGES' --max-rows '$VISION_MAX_ROWS' \
-    --cache-mb '$VISION_CACHE_MB' > '$d/logs/vision.log' 2>&1 < /dev/null & echo \$! > '$d/run/vision.pid'" \
+    --cache-mb '$VISION_CACHE_MB' $v_extra > '$d/logs/vision.log' 2>&1 < /dev/null & echo \$! > '$d/run/vision.pid'" \
     || fail E_VISION "Could not start the vision encoder on $VISION_HOST."
-  local i
-  for ((i = 0; i < 90; i++)); do
+  local deadline=$((SECONDS + 90))
+  while (( SECONDS < deadline )); do
     vision_ssh "kill -0 \$(cat '$d/run/vision.pid') 2>/dev/null" || {
       vision_ssh "tail -n 20 '$d/logs/vision.log'" >&2 || true
       fail E_VISION "Vision encoder on $VISION_HOST exited early (see $VISION_HOST:$d/logs/vision.log)."
     }
-    if python3 -c "import socket; s=socket.create_connection(('$VISION_BIND', int('$VISION_PORT')), 1); s.close()" 2>/dev/null; then
+    if _vision_ping "$VISION_BIND" "$VISION_PORT" 2; then
+      local warm_err
+      warm_err=$(vision_ssh "grep -m1 'warm-up failed' '$d/logs/vision.log' 2>/dev/null" || true)
+      [[ -z "$warm_err" ]] || warn W_VISION "Vision encoder on $VISION_HOST warm-up failed: $warm_err"
       log "Vision/video encoder ready on $VISION_HOST ($(vision_addr))."
       return 0
     fi
     sleep 1
   done
   vision_ssh "tail -n 20 '$d/logs/vision.log'" >&2 || true
-  fail E_VISION "Vision encoder on $VISION_HOST did not answer at $(vision_addr) within 90 s from rank 0."
+  fail E_VISION "Vision encoder on $VISION_HOST did not answer ping at $(vision_addr) within 90 s from rank 0."
 }
 
 start_vision_encoder() {
@@ -383,40 +567,53 @@ start_vision_encoder() {
     start_remote_vision_encoder
     return
   fi
+  if [[ "$VISION_WARMUP" == 1 && "$VISION_IDLE_UNLOAD_S" -gt 0 ]]; then
+    warn W_VISION "VISION_WARMUP=1 has little effect while VISION_IDLE_UNLOAD_S=$VISION_IDLE_UNLOAD_S (>0); set VISION_IDLE_UNLOAD_S=0 to keep weights resident."
+  fi
   local vpy
   vpy=$(detect_vision_python)
   local vscript="$ENGINE_DIR/tools/vision/vision_encoder.py"
   [[ -f "$vscript" ]] || fail E_CONFIG "Missing vision encoder script: $vscript"
-  local vdir="$HOME/dsgb10/service/run"
-  local vlog="$HOME/dsgb10/service/logs/vision.log"
+  local vdir="$SERVICE_ROOT/run"
+  local vlog="$SERVICE_ROOT/logs/vision.log"
   mkdir -p "$vdir" "$(dirname "$vlog")"
   stop_vision_encoder || true
-  log "Starting vision/video side-encoder on 127.0.0.1:${VISION_PORT} (max_images=${VISION_MAX_IMAGES}, max_rows=${VISION_MAX_ROWS}, cache_mb=${VISION_CACHE_MB})..."
-  setsid nohup "$vpy" "$vscript" \
-    --model "$CHECKPOINT_DIR" \
-    --host 127.0.0.1 \
-    --port "$VISION_PORT" \
-    --max-images "$VISION_MAX_IMAGES" \
-    --max-rows "$VISION_MAX_ROWS" \
-    --cache-mb "$VISION_CACHE_MB" \
+  local v_env=()
+  [[ "$VISION_MALLOC_TUNING" != 1 ]] || v_env+=(MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072)
+  [[ -z "$VISION_WARMUP" ]] || v_env+=(VISION_WARMUP="$VISION_WARMUP")
+  local v_args=(
+    --model "$CHECKPOINT_DIR"
+    --host 127.0.0.1
+    --port "$VISION_PORT"
+    --max-images "$VISION_MAX_IMAGES"
+    --max-rows "$VISION_MAX_ROWS"
+    --cache-mb "$VISION_CACHE_MB"
+    --idle-unload-s "$VISION_IDLE_UNLOAD_S"
+  )
+  [[ "$VISION_ADAPTIVE_TOKENS" != 1 ]] || v_args+=(--adaptive-tokens)
+  log "Starting vision/video side-encoder on 127.0.0.1:${VISION_PORT} (max_images=${VISION_MAX_IMAGES}, max_rows=${VISION_MAX_ROWS}, cache_mb=${VISION_CACHE_MB}, idle_unload_s=${VISION_IDLE_UNLOAD_S}, adaptive_tokens=${VISION_ADAPTIVE_TOKENS})..."
+  setsid nohup env "${v_env[@]}" "$vpy" "$vscript" "${v_args[@]}" \
     > "$vlog" 2>&1 < /dev/null 9>&- &
   local vpid=$!
   echo "$vpid" > "$vdir/vision.pid"
-  local i
-  for ((i = 0; i < 60; i++)); do
+  local deadline=$((SECONDS + 60))
+  while (( SECONDS < deadline )); do
     kill -0 "$vpid" 2>/dev/null || { tail -n 20 "$vlog" >&2; fail E_VISION "Vision encoder exited early (see $vlog)."; }
-    if python3 -c "import socket; s=socket.create_connection(('127.0.0.1', int('$VISION_PORT')), 1); s.close()" 2>/dev/null; then
+    if _vision_ping 127.0.0.1 "$VISION_PORT" 2; then
+      local warm_err
+      warm_err=$(grep -m1 'warm-up failed' "$vlog" 2>/dev/null || true)
+      [[ -z "$warm_err" ]] || warn W_VISION "Vision encoder warm-up failed: $warm_err"
       log "Vision/video encoder ready (pid $vpid, 127.0.0.1:${VISION_PORT})."
       return 0
     fi
     sleep 1
   done
   tail -n 20 "$vlog" >&2
-  fail E_VISION "Vision encoder did not listen on 127.0.0.1:${VISION_PORT} within 60 s (see $vlog)."
+  fail E_VISION "Vision encoder did not answer ping on 127.0.0.1:${VISION_PORT} within 60 s (see $vlog)."
 }
 
 stop_vision_encoder() {
-  local pidf="$HOME/dsgb10/service/run/vision.pid"
+  local pidf="$SERVICE_ROOT/run/vision.pid"
   local pid=""
   [[ -f "$pidf" ]] && pid=$(cat "$pidf" 2>/dev/null || true)
   if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
@@ -438,7 +635,7 @@ stop_vision_encoder() {
   fi
 }
 
-check_cluster_preflight() {
+check_nodes() {
   local r host
   while read -r r host; do
     local info
@@ -446,8 +643,8 @@ check_cluster_preflight() {
       h=$(hostname -s)
       kho=$(grep -o "kho=off" /proc/cmdline || echo "MISSING")
       w=$(test -f ~/dsgb10/weights/'"$WEIGHTS_SUBDIR"'/rank'"$r"'.dsw && echo ok || echo MISSING)
-      e1=$(test -f ~/dsgb10/engram/'"$WEIGHTS_SUBDIR"'/engram-l1-r'"$r"'of4.bin && echo ok || echo MISSING)
-      e14=$(test -f ~/dsgb10/engram/'"$WEIGHTS_SUBDIR"'/engram-l14-r'"$r"'of4.bin && echo ok || echo MISSING)
+      e1=$(test -f ~/dsgb10/engram/'"$WEIGHTS_SUBDIR"'/engram-l1-r'"${r}of${TP_RANKS}"'.bin && echo ok || echo MISSING)
+      e14=$(test -f ~/dsgb10/engram/'"$WEIGHTS_SUBDIR"'/engram-l14-r'"${r}of${TP_RANKS}"'.bin && echo ok || echo MISSING)
       hm=$(test -f ~/dsgb10/engram/'"$WEIGHTS_SUBDIR"'/engram_hashmap.bin && echo ok || echo MISSING)
       printf "%s kho=%s weights=%s engram=%s/%s hashmap=%s\n" "$h" "$kho" "$w" "$e1" "$e14" "$hm"
     ') || fail E_SSH "Cannot reach rank $r ($host) over passwordless SSH."
@@ -460,6 +657,14 @@ check_cluster_preflight() {
 }
 
 build_service_env() {
+  if [[ "$TP_RANKS" == 8 ]]; then
+    [[ "$SLOTS" =~ ^[0-9]+$ && "$BIG_SLOTS" =~ ^[0-9]+$ ]] || fail E_CONFIG "SLOTS and BIG_SLOTS must be whole numbers."
+    local slots=$((10#$SLOTS)) big=$((10#$BIG_SLOTS))
+    (( slots >= 1 && slots <= 16 )) || fail E_CONFIG "SLOTS must be between 1 and 16."
+    if (( big > 0 && big < slots && slots + 7 * big > 64 )); then
+      fail E_CONFIG "SLOTS=$slots BIG_SLOTS=$big exceeds 64 units. Use at most $(((64 - slots) / 7)) big slots in a mixed pool or set BIG_SLOTS=$slots for all full-sized slots."
+    fi
+  fi
   local addrs
   addrs=$(detect_listen_addrs)
 
@@ -468,6 +673,8 @@ build_service_env() {
     margin_gib=$([[ "$VISION" == 1 ]] && echo 4 || echo 2)
   fi
   local eargs="--max-ctx $MAX_CTX --slots $SLOTS --big-slots $BIG_SLOTS --session-margin-gib $margin_gib"
+  [[ "$ENGRAM_RAM" != 1 ]] || eargs+=" --engram-ram"
+  [[ -z ${DSGB10_ENGRAM_RAM:-} ]] || eargs+=" --setenv DSGB10_ENGRAM_RAM=$DSGB10_ENGRAM_RAM"
   eargs+=" --setenv DSGB10_BUDGET=1"
   if [[ "$OEA" != off && -n "$OEA" ]]; then
     eargs+=" --setenv DSGB10_OEA=$OEA"
@@ -484,6 +691,10 @@ build_service_env() {
   else
     unset DSGB10_END_EARLY || true
   fi
+  if [[ "$LOW_POWER_WAITS" == 1 ]]; then  # the step wait, the ring proxy and the Engram reader wait in WFET (README: Low-power waits)
+    eargs+=" --setenv DSGB10_CUDA_YIELD=1 --setenv DSGB10_WAIT_YIELD=1 --setenv DSGB10_ENGRAM_YIELD=1"
+    eargs+=" --setenv DSGB10_PROXY_YIELD_US=20 --setenv DSGB10_YIELD_WFE_NS=2000"
+  fi
   eargs+=" --setenv DSGB10_DRAFT1=5 --setenv DSGB10_WIDE=64 --setenv DSGB10_WIDE_COST=24,2.2,57,1.1"
   eargs+=" --draft-head4 --draft-markov8 --setenv DSGB10_HEAD4_C1=1"
   eargs+=" --setenv DSGB10_CF_MLP=$CF_MLP_FILE --setenv DSGB10_CF_ALPHA=1.0"
@@ -494,9 +705,78 @@ build_service_env() {
     unset DSGB10_RING_DIRECT DSGB10_RING_RSBAL || true
   fi
   eargs+=" --setenv DSGB10_WIDE_SH=1 --setenv DSGB10_WIDE_AR=2"
-  eargs+=" --setenv DSGB10_L2PF=d:d0=50,da=40,db=60,dh=35/c2:plan=wqa+wqb+woa+wob+gate+sh13+sh2,u1=wob,u2=wob,u3=wob,u4=sh2,w1=110,w2=50,w3=20,w3i=40,w4=60/c3:plan=wqa+wqb+woa+wob+gate+sh13,u1=wqb,u2=wob,u3=wob,u4=sh13,w1=54,w4=22,p4=16,q4=gate,pr=32"
-  eargs+=" --setenv DSGB10_PF_TUNE=hc,small,down=2560 --prefill-rows 12288 --ring-cap 16777216"
-  eargs+=" --setenv DSGB10_DRAFT_MAX=7 --setenv DSGB10_DRAFT_DYN=5 --setenv DSGB10_DRAFT_MAXB=4"
+  local prefill_rows="${PREFILL_ROWS:-16384}"
+  local knob
+  if [[ "$TP_RANKS" == 8 ]]; then
+    prefill_rows="${PREFILL_ROWS:-16384}"
+    local v16="${DSGB10_V16:-1}"
+    if [[ "$v16" == 0 ]]; then
+      eargs+=" --setenv DSGB10_AR_FUSE_RS=${DSGB10_AR_FUSE_RS:-3}"
+      eargs+=" --setenv DSGB10_PF_AB_WO_K0=${DSGB10_PF_AB_WO_K0:--1}"
+      eargs+=" --setenv DSGB10_PF_AB_4K=${DSGB10_PF_AB_4K:-0}"
+      eargs+=" --setenv DSGB10_TP8_COST=${DSGB10_TP8_COST:-0}"
+    else
+      eargs+=" --setenv DSGB10_AR_FUSE_RS=${DSGB10_AR_FUSE_RS:-243}"
+      eargs+=" --setenv DSGB10_PF_AB_WO_K0=${DSGB10_PF_AB_WO_K0:-2}"
+      eargs+=" --setenv DSGB10_PF_AB_4K=${DSGB10_PF_AB_4K:-1}"
+      [[ -z ${DSGB10_TP8_COST:-} ]] || eargs+=" --setenv DSGB10_TP8_COST=${DSGB10_TP8_COST}"
+    fi
+    eargs+=" --setenv DSGB10_PF_DMR_RSB=${DSGB10_PF_DMR_RSB:-6}"
+    local v18_enabled=1
+    if [[ -n ${DSGB10_V18:-} && ${DSGB10_V18} =~ ^[+-]?[0-9]+$ ]] && (( 10#${DSGB10_V18#[+-]} == 0 )); then
+      v18_enabled=0
+    fi
+    if [[ " $ENGINE_EXTRA_ARGS " =~ [[:space:]]DSGB10_V18=[+-]?0+([[:space:]]|$) ]]; then
+      v18_enabled=0
+    fi
+    if [[ "$v18_enabled" == 1 && -z ${DSGB10_CF_GUMBEL_MLP:-} ]]; then
+      eargs+=" --setenv DSGB10_CF_GUMBEL_MLP=1"
+    fi
+    for knob in DSGB10_V17 DSGB10_V18 DSGB10_TP8_W2_PACK288 DSGB10_TP8_PF_UP9 DSGB10_TP8_CED_A2A \
+                DSGB10_TP8_DOWN_RG56 DSGB10_TP8_PAIR_COST DSGB10_TP8_COST_V17 \
+                DSGB10_TP8_PF_LOCAL_WOB DSGB10_TP8_PF_LOCAL_WOB256 DSGB10_TP8_PF_TOA_XPOSE \
+                DSGB10_TP8_PF_LAST39 DSGB10_TP8_PF_SKIP39 \
+                DSGB10_TP8_DOWN_RG64 DSGB10_TP8_DRAFT_RG64 DSGB10_TP8_DRAFT_RG64_REG DSGB10_TP8_COST_V18 \
+                DSGB10_TP8_DMR_DISCARD DSGB10_TP8_DMR_EF5 DSGB10_TP8_AR_WIDE_V18 \
+                DSGB10_TP8_MOE9 DSGB10_PF_W2_P24A DSGB10_TP8_SINGLE_RAIL \
+                DSGB10_PF_UP96 DSGB10_PF_LDSM_A DSGB10_PF_SWA_BOUNDARY_AG; do
+      [[ -z ${!knob:-} ]] || eargs+=" --setenv $knob=${!knob}"
+    done
+  else
+    local v18_enabled=1
+    if [[ -n ${DSGB10_V18:-} && ${DSGB10_V18} =~ ^[+-]?[0-9]+$ ]] && (( 10#${DSGB10_V18#[+-]} == 0 )); then
+      v18_enabled=0
+    fi
+    if [[ " $ENGINE_EXTRA_ARGS " =~ [[:space:]]DSGB10_V18=[+-]?0+([[:space:]]|$) ]]; then
+      v18_enabled=0
+    fi
+    if [[ "$v18_enabled" == 1 && -z ${DSGB10_CF_GUMBEL_MLP:-} ]]; then
+      eargs+=" --setenv DSGB10_CF_GUMBEL_MLP=1"
+    fi
+    if [[ "$v18_enabled" == 1 && -z ${DSGB10_PF_DMR_RSB:-} ]]; then
+      eargs+=" --setenv DSGB10_PF_DMR_RSB=1"
+    fi
+    for knob in DSGB10_V18 DSGB10_PF_SWA_BOUNDARY_AG DSGB10_PF_CED_A2A \
+                DSGB10_PF_LOCAL_WOB DSGB10_PF_LOCAL_WOB256 DSGB10_PF_TOA_XPOSE \
+                DSGB10_PF_LAST39 DSGB10_PF_SKIP39 DSGB10_PF_DMR_DISCARD DSGB10_PF_W2_P24A \
+                DSGB10_TP4_PF_M16 DSGB10_PF_AB_RAGGED DSGB10_PF_AB_4K DSGB10_PF_AB_WO_K0 DSGB10_PF_DMR_RSB \
+                DSGB10_PF_PAIRED DSGB10_PF_L2_PERSIST_MIB DSGB10_PF_PAIRED_SH_SIDE DSGB10_PF_PAIRED_ASYNC_AG0 DSGB10_PF_L2_MISS_NORM DSGB10_PF_MHC_PERS DSGB10_PF_IDX_HIST \
+                DSGB10_TP4_DOWN_RG64 DSGB10_TP4_DRAFT_RG64 DSGB10_TP4_DRAFT_RG64_REG; do
+      [[ -z ${!knob:-} ]] || eargs+=" --setenv $knob=${!knob}"
+    done
+    [[ "${DSGB10_AR_FUSE_RS+x}" == x ]] && eargs+=" --setenv DSGB10_AR_FUSE_RS=${DSGB10_AR_FUSE_RS}"
+  fi
+  # Forward cross-rank collective, prefill, and confidence overrides consistently on both TP=4 and TP=8.
+  for knob in DSGB10_PF_W2_DMR DSGB10_PF_AB_FFN DSGB10_PF_AB_WOB3 DSGB10_PF_AB_WO \
+              DSGB10_PF_WOA_FP8 DSGB10_PF_WOA_PQ DSGB10_PF_ATTN64 DSGB10_PF_SUM4_FUSE \
+              DSGB10_AR_BULK DSGB10_DRAFT_AR_BULK DSGB10_WIDE_S DSGB10_WIDE_SMIN \
+              DSGB10_PAUSE_DRAIN DSGB10_DSPARK_SKIP_ZERO DSGB10_BATCH_MAX_STEP_US \
+              DSGB10_CF_GUMBEL_MLP DSGB10_DOWN_RG32 DSGB10_PF_PROFILE; do
+    [[ "${!knob+x}" == x ]] && eargs+=" --setenv $knob=${!knob}"
+  done
+  eargs+=" --setenv DSGB10_L2PF=${DSGB10_L2PF:-d:d0=50,da=40,db=60,dh=35/c2:plan=wqa+wqb+woa+wob+gate+sh13+sh2,u1=wob,u2=wob,u3=wob,u4=sh2,w1=110,w2=50,w3=20,w3i=40,w4=60/c3:plan=wqa+wqb+woa+wob+gate+sh13,u1=wqb,u2=wob,u3=wob,u4=sh13,w1=54,w4=22,p4=16,q4=gate,pr=32}"
+  eargs+=" --setenv DSGB10_PF_TUNE=hc,small,down=2560 --prefill-rows $prefill_rows --ring-cap 16777216"
+  eargs+=" --setenv DSGB10_DRAFT_MAX=7 --setenv DSGB10_DRAFT_DYN=5 --setenv DSGB10_DRAFT_MAXB=${DSGB10_DRAFT_MAXB:-4}"
   eargs+=" --setenv DSGB10_TOP2=1.5,0.2,1.3,1.1,0.05,3.5"
   eargs+=" --setenv DSGB10_REUSE_EXACT=1 --setenv DSGB10_HEADG=2 --setenv DSGB10_GATE_SEP=1"
   if [[ "$GSAMPLE" != 0 ]]; then
@@ -506,7 +786,8 @@ build_service_env() {
     eargs+=" --setenv DSGB10_COPY=1 --setenv DSGB10_COPY_LOG=1 --setenv DSGB10_COPY_ENTER=32"
     eargs+=" --setenv DSGB10_COPY_SHARED=0 --setenv DSGB10_COPY_ROWS=64"
     eargs+=" --setenv DSGB10_NORM_EXACT=1 --setenv DSGB10_WIDE_EXACT=95 --setenv DSGB10_WIDE_EXACT_MT=2 --setenv DSGB10_BATCH_EXACT=1"
-    eargs+=" --setenv DSGB10_EXACT_SOLO=136 --setenv DSGB10_COPY_SW=1 --setenv DSGB10_COPY_DELTA=1"
+    eargs+=" --setenv DSGB10_EXACT_SOLO=${DSGB10_EXACT_SOLO:-136} --setenv DSGB10_COPY_SW=1 --setenv DSGB10_COPY_DELTA=1"
+    [[ -z ${DSGB10_COPY_N0:-} ]] || eargs+=" --setenv DSGB10_COPY_N0=${DSGB10_COPY_N0}"
   fi
   if [[ "$ATTIC" == 0 || "$ATTIC" == off || "$ATTIC" == false ]]; then
     eargs+=" --setenv SPARK_ATTIC=0"
@@ -522,11 +803,18 @@ build_service_env() {
   fi
   [[ "$PREDICTION" != 1 ]] || fargs+=" --prediction"
   [[ "$THINKING" != 1 ]] || fargs+=" --thinking"
+  [[ -z "$TEMPERATURE" ]] || fargs+=" --temperature $TEMPERATURE"
+  [[ -z "$TOP_P" ]] || fargs+=" --top-p $TOP_P"
+  [[ -z "$BODY_TIMEOUT_S" ]] || fargs+=" --body-timeout-s $BODY_TIMEOUT_S"
   [[ -z "$FRONT_EXTRA_ARGS" ]] || fargs+=" $FRONT_EXTRA_ARGS"
+  export DSGB10_SESSION_DISK="$SESSION_DISK"
 
   local resolved_fleet
   resolved_fleet=$(resolve_fleet_file)
   export FLEET="$resolved_fleet"
+  if [[ "$TP_RANKS" == 8 || -z ${DSGB10_BIN:-} ]]; then
+    export DSGB10_BIN="$ENGINE_DIR/$ENGINE_BUILD_DIR/server/dsgb10_rank"
+  fi
   export DSGB10_ADDR="$addrs"
   export DSGB10_PORT="$PORT"
   [[ "$PORT" != 8888 ]] || export DSGB10_PROD=1
