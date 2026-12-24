@@ -48,6 +48,12 @@ RUN test -x /usr/local/bin/tesserax \
     && install --directory --mode=0755 /opt/vonk/bin /inputs \
     && install --directory --mode=0770 --owner=10001 --group=10001 /state /outputs
 
+# The wrapper renders each selection the recipe launches with this image's tesserax and reads it back, as a start does (no
+# GPU: the cpu backend only answers the hardware probe), so an engine the wrapper cannot drive fails this build.
+RUN export HOME=/tmp/check XDG_CACHE_HOME=/tmp/check TESSERA_BACKEND=cpu \
+    && /opt/vonk/bin/tessera-serve --recipe qwen-image-2-1-exlr8-gb10x1 --variant k4 --check \
+    && rm -rf /tmp/check
+
 # tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
 # /outputs/cache, the platform's writable state. The model is used in place from the read-only /models/target mount.
 ENV HOME=/outputs/cache/home \
