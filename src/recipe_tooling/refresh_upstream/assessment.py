@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from recipe_tooling import adapter_mirror, kindling_v2
+from recipe_tooling import adapter_mirror, kindling_v2, tessera_wrapper
 from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import catalog_hf_model as catalog
 from recipe_tooling import model_revision_holds as model_holds
@@ -182,6 +182,7 @@ class Assessor:
                 version, date = refresh_classification.released(recipe, moves)
                 new_recipe["release"] = {"version": version, "released_at": date}
                 result.version = (version, date)
+                self._move_tessera_wrapper(new_recipe, moves, result, edits)
             if new_recipe != recipe:
                 if new_recipe.get("runtime", {}).get("engine") == "vllm":
                     # A moved document meets today's margins (never lowered), unless
@@ -211,6 +212,58 @@ class Assessor:
                 )
             result.edits = edits
         return result
+
+    def _move_tessera_wrapper(
+        self,
+        new_recipe: dict[str, Any],
+        moves: list[refresh_model.Item],
+        result: refresh_model.Assessment,
+        edits: dict[str, bytes | None],
+    ) -> None:
+        """Give an adapter whose image moves to Tessera 0.8.21 or later the wrapper that
+        reads its render, and its Dockerfile the check step (``tessera_wrapper``); an
+        adapter that cannot be edited safely is a review. The image says the release: the
+        recipe's own label also steps for a move that leaves the image alone."""
+        image = next((i for i in moves if i.image or i.kind == "image"), None)
+        if image is None:
+            return
+        build = new_recipe["execution"]["build"]
+        context = build["context"]["path"]
+        sources = self._adapter_sources(edits)
+        if sources is None or not tessera_wrapper.ships_toml_wrapper(sources, context):
+            return
+        try:
+            if image.target.version is None:
+                raise tessera_wrapper.WrapperError(
+                    "the new image names no Tessera release, so which wrapper reads its "
+                    "render is unknown"
+                )
+            if not tessera_wrapper.prints_json(image.target.version):
+                return
+            dockerfile = build["dockerfile"]
+            sources, text = tessera_wrapper.moved(
+                self.catalog.root,
+                context,
+                dockerfile,
+                sources,
+                self._pending(self.catalog.root / dockerfile, edits),
+            )
+        except (ValueError, KeyError, OSError) as error:
+            result.reasons.append(
+                f"tessera-serve: {str(error)[:300]}; move the wrapper to "
+                f"`{tessera_wrapper.JSON_WRAPPER}` in `{ADAPTER_SOURCES}` and add its "
+                "`--check` step by hand if the image is Tessera 0.8.21 or later"
+            )
+            return
+        edits[dockerfile] = text.encode()
+        # The path stays declared, so the .gitignore block is unchanged.
+        edits[ADAPTER_SOURCES] = adapter_mirror.documents(sources, "")[0].encode()
+        result.evidence.append(
+            f"Tessera {image.target.version} prints a selection as a "
+            f"`model.json`, so `{context}/{tessera_wrapper.WRAPPER}` is now "
+            f"`{tessera_wrapper.JSON_WRAPPER}`, and the image build runs it with `--check` "
+            "for each declared selection.\n"
+        )
 
     def written_recipe(
         self, new_recipe: dict[str, Any], edits: dict[str, bytes | None]
