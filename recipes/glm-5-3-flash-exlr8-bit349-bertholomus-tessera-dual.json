@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "04fda268304f30fe7ce73a71afacbe6b597fd91498ccce6e27a9da258e87435f",
+        "digest": "d9f4fb24ba633be50583640e66a1f750162567a5dbe791c97ea8258ba5c8878f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -2822,11 +2822,11 @@
       "Modal Labs",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera/tree/19792451f7d124f9a8c3c20fa7d56858bf6cdd42/dgx-spark-2x"
+    "source_reference": "https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera/tree/0e055ee4c27752443fba80bd282db4037d085630/dgx-spark-2x"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "0.8.21"
+    "released_at": "2026-12-24",
+    "version": "0.8.22"
   },
   "runtime": {
     "arguments": [
