@@ -495,7 +495,7 @@ class NothingRunsTests(unittest.TestCase):
         image = refresh_model.Item("image", "github", "o/engine", OLD, self.TARGET)
 
         def moved(_self, _item, _recipe, new_recipe, _result, _edits):
-            new_recipe["image"] = NEW
+            new_recipe["image"] = "moved-image"
 
         with (
             patch(
@@ -508,9 +508,10 @@ class NothingRunsTests(unittest.TestCase):
                 v2_model(bit2={"serve": {"chunk": 64}}), used={}
             )
         assert result.mechanical, result.reasons
-        written = json.loads(result.edits["recipes/recipe.json"])  # pyright: ignore[reportArgumentType]
-        assert written["image"] == NEW
-        assert written["provenance"]["source_reference"].endswith(OLD)
+        written = result.edits["recipes/recipe.json"]
+        assert written is not None
+        assert b"moved-image" in written
+        assert f"example/recipe/tree/{OLD}".encode() in written
 
     def test_a_v2_change_to_the_selection_is_a_review(self) -> None:
         assert self.assess_successor(v2_model(k4={"serve": {"chunk": 64}})).reasons
