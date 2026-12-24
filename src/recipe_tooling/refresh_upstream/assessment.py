@@ -628,10 +628,11 @@ class Assessor:
             # A whole:false kit's launch values (its tier files) are not judged here, so
             # a commit move that touched none of the used files is not mirrored alone.
             return
-        if item.noop and (unmovable or classify()):
-            # Nothing it runs changed, but riding along would lose something: the pin
-            # stays with the archive it names, or with a waived script's change, which
-            # the next real move's comparison then still holds.
+        if item.noop and (unmovable or stale_docs or classify()):
+            # Nothing it runs changed, but riding along would lose or break something:
+            # the pin stays with the archive it names, with the vendored copies it
+            # matches (the refresh rewrites none), or with a waived script's change,
+            # which the next real move's comparison then still holds.
             return
         # An owning no-op item's ride-along is tried once on a copy: any reason it adds
         # (a release asset or archive label that cannot move) keeps the pin with no
