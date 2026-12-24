@@ -1,9 +1,9 @@
-# lastingchild/spark-ernie55 at dafbe1a6518eda54c8789d0cb53a884a6fe7a403 (release v0.4.5 plus the UMA idle host-heap trim, overlay da5bdc7c6): ERNIE 5.5 Flash Preview at TP2 on two DGX Sparks.
-# https://github.com/lastingchild/spark-ernie55/blob/dafbe1a6518eda54c8789d0cb53a884a6fe7a403/Dockerfile
-# The creator publishes no image: scripts/build.sh builds the repository's Dockerfile on a Spark (tag spark-ernie55:da5bdc7c6,
-# --build-arg VLLM_REV=da5bdc7c6) and streams it to the worker. This file is that build, from source, converted to the platform's
-# static build policy and otherwise the kit's Dockerfile (unchanged since v0.4.5), stage for stage and instruction for instruction:
-#   * a `fetch` stage clones spark-ernie55 at the pinned commit; its build context (requirements/, patches/, overlay/) became
+# lastingchild/spark-ernie55 at 5cb66b012d7417f946f08acfa521da7d0bea33f1 (release v0.5.5, overlay 8f3312602): ERNIE 5.5 Flash Preview at TP2 on two DGX Sparks.
+# https://github.com/lastingchild/spark-ernie55/blob/5cb66b012d7417f946f08acfa521da7d0bea33f1/Dockerfile
+# The creator publishes no image: scripts/build.sh builds the repository's Dockerfile on a Spark (tag spark-ernie55:8f3312602,
+# --build-arg VLLM_REV=8f3312602) and streams it to the worker. This file is that build, from source, converted to the platform's
+# static build policy and otherwise the kit's Dockerfile, stage for stage and instruction for instruction:
+#   * a `fetch` stage clones spark-ernie55 at the pinned commit; its build context (requirements/, patches/, csrc/, overlay/) became
 #     COPY --from=fetch, and its CUDA 13.5 package download (the cuda-13-5 stage heredoc's python3 part, byte for byte as
 #     build/fetch-cuda-13-5.py, every file size- and SHA-256-checked against requirements/cuda-13-5-sbsa.txt) runs there once;
 #   * every FROM is the literal base digest (the release's BASE_IMAGE). Each stage the release starts FROM cuda-13-5 begins with
@@ -14,9 +14,10 @@
 #   * compile job counts are lowered for the hosted builder (4 vCPUs, 15 GiB of RAM); architecture flags are unchanged (12.1a,
 #     NCCL compute_121, FlashInfer 12.1a);
 #   * VLLM_REV is the value scripts/build.sh passes (overlay/VLLM_REV); it only labels the image;
-#   * the non-root user, read access for it to the prebuilt native helpers, the /opt/vonk/bin/vllm wrapper, ENTRYPOINT [] and the
-#     build-time sm_121 kernel scan are ours.
-# Resource use: a source build of vLLM's two stable native extensions, NCCL 2.30.7, TileLang 0.1.15 (TVM) and one FlashInfer module.
+#   * the non-root user, read access for it to the prebuilt native helpers, the /opt/vonk/bin/vllm wrapper, cap-vllm-media.py,
+#     ENTRYPOINT [] and the build-time sm_121 kernel scan are ours.
+# Resource use: a source build of vLLM's two stable native extensions, NCCL 2.30.7, TileLang 0.1.16 (TVM), one FlashInfer module and one
+# CUDA translation unit.
 
 ARG BASE_IMAGE=docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf
 
@@ -28,17 +29,17 @@ ARG NCCL_UPSTREAM=https://github.com/NVIDIA/nccl.git
 ARG NCCL_REV=73cf112295c33aee2b895f329f592f2a9b4b0f97
 ARG NCCL_VERSION_CODE=23007
 ARG TILELANG_UPSTREAM=https://github.com/tile-ai/tilelang.git
-ARG TILELANG_REV=2123e412ce2217b324c50c4ec967213906456ac5
-ARG TILELANG_VERSION=0.1.15+snapshot.35f15411cf3af0fc06a1cb0097215b1372a40464
+ARG TILELANG_REV=640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1
+ARG TILELANG_VERSION=0.1.16+snapshot.1e7d47837dc5bf181377bfacafa17f873293ffd0
 ARG TILE_KERNELS_UPSTREAM=https://github.com/deepseek-ai/TileKernels.git
 ARG TILE_KERNELS_REV=66258df6175d2f630ffecb04c5ab66bff8a2ae6a
 ARG TILE_KERNELS_VERSION=2.0.0
 ARG SPARKNET_UPSTREAM=https://github.com/christopherowen/dgx-spark-networking.git
-ARG SPARKNET_REV=1fd6a1fbd8dc4884057046d1ebd93d585c9e4bcf
-ARG SPARKNET_VERSION=0.5.0
+ARG SPARKNET_REV=6838c9b796f3ad38044fdf71eb7baf6b8021b04f
+ARG SPARKNET_VERSION=0.9.4
 
 ARG SPARK_ERNIE55_UPSTREAM=https://github.com/lastingchild/spark-ernie55
-ARG SPARK_ERNIE55_REVISION=dafbe1a6518eda54c8789d0cb53a884a6fe7a403
+ARG SPARK_ERNIE55_REVISION=5cb66b012d7417f946f08acfa521da7d0bea33f1
 
 # ── fetch: the release's build context and its CUDA 13.5 packages ─────────────────────────────────────────────────────
 FROM docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf AS fetch
@@ -187,7 +188,7 @@ RUN set -eux; \
     sha256sum /opt/nccl/libnccl.so.2 | cut -d" " -f1 > /opt/nccl/libnccl.so.2.sha256
 
 # -----------------------------------------------------------------------------
-# Stage 2c: Build patched TileLang 0.1.15 and DeepSeek TileKernels 2.0.0 wheels
+# Stage 2c: Build patched TileLang 0.1.16 and DeepSeek TileKernels 2.0.0 wheels
 # -----------------------------------------------------------------------------
 FROM docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf AS tilelang-builder
 
@@ -251,7 +252,7 @@ RUN set -eux; \
     ls /opt/tilelang/tilelang-*.whl /opt/tilelang/tile_kernels-*.whl
 
 # -----------------------------------------------------------------------------
-# Stage 2d: Build patched sparknet (dgx-spark-networking 0.5.0) wheel
+# Stage 2d: Build patched sparknet (dgx-spark-networking v0.9.4, ABI v10 + DirectMesh) wheel
 # -----------------------------------------------------------------------------
 FROM docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf AS sparknet-builder
 
@@ -272,7 +273,7 @@ RUN --mount=type=bind,from=fetch,source=/work/cuda-debs,target=/tmp/cuda-debs \
 ARG SPARKNET_UPSTREAM
 ARG SPARKNET_REV
 
-COPY --from=fetch /work/spark-ernie55/patches/sparknet/ /tmp/patches/sparknet/
+COPY --from=fetch /work/spark-ernie55/patches/sparknet-v0.9.4-multicta.patch /tmp/sparknet-v0.9.4-multicta.patch
 
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git \
@@ -284,7 +285,8 @@ RUN set -eux; \
     git -C /workspace/sparknet remote add origin "${SPARKNET_UPSTREAM}"; \
     git -C /workspace/sparknet fetch --depth 1 origin "${SPARKNET_REV}"; \
     git -C /workspace/sparknet checkout FETCH_HEAD; \
-    for p in /tmp/patches/sparknet/*.patch; do git -C /workspace/sparknet apply "$p"; done; \
+    git -C /workspace/sparknet apply --check /tmp/sparknet-v0.9.4-multicta.patch; \
+    git -C /workspace/sparknet apply /tmp/sparknet-v0.9.4-multicta.patch; \
     python3 -m pip wheel --no-cache-dir --no-deps --wheel-dir /opt/sparknet /workspace/sparknet; \
     ls /opt/sparknet/dgx_spark_networking-*.whl
 
@@ -309,7 +311,7 @@ RUN --mount=type=bind,from=fetch,source=/work/cuda-debs,target=/tmp/cuda-debs \
 
 ARG VLLM_UPSTREAM
 ARG VLLM_BASE_REV
-ARG VLLM_REV=da5bdc7c6
+ARG VLLM_REV=8f3312602
 ARG NCCL_VERSION_CODE
 ARG TILELANG_VERSION
 ARG TILE_KERNELS_VERSION
@@ -378,7 +380,9 @@ RUN --mount=type=bind,from=tilelang-builder,source=/opt/tilelang,target=/tmp/til
       /tmp/tilelang-wheels/tilelang-*.whl /tmp/tilelang-wheels/tile_kernels-*.whl
 
 RUN --mount=type=bind,from=sparknet-builder,source=/opt/sparknet,target=/tmp/sparknet-wheels \
-    python3 -m pip install --no-cache-dir --no-deps \
+    set -eux; \
+    rm -rf /opt/sparknet/roce/*; \
+    python3 -m pip install --no-cache-dir --no-deps --force-reinstall \
       /tmp/sparknet-wheels/dgx_spark_networking-*.whl
 
 # Patch FlashInfer SM120 sparse MLA decode launchers (launch num_splits_eff instead of full num_splits,
@@ -387,6 +391,13 @@ RUN --mount=type=bind,from=sparknet-builder,source=/opt/sparknet,target=/tmp/spa
 COPY --from=fetch /work/spark-ernie55/patches/flashinfer/ /tmp/patches/flashinfer/
 COPY build/build-flashinfer-sparse-mla /tmp/build-flashinfer-sparse-mla
 RUN sh /tmp/build-flashinfer-sparse-mla && rm /tmp/build-flashinfer-sparse-mla
+
+# Compile AOT SM121 zero-spill native CUDA ops (`ernie55_sm121_ops.so`)
+COPY --from=fetch /work/spark-ernie55/csrc/ /opt/spark-ernie55/csrc/
+RUN LIBRARY_PATH=/usr/local/cuda/lib64/stubs \
+    python3 /opt/spark-ernie55/csrc/build_ops.py \
+      /opt/spark-ernie55/csrc/ernie55_sm121_ops.cu \
+      /opt/spark-ernie55/native/ernie55_sm121_ops.so
 
 # Apply ERNIE 5.5 vLLM Python overlay (placed last for fast incremental rebuilds)
 COPY --from=fetch /work/spark-ernie55/overlay/vllm/ /opt/spark-ernie55/vllm/vllm/
@@ -402,6 +413,7 @@ RUN set -eux; \
 # Prebuild native helpers (io_uring direct_io + sparknet RoCE proxy) and verify runtime
 COPY build/check-runtime.py /tmp/check-runtime.py
 RUN LIBRARY_PATH=/usr/local/cuda/lib64/stubs \
+    LD_LIBRARY_PATH=/usr/local/cuda/lib64/stubs:${LD_LIBRARY_PATH:-} \
     NCCL_VERSION_CODE=${NCCL_VERSION_CODE} \
     TILELANG_VERSION=${TILELANG_VERSION} \
     TILE_KERNELS_VERSION=${TILE_KERNELS_VERSION} \
@@ -413,21 +425,26 @@ RUN LIBRARY_PATH=/usr/local/cuda/lib64/stubs \
 
 # ── ours ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Build-time sm_121 kernel scan (scan-sm121.py: cubins sm_121[af] / sm_120[f], PTX not arch-specific and <= 121, or sm_121a; every file with
-# device code needs a loadable image; each file's listing is echoed). Covered: the two vLLM native extensions, the patched NCCL and the
-# patched FlashInfer SM120 sparse MLA module this build compiles, each required to carry a loadable image. Not covered: the base image's
-# other kernels (FlashInfer, DeepGEMM, Triton kernels), which the creator serves as the base image publishes them, and TileLang
-# kernels, which compile at run time.
+# device code needs a loadable image; each file's listing is echoed). Covered: the two vLLM native extensions, the patched NCCL, the
+# patched FlashInfer SM120 sparse MLA module and the ERNIE 5.5 SM121 ops library this build compiles, each required to carry a loadable
+# image. Not covered: the base image's other kernels (FlashInfer, DeepGEMM, Triton kernels), which the creator serves as the base image
+# publishes them, and TileLang kernels, which compile at run time.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN python3 /opt/scan-sm121.py \
       --require /opt/spark-ernie55/vllm/vllm/_C_stable_libtorch.abi3.so \
       --require /opt/spark-ernie55/vllm/vllm/_moe_C_stable_libtorch.abi3.so \
       --require /usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib/libnccl.so.2 \
       --require /usr/local/lib/python3.12/dist-packages/flashinfer_jit_cache/jit_cache/sparse_mla_sm120/sparse_mla_sm120.so \
+      --require /opt/spark-ernie55/native/ernie55_sm121_ops.so \
  && rm /opt/scan-sm121.py
+
+COPY cap-vllm-media.py /tmp/cap-vllm-media.py
+RUN python3 /tmp/cap-vllm-media.py && rm /tmp/cap-vllm-media.py
 
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
+COPY LICENSE-APACHE-2.0 /opt/vonk/LICENSE-APACHE-2.0.upstream
 COPY NOTICE /opt/vonk/NOTICE.upstream
 
 # The release builds and serves as root; its native helpers are linked into mkstemp files (0711), which a non-root dlopen

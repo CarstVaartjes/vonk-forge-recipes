@@ -1,21 +1,22 @@
-# lastingchild/spark-m5nano at bba374e141924d73351d34ada6fc2e8cf0f23d86: Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) at TP2 on two DGX Sparks.
-# https://github.com/lastingchild/spark-m5nano/blob/bba374e141924d73351d34ada6fc2e8cf0f23d86/Dockerfile
+# lastingchild/spark-m5nano at 867ba4e2405722dc53b44ea8089f72c203007e8b (v1.0.2 plus the post-load CPU barrier fix): Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) at TP2 on two DGX Sparks.
+# https://github.com/lastingchild/spark-m5nano/blob/867ba4e2405722dc53b44ea8089f72c203007e8b/Dockerfile
 # The creator publishes no image: scripts/build.sh builds the repository's Dockerfile on a Spark (tag spark-m5nano:8f3312602-m5nano) FROM
 # its own local tag spark-ernie55:8f3312602, which is lastingchild's spark-ernie55 build at dafbe1a6518eda54c8789d0cb53a884a6fe7a403 (its
-# overlay/VLLM_REV is 8f3312602). This file is that build, from source, and otherwise the kit's Dockerfile, stage for stage and instruction
-# for instruction:
+# overlay/VLLM_REV is 8f3312602, TileLang 0.1.15). This file is that build, from source, and otherwise the kit's Dockerfile, stage for stage
+# and instruction for instruction:
 #   * the spark-ernie55 stages (fetch, vllm-native-builder, nccl-builder, tilelang-builder, sparknet-builder and the runtime stage) are the
-#     stages of adapters/ernie/lastingchild-spark-ernie55-dual, converted to the platform's static build policy exactly as there (same base
+#     stages of spark-ernie55 at dafbe1a6518eda54c8789d0cb53a884a6fe7a403, converted to the platform's static build policy (same base
 #     digest, same kit commit, same build/ scripts, placed from adapters/_shared); only the label default VLLM_REV is the overlay's own value
 #     8f3312602, and the fetched kit's overlay/VLLM_REV is checked against it;
 #   * the creator's two stages follow: the runtime stage continues where the creator's `FROM spark-ernie55:8f3312602` begins (a stage may not
-#     start from another stage here), and sparknet 0.9.4 (christopherowen/dgx-spark-networking at the pinned commit) is built as a wheel in a
-#     stage of its own, as the creator's first stage does; the runtime then installs it over 0.5.0, installs mistral-common 2.0.0rc1 from the
-#     hash lock in requirements.lock, compiles m5nano_sm121_ops.so for sm_121a with csrc/build_ops.py, copies the overlay/vllm/ tree and
-#     overlay/VLLM_REV, and runs the creator's build verification (build/verify-m5nano.py, its heredoc byte for byte). The creator's build
-#     context (csrc/, overlay/) is COPY --from the fetch-m5nano stage, which clones the kit at the pinned commit;
-#   * the non-root user, read access for it to the prebuilt native helpers, the /opt/vonk/bin/vllm wrapper, ENTRYPOINT [] and the build-time
-#     sm_121 kernel scan (the four files of the ERNIE build and the m5nano ops library) are ours.
+#     start from another stage here), and sparknet 0.9.4 (christopherowen/dgx-spark-networking at the pinned commit, patched with
+#     patches/sparknet-v0.9.4-multicta.patch from fetch-m5nano) is built as a wheel in a stage of its own, as the creator's first stage does;
+#     the runtime then installs it over 0.5.0, installs mistral-common 2.0.0rc1 from the hash lock in requirements.lock, compiles
+#     m5nano_sm121_ops.so for sm_121a with csrc/build_ops.py, copies the overlay/vllm/ tree and overlay/VLLM_REV, and runs the creator's build
+#     verification (build/verify-m5nano.py, its heredoc byte for byte). The creator's build context (csrc/, overlay/, patches/) is COPY --from
+#     the fetch-m5nano stage, which clones the kit at the pinned commit;
+#   * the non-root user, read access for it to the prebuilt native helpers, the /opt/vonk/bin/vllm wrapper, cap-vllm-media.py, ENTRYPOINT []
+#     and the build-time sm_121 kernel scan (the four files of the ERNIE build and the m5nano ops library) are ours.
 # Resource use: a source build of vLLM's two stable native extensions, NCCL 2.30.7, TileLang 0.1.15 (TVM), one FlashInfer module and one
 # CUDA translation unit.
 
@@ -42,7 +43,7 @@ ARG SPARK_ERNIE55_UPSTREAM=https://github.com/lastingchild/spark-ernie55
 ARG SPARK_ERNIE55_REVISION=dafbe1a6518eda54c8789d0cb53a884a6fe7a403
 
 ARG SPARK_M5NANO_UPSTREAM=https://github.com/lastingchild/spark-m5nano
-ARG SPARK_M5NANO_REVISION=bba374e141924d73351d34ada6fc2e8cf0f23d86
+ARG SPARK_M5NANO_REVISION=867ba4e2405722dc53b44ea8089f72c203007e8b
 ARG M5NANO_VLLM_REV=8f3312602-m5nano
 # The creator's sparknet, mistral-common and label ARGs, renamed: the ERNIE stages above keep sparknet 0.5.0 under the release's own names.
 ARG M5NANO_SPARKNET_UPSTREAM=https://github.com/christopherowen/dgx-spark-networking.git
@@ -333,6 +334,8 @@ ARG M5NANO_SPARKNET_REV
 
 USER root
 
+COPY --from=fetch-m5nano /work/spark-m5nano/patches/sparknet-v0.9.4-multicta.patch /tmp/sparknet-v0.9.4-multicta.patch
+
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
@@ -343,6 +346,8 @@ RUN set -eux; \
     git -C /workspace/sparknet remote add origin "${M5NANO_SPARKNET_UPSTREAM}"; \
     git -C /workspace/sparknet fetch --depth 1 origin "${M5NANO_SPARKNET_REV}"; \
     git -C /workspace/sparknet checkout FETCH_HEAD; \
+    git -C /workspace/sparknet apply --check /tmp/sparknet-v0.9.4-multicta.patch; \
+    git -C /workspace/sparknet apply /tmp/sparknet-v0.9.4-multicta.patch; \
     python3 -m pip wheel --no-cache-dir --no-deps --wheel-dir /opt/sparknet-wheel /workspace/sparknet; \
     ls /opt/sparknet-wheel/dgx_spark_networking-*.whl
 
@@ -533,9 +538,13 @@ RUN python3 /opt/scan-sm121.py \
       --require /opt/spark-ernie55/native/m5nano_sm121_ops.so \
  && rm /opt/scan-sm121.py
 
+COPY cap-vllm-media.py /tmp/cap-vllm-media.py
+RUN python3 /tmp/cap-vllm-media.py && rm /tmp/cap-vllm-media.py
+
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
+COPY LICENSE-APACHE-2.0 /opt/vonk/LICENSE-APACHE-2.0.upstream
 COPY NOTICE /opt/vonk/NOTICE.upstream
 
 # The release builds and serves as root; its native helpers are linked into mkstemp files (0711), which a non-root dlopen

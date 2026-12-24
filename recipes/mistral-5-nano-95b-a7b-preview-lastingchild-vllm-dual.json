@@ -61,16 +61,16 @@
   "provenance": {
     "attribution": [
       "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
-      "lastingchild",
+      "lastingchild (Seoul Information Evaluation Co., Ltd.)",
       "Christopher Owen",
       "Local Inference Lab",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/lastingchild/spark-m5nano/tree/bba374e141924d73351d34ada6fc2e8cf0f23d86"
+    "source_reference": "https://github.com/lastingchild/spark-m5nano/tree/867ba4e2405722dc53b44ea8089f72c203007e8b"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "0.1.0"
+    "released_at": "2026-12-23",
+    "version": "1.0.2"
   },
   "runtime": {
     "arguments": [
@@ -110,6 +110,16 @@
         "value": null
       },
       {
+        "name": "block-size",
+        "setting": null,
+        "value": 256
+      },
+      {
+        "name": "prefix-cache-retention-interval",
+        "setting": null,
+        "value": 16896
+      },
+      {
         "name": "max-num-seqs",
         "setting": "concurrency",
         "value": null
@@ -122,12 +132,17 @@
       {
         "name": "max-num-scheduled-tokens",
         "setting": null,
-        "value": 16384
+        "value": 16896
       },
       {
         "name": "gpu-memory-utilization",
         "setting": null,
         "value": "0.729"
+      },
+      {
+        "name": "kv-cache-memory-bytes",
+        "setting": null,
+        "value": 25769803776
       },
       {
         "name": "prefill-yield",
@@ -152,7 +167,7 @@
       {
         "name": "compilation-config",
         "setting": null,
-        "value": "{\"max_cudagraph_capture_size\": 64}"
+        "value": "{\"max_cudagraph_capture_size\": 128}"
       },
       {
         "name": "reasoning-parser",
@@ -177,7 +192,7 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":15,\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.0005,\"adaptive_verification_single_req_row_cost_scale\":0.15}"
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":15,\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.001,\"adaptive_verification_single_req_row_cost_scale\":1.0}"
       }
     ],
     "engine": "vllm",
@@ -201,7 +216,7 @@
       },
       {
         "name": "SPARK_AV_TAU_C1",
-        "value": "0.01"
+        "value": "0.025"
       },
       {
         "name": "SPARK_M5_MTP_NORM_MODE",
@@ -209,7 +224,47 @@
       },
       {
         "name": "SPARK_M5_MTP_NEURAL_STEPS",
-        "value": "5"
+        "value": "3"
+      },
+      {
+        "name": "SPARK_M5_MIN_NEURAL_CONF_C1",
+        "value": "0.0"
+      },
+      {
+        "name": "SPARK_M5_AV_MTP_PROB_WEIGHT",
+        "value": "0.5"
+      },
+      {
+        "name": "SPARK_M5_NEURAL_CUM_TAU_C1",
+        "value": "0.08"
+      },
+      {
+        "name": "SPARK_M5_NEURAL_STEP_TAU_C1",
+        "value": "0.18"
+      },
+      {
+        "name": "SPARK_M5_MIN_NEURAL_DRAFTS_C1",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MULTI_REQ_CONF_GATE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_NEURAL_CUM_TAU_MULTI",
+        "value": "0.08"
+      },
+      {
+        "name": "SPARK_M5_NEURAL_STEP_TAU_MULTI",
+        "value": "0.18"
+      },
+      {
+        "name": "SPARK_M5_MIN_NEURAL_DRAFTS_MULTI",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MIN_KEEP_CONF_MULTI",
+        "value": "0.05"
       },
       {
         "name": "SPARK_M5_TAIL_EXT",
@@ -236,6 +291,290 @@
         "value": "1"
       },
       {
+        "name": "SPARK_M5_GDP_WY_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_GDP_WY_MIN_TOKENS",
+        "value": "256"
+      },
+      {
+        "name": "SPARK_M5_GDP_WY_OZAKI2",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_COMM_OVERLAP",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_COMM_MIN_TOKENS",
+        "value": "512"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_SHARED_PIPE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_NEXT_PROLOGUE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_SP_WIDERES",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_PEER_FIRST_FFN",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_OWN_FIRST_FFN",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_LOCAL_GDP_DECAY_BETA",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_PEER_FIRST_MIXER",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_DIRECT_MESH",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_EMBED_RS",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MOE_TMA_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MOE_TMA_MIN_M",
+        "value": "129"
+      },
+      {
+        "name": "SPARK_M5_MOE_TMA_ROUTER_ORDER",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MOE_TMA_ROUTER_MAX_M",
+        "value": "1536"
+      },
+      {
+        "name": "SPARK_M5_MOE_RELU2_SPARSE_W2",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MOE_SPARSE_PREFILL_MAX_ROWS",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_BANDED_MOE_RS",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_NATIVE_KV_FP8_WRITE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_FUSE_GDP_ONORM_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_FUSE_CLAMPED_RELU2_MXFP8",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_MOE_PEER_FIRST_MIXER",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PREFILL_ZEROCOPY_P2P_TX",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_SPARSE_MQA_FP8_QK",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_M5_MOE_SPARSE_M8",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MOE_TILED_MAX_M",
+        "value": "128"
+      },
+      {
+        "name": "SPARK_M5_MOE_TILE8_MAX_M",
+        "value": "48"
+      },
+      {
+        "name": "SPARK_M5_NATIVE_SPARSE_MQA",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_LMHEAD_EXACT_SCREEN",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_LMHEAD_2STAGE_SCREEN",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_LMHEAD_SCREEN_MAX_M",
+        "value": "8"
+      },
+      {
+        "name": "SPARK_M5_BF16_SMALL_M_LMHEAD",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_BF16_SMALL_M_LMHEAD_MAX_M",
+        "value": "8"
+      },
+      {
+        "name": "SPARK_M5_Q2_DRAFT_LM_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_SMALL_M_MXFP8_GEMV",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_SMALL_M_MXFP8_MAX_M",
+        "value": "8"
+      },
+      {
+        "name": "SPARK_M5_SMALL_M_MXFP8_NARROW_MAX_M",
+        "value": "16"
+      },
+      {
+        "name": "SPARK_M5_MXFP8_GEMV_W8A16",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_FAST_FP8_LMHEAD",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_M5_BF16_SMALL_M_GEMV",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_BF16_SMALL_M_MAX_M",
+        "value": "8"
+      },
+      {
+        "name": "SPARK_M5_BF16_SMALL_M_NARROW_MAX_M",
+        "value": "8"
+      },
+      {
+        "name": "SPARK_M5_FUSE_GDP_ONORM",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_PACKED_MOE_ALLREDUCE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_ZEROCOPY_PACKED_AR",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MTP_LAST_TOKEN_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MTP_LOCAL_EMBED",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MTP_MULTI_DEPTH",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MTP_MULTI_DEPTHS",
+        "value": "1,2,3,4,5"
+      },
+      {
+        "name": "SPARK_M5_MTP_DEPTH1_PROMOTE_CONF",
+        "value": "0.45"
+      },
+      {
+        "name": "SPARK_M5_MTP_MULTI_REQ_DEPTH",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MTP_MULTI_REQ_MAX_DEPTH",
+        "value": "4"
+      },
+      {
+        "name": "SPARK_M5_QUANTIZE_TRUNK_MXFP8",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_M5_MOE_HYBRID_CSR",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MOE_CSR_BATCHES",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MOE_DESCENDING_CSR",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_NATIVE_SPARSE_MQA_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_GDP_FUSED_CONV_WY",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_TREE_VERIFY",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_M5_TREE_MAX_SCHED_M",
+        "value": "8"
+      },
+      {
+        "name": "SPARK_M5_TREE_MIN_ALT_PROB",
+        "value": "0.15"
+      },
+      {
+        "name": "SPARK_M5_NATIVE_4H_INDEXER",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_INDEXER_4H_BM64",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_DETERMINISTIC_INDEXER_TOPK",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_INDEXER_TP2_SHARD",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_INDEXER_TP2_MIN_TOKENS",
+        "value": "2048"
+      },
+      {
+        "name": "SPARK_M5_INDEXER_SCORE_CAP_MIB",
+        "value": "16"
+      },
+      {
+        "name": "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB",
+        "value": "36"
+      },
+      {
         "name": "SPARK_M5_MXFP4_DRAFT_LM_HEAD",
         "value": "1"
       },
@@ -252,8 +591,32 @@
         "value": "31"
       },
       {
+        "name": "SPARK_M5_COPY_MULTI_MAX_DRAFTS",
+        "value": "15"
+      },
+      {
+        "name": "SPARK_M5_COPY_MULTI_MIN_REQS",
+        "value": "4"
+      },
+      {
         "name": "SPARK_M5_COPY_INITIAL_DRAFTS",
         "value": "8"
+      },
+      {
+        "name": "SPARK_M5_SPARSE_MQA_DECODE_MAX_M",
+        "value": "128"
+      },
+      {
+        "name": "SPARK_M5_STOCH_MTP_DRAFT",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_SAFE_PREFIX_TOPP",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_SAFE_PREFIX_SYNC_TIER2",
+        "value": "1"
       },
       {
         "name": "MAX_JOBS",
@@ -284,8 +647,64 @@
         "value": "67108864"
       },
       {
+        "name": "VLLM_DISABLE_PYNCCL",
+        "value": "1"
+      },
+      {
         "name": "SPARKNET_ROCE_PROXY_CPU",
         "value": "fast"
+      },
+      {
+        "name": "SPARKNET_ROCE_MESH_WORKER_CPU",
+        "value": "fast"
+      },
+      {
+        "name": "SPARKNET_ROCE_DIRECT_MESH_MB",
+        "value": "896"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
+        "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
+        "value": "2097152"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",
+        "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_MAX_COLLECTIVE_BYTES",
+        "value": "16777216"
+      },
+      {
+        "name": "SPARKNET_ROCE_HOST_WAKE",
+        "value": "0"
+      },
+      {
+        "name": "SPARKNET_ROCE_IDLE_SPIN_MS",
+        "value": "25"
+      },
+      {
+        "name": "SPARKNET_ROCE_PREFILL_POLL_BUSY",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_TIMEOUT_MS",
+        "value": "60000"
+      },
+      {
+        "name": "SPARKNET_MULTI_CTA",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_MULTI_CTA_MIN_BYTES",
+        "value": "32769"
+      },
+      {
+        "name": "SPARKNET_MULTI_CTA_GRID",
+        "value": "16"
       },
       {
         "name": "NCCL_NET",
@@ -365,7 +784,7 @@
       },
       {
         "name": "NCCL_BUFFSIZE",
-        "value": "1048576"
+        "value": "4194304"
       },
       {
         "name": "NCCL_MAX_NCHANNELS",
@@ -411,7 +830,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 131072
+      "value": 1048576
     },
     "kind": "generation",
     "knobs": {},

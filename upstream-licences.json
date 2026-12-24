@@ -384,16 +384,18 @@
       ]
     },
     "lastingchild/spark-ernie55": {
-      "license": "Apache-2.0",
+      "license": "LicenseRef-MITNC-1.0",
       "texts": [
         "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE",
+        "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE-APACHE-2.0",
         "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE"
       ]
     },
     "lastingchild/spark-m5nano": {
-      "license": "Apache-2.0",
+      "license": "LicenseRef-MITNC-1.0",
       "texts": [
         "adapters/mistral/lastingchild-spark-m5nano-dual/LICENSE",
+        "adapters/mistral/lastingchild-spark-m5nano-dual/LICENSE-APACHE-2.0",
         "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
       ]
     },
