@@ -13,7 +13,7 @@
 # The creator's dropper.sh and guard.sh (a page-cache dropper and a memory guard of his own cluster) are left out: the platform
 # owns the memory guard. Licence texts and the non-root user are ours.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:d9f4fb24ba633be50583640e66a1f750162567a5dbe791c97ea8258ba5c8878f
+FROM ghcr.io/kindlingai/tessera@sha256:f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328
 
 LABEL org.opencontainers.image.source="https://github.com/drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark" \
       org.opencontainers.image.revision="5e3aa98db46e090eda212fb17fb3a5622d7e869f" \
