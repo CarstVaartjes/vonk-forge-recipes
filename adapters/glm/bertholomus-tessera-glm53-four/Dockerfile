@@ -11,7 +11,7 @@
 # (byte-identical to adapters/_shared/d969ab4b-tessera-serve: a flat recipe.toml states its own KV pool and dtype, so
 # nothing is rendered), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:d9f4fb24ba633be50583640e66a1f750162567a5dbe791c97ea8258ba5c8878f
+FROM ghcr.io/kindlingai/tessera@sha256:f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328
 
 LABEL org.opencontainers.image.source="https://github.com/bertholomus/glm-5.3-exlr8-tessera" \
       org.opencontainers.image.revision="a1fcbf372decc0bb7e38250c0b5caed91ab71ec5" \
