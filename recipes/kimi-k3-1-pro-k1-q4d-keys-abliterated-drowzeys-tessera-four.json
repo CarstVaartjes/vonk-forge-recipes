@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "04fda268304f30fe7ce73a71afacbe6b597fd91498ccce6e27a9da258e87435f",
+        "digest": "d9f4fb24ba633be50583640e66a1f750162567a5dbe791c97ea8258ba5c8878f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -4285,8 +4285,8 @@
     "source_reference": "https://github.com/drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark/blob/5e3aa98db46e090eda212fb17fb3a5622d7e869f/ABLIT.md"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "0.8.21"
+    "released_at": "2026-12-24",
+    "version": "0.8.22"
   },
   "runtime": {
     "arguments": [
