@@ -41,8 +41,8 @@
     {
       "files": [
         {
-          "file_id": "notice-ee4db387927c-dfb14fbb9e",
-          "id": "primary-notice-ee4db387927c-dfb14fbb9e",
+          "file_id": "notice-a6740e40eda2-dfb14fbb9e",
+          "id": "primary-notice-a6740e40eda2-dfb14fbb9e",
           "mount": {
             "target": "/models/target"
           },
@@ -2758,8 +2758,8 @@
           ]
         },
         {
-          "file_id": "manifest-f07d8c6f647c-ffa5b716b5",
-          "id": "primary-manifest-f07d8c6f647c-ffa5b716b5",
+          "file_id": "manifest-dba5ff2d0f9d-ffa5b716b5",
+          "id": "primary-manifest-dba5ff2d0f9d-ffa5b716b5",
           "mount": {
             "target": "/models/target"
           },
@@ -3629,10 +3629,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "200c3744e60745e3879e4d8107939705cbe659675277f8232aaa4c91a39d7c25",
+        "content_sha256": "28cb5b07771a6f2a7ef5389a091d32fe1b28104f6fa880ac259fb8cafb261404",
         "kind": "model",
         "publisher": "mordor-forge",
-        "slug": "deepseek-v4-1-flash-1214-mordor-forge-direct-fp8-779978a8"
+        "slug": "deepseek-v4-1-flash-1214-mordor-forge-direct-fp8-852b96db"
       }
     },
     {
@@ -3715,8 +3715,8 @@
     "source_reference": "https://github.com/mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks/tree/d9e0813e0b03ee6a1aa9d80d5c748f5f393e3876"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "1.0.1"
+    "released_at": "2026-12-24",
+    "version": "1.0.2"
   },
   "runtime": {
     "arguments": [
@@ -3787,7 +3787,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 394359930672,
+            "artifact_bytes": 394359929728,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 20000000000,
             "working_bytes": 139586437120
@@ -3804,7 +3804,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 394359930672,
+            "artifact_bytes": 394359929728,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 20000000000,
             "working_bytes": 139586437120
