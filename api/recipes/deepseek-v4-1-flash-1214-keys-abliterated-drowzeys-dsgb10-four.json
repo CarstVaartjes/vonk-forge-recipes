@@ -2,7 +2,7 @@
   "api": {
     "audio_output": false,
     "default_output_tokens": {
-      "value": 32768
+      "value": 262144
     },
     "endpoints": [
       "/v1/chat/completions",
@@ -17,7 +17,7 @@
     },
     "max_input_tokens": null,
     "max_output_tokens": {
-      "value": 32768
+      "value": 262144
     },
     "mode": "chat",
     "reasoning": {
