@@ -16,16 +16,14 @@ import pytest
 from refresh_helpers import DATE, NEW, OLD, comparison, display_of, files, model_with
 from upstream_fakes import patched_open
 
-from recipe_tooling import vendored_upstream
 from recipe_tooling.refresh_upstream.assessment import Assessor
 from recipe_tooling.refresh_upstream.catalog_view import Catalog
 from recipe_tooling.refresh_upstream.model import Assessment, Target
-from recipe_tooling.vendored_upstream import Report, Tree
 
 KIT_PINNED, KIT_HEAD = "1" * 40, "2" * 40
 WEIGHTS = "model-00001-of-00002.safetensors"
 RENAMED = "model-00001-of-00003.safetensors"
-OLD_SHA = "c" * 64
+CHECKS_DIGEST = f"echo '{'c' * 64}  x' | sha256sum -c\n"
 
 
 def tar_of(files: dict[str, str]) -> bytes:
@@ -46,7 +44,6 @@ def assess(
     launcher: str = "exec engine\n",
     weights: str = WEIGHTS,
     kit_file: str = "install.sh",
-    source: str = f"https://github.com/o/kit/tree/{KIT_PINNED}",
     cache: Path | None = None,
 ) -> Assessment:
     """Assess a recipe whose Model has new weights at NEW, which no recipe catalogues.
@@ -76,7 +73,9 @@ def assess(
     ]
     recipe: dict[str, Any] = {
         "identity": {"slug": "recipe"},
-        "provenance": {"source_reference": source},
+        "provenance": {
+            "source_reference": f"https://github.com/o/kit/tree/{KIT_PINNED}"
+        },
         "release": {"version": "1.2.3", "released_at": "2026-11-05"},
         "models": [{"id": "primary", "model": {"slug": slug}, "files": selected}],
         "execution": {"build": {"context": {"path": "adapters/x"}}},
@@ -131,10 +130,12 @@ def written(result: Assessment) -> str:
 OLD_SLUG, NEW_SLUG = "demo-" + OLD[:8], "demo-" + NEW[:8]
 
 
+@pytest.mark.parametrize("launcher", ["exec engine\n", CHECKS_DIGEST])
 def test_a_kit_that_moves_and_still_names_the_revision_leaves_only_the_model(
-    tmp_path: Path,
+    tmp_path: Path, launcher: str
 ) -> None:
-    result = assess(tmp_path, f"HF_REV={OLD}\n", f"HF_REV={OLD}\nTUNED=1\n")
+    pinned, head = f"HF_REV={OLD}\n", f"HF_REV={OLD}\nTUNED=1\n"
+    result = assess(tmp_path, pinned, head, launcher=launcher)
     assert not result.reasons
     assert KIT_HEAD in written(result)
     assert OLD_SLUG in written(result)
@@ -176,51 +177,17 @@ def test_a_kit_that_pins_no_revision_leaves_the_model_free(
 @pytest.mark.parametrize(
     ("launcher", "weights"),
     [
-        (f"echo '{OLD_SHA}  x' | sha256sum -c\n", WEIGHTS),
+        (CHECKS_DIGEST, WEIGHTS),
         (f"test -f /m/{WEIGHTS}\n", RENAMED),
     ],
     ids=["digest", "file-name"],
 )
-def test_an_adapter_made_for_the_old_files_keeps_the_model_and_not_the_kit(
+def test_an_adapter_made_for_the_old_files_is_a_review_when_the_kit_is_silent(
     tmp_path: Path, launcher: str, weights: str
 ) -> None:
-    result = assess(tmp_path, "", "", launcher=launcher, weights=weights)
-    assert not result.reasons
-    assert KIT_HEAD in written(result)
-    assert OLD_SLUG in written(result)
-
-
-def test_a_reference_to_the_model_repository_stays_with_the_kept_model(
-    tmp_path: Path,
-) -> None:
-    """The adapter's own source moves; the recipe's label names the Model it runs."""
-    source = f"https://huggingface.co/o/r/tree/{OLD}"
-    (tmp_path / "adapters/x").mkdir(parents=True)
-    (tmp_path / "adapters/x/vendored-upstream.json").write_text(
-        json.dumps({"source": {"repo": "o/kit", "commit": KIT_PINNED}})
-    )
-    with (
-        patch.object(vendored_upstream, "fetch_tree", return_value=Tree({}, True)),
-        patch.object(vendored_upstream, "check_adapter", return_value=Report("x")),
-    ):
-        result = assess(
-            tmp_path,
-            "",
-            "",
-            launcher=f"test -f /m/{WEIGHTS}\n",
-            weights=RENAMED,
-            source=source,
-        )
-    assert "adapters/x/vendored-upstream.json" in result.edits
-    assert source in written(result)
-
-
-def test_an_adapter_made_for_the_old_files_does_not_follow_the_kits_new_revision(
-    tmp_path: Path,
-) -> None:
-    launcher = f"echo '{OLD_SHA}  x' | sha256sum -c\n"
-    result = assess(tmp_path, f"HF_REV={OLD}\n", f"HF_REV={NEW}\n", launcher=launcher)
+    result = assess(tmp_path, "", launcher=launcher, weights=weights)
     assert result.reasons
+    assert not result.edits
 
 
 def test_a_download_cut_inside_a_later_header_is_asked_again(tmp_path: Path) -> None:

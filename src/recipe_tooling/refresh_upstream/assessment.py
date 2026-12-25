@@ -1242,51 +1242,40 @@ class Assessor:
     ) -> bool:
         """Whether the Model stays while the kit and image move (a no-op, no review).
 
-        It stays when the kit commit the refreshed recipe cites still names the current
-        revision, or an adapter file holds a value only the current revision has. Only a
-        kit that leaves the current revision without a new one we can follow is a review.
+        Only when the kit commit the refreshed recipe cites still names the current
+        revision: the Model then moves with the kit. What a person must settle is a
+        reason: a kit that left the revision without naming the newest one, or an
+        adapter file made for the current files.
         """
-        directory = kit_lock.adapter_of(self.catalog.root, recipe)
-        ties = refresh_classification.checkpoint_values(
-            refresh_catalog_view.adapter_texts(directory, recipe), old, new_files
-        )
         pinned, cited = kit_lock.kit_of(recipe), kit_lock.kit_of(new_recipe)
         if pinned is not None and cited is not None:
             where = self._named_in_kit(*cited, item.current)
             if where is not None:
-                ties.append(
-                    f"the creator's kit still names the current one (`{where}`)"
+                item.noop = True
+                result.declined.append(item.label)
+                result.evidence.append(
+                    f"### {item.label}\n\n- newest `{item.target.sha}` is not followed: "
+                    f"the creator's kit still names the current one (`{where}`)\n"
                 )
-            elif cited != pinned and self._named_in_kit(*pinned, item.current):
-                follows = self._named_in_kit(*cited, item.target.sha) is not None
-                if ties or not follows:
-                    result.reasons.append(
-                        f"{item.label}: the creator's kit no longer names the current "
-                        f"revision at `{cited[1][:12]}`, "
-                        + (
-                            f"but {ties[0]}"
-                            if ties
-                            else f"nor the newest `{item.target.sha[:12]}`"
-                        )
-                        + "; choose the revision the new kit is for"
-                    )
-                return False
-        if not ties:
-            return False
-        item.noop = True
-        result.declined.append(item.label)
-        result.evidence.append(
-            f"### {item.label}\n\n- newest `{item.target.sha}` is not followed: "
-            f"{ties[0]}\n"
-        )
-        # A source reference that cites this repository is its label: it stays too.
-        provenance = new_recipe["provenance"]
-        reference = provenance.get("source_reference")
-        if isinstance(reference, str):
-            provenance["source_reference"] = reference.replace(
-                item.target.sha, item.current
+                return True
+            if (
+                cited != pinned
+                and self._named_in_kit(*pinned, item.current)
+                and not self._named_in_kit(*cited, item.target.sha)
+            ):
+                result.reasons.append(
+                    f"{item.label}: the creator's kit at `{cited[1][:12]}` names neither "
+                    f"the current revision nor the newest `{item.target.sha[:12]}`; "
+                    "choose the revision the new kit is for"
+                )
+        directory = kit_lock.adapter_of(self.catalog.root, recipe)
+        result.reasons.extend(
+            f"{item.label}: {tie}"
+            for tie in refresh_classification.checkpoint_values(
+                refresh_catalog_view.adapter_texts(directory, recipe), old, new_files
             )
-        return True
+        )
+        return False
 
     def _named_in_kit(self, repo: str, commit: str, revision: str) -> str | None:
         """Where a file of the kit that can run names ``revision``.
