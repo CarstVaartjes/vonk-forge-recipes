@@ -9,20 +9,20 @@ WORKDIR /opt/src
 # GitHub's archive of the pinned commit, verified by digest: the refresh moves the commit and the digest together.
 RUN test "$(uname -m)" = aarch64 \
     && curl --fail --location --retry 5 \
-        https://codeload.github.com/antirez/ds4/tar.gz/dd23541a2df726dae82fbba1cbb4fb233a6e5f02 \
+        https://codeload.github.com/antirez/ds4/tar.gz/d8d7f5e12b2577042f584db5a46c390a43c2b366 \
         --output /tmp/ds4.tar.gz \
-    && echo "b16525aa9f6f7385ead55d4bb43c46d236d46313727ed7b36dedd60f4d031889  /tmp/ds4.tar.gz" | sha256sum -c - \
+    && echo "6c7cab115898680831825906f8236250935389e75079e9e3305fb71a4d3b6e22  /tmp/ds4.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/ds4.tar.gz \
-    && mv "ds4-dd23541a2df726dae82fbba1cbb4fb233a6e5f02" ds4 \
+    && mv "ds4-d8d7f5e12b2577042f584db5a46c390a43c2b366" ds4 \
     && make -C ds4 cuda-spark \
     && test -x ds4/ds4-server
 
 FROM nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962
 
 LABEL org.opencontainers.image.source="https://github.com/antirez/ds4" \
-      org.opencontainers.image.revision="dd23541a2df726dae82fbba1cbb4fb233a6e5f02" \
+      org.opencontainers.image.revision="d8d7f5e12b2577042f584db5a46c390a43c2b366" \
       org.opencontainers.image.licenses="MIT" \
-      io.vonk.source-archive-sha256="b16525aa9f6f7385ead55d4bb43c46d236d46313727ed7b36dedd60f4d031889"
+      io.vonk.source-archive-sha256="6c7cab115898680831825906f8236250935389e75079e9e3305fb71a4d3b6e22"
 
 RUN groupadd --gid 10001 vonk \
     && useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home \
