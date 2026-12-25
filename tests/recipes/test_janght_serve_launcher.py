@@ -5,18 +5,26 @@ other rank to agree on the creator's prompt-reading chunk from the smaller MemAv
 the start gate), and runs ds41-serve (rank 0) or ds41j_worker (rank 1) with the creator's environment.
 """
 
+import base64
 import importlib.util
+import json
 import os
 import socket
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from repo_root import ROOT
 from test_kimi_fast_launcher import _fake, _moved
 
+from recipe_tooling.build_context import copied_context_sources
+from recipe_tooling.kit_pins.upstream import GitHub, HuggingFace, Upstream
 from recipe_tooling.qualification.recipe_source import read_recipe_document
+from recipe_tooling.refresh_upstream.catalog_view import Catalog
+from recipe_tooling.refresh_upstream.items import collect_items
+from recipe_tooling.refresh_upstream.model import Target
 from vonk_forge_contracts import read_recipe
 
 ADAPTER = ROOT / "adapters/deepseek/blackwellboy-janght-dual"
@@ -294,3 +302,51 @@ def test_the_chunk_follows_the_creators_memory_bars(mb: int, chunk: int) -> None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.pick(mb) == chunk
+
+
+def test_a_newer_checkpoint_does_not_move_the_recipe_past_the_creators_kit() -> None:
+    """The pack sizes are the creator's for the revision his install.sh names."""
+    recipe = read_recipe_document(RECIPE)
+    slug = recipe["models"][0]["model"]["slug"]
+    model = json.loads((ROOT / "models" / f"{slug}.json").read_text())
+    catalog = Catalog(
+        ROOT, recipes={recipe["identity"]["slug"]: recipe}, models={slug: model}
+    )
+    kit_commit = recipe["provenance"]["source_reference"].rsplit("/", 1)[1]
+    newer = "a" * 40
+    install = (
+        f'HF_REPO="{model["source"]["repository"].removeprefix("https://huggingface.co/")}"\n'
+        f'HF_REV="{model["source"]["revision"]}"\n'
+    )
+
+    class Offline:
+        def json(self, url: str, provider: str, **_: Any) -> Any:
+            raise RuntimeError(f"offline: {url}")
+
+    def targets(provider: str, repo: str) -> Target:
+        sha = kit_commit if provider == "github" else newer
+        return Target(provider, repo, sha, "2026-12-25", None, None, "u")
+
+    def kit_file(_path: str) -> dict[str, str]:
+        content = base64.b64encode(install.encode()).decode()
+        return {"encoding": "base64", "content": content}
+
+    result = collect_items(
+        catalog,
+        recipe["identity"]["slug"],
+        Offline(),  # pyright: ignore[reportArgumentType]
+        targets,
+        Upstream(GitHub(kit_file), HuggingFace(kit_file, commit=lambda _repo: newer)),
+    )
+    assert result.items == []
+    assert result.reasons == []
+
+
+def test_the_image_changes_with_the_checkpoint_revision_so_no_pack_outlives_it() -> (
+    None
+):
+    """The platform keys the pack cache on the image, not on the Model."""
+    build = read_recipe_document(RECIPE)["execution"]["build"]
+    assert copied_context_sources(
+        build["context"]["path"], build["dockerfile"], "/opt/vonk/kit-lock.json"
+    ) == [f"{build['context']['path']}/kit-lock.json"]

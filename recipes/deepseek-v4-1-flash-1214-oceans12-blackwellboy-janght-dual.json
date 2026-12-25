@@ -50,10 +50,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "05fea5552a093318dbb299cec68b74992d25706acba4c0b5affffae1436b9637",
+        "content_sha256": "0e3657a23fdf05da6ea55ab9297ca0062f4897ed00098cbf332a92278e72addc",
         "kind": "model",
         "publisher": "dealignai",
-        "slug": "deepseek-v4-1-flash-1214-uncensored-janght3-0-a2e59b0a"
+        "slug": "deepseek-v4-1-flash-1214-uncensored-janght3-0-f09e00cd"
       }
     }
   ],
@@ -129,7 +129,7 @@
   },
   "release": {
     "released_at": "2026-12-25",
-    "version": "0.2.1"
+    "version": "0.2.2"
   },
   "runtime": {
     "arguments": [
@@ -217,7 +217,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 411990281422,
+            "artifact_bytes": 411993430240,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 110000000000
@@ -234,7 +234,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 411990281422,
+            "artifact_bytes": 411993430240,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 110000000000

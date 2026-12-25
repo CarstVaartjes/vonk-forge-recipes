@@ -32,7 +32,8 @@ set -euo pipefail
 CKPT=/models/target
 ENGINE=/opt/janght
 MEET=/opt/vonk/bin/chunk_meet.py
-# install.sh: SIZE0=105694580736; SIZE1=105299320832 (finished weight files, bytes).
+# install.sh: SIZE0=105694580736; SIZE1=105299320832 (finished weight files, bytes) of the checkpoint its HF_REV names, the
+# revision in kit-lock.json: they move together.
 SIZE0=105694580736
 SIZE1=105299320832
 

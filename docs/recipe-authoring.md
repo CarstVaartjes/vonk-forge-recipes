@@ -1500,7 +1500,9 @@ answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes 
 Blackwellboy's Ocean's 12 recipe (`runtime.engine: janght-cuda`, `adapters/deepseek/blackwellboy-janght-dual`,
 `tests/recipes/test_janght_serve_launcher.py`) runs his tuned, prebuilt build of jjang-ai's janght-cuda (`libds41j.so`,
 `ds41j_pack`, `ds41j_worker` and the `ds41-serve` front end janght-cuda derives from ds41-fast) on dealignai's JANGHT 3.0
-checkpoint at the revision his `install.sh` pins. He publishes no source for the build, so the Dockerfile fetches his repository's
+checkpoint at the revision his `install.sh` pins (`HF_REV`, an `hf-revision` dependency of the kit): the pack sizes `janght-serve`
+checks are his for that revision, so the Model moves only with the kit. `kit-lock.json` is copied into the image because the
+platform's cache, where the packs live, is keyed on the image and not on the Model. He publishes no source for the build, so the Dockerfile fetches his repository's
 codeload archive at the pinned commit by sha256, checks `engine/oceans12-engine.tar.gz` against both the `ARG` digest and his
 `engine/engine.sha256`, and installs the four files with his notice and licence texts; `scan-sm121.py --require libds41j.so`
 and the ldd guard follow. `janght-serve` mirrors `install.sh` step 4 and `oceans12 start` with `profiles/oceans12-tp2.env`:
