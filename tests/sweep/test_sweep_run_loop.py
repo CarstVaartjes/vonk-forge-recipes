@@ -1229,6 +1229,19 @@ def test_a_source_that_stays_behind_leaves_once_per_library_commit(
     assert later.run() == 75
 
 
+def test_a_changed_recipe_refetches_once_then_waits_for_the_catalog(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    served = [FakeRecipe("a", content="0" * 64)]
+    authored = {STOP_KEY: "1" * 64}
+    sweep, fleet, _ = _behind(tmp_path, served, gateway=gateway, authored=authored)
+    assert sweep.run() == 75
+    again, _, clock = _behind(tmp_path, served, fleet=fleet, authored=authored)
+    start = clock.now()
+    assert again.run() == 0  # the catalog really is behind: wait, then test it
+    assert clock.now() - start >= again.cfg.source_wait_seconds
+
+
 def test_a_new_library_commit_is_judged_only_once_its_pass_completes(
     tmp_path: Path,
 ) -> None:

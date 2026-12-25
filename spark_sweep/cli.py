@@ -130,9 +130,9 @@ def _parser() -> argparse.ArgumentParser:
         "--exit-when-source-behind",
         action="store_true",
         help="exit 75, leaving the work running for the next process, when the library "
-        "serves recipes this source does not author, or a smoke fails on a recipe served "
-        "at a library commit other than --source-commit (once per library commit); needs "
-        "--source-commit",
+        "serves recipes this source does not author or authors differently, or a smoke "
+        "fails on a recipe served at a library commit other than --source-commit (once "
+        "per library commit); needs --source-commit",
     )
     run.add_argument(
         "--source-commit",

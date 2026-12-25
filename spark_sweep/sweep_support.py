@@ -215,7 +215,7 @@ class SweepConfig:
     # An owner-started soak or fault window (``tools/sweep-recipes soak`` / ``fault``).
     window: Window | None = None
     # ``--exit-when-source-behind``: exit 75 once per library commit that serves recipes
-    # this source (checked out at ``source_commit``) does not author.
+    # this source (checked out at ``source_commit``) does not author or authors differently.
     exit_when_source_behind: bool = False
     source_commit: str = ""
 
