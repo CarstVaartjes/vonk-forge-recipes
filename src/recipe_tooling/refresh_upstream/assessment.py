@@ -1238,7 +1238,7 @@ class Assessor:
         checkpoint and does not name the new one: what the adapter mirrors from the kit
         (sizes, checksums, tuning) is the kit's for the revision it pins.
         """
-        directory = self.catalog.root / recipe["execution"]["build"]["context"]["path"]
+        directory = kit_lock.adapter_of(self.catalog.root, recipe)
         ties = refresh_classification.checkpoint_values(
             refresh_catalog_view.adapter_texts(directory, recipe), old, new_files
         )
@@ -1257,7 +1257,7 @@ class Assessor:
                 f"`{where}`) and does not name `{item.target.sha[:12]}`; the Model moves "
                 "with the kit: declare it as an `hf-revision` dependency in "
                 f"{vendored.MANIFEST}, then run `tools/recipes-cli kit-pins lock "
-                f"{recipe['identity']['slug']}`"
+                f"{result.recipe_id}`"
             )
         return ties
 
