@@ -1,4 +1,15 @@
 {
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "install.sh",
+        "pattern": "^HF_REV=\"(?P<version>[0-9a-f]{40})\"$",
+        "repo_pattern": "^HF_REPO=\"(?P<repo>[\\w.-]+/[\\w.-]+)\"$"
+      }
+    }
+  },
   "ours": [
     "chunk_meet.py",
     "janght-serve",
