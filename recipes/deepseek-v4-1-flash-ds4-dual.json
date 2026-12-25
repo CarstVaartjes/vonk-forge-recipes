@@ -65,11 +65,11 @@
       "DeepSeek AI",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/dd23541a2df726dae82fbba1cbb4fb233a6e5f02"
+    "source_reference": "https://github.com/antirez/ds4/tree/d8d7f5e12b2577042f584db5a46c390a43c2b366"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "1.0.9"
+    "released_at": "2026-12-25",
+    "version": "1.0.10"
   },
   "runtime": {
     "arguments": [
