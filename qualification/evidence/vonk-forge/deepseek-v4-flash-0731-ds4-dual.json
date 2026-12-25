@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "44d129f1745df747baba12b9734776a1ffdd5cdf3890e1b4480bbc0902372bf4",
-        "source_bundle_sha256": "49f1f6169d679ed54cb2bb44c2941a9c668b12d022267554709b202c21bc2525",
+        "content_sha256": "26204d3598fb0854cdb8dcbc3aa3acb3551848d37b339bb0b4fa035248b0de89",
+        "source_bundle_sha256": "e8d6637c3e84ad29991aa0a24e41d74cab6df83fc390b232919cc2a3260e692f",
         "runtime_image": {
-          "build_key": "255b20f6d94144f698519f67f09e13bba65f85efa2af5d8c6bdb93fbb655a424",
-          "image_digest": "sha256:504235ca4b4a8a3930e5a350b5c73d7d81f163702b2d8cb823fb471fde024517"
+          "build_key": "aa9c72819b990d338c0c48667c16953d6b82a561f6d52741a579cc4332e900be",
+          "image_digest": "sha256:0fbdf332c4b144f09b6bbbaae206deed9339e67d721888cce24031bcad0208a5"
         },
         "model_digests": [
           "7b6c1743663a942d1c09947792c3e15b87bc8de85a4bbf41db360b78ea4a0e29"
@@ -20,11 +20,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "bdc7a3c4a2064c5d828405fa35ec6c158c4a43c4bf593e474b37d5ddfa484326"
+        "b4b649362acb17f056fc4c22ba09fd48324ac1a78f2d640e3e3fd77faacc48f1"
       ],
-      "tested_at": "2026-12-20T04:17:11.541866Z",
+      "tested_at": "2026-12-25T21:21:39.963386Z",
       "platform": {
-        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "controller_source_sha": "4494db1c8667951788f549657e42664ee14661d9",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
@@ -34,23 +34,23 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "44d129f1745df747baba12b9734776a1ffdd5cdf3890e1b4480bbc0902372bf4",
+      "content_sha256": "26204d3598fb0854cdb8dcbc3aa3acb3551848d37b339bb0b4fa035248b0de89",
       "role": "entrypoint",
-      "steady_bytes": 66195517440
+      "steady_bytes": 66386526208
     },
     {
-      "content_sha256": "44d129f1745df747baba12b9734776a1ffdd5cdf3890e1b4480bbc0902372bf4",
+      "content_sha256": "26204d3598fb0854cdb8dcbc3aa3acb3551848d37b339bb0b4fa035248b0de89",
       "role": "worker",
-      "steady_bytes": 66180468736
+      "steady_bytes": 66544488448
     }
   ],
   "quick_probe": [
     {
-      "content_sha256": "44d129f1745df747baba12b9734776a1ffdd5cdf3890e1b4480bbc0902372bf4",
+      "content_sha256": "26204d3598fb0854cdb8dcbc3aa3acb3551848d37b339bb0b4fa035248b0de89",
       "suite": "quick-1",
       "option_choices": {},
-      "measured_at": "2026-12-20T04:18:19.457626Z",
-      "cold_first_request_ms": 2522.5,
+      "measured_at": "2026-12-25T21:22:39.990080Z",
+      "cold_first_request_ms": 2556.5,
       "lanes": [
         {
           "lane": "decode-code",
@@ -58,9 +58,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 333,
-            "ttft_ms": 468.4,
-            "tokens_per_second": 30.46,
-            "last_token_ms": 17244.5,
+            "ttft_ms": 464.8,
+            "tokens_per_second": 30.57,
+            "last_token_ms": 17182.8,
             "temperature": 0.0
           }
         },
@@ -70,9 +70,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 235,
-            "ttft_ms": 427.0,
-            "tokens_per_second": 30.39,
-            "last_token_ms": 17243.8,
+            "ttft_ms": 429.2,
+            "tokens_per_second": 30.57,
+            "last_token_ms": 17144.9,
             "temperature": 0.0
           }
         },
@@ -80,10 +80,10 @@
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 7562,
-            "ttft_ms": 12322.7,
-            "prefill_tokens_per_second": 613.66,
-            "replay_ttft_ms": 12249.9,
+            "prompt_tokens": 7561,
+            "ttft_ms": 12288.0,
+            "prefill_tokens_per_second": 615.32,
+            "replay_ttft_ms": 12113.9,
             "replay_speedup": 1.01
           }
         }
