@@ -30,6 +30,7 @@ ARCHIVE_ARG = re.compile(
 )
 ARCHIVE_DIGEST = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 MAX_ARCHIVE_BYTES = 400_000_000
+CHECKPOINT_SIZE = 1_000_000  # a smaller number may be anything
 
 
 def archive_sha256(repo: str, commit: str) -> str:
@@ -529,6 +530,35 @@ def mounted_unchanged(
     before = {f["path"]: f["sha256"] for f in old["files"] if f["path"] in mounted}
     after = {f["path"]: f["sha256"] for f in new_files if f["path"] in mounted}
     return before == after
+
+
+def checkpoint_values(
+    texts: dict[str, str], old: dict[str, Any], new_files: list[dict[str, Any]]
+) -> list[str]:
+    """Each adapter file that names a digest, size or file only the old revision has.
+
+    ``texts`` is ``catalog_view.adapter_texts``. Such a value was written for one
+    checkpoint, so the Model cannot move without it. One value per file is named.
+    """
+    now = {f["path"]: f["sha256"] for f in new_files}
+    tokens: dict[str, str] = {}
+    for file in old["files"]:
+        path = file["path"]
+        if now.get(path) == file["sha256"] or is_metadata(path, file["roles"]):
+            continue
+        tokens[file["sha256"]] = f"the sha256 of {path}"
+        if file["size_bytes"] >= CHECKPOINT_SIZE:
+            tokens[str(file["size_bytes"])] = f"the size of {path}"
+        if path not in now:
+            tokens[PurePosixPath(path).name] = "a file the newest revision lacks"
+    found: list[str] = []
+    for name, text in texts.items():
+        if not name or not refresh_model.runs(name):
+            continue  # the recipe itself, or documentation
+        token = next((token for token in tokens if mentions(text, token)), None)
+        if token is not None:
+            found.append(f"the adapter's `{name}` holds `{token}` ({tokens[token]})")
+    return found
 
 
 def is_metadata(path: str, stored_roles: list[str]) -> bool:

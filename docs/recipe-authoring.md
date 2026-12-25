@@ -2141,7 +2141,12 @@ revision (information only) comes from the resolver too.
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only
-changes do not independently justify rebuilding identical content. A file counts as metadata only when both its stored roles and `roles_for` say so
+changes do not independently justify rebuilding identical content. A Model does not leave its revision by itself when values the
+recipe holds were made for that checkpoint (`Assessor._checkpoint_ties`): an adapter file names a sha256, a size or a file only
+the old revision has, or the creator's kit names the current revision at the pinned commit (in a file that can run, not
+documentation) and not the new one at the commit the recipe would run. That is a review naming the file; declare the
+revision as an `hf-revision` dependency and the Model follows the kit. Residual: a value derived from the checkpoint (a packed
+size) is recognised only through the kit; when the kit names no full revision, nothing holds the Model. A file counts as metadata only when both its stored roles and `roles_for` say so
 (`classification.is_metadata`, the one rule for payload comparison and curation). Shared build
 contexts refresh together. While every catalogued non-metadata file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`classification.curate`; an already-catalogued newest revision that differs from the Model only by a sibling is no move either). A re-shard or rename of the catalogued checkpoint removes a catalogued file and takes the added files; a kit-declared Model takes them for review. Human repairs may intentionally diverge with evidence. A Model a vendored creator `recipe.toml` pins (a tessera recipe: `[weights] hf`, `[weights.extra]`, a passed profile's weights, its `[profile.<name>.weights.extra]` drafters adding to the base extras; `recipe_tooling.vendored_kit_recipe`, the one reader the refresh and `test_tessera_serve_wrapper` share) follows the kit: the kit's pin is the newest it may take, so a head the kit does not pin is no drift in the refresh. A person's kit-refresh PR carries the Model to the new pin, enforced by the creator-pin guard (`test_each_recipe_mounts_the_models_its_creator_recipe_pins`), not by the refresher.
 TensorFold 1.3.8 and later refuse a multi-host group without a shared rank key. The refresh

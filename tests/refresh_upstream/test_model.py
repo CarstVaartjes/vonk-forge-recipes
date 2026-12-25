@@ -557,6 +557,7 @@ class ModelReExportTests(unittest.TestCase):
                     ],
                 }
             ],
+            "execution": {"build": {"context": {"path": "adapters/x"}}},
             "topology": {
                 "roles": [{"resources": {"disk": {"artifact_bytes": 1_000_000}}}]
             },
