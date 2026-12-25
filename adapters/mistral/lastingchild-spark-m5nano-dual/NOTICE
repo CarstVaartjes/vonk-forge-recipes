@@ -72,7 +72,7 @@ Licensing Scope
   Evaluation Co., Ltd. (including csrc/, scripts/, tools/, docs/, and original
   standalone modules under overlay/vllm/models/mistral/mistral_large5/nvidia/
   marked with `SPDX-License-Identifier: LicenseRef-MITNC-1.0`):
-  Licensed under the MIT + NO CLAUDE License (MITNC-1.0), see LICENSE-MITNC-1.0.
+  Licensed under the MIT + NO CLAUDE License (MITNC-1.0), see LICENSE.
   This is a source-available license, not an OSI-approved open-source license.
 
 - Third-party and upstream code, overlays, packaging recipes, and patches:
@@ -83,3 +83,5 @@ Licensing Scope
   * patches/sparknet-v0.9.4-multicta.patch: Apache-2.0
   * flashinfer / TileLang / CUTLASS / NCCL dependencies: Apache-2.0 / MIT /
     BSD-3-Clause
+
+Modified by Vonk Forge: changed LICENSE-MITNC-1.0 reference above to LICENSE.

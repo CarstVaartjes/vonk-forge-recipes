@@ -4,19 +4,21 @@
 # its own local tag spark-ernie55:8f3312602, which is lastingchild's spark-ernie55 build at dafbe1a6518eda54c8789d0cb53a884a6fe7a403 (its
 # overlay/VLLM_REV is 8f3312602, TileLang 0.1.15). This file is that build, from source, and otherwise the kit's Dockerfile, stage for stage
 # and instruction for instruction:
-#   * the spark-ernie55 stages (fetch, vllm-native-builder, nccl-builder, tilelang-builder, sparknet-builder and the runtime stage) are the
-#     stages of spark-ernie55 at dafbe1a6518eda54c8789d0cb53a884a6fe7a403, converted to the platform's static build policy (same base
-#     digest, same kit commit, same build/ scripts, placed from adapters/_shared); only the label default VLLM_REV is the overlay's own value
-#     8f3312602, and the fetched kit's overlay/VLLM_REV is checked against it;
+#   * the spark-ernie55 stages (fetch, vllm-native-builder, nccl-builder, tilelang-builder, sparknet-builder and the first half of runtime)
+#     build spark-ernie55 at dafbe1a6518eda54c8789d0cb53a884a6fe7a403 under the platform's static build policy (literal base-image digest on
+#     every FROM, compile job counts lowered to 2 for the hosted builder, build/fetch-cuda-13-5.py, build/install-cuda-13-5 and
+#     build/build-flashinfer-sparse-mla placed from adapters/_shared, and this adapter's own build/check-runtime.py for that older ERNIE base);
+#     the runtime stage sets label default VLLM_REV=8f3312602, and fetch-m5nano checks both kits' overlay/VLLM_REV files against it;
 #   * the creator's two stages follow: the runtime stage continues where the creator's `FROM spark-ernie55:8f3312602` begins (a stage may not
 #     start from another stage here), and sparknet 0.9.4 (christopherowen/dgx-spark-networking at the pinned commit, patched with
 #     patches/sparknet-v0.9.4-multicta.patch from fetch-m5nano) is built as a wheel in a stage of its own, as the creator's first stage does;
-#     the runtime then installs it over 0.5.0, installs mistral-common 2.0.0rc1 from the hash lock in requirements.lock, compiles
-#     m5nano_sm121_ops.so for sm_121a with csrc/build_ops.py, copies the overlay/vllm/ tree and overlay/VLLM_REV, and runs the creator's build
-#     verification (build/verify-m5nano.py, its heredoc byte for byte). The creator's build context (csrc/, overlay/, patches/) is COPY --from
-#     the fetch-m5nano stage, which clones the kit at the pinned commit;
-#   * the non-root user, read access for it to the prebuilt native helpers, the /opt/vonk/bin/vllm wrapper, cap-vllm-media.py, ENTRYPOINT []
-#     and the build-time sm_121 kernel scan (the four files of the ERNIE build and the m5nano ops library) are ours.
+#     the runtime then clears the old RoCE proxy cache and installs 0.9.4 over 0.5.0, installs mistral-common 2.0.0rc1 from the hash lock in
+#     requirements.lock, compiles m5nano_sm121_ops.so for sm_121a with csrc/build_ops.py, copies the overlay/vllm/ tree and overlay/VLLM_REV,
+#     and runs the creator's build verification (build/verify-m5nano.py, its heredoc byte for byte). The creator's build context (csrc/,
+#     overlay/, patches/) is COPY --from the fetch-m5nano stage, which clones the kit at the pinned commit;
+#   * the build-time sm_121 kernel scan (the four files of the ERNIE build and the m5nano ops library), cap-vllm-media.py, the
+#     /opt/vonk/bin/vllm wrapper and peer_watch.py, the upstream LICENSE, LICENSE-APACHE-2.0 and NOTICE copies under /opt/vonk/, read access
+#     for the non-root user to /opt/vonk and the prebuilt native helper caches, the non-root user and ENTRYPOINT [] are ours.
 # Resource use: a source build of vLLM's two stable native extensions, NCCL 2.30.7, TileLang 0.1.15 (TVM), one FlashInfer module and one
 # CUDA translation unit.
 
@@ -299,7 +301,7 @@ RUN set -eux; \
     python3 -m pip wheel --no-cache-dir --no-deps --wheel-dir /opt/sparknet /workspace/sparknet; \
     ls /opt/sparknet/dgx_spark_networking-*.whl
 
-# ── fetch-m5nano: the creator's build context (csrc/, overlay/) ───────────────────────────────────────────────────────────
+# ── fetch-m5nano: the creator's build context (csrc/, overlay/, patches/) ──────────────────────────────────────────────────
 FROM docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf AS fetch-m5nano
 
 USER root
