@@ -77,7 +77,7 @@ Licensing Scope
   additions in patches/flashinfer/, and original standalone modules under
   overlay/vllm/models/ernie5_5/ marked with
   `SPDX-License-Identifier: LicenseRef-MITNC-1.0`):
-  Licensed under the MIT + NO CLAUDE License (MITNC-1.0), see LICENSE-MITNC-1.0.
+  Licensed under the MIT + NO CLAUDE License (MITNC-1.0), see LICENSE.
   This is a source-available license, not an OSI-approved open-source license.
 
 - Third-party and upstream code, overlays, packaging recipes, and patches:
@@ -94,3 +94,5 @@ Licensing Scope
   * patches/tile_kernels/: MIT
   * patches/nccl/: BSD-3-Clause (upstream NCCL license)
   * flashinfer context lines in patches/flashinfer/: Apache-2.0
+
+Modified by Vonk Forge: changed LICENSE-MITNC-1.0 reference above to LICENSE.

@@ -1,5 +1,6 @@
 {
   "ours": [
+    "NOTICE",
     "build/",
     "cap-vllm-media.py",
     "peer_watch.py",
