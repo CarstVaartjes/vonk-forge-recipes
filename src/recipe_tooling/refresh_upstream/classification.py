@@ -30,7 +30,6 @@ ARCHIVE_ARG = re.compile(
 )
 ARCHIVE_DIGEST = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 MAX_ARCHIVE_BYTES = 400_000_000
-CHECKPOINT_SIZE = 1_000_000  # a smaller number may be anything
 
 
 def archive_sha256(repo: str, commit: str) -> str:
@@ -535,7 +534,7 @@ def mounted_unchanged(
 def checkpoint_values(
     texts: dict[str, str], old: dict[str, Any], new_files: list[dict[str, Any]]
 ) -> list[str]:
-    """Each adapter file that names a digest, size or file only the old revision has.
+    """Each adapter file that names a digest or file only the old revision has.
 
     ``texts`` is ``catalog_view.adapter_texts``. Such a value was written for one
     checkpoint, so the Model cannot move without it. One value per file is named.
@@ -548,8 +547,6 @@ def checkpoint_values(
         if now.get(path) == file["sha256"] or is_metadata(path, file["roles"]):
             continue
         tokens[file["sha256"]] = f"the sha256 of {path}"
-        if file["size_bytes"] >= CHECKPOINT_SIZE:
-            tokens[str(file["size_bytes"])] = f"the size of {path}"
         name = PurePosixPath(path).name
         if name not in names:
             tokens[name] = "a file the newest revision lacks"

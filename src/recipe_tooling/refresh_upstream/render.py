@@ -48,7 +48,7 @@ def principles_section(assessment: refresh_model.Assessment) -> list[str]:
         )
     if assessment.declined:
         lines.append(
-            "- Held, not followed (a hold or declined revision): "
+            "- Held, not followed (a hold, a declined revision or a checkpoint tie): "
             + ", ".join(assessment.declined)
             + "."
         )

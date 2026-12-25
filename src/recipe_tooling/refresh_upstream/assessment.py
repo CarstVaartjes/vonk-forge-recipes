@@ -1141,6 +1141,14 @@ class Assessor:
             ):
                 self._mounted_noop(item, result)
                 return
+            if (
+                not declared
+                and not refresh_classification.payload_identical(old, new_files)
+                and self._keeps_checkpoint(
+                    item, recipe, new_recipe, old, new_files, result
+                )
+            ):
+                return
             problems = refresh_classification.model_problems(
                 old, new_files, mounted, declared=declared
             )
@@ -1189,6 +1197,10 @@ class Assessor:
             ):
                 self._mounted_noop(item, result)
                 return
+            if not declared and self._keeps_checkpoint(
+                item, recipe, new_recipe, old, fresh["files"], result
+            ):
+                return
             result.evidence.append(
                 refresh_evidence.model_evidence(item, old, None)
                 + "\nThe newest revision is already catalogued; reusing it.\n"
@@ -1198,11 +1210,6 @@ class Assessor:
             )
             if problems:
                 result.reasons.extend(f"{item.label}: {p}" for p in problems)
-                return
-        if not declared:
-            ties = self._checkpoint_ties(item, recipe, old, fresh["files"], result)
-            if ties:
-                result.reasons.extend(f"{item.label}: {tie}" for tie in ties)
                 return
         self._retarget_model(new_recipe, old, fresh, result)
         if declared:
@@ -1224,42 +1231,59 @@ class Assessor:
             edits[f"models/{old['identity']['slug']}.json"] = None
             edits[f"display/models/{old['identity']['slug']}.json"] = None
 
-    def _checkpoint_ties(
+    def _keeps_checkpoint(
         self,
         item: refresh_model.Item,
         recipe: dict[str, Any],
+        new_recipe: dict[str, Any],
         old: dict[str, Any],
         new_files: list[dict[str, Any]],
         result: refresh_model.Assessment,
-    ) -> list[str]:
-        """Why this Model cannot leave its revision by itself.
+    ) -> bool:
+        """Whether the Model stays while the kit and image move (a no-op, no review).
 
-        The adapter holds a value of the old checkpoint, or the creator's kit pins that
-        checkpoint and does not name the new one: what the adapter mirrors from the kit
-        (sizes, checksums, tuning) is the kit's for the revision it pins.
+        It stays when the kit commit the refreshed recipe cites still names the current
+        revision, or an adapter file holds a value only the current revision has. Only a
+        kit that leaves the current revision without a new one we can follow is a review.
         """
         directory = kit_lock.adapter_of(self.catalog.root, recipe)
         ties = refresh_classification.checkpoint_values(
             refresh_catalog_view.adapter_texts(directory, recipe), old, new_files
         )
-        kit = kit_lock.kit_of(recipe)
-        if kit is None:
-            return ties
-        repo, pinned = kit
-        head = next(
-            (i.target.sha for i in result.items if i.kind == "source" and not i.noop),
-            pinned,
+        pinned, cited = kit_lock.kit_of(recipe), kit_lock.kit_of(new_recipe)
+        if pinned is not None and cited is not None:
+            where = self._named_in_kit(*cited, item.current)
+            if where is not None:
+                ties.append(
+                    f"the creator's kit still names the current one (`{where}`)"
+                )
+            elif cited != pinned and self._named_in_kit(*pinned, item.current):
+                follows = self._named_in_kit(*cited, item.target.sha) is not None
+                if ties or not follows:
+                    result.reasons.append(
+                        f"{item.label}: the creator's kit no longer names the current "
+                        f"revision at `{cited[1][:12]}`, "
+                        + (
+                            f"but {ties[0]}"
+                            if ties
+                            else f"nor the newest `{item.target.sha[:12]}`"
+                        )
+                        + "; choose the revision the new kit is for"
+                    )
+                return False
+        if not ties:
+            return False
+        item.noop = True
+        result.declined.append(item.label)
+        result.evidence.append(
+            f"### {item.label}\n\n- newest `{item.target.sha}` is not followed: "
+            f"{ties[0]}\n"
         )
-        where = self._named_in_kit(repo, pinned, item.current)
-        if where is not None and not self._named_in_kit(repo, head, item.target.sha):
-            ties.append(
-                f"the creator's kit pins the current revision ({repo}@{pinned[:12]} "
-                f"`{where}`) and does not name `{item.target.sha[:12]}`; the Model moves "
-                "with the kit: declare it as an `hf-revision` dependency in "
-                f"{vendored.MANIFEST}, then run `tools/recipes-cli kit-pins lock "
-                f"{result.recipe_id}`"
-            )
-        return ties
+        # A source reference that cites this repository is its label: it stays too.
+        provenance = new_recipe["provenance"]
+        if item.target.sha in str(provenance.get("source_reference")):
+            provenance["source_reference"] = recipe["provenance"]["source_reference"]
+        return True
 
     def _named_in_kit(self, repo: str, commit: str, revision: str) -> str | None:
         """Where a file of the kit that can run names ``revision``.

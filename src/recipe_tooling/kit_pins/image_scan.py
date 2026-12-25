@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import io
 import json
 import re
@@ -9,6 +10,7 @@ import tarfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any, cast
@@ -26,6 +28,8 @@ from recipe_tooling.upstream_http import fetch as fetch_url
 
 EXCEPTIONS = "policy/kit-image-exceptions.json"
 MAX_SCAN_FILE = 400_000
+# What reading an archive raises when its download breaks off.
+BROKEN_ARCHIVE = (*FETCH_ERRORS, tarfile.TarError, EOFError, zlib.error)
 SCANNED_NAME = re.compile(
     r"(?i)(^|/)(dockerfile[^/]*|docker-compose[^/]*|compose[^/]*\.ya?ml|makefile|"
     r"[^/]*\.(sh|bash|ya?ml|env|example|conf|toml|md))$"
@@ -141,8 +145,15 @@ def scan_archive(data: bytes, scope: str = "") -> list[dict[str, Any]]:
 def _archive_texts(
     stream: Any, wanted: Callable[[str], bool]
 ) -> Iterator[tuple[str, str]]:
-    """``(path, text)`` of the wanted small files of a gzip tar stream, read once."""
-    with tarfile.open(fileobj=stream, mode="r|gz") as archive:
+    """``(path, text)`` of the wanted small files of a gzip tar stream, read once.
+
+    ``gzip`` reads the stream because tarfile's own gzip mode takes one cut inside a
+    later header for the end of the archive.
+    """
+    with (
+        gzip.GzipFile(fileobj=stream) as plain,
+        tarfile.open(fileobj=plain, mode="r|") as archive,
+    ):
         for member in archive:
             cast(
                 Any, archive
@@ -187,7 +198,7 @@ def find_in_kit(
         return fetch_url(request, find, timeout=120)
     except urllib.error.HTTPError:
         raise  # a definitive answer: the kit commit is not served
-    except (*FETCH_ERRORS, tarfile.TarError) as error:
+    except BROKEN_ARCHIVE as error:
         # The download broke off: not checked this run, asked again next run.
         raise UpstreamUnavailable(f"cannot read {url}: {error}") from error
 
@@ -200,7 +211,7 @@ def scan_download(repo: str, commit: str, scope: str = "") -> list[dict[str, Any
         return fetch_url(
             request, lambda response: scan_stream(response, scope), timeout=120
         )
-    except (*FETCH_ERRORS, tarfile.TarError) as error:
+    except BROKEN_ARCHIVE as error:
         raise KitError(f"cannot scan {url}: {error}") from error
 
 

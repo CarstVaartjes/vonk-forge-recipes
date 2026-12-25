@@ -123,6 +123,28 @@ def model_with(paths: tuple[str, ...]):
     return document
 
 
+def display_of(model: dict[str, Any]) -> dict[str, Any]:
+    """The display document beside a ``model_with`` Model."""
+    return {
+        "kind": "model-display",
+        "identity": {
+            "publisher": model["identity"]["publisher"],
+            "slug": model["identity"]["slug"],
+        },
+        "family_title": "Demo family",
+        "model_title": "Demo",
+        "description": "A demo model.",
+        "tags": ["demo"],
+        "modalities": ["text"],
+        "capabilities": [],
+        "license": {
+            "spdx": "MIT",
+            "url": "https://example.com/license",
+            "attribution": [],
+        },
+    }
+
+
 def single_recipe_catalog(source_reference: str) -> Any:
     return refresh_catalog_view.Catalog(
         Path(tempfile.gettempdir()),

@@ -13,7 +13,15 @@ from unittest.mock import patch
 
 import pytest
 from documents import json_document, shipped_recipes
-from refresh_helpers import NEW, OLD, classify, comparison, files, model_with
+from refresh_helpers import (
+    NEW,
+    OLD,
+    classify,
+    comparison,
+    display_of,
+    files,
+    model_with,
+)
 
 from recipe_tooling import catalog_hf_model, vendored_upstream
 from recipe_tooling.catalog_model import file_id
@@ -565,26 +573,7 @@ class ModelReExportTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         (root / "display/models").mkdir(parents=True)
         (root / "display/models" / f"{old['identity']['slug']}.json").write_text(
-            json.dumps(
-                {
-                    "kind": "model-display",
-                    "identity": {
-                        "publisher": old["identity"]["publisher"],
-                        "slug": old["identity"]["slug"],
-                    },
-                    "family_title": "Demo family",
-                    "model_title": "Demo",
-                    "description": "A demo model.",
-                    "tags": ["demo"],
-                    "modalities": ["text"],
-                    "capabilities": [],
-                    "license": {
-                        "spdx": "MIT",
-                        "url": "https://example.com/license",
-                        "attribution": [],
-                    },
-                }
-            )
+            json.dumps(display_of(old))
         )
         catalog = refresh_catalog_view.Catalog(
             root,
