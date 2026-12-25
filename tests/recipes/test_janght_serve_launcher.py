@@ -7,7 +7,6 @@ the start gate), and runs ds41-serve (rank 0) or ds41j_worker (rank 1) with the 
 
 import base64
 import importlib.util
-import json
 import os
 import socket
 import subprocess
@@ -16,16 +15,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from documents import model_document
 from repo_root import ROOT
 from test_kimi_fast_launcher import _fake, _moved
 
 from recipe_tooling.build_context import copied_context_sources
+from recipe_tooling.kit_pins.model import kit_of
 from recipe_tooling.kit_pins.upstream import GitHub, HuggingFace, Upstream
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.refresh_upstream.catalog_view import Catalog
 from recipe_tooling.refresh_upstream.items import collect_items
 from recipe_tooling.refresh_upstream.model import Target
-from vonk_forge_contracts import read_recipe
+from vonk_forge_contracts import read_model, read_recipe
+from vonk_forge_contracts.model import ModelSource
 
 ADAPTER = ROOT / "adapters/deepseek/blackwellboy-janght-dual"
 RECIPE = (
@@ -306,17 +308,22 @@ def test_the_chunk_follows_the_creators_memory_bars(mb: int, chunk: int) -> None
 
 def test_a_newer_checkpoint_does_not_move_the_recipe_past_the_creators_kit() -> None:
     """The pack sizes are the creator's for the revision his install.sh names."""
-    recipe = read_recipe_document(RECIPE)
-    slug = recipe["models"][0]["model"]["slug"]
-    model = json.loads((ROOT / "models" / f"{slug}.json").read_text())
+    document = read_recipe_document(RECIPE)
+    recipe = read_recipe(document)
+    slug = recipe.models[0].model.slug
+    pinned = model_document(slug)
+    source = read_model(pinned).source
+    kit = kit_of(document)
+    assert isinstance(source, ModelSource)
+    assert kit is not None
+    _, kit_commit = kit
     catalog = Catalog(
-        ROOT, recipes={recipe["identity"]["slug"]: recipe}, models={slug: model}
+        ROOT, recipes={recipe.identity.slug: document}, models={slug: pinned}
     )
-    kit_commit = recipe["provenance"]["source_reference"].rsplit("/", 1)[1]
     newer = "a" * 40
     install = (
-        f'HF_REPO="{model["source"]["repository"].removeprefix("https://huggingface.co/")}"\n'
-        f'HF_REV="{model["source"]["revision"]}"\n'
+        f'HF_REPO="{source.repository.removeprefix("https://huggingface.co/")}"\n'
+        f'HF_REV="{source.revision}"\n'
     )
 
     class Offline:
@@ -333,7 +340,7 @@ def test_a_newer_checkpoint_does_not_move_the_recipe_past_the_creators_kit() -> 
 
     result = collect_items(
         catalog,
-        recipe["identity"]["slug"],
+        recipe.identity.slug,
         Offline(),  # pyright: ignore[reportArgumentType]
         targets,
         Upstream(GitHub(kit_file), HuggingFace(kit_file, commit=lambda _repo: newer)),
@@ -342,11 +349,9 @@ def test_a_newer_checkpoint_does_not_move_the_recipe_past_the_creators_kit() -> 
     assert result.reasons == []
 
 
-def test_the_image_changes_with_the_checkpoint_revision_so_no_pack_outlives_it() -> (
-    None
-):
+def test_the_image_changes_with_the_checkpoint_so_no_pack_outlives_it() -> None:
     """The platform keys the pack cache on the image, not on the Model."""
-    build = read_recipe_document(RECIPE)["execution"]["build"]
+    build = read_recipe(read_recipe_document(RECIPE)).execution.build
     assert copied_context_sources(
-        build["context"]["path"], build["dockerfile"], "/opt/vonk/kit-lock.json"
-    ) == [f"{build['context']['path']}/kit-lock.json"]
+        build.context.path, build.dockerfile, "/opt/vonk/kit-lock.json"
+    ) == [f"{build.context.path}/kit-lock.json"]
