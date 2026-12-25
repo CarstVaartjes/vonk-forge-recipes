@@ -123,13 +123,13 @@ def model_with(paths: tuple[str, ...]):
     return document
 
 
-def display_of(model: dict[str, Any]) -> dict[str, Any]:
-    """The display document beside a ``model_with`` Model."""
+def display_of(identity: dict[str, Any]) -> dict[str, Any]:
+    """The display document of the Model with this ``identity``."""
     return {
         "kind": "model-display",
         "identity": {
-            "publisher": model["identity"]["publisher"],
-            "slug": model["identity"]["slug"],
+            "publisher": identity["publisher"],
+            "slug": identity["slug"],
         },
         "family_title": "Demo family",
         "model_title": "Demo",

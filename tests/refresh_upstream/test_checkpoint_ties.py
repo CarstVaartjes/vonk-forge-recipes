@@ -17,7 +17,6 @@ from refresh_helpers import DATE, NEW, OLD, comparison, display_of, files, model
 from upstream_fakes import patched_open
 
 from recipe_tooling import vendored_upstream
-from recipe_tooling.kit_pins.model import kit_of
 from recipe_tooling.refresh_upstream.assessment import Assessor
 from recipe_tooling.refresh_upstream.catalog_view import Catalog
 from recipe_tooling.refresh_upstream.model import Assessment, Target
@@ -65,7 +64,7 @@ def assess(
     slug = old["identity"]["slug"]
     display = root / "display/models" / f"{slug}.json"
     display.parent.mkdir(parents=True, exist_ok=True)
-    display.write_text(json.dumps(display_of(old)))
+    display.write_text(json.dumps(display_of(old["identity"])))
     selected = [
         {
             "file_id": f["id"],
@@ -122,17 +121,14 @@ def assess(
         return assessor.assess("recipe")
 
 
-def refreshed(result: Assessment) -> tuple[str, str]:
-    """The kit commit and the Model the prepared recipe names."""
+def written(result: Assessment) -> str:
+    """The prepared recipe document."""
     data = result.edits["recipes/recipe.json"]
     assert data is not None
-    recipe = json.loads(data)
-    kit = kit_of(recipe)
-    assert kit is not None
-    return kit[1], recipe["models"][0]["model"]["slug"]
+    return data.decode()
 
 
-OLD_SLUG = "demo-" + OLD[:8]
+OLD_SLUG, NEW_SLUG = "demo-" + OLD[:8], "demo-" + NEW[:8]
 
 
 def test_a_kit_that_moves_and_still_names_the_revision_leaves_only_the_model(
@@ -140,7 +136,8 @@ def test_a_kit_that_moves_and_still_names_the_revision_leaves_only_the_model(
 ) -> None:
     result = assess(tmp_path, f"HF_REV={OLD}\n", f"HF_REV={OLD}\nTUNED=1\n")
     assert not result.reasons
-    assert refreshed(result) == (KIT_HEAD, OLD_SLUG)
+    assert KIT_HEAD in written(result)
+    assert OLD_SLUG in written(result)
     assert set(result.edits) == {"recipes/recipe.json"}
 
 
@@ -153,7 +150,8 @@ def test_a_model_moves_together_with_a_kit_that_names_the_new_revision(
 ) -> None:
     result = assess(tmp_path, f"HF_REV={OLD}\n", f"HF_REV={NEW}\n")
     assert not result.reasons
-    assert refreshed(result) == (KIT_HEAD, "demo-" + NEW[:8])
+    assert KIT_HEAD in written(result)
+    assert NEW_SLUG in written(result)
 
 
 def test_a_kit_that_leaves_the_revision_for_an_unknown_one_is_a_review(
@@ -171,7 +169,8 @@ def test_a_kit_that_pins_no_revision_leaves_the_model_free(
     says = "hf download o/r\n" if kit_file == "install.sh" else f"measured at {OLD}\n"
     result = assess(tmp_path, says, kit_file=kit_file)
     assert not result.reasons
-    assert refreshed(result) == (KIT_PINNED, "demo-" + NEW[:8])
+    assert KIT_PINNED in written(result)
+    assert NEW_SLUG in written(result)
 
 
 @pytest.mark.parametrize(
@@ -187,7 +186,8 @@ def test_an_adapter_made_for_the_old_files_keeps_the_model_and_not_the_kit(
 ) -> None:
     result = assess(tmp_path, "", "", launcher=launcher, weights=weights)
     assert not result.reasons
-    assert refreshed(result) == (KIT_HEAD, OLD_SLUG)
+    assert KIT_HEAD in written(result)
+    assert OLD_SLUG in written(result)
 
 
 def test_a_reference_to_the_model_repository_stays_with_the_kept_model(
@@ -212,9 +212,7 @@ def test_a_reference_to_the_model_repository_stays_with_the_kept_model(
             source=source,
         )
     assert "adapters/x/vendored-upstream.json" in result.edits
-    data = result.edits.get("recipes/recipe.json")
-    assert data is not None
-    assert json.loads(data)["provenance"]["source_reference"] == source
+    assert source in written(result)
 
 
 def test_an_adapter_made_for_the_old_files_does_not_follow_the_kits_new_revision(

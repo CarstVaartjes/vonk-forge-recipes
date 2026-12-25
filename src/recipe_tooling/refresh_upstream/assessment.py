@@ -1281,8 +1281,11 @@ class Assessor:
         )
         # A source reference that cites this repository is its label: it stays too.
         provenance = new_recipe["provenance"]
-        if item.target.sha in str(provenance.get("source_reference")):
-            provenance["source_reference"] = recipe["provenance"]["source_reference"]
+        reference = provenance.get("source_reference")
+        if isinstance(reference, str):
+            provenance["source_reference"] = reference.replace(
+                item.target.sha, item.current
+            )
         return True
 
     def _named_in_kit(self, repo: str, commit: str, revision: str) -> str | None:

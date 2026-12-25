@@ -573,7 +573,7 @@ class ModelReExportTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         (root / "display/models").mkdir(parents=True)
         (root / "display/models" / f"{old['identity']['slug']}.json").write_text(
-            json.dumps(display_of(old))
+            json.dumps(display_of(old["identity"]))
         )
         catalog = refresh_catalog_view.Catalog(
             root,
