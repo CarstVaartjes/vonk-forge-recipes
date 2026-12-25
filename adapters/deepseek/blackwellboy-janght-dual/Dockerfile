@@ -61,9 +61,6 @@ COPY --from=engine /src/NOTICE.md /src/licenses/ds41-fast.txt /src/licenses/jang
 # starts it.
 RUN ! LD_LIBRARY_PATH=/opt/janght ldd /opt/janght/libds41j.so /opt/janght/ds41-serve /opt/janght/ds41j_worker \
       /opt/janght/ds41j_pack | grep "not found" | grep -v -e libcuda.so -e libnvidia
-# The Model revision the creator's kit pins (kit-lock.json, generated). In the image because janght-serve keeps its packs in the
-# platform's cache, which is keyed on the image and not on the Model: another revision never meets this one's packs.
-COPY --chmod=0644 kit-lock.json /opt/vonk/kit-lock.json
 COPY --chmod=0755 janght-serve /opt/vonk/bin/janght-serve
 COPY --chmod=0644 chunk_meet.py /opt/vonk/bin/chunk_meet.py
 
