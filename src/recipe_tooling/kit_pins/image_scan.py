@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import io
 import json
 import re
@@ -9,7 +10,8 @@ import tarfile
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Iterable
+import zlib
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any, cast
 
@@ -17,6 +19,7 @@ from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.kit_pins.consumers import FROM_LINE, split_image
 from recipe_tooling.kit_pins.model import FETCH_ERRORS, MANIFEST, KitError, adapter_of
 from recipe_tooling.kit_pins.upstream import Upstream
+from recipe_tooling.upstream_http import UpstreamUnavailable
 from recipe_tooling.upstream_http import fetch as fetch_url
 
 # ---------------------------------------------------------------------------
@@ -25,6 +28,8 @@ from recipe_tooling.upstream_http import fetch as fetch_url
 
 EXCEPTIONS = "policy/kit-image-exceptions.json"
 MAX_SCAN_FILE = 400_000
+# What reading an archive raises when its download breaks off.
+BROKEN_ARCHIVE = (*FETCH_ERRORS, tarfile.TarError, EOFError, zlib.error)
 SCANNED_NAME = re.compile(
     r"(?i)(^|/)(dockerfile[^/]*|docker-compose[^/]*|compose[^/]*\.ya?ml|makefile|"
     r"[^/]*\.(sh|bash|ya?ml|env|example|conf|toml|md))$"
@@ -137,10 +142,18 @@ def scan_archive(data: bytes, scope: str = "") -> list[dict[str, Any]]:
     return scan_stream(io.BytesIO(data), scope)
 
 
-def scan_stream(stream: Any, scope: str = "") -> list[dict[str, Any]]:
-    """``scan_archive`` over a gzip tar stream, read once and never held whole."""
-    first: dict[str, dict[str, Any]] = {}
-    with tarfile.open(fileobj=stream, mode="r|gz") as archive:
+def _archive_texts(
+    stream: Any, wanted: Callable[[str], bool]
+) -> Iterator[tuple[str, str]]:
+    """``(path, text)`` of the wanted small files of a gzip tar stream, read once.
+
+    ``gzip`` reads the stream because tarfile's own gzip mode takes one cut inside a
+    later header for the end of the archive.
+    """
+    with (
+        gzip.GzipFile(fileobj=stream) as plain,
+        tarfile.open(fileobj=plain, mode="r|") as archive,
+    ):
         for member in archive:
             cast(
                 Any, archive
@@ -148,17 +161,46 @@ def scan_stream(stream: Any, scope: str = "") -> list[dict[str, Any]]:
             if not member.isfile() or member.size > MAX_SCAN_FILE:
                 continue
             path = member.name.split("/", 1)[1] if "/" in member.name else member.name
-            if not SCANNED_NAME.search(path) or (scope and not path.startswith(scope)):
+            if not wanted(path):
                 continue
             handle = archive.extractfile(member)
-            if handle is None:
-                continue
-            for found in scan_text(
-                path, handle.read().decode("utf-8", "replace"), scope
-            ):
-                if not GENERIC_IMAGE.match(found["repo"]):
-                    first.setdefault(found["repo"], found)
+            if handle is not None:
+                yield path, handle.read().decode("utf-8", "replace")
+
+
+def scan_stream(stream: Any, scope: str = "") -> list[dict[str, Any]]:
+    """``scan_archive`` over a gzip tar stream, read once and never held whole."""
+    first: dict[str, dict[str, Any]] = {}
+    for path, text in _archive_texts(
+        stream, lambda path: bool(SCANNED_NAME.search(path)) and path.startswith(scope)
+    ):
+        for found in scan_text(path, text, scope):
+            if not GENERIC_IMAGE.match(found["repo"]):
+                first.setdefault(found["repo"], found)
     return [first[repo] for repo in sorted(first)]
+
+
+def find_in_kit(
+    repo: str, commit: str, token: str, wanted: Callable[[str], bool]
+) -> str | None:
+    """``path:line`` of the first wanted file of a kit commit that names ``token``."""
+    url = archive_url(repo, commit)
+    request = urllib.request.Request(url, headers={"User-Agent": "vonk-forge-recipes"})
+
+    def find(response: Any) -> str | None:
+        for path, text in _archive_texts(response, wanted):
+            for number, line in enumerate(text.splitlines(), 1):
+                if token in line:
+                    return f"{path}:{number}"
+        return None
+
+    try:
+        return fetch_url(request, find, timeout=120)
+    except urllib.error.HTTPError:
+        raise  # a definitive answer: the kit commit is not served
+    except BROKEN_ARCHIVE as error:
+        # The download broke off: not checked this run, asked again next run.
+        raise UpstreamUnavailable(f"cannot read {url}: {error}") from error
 
 
 def scan_download(repo: str, commit: str, scope: str = "") -> list[dict[str, Any]]:
@@ -169,7 +211,7 @@ def scan_download(repo: str, commit: str, scope: str = "") -> list[dict[str, Any
         return fetch_url(
             request, lambda response: scan_stream(response, scope), timeout=120
         )
-    except (*FETCH_ERRORS, tarfile.TarError) as error:
+    except BROKEN_ARCHIVE as error:
         raise KitError(f"cannot scan {url}: {error}") from error
 
 

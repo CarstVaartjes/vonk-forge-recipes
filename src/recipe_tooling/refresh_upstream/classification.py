@@ -531,6 +531,35 @@ def mounted_unchanged(
     return before == after
 
 
+def checkpoint_values(
+    texts: dict[str, str], old: dict[str, Any], new_files: list[dict[str, Any]]
+) -> list[str]:
+    """Each adapter file that names a digest or file only the old revision has.
+
+    ``texts`` is ``catalog_view.adapter_texts``. Such a value was written for one
+    checkpoint, so the Model cannot move without it. One value per file is named.
+    """
+    now = {f["path"]: f["sha256"] for f in new_files}
+    names = {PurePosixPath(path).name for path in now}
+    tokens: dict[str, str] = {}
+    for file in old["files"]:
+        path = file["path"]
+        if now.get(path) == file["sha256"] or is_metadata(path, file["roles"]):
+            continue
+        tokens[file["sha256"]] = f"the sha256 of {path}"
+        name = PurePosixPath(path).name
+        if name not in names:
+            tokens[name] = "a file the newest revision lacks"
+    found: list[str] = []
+    for local, text in texts.items():
+        if not local or not refresh_model.runs(local):
+            continue  # the recipe itself, or documentation
+        token = next((token for token in tokens if mentions(text, token)), None)
+        if token is not None:
+            found.append(f"the adapter's `{local}` holds `{token}` ({tokens[token]})")
+    return found
+
+
 def is_metadata(path: str, stored_roles: list[str]) -> bool:
     """Whether a file is metadata: both its stored roles and ``roles_for`` say so.
 

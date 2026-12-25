@@ -23,6 +23,7 @@ from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
 from recipe_tooling.kit_pins.archive import archive_url
+from recipe_tooling.kit_pins.image_scan import find_in_kit
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
     models_with_edits,
@@ -1140,6 +1141,14 @@ class Assessor:
             ):
                 self._mounted_noop(item, result)
                 return
+            if (
+                not declared
+                and not refresh_classification.payload_identical(old, new_files)
+                and self._keeps_checkpoint(
+                    item, recipe, new_recipe, old, new_files, result
+                )
+            ):
+                return
             problems = refresh_classification.model_problems(
                 old, new_files, mounted, declared=declared
             )
@@ -1188,6 +1197,10 @@ class Assessor:
             ):
                 self._mounted_noop(item, result)
                 return
+            if not declared and self._keeps_checkpoint(
+                item, recipe, new_recipe, old, fresh["files"], result
+            ):
+                return
             result.evidence.append(
                 refresh_evidence.model_evidence(item, old, None)
                 + "\nThe newest revision is already catalogued; reusing it.\n"
@@ -1217,6 +1230,72 @@ class Assessor:
         if not remaining:
             edits[f"models/{old['identity']['slug']}.json"] = None
             edits[f"display/models/{old['identity']['slug']}.json"] = None
+
+    def _keeps_checkpoint(
+        self,
+        item: refresh_model.Item,
+        recipe: dict[str, Any],
+        new_recipe: dict[str, Any],
+        old: dict[str, Any],
+        new_files: list[dict[str, Any]],
+        result: refresh_model.Assessment,
+    ) -> bool:
+        """Whether the Model stays while the kit and image move (a no-op, no review).
+
+        Only when the kit commit the refreshed recipe cites still names the current
+        revision: the Model then moves with the kit. What a person must settle is a
+        reason: a kit that left the revision without naming the newest one, or an
+        adapter file made for the current files.
+        """
+        pinned, cited = kit_lock.kit_of(recipe), kit_lock.kit_of(new_recipe)
+        if pinned is not None and cited is not None:
+            where = self._named_in_kit(*cited, item.current)
+            if where is not None:
+                item.noop = True
+                result.declined.append(item.label)
+                result.evidence.append(
+                    f"### {item.label}\n\n- newest `{item.target.sha}` is not followed: "
+                    f"the creator's kit still names the current one (`{where}`)\n"
+                )
+                return True
+            if (
+                cited != pinned
+                and self._named_in_kit(*pinned, item.current)
+                and not self._named_in_kit(*cited, item.target.sha)
+            ):
+                result.reasons.append(
+                    f"{item.label}: the creator's kit at `{cited[1][:12]}` names neither "
+                    f"the current revision nor the newest `{item.target.sha[:12]}`; "
+                    "choose the revision the new kit is for"
+                )
+        directory = kit_lock.adapter_of(self.catalog.root, recipe)
+        result.reasons.extend(
+            f"{item.label}: {tie}"
+            for tie in refresh_classification.checkpoint_values(
+                refresh_catalog_view.adapter_texts(directory, recipe), old, new_files
+            )
+        )
+        return False
+
+    def _named_in_kit(self, repo: str, commit: str, revision: str) -> str | None:
+        """Where a file of the kit that can run names ``revision``.
+
+        One answer forever (both are commits), kept with the upstream trees.
+        """
+        cache = (
+            None
+            if self.cache_dir is None
+            else self.cache_dir
+            / "kit-revisions"
+            / f"{repo.replace('/', '__')}@{commit}@{revision}.json"
+        )
+        if cache is not None and cache.is_file():
+            return json.loads(cache.read_text(encoding="utf-8"))
+        where = find_in_kit(repo, commit, revision, refresh_model.runs)
+        if cache is not None:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(where), encoding="utf-8")
+        return where
 
     def _curated(
         self,
