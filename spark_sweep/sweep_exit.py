@@ -52,12 +52,14 @@ class SweepExit:
         """``--exit-when-source-behind``: leave for a newer source, at a pass boundary.
 
         True (the mode is then ``REFETCH``) when the last complete library pass served
-        selected recipes this source does not author, the library commit is known and is
-        not this source's commit, and this state has not already left once for that
-        library commit. That last rule keeps a recipe the library serves but main no
-        longer authors from restarting the sweep forever: after one refetch it is
-        skipped, as without the option. The library commit is saved before the mode
-        changes; a failed save changes nothing and the next pass decides again.
+        selected recipes this source does not author, or served other content while the
+        sweep waits for the catalog (``unserved_keys``), the library commit is known and
+        is not this source's commit, and this state has not already left once for that
+        library commit. That last rule keeps a catalog that really is behind, or a recipe
+        the library serves but main no longer authors, from restarting the sweep forever:
+        after one refetch the recipe waits or is skipped, as without the option. The
+        library commit is saved before the mode changes; a failed save changes nothing
+        and the next pass decides again.
         """
         if self.stop_mode is StopMode.REFETCH:
             return True  # ``smoke_behind_source`` already decided
@@ -65,9 +67,9 @@ class SweepExit:
         if (
             not self.cfg.exit_when_source_behind
             or self.cfg.window is not None
-            or not self.source_missing_keys
-            # A page of a pass in progress already carries the new commit while the
-            # missing set is still the last complete pass's: decide once it completes.
+            or not (self.source_missing_keys or self.unserved_keys)
+            # A page of a pass in progress already carries the new commit while both
+            # sets are still the last complete pass's: decide once it completes.
             or self.recipe_list.in_pass
             or not commit
             or commit == self.cfg.source_commit
@@ -117,8 +119,8 @@ class SweepExit:
             self.note_infra("state-save", f"{type(error).__name__}: {error}")
             return False
         self.state.event(
-            f"source {self.cfg.source_commit[:12]} is older than library {commit[:12]}: "
-            "leaving for the newer source (exit 75); the next process adopts the work"
+            f"source {self.cfg.source_commit[:12]} differs from library {commit[:12]}: "
+            "leaving for a newer source (exit 75); the next process adopts the work"
         )
         self.stop_mode = stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
         return True

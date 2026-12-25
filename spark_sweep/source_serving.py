@@ -12,7 +12,9 @@ about content (a docs-only commit publishes nothing and changes no recipe).
 
 The wait is bounded (serialized publishes plus the import). A catalog that never serves
 the source (a newer release, a checkout behind main, a failed publish or import) ends
-it at the bound; the sweep then tests what the catalog serves.
+it at the bound; the sweep then tests what the catalog serves. Under
+``--exit-when-source-behind`` the source may be the older side: a library commit other
+than the source's makes the sweep refetch once for it before waiting.
 """
 
 from __future__ import annotations
