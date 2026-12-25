@@ -541,6 +541,7 @@ def checkpoint_values(
     checkpoint, so the Model cannot move without it. One value per file is named.
     """
     now = {f["path"]: f["sha256"] for f in new_files}
+    names = {PurePosixPath(path).name for path in now}
     tokens: dict[str, str] = {}
     for file in old["files"]:
         path = file["path"]
@@ -549,15 +550,16 @@ def checkpoint_values(
         tokens[file["sha256"]] = f"the sha256 of {path}"
         if file["size_bytes"] >= CHECKPOINT_SIZE:
             tokens[str(file["size_bytes"])] = f"the size of {path}"
-        if path not in now:
-            tokens[PurePosixPath(path).name] = "a file the newest revision lacks"
+        name = PurePosixPath(path).name
+        if name not in names:
+            tokens[name] = "a file the newest revision lacks"
     found: list[str] = []
-    for name, text in texts.items():
-        if not name or not refresh_model.runs(name):
+    for local, text in texts.items():
+        if not local or not refresh_model.runs(local):
             continue  # the recipe itself, or documentation
         token = next((token for token in tokens if mentions(text, token)), None)
         if token is not None:
-            found.append(f"the adapter's `{name}` holds `{token}` ({tokens[token]})")
+            found.append(f"the adapter's `{local}` holds `{token}` ({tokens[token]})")
     return found
 
 
