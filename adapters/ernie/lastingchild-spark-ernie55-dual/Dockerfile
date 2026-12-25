@@ -1,5 +1,5 @@
-# lastingchild/spark-ernie55 at 5cb66b012d7417f946f08acfa521da7d0bea33f1 (release v0.5.5, overlay 8f3312602): ERNIE 5.5 Flash Preview at TP2 on two DGX Sparks.
-# https://github.com/lastingchild/spark-ernie55/blob/5cb66b012d7417f946f08acfa521da7d0bea33f1/Dockerfile
+# lastingchild/spark-ernie55 at bd3a29be21d05e2a105c28b73007c9b109cc183a (release v0.5.5, overlay 8f3312602): ERNIE 5.5 Flash Preview at TP2 on two DGX Sparks.
+# https://github.com/lastingchild/spark-ernie55/blob/bd3a29be21d05e2a105c28b73007c9b109cc183a/Dockerfile
 # The creator publishes no image: scripts/build.sh builds the repository's Dockerfile on a Spark (tag spark-ernie55:8f3312602,
 # --build-arg VLLM_REV=8f3312602) and streams it to the worker. This file is that build, from source, converted to the platform's
 # static build policy and otherwise the kit's Dockerfile, stage for stage and instruction for instruction:
@@ -39,7 +39,7 @@ ARG SPARKNET_REV=6838c9b796f3ad38044fdf71eb7baf6b8021b04f
 ARG SPARKNET_VERSION=0.9.4
 
 ARG SPARK_ERNIE55_UPSTREAM=https://github.com/lastingchild/spark-ernie55
-ARG SPARK_ERNIE55_REVISION=5cb66b012d7417f946f08acfa521da7d0bea33f1
+ARG SPARK_ERNIE55_REVISION=bd3a29be21d05e2a105c28b73007c9b109cc183a
 
 # ── fetch: the release's build context and its CUDA 13.5 packages ─────────────────────────────────────────────────────
 FROM docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf AS fetch
