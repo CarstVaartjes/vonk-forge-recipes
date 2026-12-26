@@ -22,6 +22,8 @@ from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import ledger_report
 
+TARGET_MARKER = re.compile(r"<!-- refresh-target: [^>]*-->")
+
 
 @dataclass(slots=True)
 class Summary:
@@ -588,6 +590,21 @@ def explain_members(
         ]
 
 
+def close_refresh_pr(pr: dict[str, Any], comment: str) -> None:
+    """Close a refresh PR the detector no longer wants, without its target marker.
+
+    A closed PR that carries the marker defers its target for good: that is an owner's or
+    reviewer's decision, never the detector's own close.
+    """
+    for own in own_pulls([pr]):
+        number = str(own["number"])
+        body = TARGET_MARKER.sub("", own.get("body") or "")
+        refresh_github.gh("pr", "edit", number, "--body", body)
+        refresh_github.gh(
+            "pr", "close", number, "--delete-branch", "--comment", comment
+        )
+
+
 def supersede_member_prs(
     members: list[str], lead: str, number: int, summary: Summary
 ) -> None:
@@ -604,15 +621,11 @@ def supersede_member_prs(
                 "--state",
                 "open",
                 "--json",
-                f"number,{OWN_FIELDS}",
+                f"number,body,{OWN_FIELDS}",
             )
         ):
-            refresh_github.gh(
-                "pr",
-                "close",
-                str(pr["number"]),
-                "--delete-branch",
-                "--comment",
+            close_refresh_pr(
+                pr,
                 f"Superseded by #{number}: recipes that share a build context are "
                 "refreshed together in one pull request.",
             )
@@ -710,14 +723,7 @@ def close_stale_refresh_prs(
                 if link
                 else f"{result.reasons[0][:200]} (an issue follows on the next run)."
             )
-        refresh_github.gh(
-            "pr",
-            "close",
-            str(pr["number"]),
-            "--delete-branch",
-            "--comment",
-            f"Closed by the refresh detector, not regenerated: {note}",
-        )
+        close_refresh_pr(pr, f"Closed by the refresh detector, not regenerated: {note}")
         summary.closed.append(f"{recipe_id}: PR #{pr['number']}")
 
 
@@ -940,7 +946,8 @@ def with_all_files(pulls: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def foreign_open_prs() -> dict[int, set[str]]:
     """Changed paths of every open pull request of this repository that is not ``refresh/*``.
 
-    A fork PR is never ours to wait for: only our own PRs can block a refresh.
+    A fork PR is never ours to wait for: only our own PRs can block a refresh. A draft
+    is parked, with no end to wait for, so it blocks none either.
     """
     listed = own_pulls(
         refresh_github.gh_json(
@@ -951,7 +958,7 @@ def foreign_open_prs() -> dict[int, set[str]]:
             "--limit",
             "1000",
             "--json",
-            f"number,headRefName,files,changedFiles,{OWN_FIELDS}",
+            f"number,headRefName,isDraft,files,changedFiles,{OWN_FIELDS}",
         )
     )
     return {
@@ -963,6 +970,7 @@ def foreign_open_prs() -> dict[int, set[str]]:
                 if not str(p.get("headRefName", "")).startswith(
                     refresh_model.BRANCH_PREFIX
                 )
+                and not p.get("isDraft")
             ]
         )
     }

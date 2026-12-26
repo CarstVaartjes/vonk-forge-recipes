@@ -3,9 +3,11 @@ Copyright 2026 Mordor Forge / Gdetrane
 
 This repository includes and modifies components derived from:
 
-1. TensorFold (Ash Hart / Bertholomus)
-   Native Zig + CUDA sm_121 serving engine, TP2 rank-cache architecture, mixed-pack
-   BF16 linear path, Direct-FP8 37-layer TFPW runtime, and multi-depth looping engine.
+1. TensorFold (ashhart/TensorFold, Ash Hart) & deepseek-v41-zig (bertholomus/TensorFold, Bertholomus AI)
+   Upstream native Zig + CUDA inference engine, HTTP server, lane core, and EXL3 module
+   (Ash Hart), plus the clean-room TP2 DeepSeek-V4.1 dsv41 family port, rank-cache
+   architecture, mixed-pack path, Engram reader, and vision tower (Bertholomus AI),
+   extended in Gdetrane/TensorFold with Direct-FP8 37-layer TFPW kernels and multi-depth looping.
 
 2. MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks
    Copyright 2026 MiaAI-Lab
@@ -18,7 +20,7 @@ This repository includes and modifies components derived from:
 
 3. ExLlamaV3 (turboderp) codebook & trellis specification
    Used for EXL3 mul1 encoding on the ~9.2 GiB/rank active dense attention projections, indexer,
-   layers.{1,14}.engram.wkv (overlay/exl3_mul1_k5.cu), lm_head, and L20-L22.
+   layers.{1,14}.engram.wkv (K=5 mul1), lm_head, and L20-L22.
 
 4. DeepSeek-V4.1-Flash-1214 model weights
    Base model weights and 189.1 GiB Engram tables (shards 47-48) are distributed separately

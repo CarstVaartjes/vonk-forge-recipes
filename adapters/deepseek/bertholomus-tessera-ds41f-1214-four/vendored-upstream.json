@@ -1,0 +1,24 @@
+{
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "dgx-spark-4x/recipe.toml",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "tessera-serve",
+    "licenses/LICENSE.tessera"
+  ],
+  "renamed": {
+    "licenses/LICENSE.recipes": "LICENSE"
+  },
+  "source": {
+    "commit": "59d2cfa499ef98995a7eca110a86bf7d03b2ab65",
+    "repo": "bertholomus/deepseek-v4.1-flash-tessera"
+  }
+}

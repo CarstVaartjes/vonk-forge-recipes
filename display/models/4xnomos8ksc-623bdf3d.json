@@ -2,7 +2,7 @@
   "capabilities": [
     "image-upscaling"
   ],
-  "description": "Immutable public snapshot at 623bdf3d of Philip Hofmann's 4xNomos8kSC: an RRDBNet fine-tuned from RealESRGAN_x4plus on Nomos8k_sfw with on-the-fly JPEG compression and blur, for realistic 4x photo super-resolution. Licensed CC BY 4.0: credit the author when you use its output.",
+  "description": "Immutable public snapshot at 623bdf3d of Phips's 4xNomos8kSC: an RRDBNet fine-tuned from RealESRGAN_x4plus on Nomos8k_sfw with on-the-fly JPEG compression and blur, for realistic 4x photo super-resolution. Licensed CC BY 4.0: credit the author when you use its output.",
   "family_title": "Real-ESRGAN",
   "identity": {
     "publisher": "phips",

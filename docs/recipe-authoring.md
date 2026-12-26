@@ -143,7 +143,7 @@ follows a kit at its head through a top-level file and another stays at an older
 the files the newer pin added are not listed again, while in a kit of many models another model's
 new tier is, and so is any change after every pin and a change to a file the older
 pin's adapter uses. What never runs is one rule shared with the refresh
-(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
+(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture, website (`site`) and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
 except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`, `cpu-*`,
@@ -962,7 +962,8 @@ checks free memory ≥ utilization × total before loading weights.
 An absolute pool must also hold one request at the declared context (or the
 pinned model default when the engine context is omitted/automatic), including block rounding, packed scales
 and per-rank cache layout. Tensor parallelism shards GQA heads but does not
-halve replicated MLA latents. `absolute_kv_warnings` checks every option
+halve replicated MLA latents; vLLM's `decode-context-parallel-size` spreads the cached tokens over that many
+ranks, so each rank's need is divided by it. `absolute_kv_warnings` checks every option
 combination; the multi-Spark startup invariant precedes the historical-content
 waiver. SGLang absolute token pools must hold one context too. TRT-LLM fractional
 pools are outside this absolute-pool check. Cache geometry binds configuration
@@ -1760,6 +1761,14 @@ four slots and vision), and the display carries the notes' warning that free mem
 enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
 The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
 
+vcruz305's Hy4.1 flash recipe (`runtime.engine: rexl3`, `adapters/hy4/vcruz305-rexl3-hy41-single`, one Spark) is built like the Muse
+Glimmer image, from the kit's own `REXL3_COMMIT` (an unmerged pull request head). The model knows two efforts, `high` and `no_think`; the
+engine answers HTTP 400 to any other effort and to `enable_thinking`, so the API declares `reasoning_effort` as the switch and the smoke
+cases are `HY_A391_OFF` and `HY_TOOL` (`chat_template_kwargs` `reasoning_effort` `no_think` and nothing else). Two settings stay unset because the kit
+forbids them: `--prefill-chunk` (left out, the engine takes 8,192 rows; the flag's own limit is 4,096) and `--kv-dtype` (this family has its
+own compressed KV and refuses the flag). The engine has no vision tower for the model, so the API declares no images although the pack
+holds the tower's tensors. The kit's million-token setting needs one slot and is the option `window`.
+
 Blackwellboy's two Qwen4 BE recipes run the kits' pinned upstreams. `adapters/qwen/blackwellboy-be-hibana-single` builds unpatched Hibana at the
 kit's `HIBANA_COMMIT`. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache, so the image links those
 two cache slots to the model mounts, as the kit's `setup.sh` does: a new engine commit that pins other revisions needs the links moved with it (the
@@ -2214,7 +2223,11 @@ with that reason, so the issue does not keep an old one.
 The vendored-file check the refresher runs at the new commit names that commit in its
 messages (`check_adapter(..., at=)`), not the manifest's old pin.
 A changed `pyproject.toml` whose diff is only `version = ...` lines is no launch or
-configuration change. A protocol-wheel consumer's Dockerfile and manifest are authored files:
+configuration change, and nor is an `upstreams.lock.json` that differs only in its
+`references` watch list, which nothing builds or launches. An open pull request that
+touches a recipe's files defers its refresh, except a draft. A closed refresh pull
+request defers its exact target only when an owner or reviewer closed it: the detector
+drops the target marker from the body before its own close. A protocol-wheel consumer's Dockerfile and manifest are authored files:
 the refresher edits them like any other, and `tools/recipes-cli materialize-protocol-wheel --check` judges
 only the wheel filename and the values its labels pin.
 Every refresh PR body carries a `## Principles` section that states only what the
@@ -2223,7 +2236,7 @@ peaks raised when they were, and the sweep re-check only when a recipe document 
 
 Respect `policy/base-image-holds.json`: a held base and Dockerfile must agree until the
 hold is updated/removed with working evidence; an optional `source` (`<owner>/<repo>`) also
-declines that GitHub repository's newer releases (`tools/recipes-cli check-base-image-holds`,
+declines that GitHub repository's newer releases, and a newer version of a held image is no review whatever it records (`tools/recipes-cli check-base-image-holds`,
 `tests/tools/test_base_image_holds.py`); each hold is a typed contract (`BaseImageHold`), and its
 `source` must be a GitHub repository the held recipe follows (its source reference or adapter pin).
 `policy/model-revision-holds.json` declines one Model

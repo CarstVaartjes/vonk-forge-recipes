@@ -836,6 +836,7 @@
     ],
     "adapters/_shared/9de5beaf-rexl3-serve": [
       "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
+      "adapters/hy4/vcruz305-rexl3-hy41-single/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-lfm3/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
     ],
@@ -897,6 +898,7 @@
     ],
     "adapters/_shared/LICENSE.tessera": [
       "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.tessera",
+      "adapters/deepseek/bertholomus-tessera-ds41f-1214-four/licenses/LICENSE.tessera",
       "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.tessera",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/licenses/LICENSE.tessera",
       "adapters/glm/bertholomus-tessera-glm53-four/licenses/LICENSE.tessera",
@@ -948,6 +950,9 @@
       "adapters/nvidia/qwen3-32b-nvfp4-nvidia-sglang-single/sglang-serve",
       "adapters/nvidia/qwen3-8b-fp8-nvidia-sglang-single/sglang-serve",
       "adapters/nvidia/qwen3-8b-nvfp4-nvidia-sglang-single/sglang-serve"
+    ],
+    "adapters/_shared/a14dfb1c-cap-vllm-media.py": [
+      "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/cap-vllm-media.py"
     ],
     "adapters/_shared/a6557ec2-LICENSE.upstream": [
       "adapters/deepseek/r0b0tlab-sglang-v41-four/LICENSE",
@@ -1088,6 +1093,7 @@
     ],
     "adapters/_shared/cfc7749b-LICENSE": [
       "adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE",
+      "adapters/deepseek/bertholomus-tessera-ds41f-1214-four/licenses/LICENSE.recipes",
       "adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE",
       "adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE",
       "adapters/deepseek/mia-1214-tensorfold-single/licenses/LICENSE",
@@ -1144,6 +1150,7 @@
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single/vllm-wrapper"
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
+      "adapters/deepseek/bertholomus-tessera-ds41f-1214-four/tessera-serve",
       "adapters/glm/bertholomus-tessera-glm53-four/tessera-serve",
       "adapters/glm/bertholomus-tessera-glm53f-dual/tessera-serve",
       "adapters/glm/bertholomus-tessera-glm53f-single/tessera-serve",
@@ -1354,6 +1361,7 @@
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm53-tp4-current/peer_watch.py",
+      "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/peer_watch.py",
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/peer_watch.py",
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/peer_watch.py",
       "adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py",
@@ -1441,6 +1449,7 @@
       "adapters/hy4/aakaash9-tensorfold-four/scan-sm121.py",
       "adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py",
       "adapters/hy4/sojufx-hy41-vllm-single/scan-sm121.py",
+      "adapters/hy4/vcruz305-rexl3-hy41-single/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/mia-small-tensorfold/scan-sm121.py",

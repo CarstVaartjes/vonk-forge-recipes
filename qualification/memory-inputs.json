@@ -971,6 +971,20 @@
         "nvfp4_ds_mla": 2048
       },
       "value_dim": 0
+    },
+    "glm-5-4-int4-int8mix-a0afe7bf": {
+      "architecture": "GlmLoopForConditionalGeneration",
+      "configuration_sha256": "fc17909ca0182dbac44d1945c9e10c49ba8b62d0f7b2854b38156708c6c145de",
+      "key_dim": 512,
+      "kv_heads": 1,
+      "layers": 78,
+      "max_context_tokens": 1048576,
+      "source": "https://huggingface.co/Tech2wild/GLM-5.4-Int4-Int8Mix/resolve/a0afe7bf2c781b9e3e24c71e64c0567ef3a92432/config.json; nvfp4_ds_mla bytes per token and rank across all layers, including the MTP layer, the indexer cache and the second pass's 128-token window: the creator's 8,400,000,000-byte pool held 264,996 tokens (https://github.com/tonyd2wild/GLM-5.4-Int4-Int8Mix-4x-DGX-Spark/blob/04bb5b33f3b938543df8bd6b8ddaa27d54b23eb3/README.md), 31,698 rounded down. From the shapes alone: 79 layers x 352 (engine/overlays/vllm/v1/attention/ops/sm12x_nvfp4_mla.py) + 22 indexer caches x 132 = 30,712.",
+      "tensor_replicated": true,
+      "token_bytes_by_dtype": {
+        "nvfp4_ds_mla": 31698
+      },
+      "value_dim": 64
     }
   },
   "engram_files": {
@@ -1003,7 +1017,9 @@
     "c4e294c2d63a3d47587446b39e4cfaf1402d7314851c2747dc9dd4f9755207c1": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
     "34bc1de385de0e2303de97986eee70c455542693c3e1f0f2fcc0d8abaf47c45f": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
     "d635f6ccaf5f4906df8e1b7f47615371f8bdc5a078510f983aab6f020fe5dc10": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
-    "978ceb966309262663f7c9d7035cea520e29936b00ffca678d5457844d16a8ba": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk."
+    "978ceb966309262663f7c9d7035cea520e29936b00ffca678d5457844d16a8ba": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
+    "a19b74023463858a0447c146747403cf4f21a351d07aa61835c4e689e4fc6d33": "Hy4.1 flash SAGE REXL3 FP8 Engram tables (layers 1, 11, 21, 31), read row by row with pread behind a 2 GiB host cache by rexl3-serve (vcruz305/Hy4.1-Flash-SAGE-REXL3-5.36bpw @ 921925b9, engram.safetensors.index.json; REXL3 docs/HY4_FLASH.md @ 6f3300ec).",
+    "06a2ce9128f644877799501c18e687d7bc773f63fcd97b666ff7e200a4f60476": "Hy4.1 flash SAGE REXL3 FP8 Engram tables (layers 1, 11, 21, 31), read row by row with pread behind a 2 GiB host cache by rexl3-serve (vcruz305/Hy4.1-Flash-SAGE-REXL3-5.36bpw @ 921925b9, engram.safetensors.index.json; REXL3 docs/HY4_FLASH.md @ 6f3300ec)."
   },
   "disk_resident_bytes": {
     "03440de56d127ff58e72963aafd0de0574b825667330c50b4441bb300dae9f06": 1575007560,

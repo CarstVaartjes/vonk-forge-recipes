@@ -94,6 +94,7 @@ HARMLESS_DIRS = {
     "img",
     "bench",
     "benchmarks",
+    "site",
 }
 # Never what a recipe runs, at any depth: tests, measurements and their logs, a creator's
 # experiments, qualification runs, monitoring, receipts, host service units and Windows

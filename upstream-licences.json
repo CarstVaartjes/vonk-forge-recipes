@@ -98,6 +98,12 @@
         "adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE"
       ]
     },
+    "bertholomus/deepseek-v4.1-flash-tessera": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/bertholomus/deepseek-v4.1-flash-tessera/LICENSE"
+      ]
+    },
     "bertholomus/glm-5.3-exlr8-tessera": {
       "license": "Apache-2.0",
       "texts": [
@@ -1005,6 +1011,16 @@
     "tonyd2wild/GLM-5.3-Flash-NVFP4-1M-KV-4x-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
+    },
+    "tonyd2wild/GLM-5.4-Int4-Int8Mix-4x-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/LICENSE",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/ATTRIBUTION-CosmicRaisins.md",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/CHANGES-CosmicRaisins.md",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/LICENSE-CosmicRaisins-Apache-2.0",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/NOTICE-CosmicRaisins"
+      ]
     },
     "tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark": {
       "license": "unlicensed-upstream",

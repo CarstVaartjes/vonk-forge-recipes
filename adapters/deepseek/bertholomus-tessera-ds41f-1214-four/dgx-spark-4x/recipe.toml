@@ -1,0 +1,94 @@
+# title: DeepSeek V4.1 Flash 1214
+# hardware: 4x DGX Spark, 512 GB
+# min_tesserax: 0.8.20
+# nodes: 4
+# tested: 2026-12-23 with tesserax 0.8.20. 16 sessions ran for 40 minutes: 750 requests finished with no errors, and at least 6.6 GiB of memory stayed free on each Spark. It reads text only.
+# weights: kindlingai/DeepSeek-V4.1-Flash-1214@cee7d7dd (MIT)
+name = "deepseek-v4.1-flash-dgx-spark-4x"
+about = "DeepSeek V4.1 Flash 1214 split across four DGX Sparks, with 3,145,728 tokens of NVFP4 KV shared by 16 sessions"
+
+[weights]
+hf = "kindlingai/DeepSeek-V4.1-Flash-1214@cee7d7dd30d26c2fba7d669c25918c563719a219"
+
+[lower]
+shape = [
+  ["kv:ring_chunk", 24576],
+  ["shard:min_gather_elems", 5000000],
+  ["shard:own_unshard_elems", 16000000],
+  ["arx_sum:single_lane_bytes", 4194304],
+  ["argmax:radix_threads", 512],
+  ["cuda_l2_persist:mib", 0],
+  ["cuda_ds41_pmx4:group_min_rows", 12],
+  ["cuda_ds41_pmx4:dmix_min_rows", 12],
+  ["cuda_ds41_pmx4:evict,rows=2..4096", 3],
+  ["cuda_ds41_pmx4:gu_max_rpe", 4],
+  ["cuda_ds41_pmx4:dmix_max_rpe", 4],
+  ["cuda_picked_mxfp4:group_min_rows", 12],
+  ["cuda_grouped_mx4:share_prep", 0],
+  ["cuda_grouped_mx4:fuse_add", 2],
+  ["cuda_grouped_mx4:bm128_rpe", 48],
+  ["cuda_grouped_mx4:min_rpe", 4],
+  ["cuda_grouped_mx4:dmix_evict,rows=1025..1048576", 2],
+  ["cuda_grouped_mx4:dmix_res,rows=1025..1048576", 2],
+  ["cuda_grouped_mx4:dmix_gn,rows=1025..1048576", 0],
+  ["cuda_grouped_mx4:gu_bn96,rows=1025..1048576", 2],
+  ["cuda_grouped_mx4:group_m,rows=1025..1048576", 8],
+  ["cuda_stacked_mx8:tc_min_rows", 2],
+  ["cuda_stacked_mx8:min_blocks,rows=1..1", 6],
+  ["cuda_stacked_mx8:tc16_splits", 8],
+  ["cuda_stacked_mx8:x_mx8", 1],
+  ["cuda_mxfp8_decode:narrow8_min_k", 6144],
+  ["cuda_mxfp8_verify:evict", 3],
+  ["fast_ds41_dual_attend:tc_min_rows", 1],
+  ["fast_ds41_dual_attend:split_cap,rows=1..1024", 8],
+  ["fast_ds41_dual_attend:hg64,rows=1025..1048576", 2],
+  ["fast_ds41_dual_attend:fuse_rope,rows=1025..1048576", 1],
+  ["fast_ds41_dual_attend:hg64_split_wave,rows=1025..1048576", 48],
+  ["mhc_post_rms_pre:enable", 1],
+  ["mhc_post_rms_pre:max_ctas", 48],
+  ["mhc_post_rms_pre:rows16", 2],
+  ["mhc_post_rms_pre:min_blocks", 1],
+  ["fast_ds41_index:mx8", 2],
+  ["fast_ds41_index:fused", 1],
+  ["fast_ds41_index:radix11", 2],
+  ["fast_ds41_index:radix11,rows=1..1", 0],
+  ["fast_ds41_index:scratch_mb", 192],
+  ["cuda_mm_mxfp8_prefill:inline_max_n", 512],
+  ["cuda_mm_mxfp8_prefill:flat_prep", 2],
+  ["cuda_mm_mxfp8_prefill:swiglu_prep", 1],
+  ["cuda_mm_mxfp8_prefill:planar_min_rows", 32],
+  ["batch:rows", 24576],
+  ["spec:draft_mode", 3],
+  ["spec:draft_chain", 1],
+  ["spec:chain_conf", 30],
+  ["spec:cal_prior", 2000],
+  ["spec:suffix_max", 128],
+]
+
+[draft.lower]
+shape = [
+  ["dspark_shortlist:walk_warps", 16],
+  ["shard:min_gather_elems", 200000000],
+]
+
+[serve]
+task = "generate"
+served_model_name = "deepseek-v4.1-flash"
+moe = "tp"
+sums = "arx"
+sum_wire = "fp8"
+kv_dtype = "nvfp4"
+kv_cache_tokens = 3145728
+max_model_len = 1048576
+slots = 16
+max_batch_rows = 24576
+dtype = "@residual=bf16"
+head_dtype = "ec_mxfp8"
+weight_dtype = "mxfp4p"
+no_host_embed = true
+reuse_prefix = true
+guided = true
+reads = "direct"
+read_threads = 2
+mtp = "auto"
+default_reasoning_effort = "low"

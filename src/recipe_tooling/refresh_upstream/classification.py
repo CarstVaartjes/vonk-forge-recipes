@@ -278,7 +278,9 @@ def patch_targets(adapter: Path) -> set[str]:
 
 # A creator's own vendored file that changed upstream is always a review: any byte of it
 # can change what launches (a flag, a continuation, a heredoc, a kernel macro).
-EDIT_COMMAND = re.compile(r"\b(sed|perl|awk|patch)\b|\bgit\s+apply\b")
+# Not the `.patch` suffix or a `/patch/` directory, which edit nothing; a name such as
+# `patch-runtime.py` still counts, because such a script edits its target.
+EDIT_COMMAND = re.compile(r"(?<!\.)\b(sed|perl|awk|patch)\b(?!/)|\bgit\s+apply\b")
 
 
 def mentions(text: str, token: str) -> bool:
