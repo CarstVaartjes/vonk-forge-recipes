@@ -214,13 +214,18 @@ context) in its final stage: on the engine text it knows, it caps a web-link med
 leaves any other text as it is. The refresh adds the step to the Dockerfiles it edits; `tools/recipes-cli check-media-url-cap`
 judges added or changed Dockerfiles ([authoring guide, media downloads](docs/recipe-authoring.md#media-downloads)).
 
+A new rustup install in a Dockerfile fetches `rustup/archive/<version>/<target>/rustup-init` and checks its published
+sha256, and an added or changed Dockerfile that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
+`tools/recipes-cli check-source-build` judges only a changed Dockerfile that a recipe builds.
+
 Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
 only when a shell starts, and a Python launcher runs on the older host driver (`cudaErrorUnsupportedPtxVersion`).
 `tools/recipes-cli check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint
-whose launcher or Dockerfile the diff adds or changes, so a base-image switch is judged too.
+when the diff adds the launcher's first line, a `FROM` or a Dockerfile line naming the launcher, so a base-image switch is
+judged and a label edit is not.
 
 Use a task-local writable uv cache when the default is unavailable. From the
 repository root, reproduce the producer environment in

@@ -9,9 +9,10 @@ it and runs on the host's older driver, where the image's newer PTX fails with
 ``cudaErrorUnsupportedPtxVersion``.
 
 For every recipe whose Dockerfile's final stage is such an image, the file installed as
-``runtime.entrypoint[0]`` is judged when the diff given with ``--diff FILE|-`` adds or
-changes it or its Dockerfile (a new adapter adds both; a base-image switch changes the
-Dockerfile). Recipes whose launcher and Dockerfile the diff leaves alone are not judged. There is no count and no allowlist.
+``runtime.entrypoint[0]`` is judged when the diff given with ``--diff FILE|-`` adds the
+line that decides it: the launcher's first line, a ``FROM``, or a Dockerfile line that
+names the launcher. Any other edit leaves a launcher that ran as it ran. There is no count
+and no allowlist.
 """
 
 from __future__ import annotations
@@ -48,6 +49,15 @@ def is_shell(launcher: Path) -> bool:
     return bool(first) and first[0] in SHELLS
 
 
+def decides(root: Path, changed: dict[str, set[int]], build: str, source: str) -> bool:
+    """Whether the change decides how ``source``, installed by Dockerfile ``build``, starts."""
+    if 1 in changed.get(source, ()):
+        return True
+    lines = (root / build).read_text(encoding="utf-8").splitlines()
+    added = [lines[number - 1] for number in changed.get(build, ())]
+    return any(FROM.match(line) or Path(source).name in line for line in added)
+
+
 def check(root: Path, diff: str) -> list[str]:
     changed = parse_added(diff, judged)
     if not changed:
@@ -68,8 +78,8 @@ def check(root: Path, diff: str) -> list[str]:
         problems.extend(
             f"{source}: {path.name}: {ADVICE}"
             for source in sources
-            if (source in changed or build.dockerfile in changed)
-            and not is_shell(root / source)
+            if not is_shell(root / source)
+            and decides(root, changed, build.dockerfile, source)
         )
     return problems
 

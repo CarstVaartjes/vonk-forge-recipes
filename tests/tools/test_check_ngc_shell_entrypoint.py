@@ -50,5 +50,18 @@ def test_a_base_image_switch_is_judged_and_untouched_adapters_are_not(
     ngc = _root(tmp_path / "ngc", "nvcr.io/nvidia/vllm:26.10-py3", PYTHON)
     other = _root(tmp_path / "other", "ghcr.io/x/vllm@sha256:a", PYTHON)
     assert len(guard.check(ngc, added_diff({dockerfile: "FROM x\n"}))) == 1
+    installs = added_diff({dockerfile: "\n\n"}, old_lines={dockerfile: 1})
+    assert len(guard.check(ngc, installs)) == 1
     assert guard.check(ngc, added_diff({"adapters/z/Dockerfile": "FROM x\n"})) == []
     assert guard.check(other, added_diff({LAUNCHER: PYTHON, dockerfile: "x\n"})) == []
+
+
+def test_an_edit_that_does_not_decide_the_start_is_not_judged(tmp_path: Path) -> None:
+    dockerfile = f"{CONTEXT}/Dockerfile"
+    root = _root(tmp_path, "nvcr.io/nvidia/vllm:26.10-py3", PYTHON)
+    text = (root / dockerfile).read_text() + 'LABEL a="b"\n'
+    (root / dockerfile).write_text(text)
+    label = added_diff({dockerfile: text}, old_lines={dockerfile: 2})
+    body = added_diff({LAUNCHER: PYTHON}, old_lines={LAUNCHER: 1})
+    assert guard.check(root, label) == []
+    assert guard.check(root, body) == []

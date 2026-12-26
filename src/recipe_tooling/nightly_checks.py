@@ -97,6 +97,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-ngc-shell-entrypoint": "judges added lines only",
     "check-pickle-loads": "judges added lines only",
     "check-serial-reads": "judges added lines only",
+    "check-source-build": "judges changed Dockerfiles only",
     "check-test-git": "judges added lines only",
     "check-trap-kill-variable": "judges added lines only",
     "check-wire-only": "judges added lines only",
