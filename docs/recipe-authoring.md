@@ -439,7 +439,9 @@ gateway change: clef-flash-fp8-transformers-single wraps the creator's server wi
 clef-2-exlr8-k4-kindlingai-tessera-single runs a front (`systemone_front.py`) that relays
 tessera and completes its `/v1/systemone` answers; d3-ultra-nvfp4-enntity-glitter-single runs one before
 Glitter (`sparkscore_front.py`), which also turns the engine's `models[].name` list into OpenAI's `data[].id`.
-Both fronts subclass the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address, body limit
+qwen4-35b-a3b-openjev-tu95-pytorch-single runs one before the creator's PyTorch server (`openjev_front.py`), whose `noul`
+is a verdict instead of a probability.
+These fronts subclass the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address, body limit
 and completions, then `run`), as a new front of this kind does, placed beside `decision_response.py` with
 `tools/adapter-sources share`.
 Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
