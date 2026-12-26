@@ -21,7 +21,7 @@
     "licenses/"
   ],
   "source": {
-    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
+    "commit": "f2b41746894e24a83335baab3534cdefaf765624",
     "repo": "kindlingai/recipes"
   },
   "successor": [
@@ -36,18 +36,6 @@
       "model": "glm-5.3-flash",
       "nodes": 2,
       "variant": "bit349"
-    },
-    {
-      "components": {},
-      "model": "glm-5.3-flash",
-      "nodes": 2,
-      "variant": "bit429-bf16-kv"
-    },
-    {
-      "components": {},
-      "model": "glm-5.3-flash",
-      "nodes": 2,
-      "variant": "bit429-int4-kv"
     }
   ]
 }

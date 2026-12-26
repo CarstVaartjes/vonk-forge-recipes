@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "tonyd2wild's Int4/Int8 mixed-precision (compressed-tensors) quantization of zai-org/GLM-5.4, 407 GB in 282 shards: the routed experts at 4 bits, attention, dense layers and the MTP draft layer at 8 bits, and the first layer, the vision tower, the embeddings and the routers unquantized.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "tech2wild",
+    "slug": "glm-5-4-int4-int8mix-a0afe7bf"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Z.ai",
+      "tonyd2wild"
+    ],
+    "spdx": "LicenseRef-GLM-5.4",
+    "url": "https://huggingface.co/Tech2wild/GLM-5.4-Int4-Int8Mix/blob/a0afe7bf2c781b9e3e24c71e64c0567ef3a92432/LICENSE"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.4",
+    "family": "glm",
+    "generation": "GLM 5.4",
+    "line": "glm",
+    "model": "glm-5-4",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.4 Int4 Int8Mix",
+  "tags": [
+    "tech2wild",
+    "glm-5-4",
+    "text"
+  ]
+}

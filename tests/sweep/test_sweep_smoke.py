@@ -27,6 +27,7 @@ from sweep_fakes import (
     FakeModel,
     FakeRecipe,
     Gateway,
+    make_definitions,
     make_sweep,
     production_service_cases,
 )
@@ -55,6 +56,37 @@ from spark_sweep.smoke_job import job_budget_seconds
 from spark_sweep.vonkctl import Reply
 from vonk_forge_contracts.api import ApiTokenValue
 from vonk_forge_contracts.qualification_status import QualificationQualityNote
+
+# ----------------------------------------------------------------------------
+# What a recorded smoke failure is compared with (``Definitions.smoke_digest``).
+
+
+def test_the_smoke_digest_follows_the_cases_job_and_api_facts_a_recipe_is_tested_by() -> (
+    None
+):
+    chat, ocr = FakeRecipe("chat"), FakeRecipe("ocr", adapter="artifact-job")
+
+    def digests(
+        change: Any = lambda document: None, api: Any = None
+    ) -> tuple[str, str]:
+        definitions = make_definitions([chat, ocr])
+        change(definitions.document)
+        if api is not None:
+            definitions._recipe_apis = {"chat": api, "ocr": api}
+        return definitions.smoke_digest(chat.key), definitions.smoke_digest(ocr.key)
+
+    before = digests()
+    assert digests() == before
+    # A case it does not select, and a job case the sweep never runs, are not its smoke.
+    assert digests(lambda d: d["service_case_templates"].pop("MIS_A391")) == before
+    assert digests(lambda d: d["recipes"][ocr.key].update(cases=[{}])) == before
+    case = digests(lambda d: d["service_case_templates"]["A391"].update(x=1))
+    assert (case[0] != before[0], case[1] == before[1]) == (True, True)
+    fixture = digests(lambda d: d["fixtures"]["service-digit7-png"].update(sha256="0"))
+    assert (fixture[0] == before[0], fixture[1] != before[1]) == (True, True)
+    facts = digests(api=recipe_api("agents-a1-nvfp4-r0b0tlab-vllm-single", ROOT))
+    assert (facts[0] != before[0], facts[1] == before[1]) == (True, True)
+
 
 # ----------------------------------------------------------------------------
 # A smoking job lane shows the budget its smoke enforces, and only its own wait.

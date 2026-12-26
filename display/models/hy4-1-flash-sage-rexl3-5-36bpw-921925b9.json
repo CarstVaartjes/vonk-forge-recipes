@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "vcruz305's SAGE mixed-precision REXL3 (EXL3 trellis) quantization of Tencent's Hy4.1 flash at 5.36 bits per weight, sized for one DGX Spark: the GPU holds the 42 text layers, the output head and the built-in five-layer DFly2.1 drafter (101.42 GiB, every expert resident), and the four Engram lookup tables (60.24 GiB, FP8 rows) are read from NVMe. The pack also carries the vision tower's tensors, which its engine does not build yet. It is served by REXL3's rexl3-serve and carries no validation receipt, so the server needs --allow-unvalidated-pack. Information only.",
+  "family_title": "Hy4.1 flash",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "hy4-1-flash-sage-rexl3-5-36bpw-921925b9"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "Tencent"
+    ],
+    "spdx": "LicenseRef-Tencent-Hy",
+    "url": "https://huggingface.co/vcruz305/Hy4.1-Flash-SAGE-REXL3-5.36bpw/blob/921925b965d74e1c7dd45884b8a6025f1fc1673c/LICENSE"
+  },
+  "lineage": {
+    "base_model": "tencent/Hy4.1-flash",
+    "family": "hy",
+    "generation": "Hy4.1",
+    "line": "hy4-flash",
+    "model": "hy4-1-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Hy4.1 flash SAGE REXL3 5.36bpw",
+  "tags": [
+    "tencent",
+    "hy4-1-flash"
+  ]
+}

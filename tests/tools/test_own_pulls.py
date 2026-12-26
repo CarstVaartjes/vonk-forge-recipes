@@ -338,6 +338,42 @@ def test_a_fork_pr_touching_a_recipe_does_not_block_its_refresh():
     assert refresh_publish.blocking_prs(({"recipes/y.json"}, []), open_prs) == [6]
 
 
+def test_a_draft_pr_does_not_block_a_refresh():
+    pulls = [
+        {
+            "number": number,
+            "headRefName": "feature",
+            "isDraft": draft,
+            "files": [{"path": "models/shared.json"}],
+            **OWN,
+        }
+        for number, draft in ((5, True), (6, False))
+    ]
+    with patch("recipe_tooling.refresh_upstream.github.gh_json", return_value=pulls):
+        open_prs = refresh_publish.foreign_open_prs()
+    assert list(open_prs) == [6]
+
+
+def test_only_a_close_that_is_not_the_detectors_defers_its_target():
+    assessment = refresh_model.Assessment("x")
+    pr = {
+        "number": 9,
+        "state": "CLOSED",
+        "body": f"text\n<!-- refresh-target: {assessment.fingerprint()} -->",
+        **OWN,
+    }
+
+    def gh(*arguments: str, check: bool = True):
+        if arguments[:2] == ("pr", "edit"):
+            pr["body"] = arguments[arguments.index("--body") + 1]
+        return ""
+
+    with patch("recipe_tooling.refresh_upstream.github.gh", side_effect=gh):
+        refresh_publish.close_refresh_pr(dict(pr), "not regenerated")
+    _, proceeded = _publish_with_closed_pr(pr)
+    assert proceeded
+
+
 class Reached(Exception):
     pass
 

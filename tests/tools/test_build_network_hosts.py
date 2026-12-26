@@ -21,9 +21,11 @@ def load(path: Path) -> dict[str, Any]:
 
 # The build's network reach is a static question: which commands in the Dockerfile, and in the
 # context scripts its RUN lines execute, fetch from the network, and from which hosts. The
-# analysis is a line-and-token reading, not a shell parser. Limits: exec-form RUN, `bash -c`,
-# computed script paths and install arguments held in variables are not followed.
-INSTALL = re.compile(r"(?:\bpip3?|-m pip|\buv pip)\s+install\b(?P<args>.*)")
+# analysis is a line-and-token reading, not a shell parser. Limits: computed script paths and
+# install arguments held in variables are not followed.
+INSTALL = re.compile(
+    r"(?:\bpip3?|-m pip|\buv pip)\s+(?:install|download)\b(?P<args>.*)"
+)
 PYPI = frozenset({"pypi.org", "files.pythonhosted.org"})
 VALUE_FLAGS = {"-r", "-c", "-f", "--requirement", "--constraint", "--find-links"}
 INDEX_FLAGS = {"-i", "--index-url", "--extra-index-url"}
@@ -49,11 +51,13 @@ PREBUILT_UI_OFF = re.compile(
 )
 LOCAL_URL = re.compile(r"://(?:localhost|127\.0\.0\.1|\[::1\])(?:[:/]|$)")
 PROBE = re.compile(
-    r"^(?:python3?\b(?:.*\bimport\b|\s+-\s*(?:<<|$))|command\s+-v\b|which\b"
+    r"^(?:python3?(?:\s+-[a-zA-Z]+)*\s+(?:-c\s.*\bimport\b|-\s*(?:<<|$))|command\s+-v\b|which\b"
     r"|.*\b(?:pip3?|uv pip)\s+(?:show|list|freeze)\b)"
 )
 LEADING_KEYWORDS = re.compile(r"^(?:(?:do|then|else|if|elif|while|until|!|time)\s+)+")
 LEADING_ENV = re.compile(r"^(?:[A-Za-z_]\w*=\S*\s+)+")
+SHELL_C = re.compile(r"^(?:/bin/)?(?:ba|da)?sh\s+-\w*c\s+[\"']?")
+SUBSTITUTION = re.compile(r"(?:\$\((?!\()|`)([^)`]*)")
 
 
 class Fetch(NamedTuple):
@@ -78,7 +82,10 @@ def commands(text: str) -> list[tuple[str, bool]]:
         line = raw_line.strip()
         if re.match(rf"(?:{DOCKERFILE_KEYWORDS})\s", line, re.IGNORECASE):
             continue
-        lines.append(re.sub(r"^RUN\s+(?:--\S+\s+)*", "", line))
+        step = re.sub(r"^RUN\s+(?:--\S+\s+)*", "", line)
+        if step != line and step.startswith('["'):  # exec form
+            step = " ".join(json.loads(step))
+        lines.append(step)
     parts = re.split(r"(&&|\|\||;|\||\n)", "\n".join(lines))
     out: list[tuple[str, bool]] = []
     previous, separator, in_probe_if = "", "", False
@@ -86,17 +93,20 @@ def commands(text: str) -> list[tuple[str, bool]]:
         raw = parts[index].strip()
         if index:
             separator = parts[index - 1]
-        command = LEADING_KEYWORDS.sub("", raw).lstrip("(").strip()
+        command = SHELL_C.sub("", LEADING_KEYWORDS.sub("", raw).lstrip("(").strip())
         while command.endswith(")") and command.count(")") > command.count("("):
             command = command[:-1].strip()
         if not command:
             continue
+        if re.match(r"(?:else|elif)\b", raw):
+            in_probe_if = False  # the probe's other branch
+        guarded = in_probe_if or (separator == "||" and bool(PROBE.match(previous)))
+        out += [(inner.strip(), guarded) for inner in SUBSTITUTION.findall(command)]
         if re.match(r"fi\b", command):
             in_probe_if = False
-        elif re.match(r"if\s+!", raw) and PROBE.match(command):
+        elif re.match(r"(?:el)?if\s+!", raw) and PROBE.match(command):
             in_probe_if = True
         elif not re.match(r"(?:echo|printf)\s|print\(", command):
-            guarded = in_probe_if or (separator == "||" and bool(PROBE.match(previous)))
             out.append((command, guarded))
         previous = command
     return out
@@ -435,6 +445,25 @@ class BuildNetworkHostMetadataTests(unittest.TestCase):
             frozenset({"github.com"})
             == fetches("git clone https://github.com/a/b")[0].hosts
         )
+
+    def test_a_file_test_is_no_exec_form(self) -> None:
+        assert len(fetches("RUN [ -f /x ] && curl -O https://x/y")) == 1
+
+    def test_a_fetch_is_found_in_every_form_of_a_command(self) -> None:
+        for text in (
+            'RUN VERSION="$(curl -fsSL https://x/y | tail -1)" && make',
+            "RUN echo `wget -qO- https://x/y`",
+            'RUN ["pip", "install", "foo"]',
+            'RUN ["/bin/sh", "-c", "curl -O https://x/y"]',
+            "RUN bash -c 'curl -O https://x/y'",
+            "RUN pip download foo",
+            # the else branch of a failed probe runs when the package is there
+            "if ! python3 -c 'import a'; then true; else pip install b; fi",
+            "if ! command -v a; then true; elif test -f x; then pip install b; fi",
+            # a script whose name holds the word is no import probe
+            "python3 import_weights.py || pip install av",
+        ):
+            assert len(fetches(text)) == 1, text
 
     def test_hosts_follow_the_index(self) -> None:
         def hosts(text: str) -> frozenset[str]:

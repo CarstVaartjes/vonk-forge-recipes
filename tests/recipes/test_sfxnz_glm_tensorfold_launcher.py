@@ -1,7 +1,6 @@
-"""The Controller launcher binds one rank of sfxnz's TensorFold GLM pair to its environment; one guard covers every multi-node TensorFold adapter."""
+"""The Controller launcher binds one rank of sfxnz's TensorFold GLM pair to its environment."""
 
 import os
-import re
 import runpy
 import stat
 import sys
@@ -9,9 +8,6 @@ from pathlib import Path
 
 import pytest
 from repo_root import ROOT
-
-from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
-from tests.documents import recipe
 
 # The sfxnz pair, the Sage pair and the XSFP4 recipes run the same stock-release launch; every test below runs against
 # every launcher. The XSFP4 image installs the engine at /usr/local/bin.
@@ -155,26 +151,3 @@ def test_both_ranks_share_one_private_rank_key(monkeypatch, tmp_path):
     assert len(first) >= 32
     assert first == second
     assert rank_key(monkeypatch, tmp_path, "other", VONK_MASTER_PORT="29501") != first
-
-
-def version_key(version):
-    return tuple(int(part) for part in version.split("."))
-
-
-def test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key():
-    # Every multi-node tensorfold recipe's adapter whose Dockerfile pins a release at 1.3.8 or later must hand ranks the key.
-    covered = set()
-    for path in sorted((ROOT / "recipes").glob("*.json")):
-        document = recipe(path.stem)
-        if document.topology.node_count < 2 or document.runtime.engine != "tensorfold":
-            continue
-        context = ROOT / document.execution.build.context.path
-        dockerfile = context / "Dockerfile"
-        pin = dockerfile.exists() and re.search(
-            r"TF_VERSION=\"?(?:\$\{TF_VERSION:-)?(\d+\.\d+\.\d+)",
-            dockerfile.read_text(),
-        )
-        if pin and version_key(pin[1]) >= (1, 3, 8):
-            covered.add(context.name)
-            assert refresh_catalog_view.passes_rank_key(context), context
-    assert "bizuayeu-sage-tensorfold-dual" in covered

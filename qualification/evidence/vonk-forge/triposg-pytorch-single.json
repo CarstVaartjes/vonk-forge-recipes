@@ -31,66 +31,15 @@
     },
     {
       "identity": {
-        "content_sha256": "24e481c6662b3d60c7a581e3194d993bae454363dd6f7b9e825ca4aa93d0d07d",
-        "model_digests": [
-          "a299e63e04996bf7c5ecf040f119a1d01aad3198e7e5ad6adb33e0572f2b0146",
-          "d8b54477d4236e9e098f90402164a8b04b6a1955e1850a97aaa69e9e92604900"
-        ],
-        "models_resolved": true
-      },
-      "outcome": "passed",
-      "cause_code": "qualification.hardware_pass",
-      "cause_summary": "Hardware checks passed",
-      "evidence_refs": [
-        "9fd9fe25704afa4cc64d39a1600a19f6d728a23113355a1e10df7882981813dd"
-      ],
-      "tested_at": "2026-10-18T12:43:46.787578Z",
-      "platform": {
-        "hardware_class": "GB10"
-      },
-      "quality_notes": [
-        "Carried from the identical document before the display split",
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
-      ]
-    },
-    {
-      "identity": {
-        "content_sha256": "24e481c6662b3d60c7a581e3194d993bae454363dd6f7b9e825ca4aa93d0d07d",
-        "model_digests": [],
-        "required_sparks": 1,
-        "models_resolved": false
-      },
-      "outcome": "passed",
-      "cause_code": "qualification.hardware_pass",
-      "cause_summary": "Hardware checks passed",
-      "evidence_refs": [
-        "28b8ec4f36c6de3ada899b881cde49f9103d28394cbfbd9f8e0fd86804b6d5f6"
-      ],
-      "tested_at": "2026-10-18T12:43:47.720653Z",
-      "platform": {
-        "controller_source_sha": "55748e14b713413f5a4da6e5e500eedafcc01ff1",
-        "hardware_class": "GB10",
-        "spark_count": 1,
-        "topology": "single"
-      },
-      "quality_notes": [
-        "Carried from the identical document before the display split",
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
-      ]
-    },
-    {
-      "identity": {
-        "content_sha256": "24e481c6662b3d60c7a581e3194d993bae454363dd6f7b9e825ca4aa93d0d07d",
+        "content_sha256": "7d4e96555875746095c8e1461d4f12ad8976aee78d66c54abd86e0cdd91c90b4",
         "source_bundle_sha256": "a2e71b4463ce2572dd2bc5f2bed3ec09b52e1402a9f34b30f8a864ff43a6a70b",
         "runtime_image": {
           "build_key": "44e38415c24a61a856af71c4a8206971c9485660a4156f6c6fc82fe47511a010",
           "image_digest": "sha256:43674d36fc71e2a943dcab79c0b29796cff6d7abf7d5f2bf41dc6f1e70254504"
         },
         "model_digests": [
-          "a299e63e04996bf7c5ecf040f119a1d01aad3198e7e5ad6adb33e0572f2b0146",
-          "d8b54477d4236e9e098f90402164a8b04b6a1955e1850a97aaa69e9e92604900"
+          "27697cbe0a70d7392fc7e719264da303fd58623edef7d32b5b46771573d1b42c",
+          "5a6e7541fe7db295952143361fc43c5c64c803ebbf748d5b01079dc12832f651"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -109,8 +58,7 @@
         "topology": "single"
       },
       "quality_notes": [
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
+        "Carried from the identical execution document before the Model facts split"
       ]
     }
   ]

@@ -35,6 +35,7 @@ from spark_sweep.evidence_publisher import SweepEvidenceExit
 from spark_sweep.fanout import DaemonExecutor, gather
 from spark_sweep.issues import LABEL, file_issues, title_for
 from spark_sweep.lifecycle import RecipeStatus, RetestReason
+from spark_sweep.plan import retesting
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.qualification import current_identity, history_evidence, recheck_due
 from spark_sweep.state import ResultsLog, StateLock
@@ -1523,6 +1524,62 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     assert (
         again.state.recipes["vonk-forge/same"]["content_sha256"] == "c" * 64
     )  # untouched, not retested
+
+
+def test_changed_smoke_cases_ask_a_failed_recipe_again_once_and_never_a_passed_one(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    good = FakeRecipe("good", ("1" * 64,), content="a" * 64)
+    bad = FakeRecipe("bad", ("2" * 64,), content="b" * 64)
+    models = [FakeModel("1" * 64), FakeModel("2" * 64)]
+    fleet = FakeFleet(FakeClock(), [good, bad], models, gateway.start())
+
+    def process(answer: str) -> Any:
+        """A process whose source expects ``answer`` of `bad` and also changed `good`'s case."""
+        sweep, _, _ = make_sweep(tmp_path, [good, bad], models, fleet=fleet)
+        document = sweep.defs.document
+        templates = document["service_case_templates"]
+        reply = {"kind": "path.equals", "path": "choices.0.message.content"}
+        templates["BAD"] = {
+            **templates["A391"],
+            "assertions": [{**reply, "value": answer}],
+        }
+        templates["GOOD"] = {
+            **templates["A391"],
+            "timeout_seconds": 100 + len(answer),
+        }
+        document["service_recipes"][bad.key]["smoke_cases"] = ["BAD"]
+        document["service_recipes"][good.key]["smoke_cases"] = ["GOOD"]
+        return sweep
+
+    first = process("1")
+    first.run()
+    recipes = list(first.recipes.values())
+
+    def due(sweep: Any) -> set[str]:
+        return retesting(recipes, 2, sweep.state.data, tmp_path, sweep.defs)
+
+    assert first.state.entry(bad.key)["status"] == RecipeStatus.FAILED
+    assert due(first) == set()
+
+    second = process("22")  # another case, wrong again
+    assert due(second) == {bad.key}
+    second.refresh_catalog()
+    entry = second.state.entry(bad.key)
+    assert entry["requeued_because"] == RetestReason.FAILED_OLDER_SMOKE
+    assert second.state.entry(good.key)["status"] == RecipeStatus.PASSED
+    gateway.broken.add("bad")  # this time every request is refused: a deferral
+    second.run()
+    second.refresh_catalog()
+    assert second.state.entry(bad.key)["status"] == RecipeStatus.DEFERRED
+    assert second.state.entry(bad.key)["phase"] == "smoke"
+    assert due(second) == set()  # once per change, never a loop
+
+    gateway.broken.clear()
+    fixed = process("391")
+    assert due(fixed) == {bad.key}
+    fixed.run()
+    assert fixed.state.entry(bad.key)["status"] == RecipeStatus.PASSED
 
 
 def test_no_revalidate_keeps_old_passes(tmp_path: Path, gateway: Gateway) -> None:

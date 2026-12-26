@@ -1,19 +1,20 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit ea6ec981, MIT, the
-# directory https://github.com/kindlingai/recipes/tree/ea6ec981e2753a103d0d7f69c9119d595e8b1940/qwen4-35b-a3b) runs
-# tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on KindlingAI's
-# exlr8 release of Qwen4-35B-A3B at its k4 manifest (the EXLR8 v2 revision of the kit's weights) and its DFlash2 drafter (adaptive
-# speculative decoding), tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire fp8). The kit
-# requires tesserax 0.8.14 or newer (its model.json names it), so this pins tessera's v0.8.14 release image, which
-# satisfies that floor. The kit names no image (its README installs tessera with install.sh) and patches nothing. This
-# layer adds the creator's model.json and overlays.json of the model, byte for byte, at the path the placement wrapper
-# reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to
-# adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe pins, its variant and components,
-# into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root user.
+# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit f2b41746, MIT, the
+# directory https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/qwen4-35b-a3b) runs
+# tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on
+# KindlingAI's exlr8 release of Qwen4-35B-A3B at its k4 manifest (the EXLR8 v2 revision of the kit's weights) and its
+# DFlash2 drafter (adaptive speculative decoding), tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire
+# fp8). The kit requires tesserax 0.8.14 or newer (its model.json names it), and this pins tessera's published release
+# image, which the published-image follow moves. The kit names no image (its README installs tessera with install.sh)
+# and patches nothing. This layer adds the creator's model.json and overlays.json of the model, byte for byte, at the
+# path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
+# launcher path (byte-identical to adapters/_shared/ef2273c2-tessera-serve: tesserax renders the selection the recipe
+# pins, its variant and components, into a recipe and serves it with the recipe's KV numbers), the licence texts and
+# the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
+FROM ghcr.io/kindlingai/tessera@sha256:f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="ea6ec981e2753a103d0d7f69c9119d595e8b1940" \
+      org.opencontainers.image.revision="f2b41746894e24a83335baab3534cdefaf765624" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -26,6 +27,13 @@ RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
+
+# The wrapper renders each selection the recipe launches with this image's tesserax and reads it back, as a start does (no
+# GPU: the cpu backend only answers the hardware probe). An engine that does not render a selection, or not in the form
+# the wrapper reads, fails this build; the serve flags are not tried.
+RUN export HOME=/tmp/check XDG_CACHE_HOME=/tmp/check TESSERA_BACKEND=cpu \
+    && VONK_WORLD_SIZE=2 /opt/vonk/bin/tessera-serve --recipe qwen4-35b-a3b-exlr8-gb10x2 --variant k4 --components ple_v2=bf16 --check \
+    && rm -rf /tmp/check
 
 # tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
 # /outputs/cache, the platform's writable state. The model is used in place from the read-only /models mount.

@@ -540,6 +540,7 @@ class SelfHealingTests(unittest.TestCase):
             "check-recipe-topology",
             "check-concurrency-binding",  # judges a PR diff; the refresh PR runs it in CI
             "check-image-provenance",
+            "check-changed-recipes",  # judges a change; the refresh PR's CI judges the library
             "check-image-smoke-case",  # judges a changed recipe; the refresh PR runs it in CI
             "check-recipe-memory-need",  # warnings only; the refresh raises peaks itself
             "check-upstream-licences",  # informative; fails only for an added adapter

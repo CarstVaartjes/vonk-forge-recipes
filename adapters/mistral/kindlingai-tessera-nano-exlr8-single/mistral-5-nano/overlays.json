@@ -13,7 +13,7 @@
           "overlays": {
             "sm_121": {
               "min_tesserax": ">=0.8.7",
-              "note": "NVIDIA DGX Spark (GB10, sm_121, 128 GB unified memory): 1x and 2x TP=2 MXFP8 setups measured on tesserax v0.8.7, plus 1x/2x EXLR8 dense overlay with MTP and tuned sm_121a MoE knobs measured on Tessera v0.8.10 (kindlingai/recipes#236, kindlingai/recipes#243).",
+              "note": "NVIDIA DGX Spark (GB10, sm_121): original 1x and 2x recipes by @adapt-ai-systems in kindlingai/recipes#236; 2x tuning by @sethforprivacy in kindlingai/recipes#243; EXLR8 dense settings from adapt-ai-systems/mistral-5-nano-spark-recipe@59fad19cbd1e0391443957a38ad16a7ee55f36eb, benchmarked on Tessera v0.8.17. Managed resolution and startup require v0.8.20 validation.",
               "scoped": [
                 {
                   "for": {
@@ -41,6 +41,14 @@
                   }
                 },
                 {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.15,
+                      "temperature": 0.7,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
                   "for": {
                     "nodes": 1,
                     "variant": "exlr8-dense"
@@ -54,12 +62,24 @@
                   "lower": {
                     "shape": [
                       [
-                        "spec:depth_probe",
-                        0
+                        "spec:draft_mode",
+                        3
+                      ],
+                      [
+                        "spec:lp_scale",
+                        500
+                      ],
+                      [
+                        "spec:skip_min",
+                        2
                       ],
                       [
                         "spec:batch_depth",
                         2
+                      ],
+                      [
+                        "spec:depth_probe",
+                        0
                       ],
                       [
                         "cuda_l2_persist:mib,rows=1..16,chip=sm_121",
@@ -83,7 +103,7 @@
                       ],
                       [
                         "cuda_ds41_pmx4:zskip_max_layers,chip=sm_121",
-                        26
+                        0
                       ],
                       [
                         "cuda_ds41_pmx4:zskip_ks,rows=1..3,chip=sm_121",
@@ -111,17 +131,25 @@
                       ]
                     ]
                   },
-                  "note": "Measured 2026-12-18 (kindlingai/recipes#236) on 1x DGX Spark (Tessera v0.8.10): tesserax size 85,993,281,120 B at 4,194,304 FP8 KV (5,760 B/tok with MTP-3 -> 61,834,090,080 B non-KV base; 37.22 GiB sizing headroom vs 12.45 GiB min live MemAvailable, 24.77 GiB observed delta from graph capture, MTP, and zskip runtime allocations). Adds 36 GiB (38,654,705,664 B) inferred runtime and unified-memory headroom allowance -> 100,488,795,744 B effective device_bytes.",
+                  "note": "EXLR8 dense 1x settings from adapt-ai-systems/mistral-5-nano-spark-recipe@59fad19cbd1e0391443957a38ad16a7ee55f36eb, benchmarked on Tessera v0.8.17. Memory measured with official Tessera v0.8.20 size --boot.",
                   "serve": {
                     "kv_keep": "all",
-                    "mtp": 3,
+                    "mtp": 4,
                     "no_host_embed": true
                   },
                   "size": {
-                    "device_bytes": 100488795744
+                    "device_bytes": 94066441984
                   }
                 },
                 {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.15,
+                      "temperature": 0.6,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
                   "for": {
                     "nodes": 2,
                     "variant": "exlr8-dense"
@@ -135,11 +163,23 @@
                   "lower": {
                     "shape": [
                       [
+                        "spec:draft_mode",
+                        2
+                      ],
+                      [
+                        "spec:suffix_max",
+                        64
+                      ],
+                      [
+                        "spec:batch_depth",
+                        2
+                      ],
+                      [
                         "spec:depth_probe",
                         0
                       ],
                       [
-                        "spec:batch_depth",
+                        "trellis_turned:split_min_blk_mid,rows=3..12,chip=sm_121",
                         2
                       ],
                       [
@@ -164,7 +204,7 @@
                       ],
                       [
                         "cuda_ds41_pmx4:zskip_max_layers,chip=sm_121",
-                        64
+                        0
                       ],
                       [
                         "cuda_ds41_pmx4:zskip_ks,rows=1..3,chip=sm_121",
@@ -192,7 +232,7 @@
                       ]
                     ]
                   },
-                  "note": "Measured 2026-12-18/19 by @sethforprivacy (kindlingai/recipes#236, kindlingai/recipes#243) on 2x DGX Spark TP=2 (Tessera v0.8.10): tesserax size 84,117,051,200 B/rank at 8,388,608 FP8 KV (5,760 B/tok with MTP-2 -> 35,798,669,120 B non-KV base; 39.40 GiB sizing headroom vs 22.4 GiB min live MemAvailable, 17.00 GiB observed delta from graph capture, MTP, and zskip_max_layers=64 runtime allocations). Adds 28 GiB (30,064,771,072 B) inferred runtime and unified-memory headroom allowance -> 65,863,440,192 B effective per-rank device_bytes.",
+                  "note": "EXLR8 dense 2x settings from adapt-ai-systems/mistral-5-nano-spark-recipe@59fad19cbd1e0391443957a38ad16a7ee55f36eb, benchmarked on Tessera v0.8.17. Memory measured on rank 0 with official Tessera v0.8.20 size --boot; startup and peak system memory checked on both ranks.",
                   "serve": {
                     "kv_keep": "all",
                     "moe": "tp",
@@ -203,7 +243,80 @@
                     "sums": "arx"
                   },
                   "size": {
-                    "device_bytes": 65863440192
+                    "device_bytes": 56472665440
+                  }
+                },
+                {
+                  "default_variant": "exlr8-dense",
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": [
+                      1,
+                      2
+                    ]
+                  },
+                  "note": "exlr8-dense is the most recently tested build on one and two Sparks."
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "exlr8-dense"
+                  },
+                  "kv": {
+                    "max_slots": 8
+                  },
+                  "note": "Exact 1x KV settings from adapt-ai-systems/mistral-5-nano-spark-recipe@59fad19cbd1e0391443957a38ad16a7ee55f36eb, benchmarked on Tessera v0.8.17 with MTP 4 and zskip_max_layers 0. Startup, KV settings, sampling and one-turn generation verified on official Tessera v0.8.20.",
+                  "serve": {
+                    "kv_cache_tokens": 3670016,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 8
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2,
+                    "variant": "exlr8-dense"
+                  },
+                  "kv": {
+                    "max_slots": 16
+                  },
+                  "note": "Exact 2x KV settings from adapt-ai-systems/mistral-5-nano-spark-recipe@59fad19cbd1e0391443957a38ad16a7ee55f36eb, benchmarked on Tessera v0.8.17 with MTP 2 and zskip_max_layers 0. Startup, KV settings, sampling and one-turn generation verified on official Tessera v0.8.20.",
+                  "serve": {
+                    "kv_cache_tokens": 7340032,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "mxfp8"
+                  },
+                  "note": "Run m5n-20261217-recipe-spark1x-v087-01. Tested only on tesserax 0.8.7.",
+                  "serve": {
+                    "kv_cache_tokens": 5242880,
+                    "kv_dtype": "bf16",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2,
+                    "variant": "mxfp8"
+                  },
+                  "note": "Run m5n-20261217-recipe-spark2x-v087-01. Tested only on tesserax 0.8.7.",
+                  "serve": {
+                    "kv_cache_tokens": 7340032,
+                    "kv_dtype": "bf16",
+                    "max_model_len": 1048576,
+                    "slots": 16
                   }
                 }
               ],
@@ -221,14 +334,14 @@
           "fp8": 5760
         }
       },
-      "min_tesserax": ">=0.8.12",
+      "min_tesserax": ">=0.8.15",
       "note": "Apple Silicon Metal backend root with built-in MTP auto speculative decoding.",
       "overlays": {
         "applegpu_g16*": {
           "lower": {
             "compute": "bf16"
           },
-          "min_tesserax": ">=0.8.12",
+          "min_tesserax": ">=0.8.15",
           "note": "Apple M4 family enables bf16 compute lowering.",
           "source": "hand",
           "status": "stable"
@@ -237,8 +350,8 @@
           "lower": {
             "compute": "bf16"
           },
-          "min_tesserax": ">=0.8.12",
-          "note": "Apple M5 family enables bf16 compute lowering; certified on Apple M5 Ultra (applegpu_g17d, 256 GB unified memory) with EXLR8 k2 and MTP auto (118.0 code, 120.8 prose, 108.0 structured, 165.3 counting tok/s, C=8 370.4 tok/s, RealMark RIPAL 2,111.2, BusinessMark Full 93.67% Quality, 10/24 Solved pass^3, 0 API errors).",
+          "min_tesserax": ">=0.8.15",
+          "note": "Apple M5 family enables bf16 compute lowering; certified on Apple M5 Ultra (applegpu_g17d, 256 GB unified memory) with EXLR8 k2, MXFP8 dense and LM head, and MTP auto on tessera f74ad2408 (155.2 code, 151.7 prose, 219.0 structured, 269.8 counting tok/s, C=8 365.7 tok/s, MXFP8 vs BF16 spine KL 0.0061 mean / 97.1% top-1, BusinessMark Full 94.94% Quality, 10/24 Solved pass^3, 0 API errors).",
           "source": "hand",
           "status": "stable"
         }
@@ -248,9 +361,23 @@
           "for": {
             "variant": "k2"
           },
-          "note": "Measured on Apple M5 Ultra (applegpu_g17d) with EXLR8 k2 and MTP auto (tesserax size: weights 32,412,501,248 + scratch 8,994,684,928 + load_copy 1,610,612,736 + ple 50,401,280 + fixed GDP and MTP state 285,933,568).",
+          "note": "Measured on Apple M5 Ultra (applegpu_g17d) with EXLR8 k2, load-time MXFP8 dense and LM head, and MTP auto (tesserax size: weights 29,087,761,664 + scratch 8,927,576,064 + load_copy 855,638,016 + ple 50,401,280 + fixed GDP and MTP state 285,933,568).",
           "size": {
-            "device_bytes": 43354133760
+            "device_bytes": 39207310592
+          }
+        },
+        {
+          "for": {
+            "memory_gb": 256,
+            "nodes": 1,
+            "variant": "k2"
+          },
+          "note": "Run m5n-20261221-recipe-mac-studio-v0815-mxfp8-01 (tesserax f74ad2408, M5 Ultra).",
+          "serve": {
+            "kv_cache_tokens": 4194304,
+            "kv_dtype": "fp8",
+            "max_model_len": 1048576,
+            "slots": 8
           }
         }
       ],
@@ -300,5 +427,5 @@
       }
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }

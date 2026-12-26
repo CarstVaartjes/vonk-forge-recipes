@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from recipe_tooling import adapter_mirror, kindling_v2, tessera_wrapper
+from recipe_tooling import adapter_mirror, kindling_v2, tensorfold, tessera_wrapper
 from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import catalog_hf_model as catalog
 from recipe_tooling import model_revision_holds as model_holds
@@ -494,14 +494,10 @@ class Assessor:
                 "release downloads; the move is judged by the release, not by source "
                 "changes.\n"
             )
-            if refresh_catalog_view.refuses_open_bind(
-                item.repo, item.target.version
-            ) and not refresh_catalog_view.passes_loopback_bind(context):
-                result.reasons.append(
-                    f"{item.label}: TensorFold {item.target.version} refuses to serve a "
-                    "non-loopback --host without an API key, and this recipe's launcher "
-                    "neither runs it behind tensorfold-loopback nor passes a key: add "
-                    "one, then move the release"
+            if tensorfold.is_engine(item.repo):
+                result.reasons.extend(
+                    f"{item.label}: {need}; add it, then move the release"
+                    for need in tensorfold.missing(item.target.version, context, recipe)
                 )
         else:
             used = self._used_changes(item, recipe, pin, patched, result)
@@ -521,6 +517,17 @@ class Assessor:
             and declared_kit is None
             and not refresh_catalog_view.cites_kit(context, item.repo)
             else refresh_model.runs_all
+        )
+
+        # A changed lock that builds and launches the same is no reason at all.
+        unbuilt: frozenset[str] = (
+            frozenset({refresh_items.UPSTREAMS_LOCK})
+            if refresh_items.UPSTREAMS_LOCK
+            in refresh_classification.changed_paths(judged)
+            and refresh_items.only_references_moved(
+                self.http, item.repo, item.current, item.target.sha
+            )
+            else frozenset()
         )
 
         # What a reviewer judges, by content (the review issue's finding): the used
@@ -550,7 +557,9 @@ class Assessor:
             content = {
                 path: blob
                 for path, blob in content.items()
-                if path in blocking or path in patched or path.endswith("/")
+                if (path in blocking and path not in unbuilt)
+                or path in patched
+                or path.endswith("/")
             }
         item.judged = None if content is None else content | vendored_blobs
 
@@ -563,9 +572,9 @@ class Assessor:
                 patched=patched,
                 vendor_problems=problems,
                 used_changes=used_changes,
-                mirrored=mirrored - quiet,
+                mirrored=mirrored - quiet - unbuilt,
                 harmless=library,
-                unrun=lambda name: waived(name) or name in quiet,
+                unrun=lambda name: waived(name) or name in quiet or name in unbuilt,
             )
 
         # The waiver decides only whether the move is a no-op: a move that does
@@ -584,9 +593,9 @@ class Assessor:
                     used_changes is None
                     and refresh_model.nothing_runs(
                         judged,
-                        mirrored - same,
+                        mirrored - same - unbuilt,
                         library,
-                        lambda name: unrun(name) or name in same,
+                        lambda name: unrun(name) or name in same or name in unbuilt,
                     )
                 )
             )
@@ -1014,9 +1023,9 @@ class Assessor:
         pin = item.kit_pin
         directory = self.catalog.root / recipe["execution"]["build"]["context"]["path"]
         if (
-            new_recipe.get("runtime", {}).get("engine") == "tensorfold"
+            new_recipe.get("runtime", {}).get("engine") == tensorfold.ENGINE
             and new_recipe.get("topology", {}).get("node_count", 1) >= 2
-            and not refresh_catalog_view.passes_rank_key(directory)
+            and not tensorfold.passes_rank_key(directory)
         ):
             result.reasons.append(
                 f"the republished image {pin.repo} may carry TensorFold 1.3.8 or later, "
@@ -1374,6 +1383,11 @@ class Assessor:
             f["id"] for f in old["files"]
         }
         content = document_sha256(fresh)
+        # A revision a launcher is told, under whatever name, moves with its Model.
+        replaced = old["source"].get("revision")
+        for variable in new_recipe.get("runtime", {}).get("environment", []):
+            if replaced and variable["value"] == replaced:
+                variable["value"] = fresh["source"]["revision"]
         old_total = new_total = 0
         for reference in new_recipe["models"]:
             model = reference["model"]

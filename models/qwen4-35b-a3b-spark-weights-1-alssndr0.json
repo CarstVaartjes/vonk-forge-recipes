@@ -1,0 +1,171 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "dense",
+      "path": "dense.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "03f90876b8c67ca721c5e1f463b820dc18567e03d54b588affc336b3ec58e692",
+      "size_bytes": 1321303288
+    },
+    {
+      "id": "experts-00",
+      "path": "experts-00.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3a5bbf3554d776937ed46b56dead41fedae693803a1cbf4ad91671248b227ab3",
+      "size_bytes": 1717570096
+    },
+    {
+      "id": "experts-01",
+      "path": "experts-01.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "aabb13b0024bcd990effd5b24b3969482725a618d5fe49c443c0b3f43df6124d",
+      "size_bytes": 1717570096
+    },
+    {
+      "id": "experts-02",
+      "path": "experts-02.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b83ac5c40ef5467a553fd592a2485934eee713f96ac3737377c925b3da25a37a",
+      "size_bytes": 1717570104
+    },
+    {
+      "id": "experts-03",
+      "path": "experts-03.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9adbcafd3a0776e4834df60de404204e7da96d7bdfff9065f7ef0934b4902729",
+      "size_bytes": 1717570120
+    },
+    {
+      "id": "experts-04",
+      "path": "experts-04.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ec64c9901f6804b7569374c6f6e02f500716a7323d41a9dc223f7acc8a7983ca",
+      "size_bytes": 1717570120
+    },
+    {
+      "id": "experts-05",
+      "path": "experts-05.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "845330aeeb4091439b78946d14f447a86aae73bdc6909153f25767956fcd589c",
+      "size_bytes": 1717570120
+    },
+    {
+      "id": "experts-06",
+      "path": "experts-06.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "db28afe105ced2978127e2277007521b89cfe0adf4d0d0ccfb4eb68afb793b9e",
+      "size_bytes": 1717570120
+    },
+    {
+      "id": "experts-07",
+      "path": "experts-07.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ef18e403e0b9009fe50cf2e51f878ffed8acff1554f8234af612ea36887c6c01",
+      "size_bytes": 1717570120
+    },
+    {
+      "id": "experts-08",
+      "path": "experts-08.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a7c8a71b8b8da4dd5b95b4ab0174bb460624d9ca9121c6cd57d00970e96934a9",
+      "size_bytes": 1717570120
+    },
+    {
+      "id": "experts-09",
+      "path": "experts-09.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d9beea6638327d349dc30287c04e654e346019705a0c8e0e8a088dec8c000fe4",
+      "size_bytes": 1717570120
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gptq-int3-int6"
+  },
+  "identity": {
+    "model": {
+      "publisher": "alssndr0",
+      "slug": "qwen4-35b-a3b-spark-weights"
+    },
+    "publisher": "alssndr0",
+    "slug": "qwen4-35b-a3b-spark-weights-1-alssndr0",
+    "variant": "weights-1",
+    "version": "weights-1"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "assets": [
+      {
+        "asset_id": 919409734,
+        "file_id": "dense"
+      },
+      {
+        "asset_id": 919417157,
+        "file_id": "experts-00"
+      },
+      {
+        "asset_id": 919427709,
+        "file_id": "experts-01"
+      },
+      {
+        "asset_id": 919440038,
+        "file_id": "experts-02"
+      },
+      {
+        "asset_id": 919453711,
+        "file_id": "experts-03"
+      },
+      {
+        "asset_id": 919465349,
+        "file_id": "experts-04"
+      },
+      {
+        "asset_id": 919475972,
+        "file_id": "experts-05"
+      },
+      {
+        "asset_id": 919485960,
+        "file_id": "experts-06"
+      },
+      {
+        "asset_id": 919500267,
+        "file_id": "experts-07"
+      },
+      {
+        "asset_id": 919512189,
+        "file_id": "experts-08"
+      },
+      {
+        "asset_id": 919529372,
+        "file_id": "experts-09"
+      }
+    ],
+    "provider": "github-release",
+    "release_id": 492225721,
+    "repository": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm"
+  }
+}

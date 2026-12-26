@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from documents import tensorfold_document
 from refresh_helpers import (
     NEW,
     OLD,
@@ -21,7 +22,7 @@ from refresh_helpers import (
 from repo_root import ROOT
 from test_admission_maximum_cap import record
 
-from recipe_tooling import vendored_kit_recipe, vendored_upstream
+from recipe_tooling import tensorfold, vendored_kit_recipe, vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.memory_need import evidence as memory_evidence
@@ -161,6 +162,7 @@ class NothingRunsTests(unittest.TestCase):
             "models/q/rtx-spark/windows/llama.cpp/recipe.yaml",
             "scripts/port.sh",
             "qwen4-35b-a3b/vectors.json",
+            "site/love.json",
         ):
             with self.subTest(name=name):
                 assert not refresh_model.runs(name)
@@ -940,6 +942,7 @@ class ReleaseAssetTests(unittest.TestCase):
         files: dict[str, str] | None = None,
         owned: bool = True,
         dockerfile: str | None = None,
+        document: dict[str, Any] | None = None,
     ):
         test = self
         releases = {
@@ -981,15 +984,20 @@ class ReleaseAssetTests(unittest.TestCase):
         catalog = refresh_catalog_view.Catalog(
             root,
             recipes={
-                "recipe": {
-                    "identity": {"slug": "recipe"},
+                "recipe": (
+                    document
+                    or {
+                        "identity": {"slug": "recipe"},
+                        "models": [],
+                        "execution": {"build": {"context": {"path": "adapters/tf"}}},
+                    }
+                )
+                | {
                     "provenance": {
                         "attribution": ["Ash Hart (TensorFold)"],
                         "source_reference": f"https://github.com/{self.REPO}/tree/{OLD}",
                     },
                     "release": {"version": "1.2.3", "released_at": "2026-11-05"},
-                    "models": [],
-                    "execution": {"build": {"context": {"path": "adapters/tf"}}},
                 }
             },
         )
@@ -1060,10 +1068,12 @@ class ReleaseAssetTests(unittest.TestCase):
     def test_a_release_that_refuses_an_open_bind_moves_only_behind_loopback(
         self,
     ) -> None:
+        recipe = tensorfold_document(1, slug="recipe", context="adapters/tf")
         # The target (1.2.4) stands for the first release that serves an unkeyed listener only on loopback.
-        with patch.object(refresh_catalog_view, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
-            open_bind = self.assess()
+        with patch.object(tensorfold, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
+            open_bind = self.assess(document=recipe)
             behind = self.assess(
+                document=recipe,
                 extra='exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native "$@"\n',
             )
         assert not open_bind.mechanical
@@ -1186,7 +1196,17 @@ class EnvelopeTests(unittest.TestCase):
         fresh["files"][0]["sha256"] = "d" * 64
         fresh["files"][0]["size_bytes"] = new_size
         fresh["files"][0]["id"] = file_id("model.safetensors", "d" * 64)
+        fresh["source"]["revision"] = NEW
         recipe = {
+            "runtime": {
+                "environment": [
+                    {
+                        "name": name,
+                        "value": old["source"]["revision"],
+                    }
+                    for name in ("VONK_MODEL_REVISION", "VONK_OVERLAY_REVISION")
+                ]
+            },
             "models": [
                 {
                     "id": "primary",
@@ -1211,6 +1231,7 @@ class EnvelopeTests(unittest.TestCase):
             {"recipes": []},
         )
         assessor._retarget_model(recipe, old, fresh, result)
+        self.environment = recipe["runtime"]["environment"]
         self.selected = recipe["models"][0]["files"][0]
         return recipe["topology"]["roles"][0]["resources"]["disk"], result
 
@@ -1281,6 +1302,10 @@ class EnvelopeTests(unittest.TestCase):
         assert self.selected["id"].startswith(prefix + new_id[:5])
         _disk, _result = self.retarget(10_000_000, 10_000_000, 10_000_000)
         assert self.selected["id"] == "sel-" + new_id
+
+    def test_the_passed_model_revision_moves_with_its_model(self) -> None:
+        self.retarget(10_000_000, 10_000_000, 10_000_000)
+        assert [v["value"] for v in self.environment] == [NEW, NEW]
 
     def test_small_size_change_shifts_a_derived_envelope(self) -> None:
         disk, result = self.retarget(10_000_000, 10_000_000, 9_999_600)

@@ -59,6 +59,7 @@ class RetestReason(StrEnum):
     UNPUBLISHABLE_PASS = "pass-cannot-publish"
     PASSED_OLDER_REVISION = "passed-on-older-revision"
     FAILED_OLDER_REVISION = "failed-on-older-revision"
+    FAILED_OLDER_SMOKE = "failed-on-older-smoke"
     DEFERRED_OLDER_REVISION = "deferred-on-older-revision"
 
 

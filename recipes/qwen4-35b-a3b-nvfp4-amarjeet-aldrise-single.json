@@ -274,11 +274,11 @@
       "Qwen contributors",
       "RadixArk"
     ],
-    "source_reference": "https://github.com/amarjeet/dgx-spark-recipes/tree/6fb127ad90425254a89175f3cad11172e7f5fddd"
+    "source_reference": "https://github.com/amarjeet/dgx-spark-recipes/tree/182c2d7acb9a447a2fed2601d23a407e87e52948"
   },
   "release": {
-    "released_at": "2026-12-17",
-    "version": "8.2.0"
+    "released_at": "2026-12-24",
+    "version": "8.3.1"
   },
   "runtime": {
     "arguments": [
@@ -352,7 +352,7 @@
             "working_bytes": 1000000000
           },
           "memory": {
-            "peak_bytes": 79123623936,
+            "peak_bytes": 83418591232,
             "reserve_bytes": 8000000000
           }
         }

@@ -51,8 +51,7 @@
       "kind": "supported",
       "parallel_calls": true,
       "tool_choice": [
-        "auto",
-        "none"
+        "auto"
       ]
     }
   },

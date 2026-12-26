@@ -41,6 +41,7 @@ ATTENTION_ARCHITECTURES = frozenset(
         "DeepseekV41ForCausalLM",
         "DeepseekV4ForCausalLM",
         "Glm5vForConditionalGeneration",
+        "GlmLoopForConditionalGeneration",
         "GlmMoeDsaForCausalLM",
         "GptOssForCausalLM",
         "HYV3ForCausalLM",

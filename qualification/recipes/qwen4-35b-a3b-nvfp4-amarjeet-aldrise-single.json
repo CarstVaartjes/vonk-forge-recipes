@@ -5,7 +5,8 @@
     "smoke_cases": [
       "M0",
       "MIS_A391",
-      "T_PRODUCT"
+      "T_PRODUCT",
+      "MIS_V_RED"
     ]
   }
 }

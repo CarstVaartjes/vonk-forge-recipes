@@ -3,9 +3,10 @@
     "sources": [
       "https://github.com/sojufx",
       "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe",
-      "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark"
+      "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark",
+      "https://github.com/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark"
     ],
-    "summary": "sojufx is a GitHub account. It publishes single-Spark Qwen4-35B-A3B on SGLang with RadixArk's NVFP4 checkpoint and DFlash2 drafter in lossless, fast and fastest profiles, a Qwen3.8 Flash-Next setup on TensorFold, and Mistral 5 Nano on Mistral's vLLM fork with its own NVFP4 repack of the model's experts and patches for the GB10."
+    "summary": "sojufx is a GitHub account. It publishes single-Spark Qwen4-35B-A3B on SGLang with RadixArk's NVFP4 checkpoint and DFlash2 drafter in lossless, fast and fastest profiles, a Qwen3.8 Flash-Next setup on TensorFold, and Mistral 5 Nano on Mistral's vLLM fork with its own NVFP4 repack of the model's experts and patches for the GB10, also as a Lean version that thinks for a shorter time."
   },
   "homepage": "https://github.com/sojufx",
   "kind": "creator-display",

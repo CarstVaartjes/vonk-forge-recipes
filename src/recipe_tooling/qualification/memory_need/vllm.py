@@ -44,7 +44,17 @@ def cache_need_for_context(
     replicated_bytes = (
         geometry.replicated_token_bytes * layers + geometry.layers - 1
     ) // geometry.layers
-    return needed + context * replicated_bytes
+    total = needed + context * replicated_bytes
+    ranks = context_parallel_ranks(recipe)
+    return (total + ranks - 1) // ranks
+
+
+def context_parallel_ranks(recipe: RecipeDefinition) -> int:
+    """Ranks that decode context parallelism spreads the cached tokens over."""
+    flag = "decode-context-parallel-size"
+    if mn_args.argument_value(recipe, flag) is None:
+        return 1
+    return mn_args.positive_argument(recipe, flag)
 
 
 HALF_KV_DTYPES = ("auto", "bfloat16", "float16")
@@ -250,7 +260,9 @@ def absolute_kv_need(
         if mn_args.argument_value(recipe, block_flag) is not None
         else 16
     )
-    context = ((context + block - 1) // block) * block
+    # One cache block covers block-size tokens on every context-parallel rank.
+    span = block * context_parallel_ranks(recipe)
+    context = ((context + span - 1) // span) * span
     recurrent = vllm_recurrent(recipe, selection.model.slug, geometry)
     if recurrent is not None:
         return vllm_hybrid_need(recipe, geometry, recurrent, context, concurrency)

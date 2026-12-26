@@ -24,6 +24,7 @@ from unittest.mock import patch
 
 from documents import json_document
 
+from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import github_facts, vendored_upstream
 from recipe_tooling.checks import image_provenance
 from recipe_tooling.kit_pins import consumers as kit_consumers
@@ -292,6 +293,20 @@ class RefreshTests(unittest.TestCase):
             )[0]
             == "0.6.9"
         )
+
+    def test_a_held_image_that_records_no_commit_is_not_a_review(self) -> None:
+        fake = FakeRegistry({}, None)
+        hold = base_holds.BaseImageHold.model_validate(
+            {
+                "base_image": {"repository": IMAGE, "digest": PINNED[7:]},
+                "reason": "why",
+                "upstream": "https://example.invalid/x",
+            }
+        )
+        with patch.object(base_holds, "holds", lambda _root: {"recipe": hold}):
+            result = self.assess(fake, self.identical)
+        assert not result.reasons
+        assert not result.drifted
 
     def test_github_not_answering_for_the_version_is_unreachable_not_a_fallback(
         self,

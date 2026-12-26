@@ -1,0 +1,99 @@
+{
+  "api": {
+    "audio_output": false,
+    "default_output_tokens": {
+      "value": 16384
+    },
+    "endpoints": [
+      "/v1/chat/completions",
+      "/v1/completions"
+    ],
+    "input_modalities": {
+      "audio": false,
+      "image": false,
+      "pdf": false,
+      "text": true,
+      "video": false
+    },
+    "max_input_tokens": null,
+    "max_output_tokens": {
+      "setting": "context_tokens"
+    },
+    "mode": "chat",
+    "reasoning": {
+      "default": "on",
+      "effort": null,
+      "keys": [
+        "reasoning_effort"
+      ],
+      "kind": "switch",
+      "off": "no_think",
+      "on": "high",
+      "via": "chat_template_kwargs"
+    },
+    "streaming": true,
+    "structured_output": true,
+    "system_messages": true,
+    "tools": {
+      "kind": "supported",
+      "parallel_calls": true,
+      "tool_choice": [
+        "auto"
+      ]
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-sage-rexl3-5-36bpw-vcruz305-rexl3-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": [
+    {
+      "api": {
+        "audio_output": false,
+        "default_output_tokens": {
+          "value": 16384
+        },
+        "endpoints": [
+          "/v1/chat/completions",
+          "/v1/completions"
+        ],
+        "input_modalities": {
+          "audio": false,
+          "image": false,
+          "pdf": false,
+          "text": true,
+          "video": false
+        },
+        "max_input_tokens": null,
+        "max_output_tokens": {
+          "value": 1048576
+        },
+        "mode": "chat",
+        "reasoning": {
+          "default": "on",
+          "effort": null,
+          "keys": [
+            "reasoning_effort"
+          ],
+          "kind": "switch",
+          "off": "no_think",
+          "on": "high",
+          "via": "chat_template_kwargs"
+        },
+        "streaming": true,
+        "structured_output": true,
+        "system_messages": true,
+        "tools": {
+          "kind": "supported",
+          "parallel_calls": true,
+          "tool_choice": [
+            "auto"
+          ]
+        }
+      },
+      "option": "window",
+      "value": "max-1m"
+    }
+  ]
+}

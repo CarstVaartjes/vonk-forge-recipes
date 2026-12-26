@@ -97,6 +97,16 @@ def verify_steps() -> list[tuple[str, list[str]]]:
             ],
         ),
         (
+            "model revision env",
+            [
+                sys.executable,
+                "tools/recipes-cli",
+                "check-model-revision-env",
+                "--base",
+                "origin/main",
+            ],
+        ),
+        (
             "writable state paths",
             [
                 sys.executable,
@@ -122,6 +132,16 @@ def verify_steps() -> list[tuple[str, list[str]]]:
                 sys.executable,
                 "tools/recipes-cli",
                 "check-media-url-cap",
+                "--base",
+                "origin/main",
+            ],
+        ),
+        (
+            "source builds",
+            [
+                sys.executable,
+                "tools/recipes-cli",
+                "check-source-build",
                 "--base",
                 "origin/main",
             ],

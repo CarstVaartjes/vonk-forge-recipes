@@ -17,7 +17,7 @@
       "KindlingAI"
     ],
     "spdx": "AGPL-3.0-only",
-    "url": "https://github.com/ultralytics/ultralytics/blob/main/LICENSE"
+    "url": "https://github.com/ultralytics/ultralytics/blob/4b720f9af92b9556a507e0c4dada159f94761e8a/LICENSE"
   },
   "lineage": {
     "family": "yolo26",

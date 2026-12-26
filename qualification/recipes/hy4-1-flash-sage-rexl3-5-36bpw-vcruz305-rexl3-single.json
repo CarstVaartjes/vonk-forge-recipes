@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/hy4-1-flash-sage-rexl3-5-36bpw-vcruz305-rexl3-single",
+  "service_recipes": {
+    "alias": "hy4-1-flash-sage-rexl3",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context canaries; reasoning_effort no_think for short probes; tool calls with tool_choice auto; temperature 0 and a sampled probe"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "HY_A391_OFF",
+      "HY_TOOL"
+    ]
+  }
+}

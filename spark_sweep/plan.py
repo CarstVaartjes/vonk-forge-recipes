@@ -8,6 +8,7 @@ from typing import Any
 
 from . import policy, recovery
 from .catalog import Model, Recipe
+from .definitions import Definitions
 from .identity import current_identity
 from .lifecycle import RecipeStatus
 from .qualification import (
@@ -17,7 +18,7 @@ from .qualification import (
     recipe_evidence,
     unpublishable_requeue_due,
 )
-from .sweep_support import retest_reason
+from .sweep_support import retest_reason, smoke_changed
 from .verdict import uncertain_outcome
 
 RATES_MB_S = (100, 250, 500, 1000)
@@ -141,6 +142,7 @@ def retesting(
     enrolled_sparks: int,
     state_data: Mapping[str, Any],
     root: Path,
+    definitions: Definitions,
     recheck: Collection[str] = (),
     deployed: str | None = None,
 ) -> set[str]:
@@ -170,6 +172,7 @@ def retesting(
             recheck=recheck_due(
                 recheck, recipe.key, recipe.content_sha256, evidence, deployed
             ),
+            smoke_changed=smoke_changed(entry, recipe.key, definitions),
         )
         if why is not None:
             due.add(recipe.key)

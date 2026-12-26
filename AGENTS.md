@@ -73,11 +73,12 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
   guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
   `tests/recipes/test_peer_watch.py` fails a launcher with no copy of the shared one beside it.
-- A multi-host TensorFold launcher at release 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank);
-  `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py::test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key` guards it.
-- A TensorFold launcher at release 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
-  a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key; `tests/recipes/test_tensorfold_loopback.py` guards it, and the
-  refresh makes a release move without either a review reason (authoring guide, TensorFold).
+- A multi-host TensorFold launcher at 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank).
+- A TensorFold launcher at 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
+  a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key. The one exception is a recipe whose creator's patch lets
+  the engine serve an open listener: it sets `TENSORFOLD_ALLOW_OPEN_LAN=1` in `runtime.environment`, and the build carries that patch.
+- `recipe_tooling.tensorfold` owns both rules; `kit-pins check` applies them to a release or commit pin, and the refresh names what a move
+  lacks (authoring guide, TensorFold).
 - Use contract models and enums for structures, states, reasons and codes we
   control. External wire extensions are distinct from locally owned structures.
   Platform wire consumers use the Pydantic → JSON Schema → typify Rust chain
@@ -110,6 +111,11 @@ ended deferred stays deferred while the flag names it (investigate it). A pendin
 recheck survives a restart without the flag (`STICKY_REQUEUES`), and a name that
 is no recipe stops `plan` and `run`. Names in `state/recheck.txt` are also
 read on each catalog reconcile; unknown ones are logged once, never refused.
+
+A recipe that failed or was deferred in its smoke is asked again once when its rendered smoke cases
+(for a job recipe its job and fixtures) or the API facts it is tested by differ from those it failed on
+(`Definitions.smoke_digest`, recorded on the state entry as `smoke_digest`; `failed-on-older-smoke`). The digest
+is no part of any identity, so a pass is never re-tested for it, and a failure before the smoke is not asked again.
 
 Evidence files keep only what the readers consult (`retained()` in
 `src/recipe_tooling/qualification/evidence_retention.py`): per identity of the current content the newest pass,
@@ -190,7 +196,7 @@ A tessera adapter that runs a vendored `recipe.toml` carries `adapters/_shared/d
 and `[profile.NAME.weights.extra]` tables); it forwards no KV pool or dtype, so such a recipe passes neither;
 `tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes or such an argument.
 A tessera adapter that runs a KindlingAI v2 model definition (`<model>/model.json` and `overlays.json`, vendored at their kit paths) lists every selection its recipes launch in `successor` of `vendored-upstream.json` (model, variant, every applicable component's rung or `null`, nodes); a kit dependency declares `<model>/model.json` and its pattern reads those selections' weights (`recipe_tooling.kindling_v2.pins_text`), and the refresh and kit-moved signal judge the two files only by what the selections launch (`docs/recipe-authoring.md`).
-From Tessera 0.8.21 (its render is a `model.json`) such an adapter carries `adapters/_shared/ef2273c2-tessera-serve` and its Dockerfile runs it with `--check` for every declared selection, so an engine that does not render a selection, or not in a form the wrapper reads, fails the image build (the serve flags are not tried); a refresh across 0.8.21 moves the wrapper in `adapter-sources.json` and adds that step itself (`recipe_tooling.tessera_wrapper`), and is a review when a Dockerfile has a shape it cannot edit. On an older release it carries `adapters/_shared/23f0641a-tessera-serve` or `adapters/_shared/b4f8728a-tessera-serve`, the same wrapper but naming the architecture in its render (`--arch sm_121`). On two or more Sparks with Tessera 0.8.15 or later it must be the second; on one Spark either is accepted, but from 0.8.15 a render without the architecture refuses a variant with `requires.arch` and skips the creator's `sm_12*` overlays. Tesserax renders the selection a launch passes (`recipe`, `variant`, and `components` naming every component of the variant, `none` for one not used) into a recipe (tesserax refuses a selection it does not have) and serves the render with the launch's numbers, which it applies after the render's. A KV launch (the base and every option choice) passes `kv-dtype`, `kv-cache-tokens`, `max-model-len` and `slots` (the render's own come from a roomy machine description), and its pool holds its context; each launch runs a selection its adapter declares and each declared selection is launched (`tests/recipes/test_tessera_v2_serve_wrapper.py`).
+From Tessera 0.8.21 (its render is a `model.json`) such an adapter carries `adapters/_shared/ef2273c2-tessera-serve` and its Dockerfile runs it with `--check` for every declared selection, so an engine that does not render a selection, or not in a form the wrapper reads, fails the image build (the serve flags are not tried); a refresh across 0.8.21 moves the wrapper in `adapter-sources.json` and adds that step itself (`recipe_tooling.tessera_wrapper`), and is a review when a Dockerfile has a shape it cannot edit. On an older release it carries `adapters/_shared/23f0641a-tessera-serve`, whose render does not name the architecture: from Tessera 0.8.15 it cannot serve two or more Sparks, refuses a variant with `requires.arch` and skips the creator's `sm_12*` overlays. Tesserax renders the selection a launch passes (`recipe`, `variant`, and `components` naming every component of the variant, `none` for one not used) into a recipe (tesserax refuses a selection it does not have) and serves the render with the launch's numbers, which it applies after the render's. A KV launch (the base and every option choice) passes `kv-dtype`, `kv-cache-tokens`, `max-model-len` and `slots` (the render's own come from a roomy machine description), and its pool holds its context; each launch runs a selection its adapter declares and each declared selection is launched (`tests/recipes/test_tessera_v2_serve_wrapper.py`).
 A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
 `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.
 `test_the_effective_kv_pool_holds_the_context` fails a `recipe.toml` launch (the base and every option choice) whose effective pool (the toml's `[serve]` value under the passed profile) is smaller than its `context_tokens`.
@@ -208,13 +214,18 @@ context) in its final stage: on the engine text it knows, it caps a web-link med
 leaves any other text as it is. The refresh adds the step to the Dockerfiles it edits; `tools/recipes-cli check-media-url-cap`
 judges added or changed Dockerfiles ([authoring guide, media downloads](docs/recipe-authoring.md#media-downloads)).
 
+A new rustup install in a Dockerfile fetches `rustup/archive/<version>/<target>/rustup-init` and checks its published
+sha256, and an added or changed Dockerfile that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
+`tools/recipes-cli check-source-build` judges only a changed Dockerfile that a recipe builds.
+
 Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
 only when a shell starts, and a Python launcher runs on the older host driver (`cudaErrorUnsupportedPtxVersion`).
 `tools/recipes-cli check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint
-whose launcher or Dockerfile the diff adds or changes, so a base-image switch is judged too.
+when the diff adds the launcher's first line, a `FROM` or a Dockerfile line naming the launcher, so a base-image switch is
+judged and a label edit is not.
 
 Use a task-local writable uv cache when the default is unavailable. From the
 repository root, reproduce the producer environment in
@@ -287,6 +298,8 @@ validate.yml and publish.yml; its fan-in job keeps the required check name
   `tools/recipes-cli check-platform-contracts --platform-features` on its `platform-features.json`.
   Only the dev leg gates on both; the stable leg reports (see below) and fails only on a
   contracts major.
+- `check-model-revision-env` fails a change that leaves a `*_REVISION` environment variable other than the revision of a selected Model
+  (new recipe, changed value or changed Model selection).
 - `check-recipe-source-reference` (in `tools/recipes-cli check`, so also the pre-commit hook) judges a changed recipe's
   `provenance.source_reference`: it must pin a commit the drift watcher can follow (`upstream_drift.inventory.recipe_source_pin`).
 
@@ -651,11 +664,17 @@ patches the defining module). Tests import the module, never load a script.
 in order; one failing check never stops the others). `--base REV` (default `origin/main`) takes the
 added-lines diff and the changed paths once and hands them to the checks that judge only the change;
 the checks that compare with a base revision get REV. The change is the working tree against the merge
-base with REV (`added_lines.change_range`, the one owner of that range): staged and unstaged edits count,
-so a run before the commit judges what CI will judge; untracked files do not. `--cached` judges the staged
+base with REV (`added_lines.change_diff`, the one owner of that range): staged, unstaged and untracked
+files count (ignored ones do not), so a run before the commit judges what CI will judge. `--cached` judges the staged
 change with the checks that judge only the change (the pre-commit hook); `--diff FILE` and
 `--paths-from FILE` take those inputs as given; names restrict the run (`tools/recipes-cli check
-check-test-git check-pickle-loads`). A new check is a module in `checks/`, a `COMMANDS` entry, and
+check-test-git check-pickle-loads`). A local run also has `check-changed-recipes`: the catalog build and the dev
+channel's own `validate-recipe-library` (the signed recipe-tools bundle, kept in `~/.cache/vonk-forge-recipes/recipe-tools`),
+over a library of only the changed recipes, beside the other checks. So a local run refuses what CI's catalog and
+platform jobs refuse: a base image that is not the Dockerfile's, a platform-owned environment name, an entrypoint that
+is not the engine's launcher, an engine or topology the platform lacks, missing or refused qualification definitions. It needs
+`gh` logged in for a new bundle's attestation, and fails when it cannot get one. The test suite, the image builds and a change to the
+contracts or the catalog builder are judged only in CI. A new check is a module in `checks/`, a `COMMANDS` entry, and
 a `PHASE` entry when validate.yml runs it.
 `check-trap-kill-variable` refuses an added line, in a test or an adapter shell launcher (`adapters/**`: no extension
 or `*.sh`), whose `trap` kills one `"$var"` (a TERM between `cmd &` and `var=$!` orphans the child; use

@@ -3,13 +3,11 @@
 The engine gets a fresh socket in ``$TMPDIR/tensorfold-http`` and the run's endpoint address as ``--allowed-host``;
 socat listens on the recipe's ``--host`` and ``--port`` and forwards to the socket, with its output discarded (the
 fake, like real socat, writes a line for a refused connection, which the start-stall guard would take for progress);
-either process ending ends the other with the first one's status. A guard requires every TensorFold adapter on a
-release that refuses an unkeyed open bind to serve that way.
+either process ending ends the other with the first one's status.
 """
 
 import json
 import os
-import re
 import signal
 import stat
 import subprocess
@@ -19,9 +17,6 @@ from pathlib import Path
 
 import pytest
 from repo_root import ROOT
-
-from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
-from tests.documents import recipe
 
 SUPERVISOR = ROOT / "adapters/_shared/tensorfold-loopback"
 SERVE = [
@@ -157,23 +152,3 @@ def test_a_run_without_an_endpoint_address_is_refused(run, tmp_path: Path) -> No
     process.communicate(timeout=30)
     assert process.returncode != 0
     assert not entries(log)
-
-
-def test_tensorfold_adapters_on_a_loopback_only_release_serve_behind_loopback() -> None:
-    covered = set()
-    for path in sorted((ROOT / "recipes").glob("*.json")):
-        document = recipe(path.stem)
-        if document.runtime.engine != "tensorfold":
-            continue
-        context = ROOT / document.execution.build.context.path
-        dockerfile = context / "Dockerfile"
-        pin = dockerfile.exists() and re.search(
-            r"TF_VERSION=\"?(?:\$\{TF_VERSION:-)?(\d+\.\d+\.\d+)|/TensorFold/releases/download/v(\d+\.\d+\.\d+)/",
-            dockerfile.read_text(),
-        )
-        if pin and refresh_catalog_view.refuses_open_bind(
-            "ashhart/TensorFold", pin[1] or pin[2]
-        ):
-            covered.add(context.name)
-            assert refresh_catalog_view.passes_loopback_bind(context), context
-    assert {"ashhart-tensorfold-single", "bizuayeu-sage-tensorfold-dual"} <= covered

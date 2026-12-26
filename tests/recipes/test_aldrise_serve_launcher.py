@@ -145,11 +145,17 @@ def test_the_engine_starts_with_the_creator_settings_then_the_server(launch) -> 
         ("--max-batch", "8"),
         ("--kv-dtype", "fp8"),
         ("--moe-decode-topk", "12"),
+        ("--batch-ecap", "36"),
+        ("--batch-ecap-outer", "4"),
     ):
         assert argv[argv.index(flag) + 1] == value
     assert "--moe-decode-thinking-only" in argv
     assert argv[argv.index("--moe-qtip-w13") + 1].endswith(
         "/cal/q4_qtip_w13_osaq295_tp1.bin"
+    )
+    assert "--lm-pass1-1bit" in argv
+    assert argv[argv.index("--lm-hot-vocab") + 1].endswith(
+        "/cal/vocab_q4_32768_hot.bin"
     )
     env = engine["env"]
     assert isinstance(env, dict)

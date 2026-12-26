@@ -28,6 +28,18 @@
         "adapters/glm/0xsero-exl3-plain-sglang-single/LICENSE"
       ]
     },
+    "1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned": {
+      "license": "MIT",
+      "texts": [
+        "adapters/ling/1890peachypeachy-ling33-flash-four/licenses/LICENSE.ling-3.2-kit"
+      ]
+    },
+    "1890peachypeachy/Ling-3.3-flash-NVFP4-4x-DGX-Spark-Tuned": {
+      "license": "MIT",
+      "texts": [
+        "adapters/ling/1890peachypeachy-ling33-flash-four/LICENSE"
+      ]
+    },
     "a3refaat/spark-vllm-docker": {
       "license": "MIT",
       "texts": [
@@ -96,6 +108,12 @@
       "license": "MIT",
       "texts": [
         "adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE"
+      ]
+    },
+    "bertholomus/deepseek-v4.1-flash-tessera": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/bertholomus/deepseek-v4.1-flash-tessera/LICENSE"
       ]
     },
     "bertholomus/glm-5.3-exlr8-tessera": {
@@ -1006,6 +1024,16 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
     },
+    "tonyd2wild/GLM-5.4-Int4-Int8Mix-4x-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/LICENSE",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/ATTRIBUTION-CosmicRaisins.md",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/CHANGES-CosmicRaisins.md",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/LICENSE-CosmicRaisins-Apache-2.0",
+        "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/engine/licenses/NOTICE-CosmicRaisins"
+      ]
+    },
     "tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
@@ -1224,6 +1252,13 @@
       "license": "Apache-2.0",
       "texts": [
         "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
+    "sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/LICENSE",
+        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/NOTICE"
       ]
     },
     "sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark": {
