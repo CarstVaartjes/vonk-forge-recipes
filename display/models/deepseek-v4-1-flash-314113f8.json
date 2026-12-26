@@ -29,7 +29,8 @@
     "variant_kind": "base"
   },
   "modalities": [
-    "image"
+    "image",
+    "text"
   ],
   "model_title": "DeepSeek V4.1 Flash",
   "tags": [

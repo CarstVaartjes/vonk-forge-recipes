@@ -25,11 +25,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from pydantic import TypeAdapter
+
 from recipe_tooling.paths import QUALIFICATION_DIR, REPO_ROOT
 from vonk_forge_contracts import CapabilityName, ModelDisplay, RecipeDisplay
+from vonk_forge_contracts.api import ToolChoice
 
 ROOT = REPO_ROOT
 KIT_FLAGS = QUALIFICATION_DIR / "kit-engine-flags.json"
+_TOOL_CHOICE: TypeAdapter[ToolChoice] = TypeAdapter(ToolChoice)
 
 # Engines that parse tool calls and reasoning only when a flag asks them to.
 FLAG_ENGINES = frozenset({"vllm", "sglang", "tensorrt-llm"})
@@ -293,7 +297,7 @@ def mode_case_problems(
     return [f"{slug}: a {mode} recipe needs a smoke case that calls {endpoint}"]
 
 
-def case_tool_choice(body: Mapping[str, Any]) -> str | None:
+def case_tool_choice(body: Mapping[str, Any]) -> ToolChoice | None:
     """The tool_choice class a smoke case sends: auto, none, required or named.
 
     ``None`` when the request carries no tools. With tools and no ``tool_choice``
@@ -304,7 +308,7 @@ def case_tool_choice(body: Mapping[str, Any]) -> str | None:
     choice = body.get("tool_choice", "auto")
     if isinstance(choice, Mapping):
         return "named"
-    return str(choice)
+    return _TOOL_CHOICE.validate_python(choice)
 
 
 def tool_choice_problems(
