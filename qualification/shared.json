@@ -2832,13 +2832,22 @@
           "value": 1
         },
         {
-          "kind": "path.nonempty",
-          "path": "choices.0.message.content"
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "[\\s\\S]*\\S[\\s\\S]*"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "stop"
         },
         {
           "kind": "raw.not-contains",
           "values": [
-            "<|"
+            "<|",
+            "<｜",
+            "<think>",
+            "</think>"
           ]
         }
       ],
@@ -2848,12 +2857,6 @@
           "path": "choices.0.message.content",
           "value": "(?i)[\\s\\S]*\\b(hi|hello|hey|help|welcome)\\b[\\s\\S]*",
           "expected": "a greeting"
-        },
-        {
-          "kind": "path.equals",
-          "path": "choices.0.finish_reason",
-          "value": "stop",
-          "expected": "finish_reason stop"
         }
       ]
     },
