@@ -14,7 +14,7 @@ from sweep_fakes import (
     FakeModel,
     FakeRecipe,
     Gateway,
-    ImmediateCatalogExecutor,
+    ImmediateExecutor,
     make_sweep,
 )
 
@@ -404,7 +404,7 @@ def probing_sweep(tmp_path: Path, gateway: Gateway) -> tuple[Any, Any, Any]:
         tmp_path, [fake], [FakeModel("m1")], gateway=gateway
     )
     sweep.defs._recipe_apis["a"] = recipe_api(SINGLE, ROOT)
-    sweep.executor = ImmediateCatalogExecutor()
+    sweep.executor = ImmediateExecutor()
     return sweep, fleet, clock
 
 
