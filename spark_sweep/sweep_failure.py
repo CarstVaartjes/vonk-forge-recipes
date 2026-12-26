@@ -24,8 +24,8 @@ from .identity import (
     content_identity,
     verdict_matches,
 )
-from .lifecycle import ACTIVE as ACTIVE_APP
 from .lifecycle import (
+    OPEN,
     LifecycleState,
     ReconciliationStatus,
     ReleaseAuthority,
@@ -254,7 +254,7 @@ class SweepFailure:
         if not self.catalog_loaded:
             return False  # the Controller has not answered yet: keep trying
         busy = bool(self.state.slots) or any(
-            r.get("state") in ACTIVE_APP
+            r.get("state") in OPEN
             or (r.get("retry_at") and r.get("state") == LifecycleState.FAILED)
             for r in self.state.downloads.values()
         )

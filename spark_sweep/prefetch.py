@@ -49,7 +49,6 @@ from .policy import (
 )
 from .receipt import receipt_failure, terminal_outcome
 from .state import State
-from .sweep_contract import SweepWaitReason
 from .verdict import (
     CONTROLLER_OWNED_WAITS,
     Disposition,
@@ -85,9 +84,21 @@ class FailureHandler(Protocol):
 DoneHandler = Callable[[str], None]
 
 
-def _waits_for_owner(record: Mapping[str, Any]) -> bool:
-    wait = (record.get("watch") or {}).get("wait") or {}
-    return wait.get("reason") == SweepWaitReason.ACCESS_TERMS
+def _open(record: Mapping[str, Any]) -> bool:
+    """An accepted request that has not ended, also one that waits for an operator."""
+    state = record.get("state")
+    return state in WAITING or (state != DOWNLOAD_RETIRED and active(state))
+
+
+def _holds_slot(record: Mapping[str, Any], now: float) -> bool:
+    """A download that moves. One that waits on an operator, on access terms or on NAS
+    space, or that is shown as stalled, leaves its slot to one that can."""
+    watch = record.get("watch") or {}
+    return (
+        record.get("state") not in WAITING
+        and (watch.get("wait") or {}).get("reason") not in CONTROLLER_OWNED_WAITS
+        and not watch_expired(watch, now, window=DOWNLOAD_STALL_SECONDS)
+    )
 
 
 @dataclass(frozen=True)
@@ -348,20 +359,24 @@ class Prefetcher:
                 record["wait_deferral"] = wait_expiry(window, now).model_dump(
                     mode="json"
                 )
-                self.state.event(f"download still waits ({signal.wait.reason}): {key}")
+                self._note(key, record, "download still waits", signal.wait.reason)
             elif moving is Progress.WAIT_EXPIRED:
                 record["wait_deferral"] = wait_expiry(watch, now).model_dump(
                     mode="json"
                 )
                 self._retire(key, record, record["wait_deferral"]["code"])
             elif record["state"] in WAITING:
-                self._retire(key, record, f"download.{record['state']}")
+                self._retire(
+                    key, record, f"download.{record['state']}", state=record["state"]
+                )
             elif active(record["state"]) and moving is Progress.STALLED:
                 # The work's own progress was silent for a whole window: show it and keep
                 # observing the original request (never cancelled, never replaced).
                 self._retire(key, record, "download.stalled")
             elif active(record["state"]):
                 total_rate += float(speed)
+                if signal.wait is None:
+                    record.pop("noted", None)  # it moves: a next wait is news again
             elif record["state"] == LifecycleState.FAILED:
                 self._failed(key, record, document)
             elif record["state"] in (
@@ -429,16 +444,28 @@ class Prefetcher:
         self.state.event(f"download intent ended: {key}")
         self.state.save()
 
-    def _retire(self, key: str, record: dict[str, Any], reason: str) -> None:
+    def _note(self, key: str, record: dict[str, Any], what: str, reason: str) -> None:
+        """Log a wait once, however often it is observed again."""
+        if record.get("noted") != reason:
+            record["noted"] = reason
+            self.state.event(f"{what}: {key}: {reason}")
+
+    def _retire(
+        self,
+        key: str,
+        record: dict[str, Any],
+        reason: str,
+        state: str = LifecycleState.OBSERVING,
+    ) -> None:
         if record.get("request_key"):
             # A read budget or waiting condition is not terminal proof. Preserve
             # the exact request and re-observe it without cancelling its effects.
             record.update(
-                state="observing",
+                state=state,
                 reason=reason,
                 next_check=self.clock() + self.config.retry_cooldown,
             )
-            self.state.event(f"download observation deferred: {key}: {reason}")
+            self._note(key, record, "download observation deferred", reason)
             return
         record.update(
             state=DOWNLOAD_RETIRED,
@@ -689,17 +716,10 @@ class Prefetcher:
         counted: set[str] = set()
         downloading: set[str] = set()
         for key, record in self.state.downloads.items():
-            if record.get("state") not in (DOWNLOAD_RETIRED, "external") and active(
-                record.get("state")
-            ):
+            if record.get("state") != "external" and _open(record):
                 counted.add(key)
                 if record.get("kind") == "model":
-                    # A gated download waits on the owner, and one whose window ran out
-                    # is shown as stalled: neither holds a download slot.
-                    if not _waits_for_owner(record) and not watch_expired(
-                        record.get("watch") or {}, now, window=DOWNLOAD_STALL_SECONDS
-                    ):
-                        model_ops += 1
+                    model_ops += _holds_slot(record, now)
                     accepted = AcceptedRequest.read(record)
                     if accepted is not None:
                         downloading.update(accepted.recipe.model_digests)
@@ -865,11 +885,7 @@ class Prefetcher:
 
     def _active(self, key: str) -> bool:
         record = self.state.downloads.get(key)
-        return (
-            record is not None
-            and record.get("state") != DOWNLOAD_RETIRED
-            and active(record.get("state"))
-        )
+        return record is not None and _open(record)
 
     def _can_request(self, recipe: Recipe, now: float) -> bool:
         if self.state.status(recipe.key) in ("passed", "failed", "skipped"):
@@ -907,7 +923,7 @@ class Prefetcher:
                     )
                 )
             )
-        if active(record.get("state")) and record.get("state") != DOWNLOAD_RETIRED:
+        if _open(record):
             return False
         accepted = AcceptedRequest.read(record)
         if accepted is not None and execution_key(

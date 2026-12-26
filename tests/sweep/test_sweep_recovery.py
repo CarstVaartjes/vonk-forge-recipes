@@ -175,14 +175,18 @@ def test_download_wait_preserves_owned_request_without_cancellation(
     record = sweep.state.downloads[recipe.key]
     old_key = record["request_key"]
     if reason == "needs-operator":
-        fleet.observations.append(
-            (
-                ("recipe", "progress"),
-                0,
-                {"id": record["operation_id"], "state": reason, "progress": {}},
-            )
-        )
-        sweep.prefetcher._poll()
+        waits = {"id": record["operation_id"], "state": reason, "progress": {}}
+        for _ in range(3):
+            fleet.observations.append((("recipe", "progress"), 0, dict(waits)))
+            sweep.prefetcher._poll()
+            clock.t += sweep.prefetcher.config.retry_cooldown
+        # The typed state stays, holds no slot, survives a restart and is logged once.
+        assert sweep.prefetcher._in_flight(sweep.recipes, {}) == (0, 0)
+        sweep.state.save()
+        assert State.load(sweep.state.path).downloads[recipe.key]["state"] == reason
+        events = [e["message"] for e in sweep.state.data["events"]]
+        assert sum("download.needs-operator" in message for message in events) == 1
+        assert not sweep.done()
     else:
         # The same progress twice, a whole stall window apart: the work itself is silent.
         stuck = {
@@ -196,7 +200,9 @@ def test_download_wait_preserves_owned_request_without_cancellation(
         record["next_check"] = 0
         fleet.observations.append((("recipe", "progress"), 0, dict(stuck)))
         sweep.prefetcher._poll()
-    assert record["state"] == "observing"
+    assert record["state"] == (
+        reason if reason == "needs-operator" else LifecycleState.OBSERVING
+    )
     assert sweep.state.status(recipe.key) == "pending"
     clock.t += sweep.prefetcher.config.retry_cooldown
     sweep.prefetcher.pause_until = 0

@@ -20,8 +20,8 @@ from .fanout import Outcome, gather
 from .identity import (
     AcceptedRequest,
 )
-from .lifecycle import ACTIVE as ACTIVE_APP
 from .lifecycle import (
+    OPEN,
     LifecycleState,
     RecipeStatus,
     RetestReason,
@@ -390,7 +390,7 @@ class SweepTick:
             return False
         if self._cleanup_nodes():
             return False
-        if any(r.get("state") in ACTIVE_APP for r in self.state.downloads.values()):
+        if any(r.get("state") in OPEN for r in self.state.downloads.values()):
             return False
         return not any(self._open(k) for k in self.recipes)
 
