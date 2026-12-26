@@ -2261,8 +2261,8 @@ hand change (engine work) with its own hardware proof.
 Before it pushes, the refresh runs what its pull request will run: `tools/recipes-cli check` against main
 (`--fail-fast`: the review issue then ends with the failing check's output) and the full suite.
 While the latest `publish.yml` run on main did not succeed, a failure there, or of the
-checks of the recipe's open refresh pull request, defers the recipe to the next run instead of filing
-an issue, because main itself may fail those checks.
+checks of the recipe's open refresh pull request, fails the refresher run and names the check instead
+of filing an issue against the recipe, because main itself may fail it.
 A proven recipe moves too: the refresh rewrites its entry in
 `tests/fixtures/proven-recipe-bytes.json` and the sweep re-checks it. A refresh
 branch only moves forward (never force-pushed); a PR whose checks failed on an

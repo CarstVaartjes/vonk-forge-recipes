@@ -257,7 +257,21 @@ class MergeGateTests(unittest.TestCase):
         assert "#419" in summary.deferred[0]
 
     def test_a_failure_while_main_is_broken_does_not_blame_the_recipe(self) -> None:
-        for healthy in (True, False):
+        phase = "check phase failed:\n"
+        for healthy, output, check in (
+            (True, "BOOM", ""),
+            (False, f"{phase}BOOM", "check phase"),
+            (
+                False,
+                f"{phase}recipes-cli check: 3 of 4 pass; failed: kit-pins (exit 1)\n",
+                "kit-pins",
+            ),
+            (
+                False,
+                "full test suite failed:\nFAILED tests/a.py::b - no",
+                "tests/a.py::b",
+            ),
+        ):
             assessment = refresh_model.Assessment("a", edits={"a.txt": b"new pin\n"})
             summary = refresh_publish.Summary(healthy=healthy)
             with (
@@ -267,7 +281,7 @@ class MergeGateTests(unittest.TestCase):
                 ),
                 patch("recipe_tooling.refresh_upstream.github.git", return_value=""),
                 patch(
-                    "recipe_tooling.refresh_upstream.apply.verify", return_value="BOOM"
+                    "recipe_tooling.refresh_upstream.apply.verify", return_value=output
                 ),
             ):
                 number = refresh_publish.publish_mechanical(
@@ -275,7 +289,8 @@ class MergeGateTests(unittest.TestCase):
                 )
             assert number is None
             assert bool(assessment.reasons) is healthy
-            assert bool(summary.deferred) is not healthy
+            assert len(summary.failures) == (not healthy)  # the run ends red
+            assert all(check in failure for failure in summary.failures)
 
     def test_open_pulls_are_listed_once_per_run(self) -> None:
         summary = refresh_publish.Summary()

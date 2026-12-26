@@ -222,7 +222,7 @@ class PerRecipeFaultTests(unittest.TestCase):
             def publish(_root, assessment, summary) -> None:
                 summary.healthy = False
                 if failed_checks:
-                    refresh_publish.blame(assessment, "checks failed", summary)
+                    refresh_publish.blame(assessment, "failed", "a check", summary)
 
             members = {
                 name: self.drifted(name, edits={f"recipes/{name}.json": b"{}"})

@@ -82,16 +82,24 @@ def main_is_healthy(summary: Summary) -> bool:
     return summary.healthy
 
 
-def blame(assessment: refresh_model.Assessment, reason: str, summary: Summary) -> bool:
-    """Make failed checks a review reason, unless main is broken: main may fail the same
-    checks, so the recipe is deferred to the next run and nothing is said against it."""
+#: The failed check or test in the output of ``refresh_apply.VERIFY_STEPS``.
+FAILED_CHECK = re.compile(
+    r"^(?:recipes-cli check: .*; failed: |FAILED )(\S+)", re.MULTILINE
+)
+
+
+def blame(
+    assessment: refresh_model.Assessment, reason: str, check: str, summary: Summary
+) -> bool:
+    """Make the failed ``check`` a review reason, unless main is broken: main may fail it
+    too, so nothing is said against the recipe and the refresher run fails instead."""
     if main_is_healthy(summary):
         assessment.reasons.append(reason)
         return True
     summary.main_broken.add(assessment.recipe_id)
-    summary.deferred.append(
-        f"{assessment.recipe_id}: its refresh failed checks while the latest publish.yml "
-        "run on main did not succeed; the next run tries again"
+    summary.failures.append(
+        f"{assessment.recipe_id}: its refresh failed {check} while the latest publish.yml "
+        "run on main did not succeed; the next run judges it again"
     )
     return False
 
@@ -427,17 +435,24 @@ def _publish(
     ):
         number = int(open_pr["number"])
         if state in refresh_model.PARKED_CHECK_STATES:
+            rollup = open_pr.get("statusCheckRollup") or []
+            stopped = [
+                str(check.get("name"))
+                for check in rollup
+                if check_state([check]) in refresh_model.PARKED_CHECK_STATES
+            ]
             if not blame(
                 assessment,
                 f"refresh PR #{number} carries this exact refresh and its checks "
                 f"{state}; it moves forward again when upstream or main's checks "
                 f"({', '.join(refresh_model.CHECK_PATHS)}) change, or after a repair of the recipe",
+                f"{', '.join(stopped)} of PR #{number}",
                 summary,
             ):
                 return None
             assessment.evidence.append(
                 f"### Failed checks of PR #{number}\n\n"
-                f"{failed_check_evidence(open_pr.get('statusCheckRollup'))}\n"
+                f"{failed_check_evidence(rollup)}\n"
             )
         else:
             if arm:
@@ -449,8 +464,12 @@ def _publish(
         return number
     failure = refresh_apply.verify(root)
     if failure is not None:
+        found = FAILED_CHECK.search(failure)
         blame(
-            assessment, f"checks failed after applying the refresh: {failure}", summary
+            assessment,
+            f"checks failed after applying the refresh: {failure}",
+            found.group(1) if found else failure.partition(" failed:")[0],
+            summary,
         )
         refresh_github.git("reset", "--hard", "origin/main", cwd=root)
         refresh_github.git("clean", "-fdq", cwd=root)
