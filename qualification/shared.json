@@ -2798,6 +2798,65 @@
         }
       ]
     },
+    "HI": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "seed": 42,
+        "chat_template_kwargs": {
+          "enable_thinking": false,
+          "thinking": false
+        }
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "model",
+          "value": "$ALIAS"
+        },
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        },
+        {
+          "kind": "raw.not-contains",
+          "values": [
+            "<|"
+          ]
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "(?i)[\\s\\S]*\\b(hi|hello|hey|help|welcome)\\b[\\s\\S]*",
+          "expected": "a greeting"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "stop",
+          "expected": "finish_reason stop"
+        }
+      ]
+    },
     "HY_A391_OFF": {
       "method": "POST",
       "path": "/chat/completions",

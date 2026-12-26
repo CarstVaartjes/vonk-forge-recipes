@@ -2503,6 +2503,7 @@ shared cases the recipe selects (A391 turns thinking off per request; MIS_A391
 sends only `reasoning_effort` `none`; a Mistral model on vLLM that refuses `none`,
 such as Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
 reasoning; tessera maps `none` for Mistral 5, so that refusal is vLLM's) and expect uncovered paths to fail first.
+A recipe whose engine or launch treats very short prompts apart (`DS41_BOS_GUARD`) lists `HI`.
 
 A media smoke proves one small, safe output, not full-quality generation. Keep
 native resolution, topology and output codecs; use the smallest frame count the
