@@ -20,12 +20,11 @@ import argparse
 import json
 import re
 import shlex
-import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
-from recipe_tooling.added_lines import change_range, parse_added
+from recipe_tooling.added_lines import ChangeError, git_diff, parse_added
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -52,19 +51,6 @@ ADVICE = (
 )
 
 
-class DiffError(RuntimeError):
-    """The base revision could not be compared."""
-
-
-def _git(root: Path, *args: str) -> str:
-    completed = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=False
-    )
-    if completed.returncode != 0:
-        raise DiffError(completed.stderr.strip())
-    return completed.stdout
-
-
 def platform_names(root: Path) -> frozenset[str]:
     document = json.loads((root / FIXTURE).read_text(encoding="utf-8"))
     return frozenset(item["name"] for item in document["runtime"]["env"])
@@ -78,19 +64,9 @@ def built_dockerfiles(root: Path) -> set[str]:
 
 
 def added_lines(root: Path, base: str, names: set[str]) -> dict[str, set[int]]:
-    result: dict[str, set[int]] = {}
-    for name in _git(root, "ls-files", "--others", "--exclude-standard").splitlines():
-        if name in names:
-            text = (root / name).read_text(encoding="utf-8", errors="replace")
-            result[name] = set(range(1, text.count("\n") + 2))
-    diff = _git(
-        root, "diff", "--unified=0", "--no-color", "--diff-filter=AMRD",
-        *change_range(base),
-    )  # fmt: skip
-    for name, lines in parse_added(diff, names.__contains__).items():
-        if name in names:
-            result.setdefault(name, set()).update(lines)
-    return result
+    diff = git_diff(root, base)
+    parsed = parse_added(diff, names.__contains__)
+    return {name: lines for name, lines in parsed.items() if name in names}
 
 
 def _instructions(text: str) -> Iterator[tuple[int, int, str]]:
@@ -157,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         found = violations(ROOT, arguments.base)
-    except DiffError as error:
+    except ChangeError as error:
         print(f"cannot compare with {arguments.base}: {error}", file=sys.stderr)
         return 2
     for message in found:

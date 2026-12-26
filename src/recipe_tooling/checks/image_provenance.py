@@ -37,6 +37,7 @@ from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.added_lines import ChangeError, merge_base
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
@@ -192,18 +193,13 @@ def published_changes(root: Path, base: str, changed: set[str]) -> set[str]:
     its claims are judged when what it runs next changes, like any untouched recipe.
     """
 
-    merge_base = subprocess.run(
-        ["git", "-C", str(root), "merge-base", base, "HEAD"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
+    commit = merge_base(root, base)
     kept: set[str] = set()
     for name in changed:
         path = root / name
         if name.startswith("recipes/") and name.endswith(".json") and path.is_file():
             earlier = subprocess.run(
-                ["git", "-C", str(root), "show", f"{merge_base}:{name}"],
+                ["git", "-C", str(root), "show", f"{commit}:{name}"],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -229,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         problems, notes = check(
             arguments.root, changed, kit_upstream.Registry(kit_upstream.fetch)
         )
-    except subprocess.CalledProcessError as error:
+    except (subprocess.CalledProcessError, ChangeError) as error:
         print(f"Cannot check image provenance: {error}", file=sys.stderr)
         return 2
     actions = os.environ.get("GITHUB_ACTIONS") == "true"

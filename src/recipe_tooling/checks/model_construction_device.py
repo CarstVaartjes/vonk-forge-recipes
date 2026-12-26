@@ -21,13 +21,17 @@ from __future__ import annotations
 import argparse
 import ast
 import os
-import subprocess
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from recipe_tooling.added_lines import change_range, names_python, parse_added
+from recipe_tooling.added_lines import (
+    ChangeError,
+    git_diff,
+    names_python,
+    parse_added,
+)
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.verbatim_copies import verbatim_copy
 
@@ -44,10 +48,6 @@ ADVICE = (
 )
 
 
-class DiffError(RuntimeError):
-    """The base revision could not be compared."""
-
-
 @dataclass(frozen=True)
 class Finding:
     path: str
@@ -58,43 +58,18 @@ class Finding:
         return f"{self.path}:{self.line}: new {self.kind}; {ADVICE}"
 
 
-def _git(root: Path, *args: str) -> str:
-    completed = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=False
-    )
-    if completed.returncode != 0:
-        raise DiffError(completed.stderr.strip())
-    return completed.stdout
-
-
 def added_lines(root: Path, base: str) -> dict[str, set[int]]:
     """Adapter Python path -> lines added since the merge base with ``base``.
 
     Compares the working tree, so uncommitted edits (the upstream refresh
     verifies before committing) and untracked new files count as added.
     """
-    diff = _git(
-        root,
-        "diff",
-        "--unified=0",
-        "--no-color",
-        "--diff-filter=AMRD",
-        *change_range(base),
-        "--",
-        ADAPTERS,
+    parsed = parse_added(
+        git_diff(root, base), lambda name: _is_adapter_python(root, name)
     )
-    result: dict[str, set[int]] = {}
-    untracked = _git(root, "ls-files", "--others", "--exclude-standard", "--", ADAPTERS)
-    for name in untracked.splitlines():
-        if _is_adapter_python(root, name):
-            text = (root / name).read_text(encoding="utf-8", errors="replace")
-            result[name] = set(range(1, text.count("\n") + 2))
-    for name, lines in parse_added(
-        diff, lambda name: _is_adapter_python(root, name)
-    ).items():
-        if _is_adapter_python(root, name):
-            result.setdefault(name, set()).update(lines)
-    return result
+    return {
+        name: lines for name, lines in parsed.items() if _is_adapter_python(root, name)
+    }
 
 
 def _is_adapter_python(root: Path, name: str) -> bool:
@@ -182,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         problems = violations(arguments.root, arguments.base)
-    except DiffError as error:
+    except ChangeError as error:
         print(f"Cannot compare with {arguments.base}: {error}", file=sys.stderr)
         return 2
     in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
