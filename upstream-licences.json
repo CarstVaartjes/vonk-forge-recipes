@@ -28,6 +28,18 @@
         "adapters/glm/0xsero-exl3-plain-sglang-single/LICENSE"
       ]
     },
+    "1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned": {
+      "license": "MIT",
+      "texts": [
+        "adapters/ling/1890peachypeachy-ling33-flash-four/licenses/LICENSE.ling-3.2-kit"
+      ]
+    },
+    "1890peachypeachy/Ling-3.3-flash-NVFP4-4x-DGX-Spark-Tuned": {
+      "license": "MIT",
+      "texts": [
+        "adapters/ling/1890peachypeachy-ling33-flash-four/LICENSE"
+      ]
+    },
     "a3refaat/spark-vllm-docker": {
       "license": "MIT",
       "texts": [

@@ -1,0 +1,27 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "trunk"
+  ],
+  "description": "1890peachypeachy's tuned Ling 3.3 Flash kit on four Sparks (its b12x_262k setup): inclusionAI's 560B mixture-of-experts model (25B active, vision encoder) with vLLM, tensor parallel 4 across four Sparks with vLLM's mp executor. The checkpoint is a hybrid of two downloads: Xylolabs' NVFP4 routed experts (layers 4 to 71) and the attention, shared experts, dense layers, embeddings and vision encoder of inclusionAI's own block FP8 release. Each Spark joins them once, at its first start, with the creator's merge script: it writes about 19 GB of trunk shards to the recipe's cache and links the expert shards; later starts reuse them. The context is 262,144 tokens with an FP8 KV cache, up to 32 sequences and 3,328 batched tokens (twice the model's 1,664-token cache page). It takes text, images and video, with the ling3 reasoning and tool-call parsers; thinking is on by default and can be turned off per request (enable_thinking). The routed experts run on vLLM's Humming backend and the FP8 trunk on its B12x kernel, because the DeepGEMM, CUTLASS and FlashInfer block-FP8 kernels are disabled as in the kit. Small collectives between the Sparks go over SparkNet v0.6.0, christopherowen's one-shot RoCE transport, through the plugin the creator published with their Ling 3.2 Flash kit; larger ones use NCCL. The four Sparks need a 200G RoCE switch. No speculative decoding: the model ships its DSpark drafter separately, and the creator found that upload damaged. The creator reports 28.1 tok/s for one stream, 69.5 tok/s total with 4, 105.3 tok/s with 8 and 153.9 tok/s with 16, a cold prompt speed of 1,610 tok/s on an 18,800-token prompt, a KV pool of 2.30M tokens, and correct needle answers at 32K, 80K and 128K tokens. Memory: the kit gives no lowest MemAvailable, so each Spark declares the pool-less multi-Spark envelope of its 0.84 budget (0.84 of the Spark's memory plus the 10.4 GB margin), an estimate rather than a measurement; the Sparks should be otherwise idle. Licences (information only): both checkpoints MIT; the kit and its plugin MIT; vLLM and SparkNet Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-3-flash-nvfp4-fp8-1890peachypeachy-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "distributed",
+    "four",
+    "fp8",
+    "fp8-kv",
+    "ling",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "tp4",
+    "vllm"
+  ],
+  "title": "Ling 3.3 Flash NVFP4 experts, FP8 trunk vLLM four Sparks (1890peachypeachy)"
+}

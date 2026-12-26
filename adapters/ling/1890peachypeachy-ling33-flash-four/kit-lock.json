@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "sparknet": {
+      "commit": "b01f350d061a6434c2186df73fa568ab4a9e4aa0",
+      "datasource": "git-ref",
+      "kind": "tag",
+      "ref": "v0.6.0",
+      "repo": "christopherowen/dgx-spark-networking"
+    },
+    "vllm": {
+      "commit": "999a4e760afe903c0e887dbf1969166fb621f077",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "999a4e760",
+      "repo": "vllm-project/vllm"
+    }
+  },
+  "kit": {
+    "commit": "952e99341b47fd245b3a43ca3c4d99096cecdd12",
+    "repo": "1890peachypeachy/Ling-3.3-flash-NVFP4-4x-DGX-Spark-Tuned"
+  }
+}
