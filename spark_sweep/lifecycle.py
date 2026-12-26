@@ -32,6 +32,8 @@ TERMINAL = frozenset(
 )
 WAITING = frozenset({LifecycleState.NEEDS_OPERATOR})
 ACTIVE = STATES - TERMINAL - WAITING
+#: Accepted work that has not ended: it is observed, never requested again.
+OPEN = ACTIVE | WAITING
 
 
 def active(state: object) -> bool:
@@ -78,13 +80,7 @@ class ReconciliationStatus(StrEnum):
 class SkipReasonKind(StrEnum):
     FLEET = "fleet"
     CATALOG = "catalog"
-    PLATFORM = "platform"
 
 
 class ReleaseAuthority(StrEnum):
     DEPLOYED_CONTROLLER = "deployed-controller"
-
-
-class DownloadIntentKind(StrEnum):
-    SELECTOR = "selector"
-    RETRY = "retry"

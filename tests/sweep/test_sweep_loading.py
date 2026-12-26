@@ -563,47 +563,7 @@ def test_a_copy_that_keeps_moving_is_never_stalled(
     assert _copy_entry(sweep)["status"] == "passed"
 
 
-# -- results from the old rules ------------------------------------------------------------------
-def test_a_load_timeout_recorded_under_the_old_rules_is_retried_once(
-    tmp_path: Path, gateway: Gateway
-) -> None:
-    recipe = FakeRecipe("big", copy_seconds=1000, load_seconds=120)
-    sweep, fleet, _ = make_sweep(
-        tmp_path,
-        [recipe],
-        [FakeModel("m1")],
-        gateway=gateway,
-        timeouts=_copy_timeouts(600),
-    )
-    sweep.run()
-    assert _copy_entry(sweep)["status"] == "passed"
-    # As the old sweep left it: failed on a wall-clock timeout during the copy, no rules recorded.
-    entry = _copy_entry(sweep)
-    entry.update(
-        status="failed",
-        phase="timeout",
-        failure_class="timeout",
-        error="not serving after 3600s",
-    )
-    entry.pop("rules", None)
-    sweep.state.data["schema"] = 1
-    sweep.state.save()
-    again, _, _ = make_sweep(
-        tmp_path, [recipe], [FakeModel("m1")], fleet=fleet, timeouts=_copy_timeouts(600)
-    )
-    assert again.run() == 0
-    assert _copy_entry(again)["status"] == "passed"
-    assert any(
-        "adopted " in row["message"]
-        and "load-timeout rules changed: copying no longer counts" in row["message"]
-        for row in again.state.data["events"]
-    )
-    rows = [row for row in again.log.entries() if row.get("step") == "requeue"]
-    assert len(rows) == 1
-    assert rows[0]["previous"]["status"] == "failed"
-
-
-def test_a_timeout_under_the_new_rules_is_not_requeued_again(
+def test_a_timeout_is_not_requeued_by_a_restart(
     tmp_path: Path, gateway: Gateway
 ) -> None:
     slow = FakeRecipe("big", copy_seconds=0, load_seconds=10**6)
@@ -615,7 +575,6 @@ def test_a_timeout_under_the_new_rules_is_not_requeued_again(
         timeouts=_copy_timeouts(300),
     )
     sweep.run()
-    assert _copy_entry(sweep)["rules"] == policy.LOAD_RULES
     again, _, _ = make_sweep(
         tmp_path, [slow], [FakeModel("m1")], fleet=fleet, timeouts=_copy_timeouts(300)
     )
@@ -1120,6 +1079,13 @@ def test_a_source_the_catalog_never_serves_is_waited_for_within_the_bound_only(
     # The run finished as usual: the owner's profile was loaded back last.
     last = [(p, c) for p, c in fleet.calls if c[:2] == ("profile", "load")][-1]
     assert last[0] == 2
+
+    # The catalog catches up later: the alert ends, and nothing waits again.
+    fleet.recipes[KEY].content = NEW
+    fleet.library_commit = "lib-commit-late"
+    sweep.refresh_catalog()
+    assert not sweep.source_alert
+    assert not sweep.unserved_keys
 
 
 def test_a_new_library_that_leaves_the_recipe_unchanged_keeps_it_waiting(

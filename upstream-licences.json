@@ -1300,6 +1300,20 @@
         "licenses/tu95/sparking/LICENSE",
         "licenses/tu95/sparking/NOTICE"
       ]
+    },
+    "tonyd2wild/Hy4.1-Flash-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/hy4/tonyd2wild-hy41-vllm-single/LICENSE.upstream",
+        "adapters/hy4/tonyd2wild-hy41-vllm-single/NOTICE.upstream"
+      ]
+    },
+    "sojufx/Hy4.1-flash-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/LICENSE",
+        "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/NOTICE"
+      ]
     }
   }
 }

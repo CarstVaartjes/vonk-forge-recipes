@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "engram"
+  ],
+  "description": "Tencent's Hy4.1 flash (a mixture-of-experts model with 220 billion parameters in total, 64 billion of them in Engram lookup tables, and about 12 billion active per token) on one DGX Spark, as tonyd2wild's kit runs it: RadixArk's NVFP4 checkpoint on vLLM's public Hy4.1 flash image (by digest) with the creator's patches to 11 of its Python files and a small row reader, applied and checked against the creator's sha256 lists when our image is built instead of on the host. The four Engram tables stay on the disk as FP8 rows and are read while the model runs, scales included, so it needs fast local storage (165 GB). Most layers the checkpoint leaves in BF16 are compressed while loading: INT4 for the attention output and gate, the shared experts, the first layer, the drafter's feed-forward layers and the output head, MXFP8 for the query and key-value projections and the routed experts' shared projections; option quant keeps all of them in MXFP8. Settings as the creator ships them: 262,144 tokens per request, up to 16 requests over one fixed 14 GiB KV pool (1,428,505 tokens, the creator's figure), 4,096-token prefill chunks, and the model's built-in DFly2.1 drafter with three guesses per step and adaptive verification. Reasoning is on by default at effort high; the model's only other setting is no_think, chosen with chat_template_kwargs reasoning_effort; a request's own reasoning_effort also works, because the creator's chat template reads none, minimal and low as no_think and medium, xhigh and max as high. Text only: the creator leaves the vision part out. The creator reports, on one Spark with thinking off: 46.7 to 48.0 tokens per second on code and about 24 on prose for one user, 101.7 in total for sixteen; prefill of 1,328 tokens per second at 7K prompt tokens and 1,103 at 214K; and 290 of 300 GSM8K questions right. One difference from the creator's setup: the kit converts the four BF16 tables to FP8 on the user's machine; the recipe takes tables atakann publishes in the same format, whose rows and scales equalled the kit's conversion wherever we compared them (32,000 sampled rows, not the whole files). The platform owns host memory handling, so the kit's wait for 112 GB of free memory, its memory guard and its warm-up request are not carried. Memory: the creator measured at least 8.0 GiB still available with sixteen users; the declared peak is the host's memory less that reading and the 2 GiB platform floor, an estimate until the hardware try. Licences, for information: the weights Tencent Hy License; vLLM Apache-2.0; the creator's patches and scripts Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-tonyd2wild-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dfly",
+    "engram",
+    "hy4-1-flash",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tencent",
+    "tonyd2wild",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Hy4.1 flash NVFP4 vLLM single Spark (tonyd2wild)"
+}

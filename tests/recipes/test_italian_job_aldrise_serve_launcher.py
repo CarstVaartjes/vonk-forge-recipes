@@ -43,7 +43,7 @@ with open(os.environ["LOG"], "a") as log:
 def stop(*_):
     with open(os.environ["LOG"], "a") as log:
         log.write("engine TERM\\n")
-    sys.exit(0)
+    os._exit(0)
 signal.signal(signal.SIGTERM, stop)
 if os.environ.get("ENGINE_MODE") == "exit":
     sys.exit(7)

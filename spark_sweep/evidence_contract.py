@@ -7,11 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from recipe_tooling.qualification.tolerant import InputDiagnostic, read_optional
 
-from .record_contract import RecipeVerdict
+from .lifecycle import RecipeStatus
 
 
 class ResultCore(BaseModel):
-    status: RecipeVerdict = RecipeVerdict.PENDING
+    status: RecipeStatus = RecipeStatus.PENDING
     content_sha256: str | None = None
 
 
