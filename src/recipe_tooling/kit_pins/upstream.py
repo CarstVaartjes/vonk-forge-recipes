@@ -151,6 +151,19 @@ class HuggingFace:
         return sha if isinstance(sha, str) and SHA.match(sha) else None
 
 
+def _metadata_file(layer: bytes) -> str | None:
+    """The ``build-metadata.yaml`` in an image layer; ``None`` when it holds none."""
+    try:
+        with tarfile.open(fileobj=io.BytesIO(layer), mode="r:*") as archive:
+            for member in archive:
+                if member.isfile() and member.name.endswith("build-metadata.yaml"):
+                    handle = archive.extractfile(member)
+                    return None if handle is None else handle.read().decode()
+    except (tarfile.TarError, OSError, UnicodeDecodeError):
+        pass
+    return None
+
+
 class Registry:
     """Image tag to digest through an OCI registry's anonymous pull access.
 
@@ -242,7 +255,7 @@ class Registry:
 
         An image states what it was built from in its OCI labels
         (``org.opencontainers.image.revision``, its ``.source`` naming ``source`` when
-        set) or, as eugr's images do, in the ``build-metadata.yaml`` its last layer adds
+        set) or, as eugr's images do, in the ``build-metadata.yaml`` a small layer adds
         (``build_script_commit``, ``build_date``). ``None`` when it records neither: a
         build commit is read, never guessed.
         """
@@ -271,29 +284,20 @@ class Registry:
         return commit.group(1), "" if built is None else built.group(1)
 
     def build_metadata(self, repo: str, digest: str) -> str | None:
-        """The ``build-metadata.yaml`` the image's last layer adds, as eugr's images do.
+        """The ``build-metadata.yaml`` the image carries, as eugr's images do.
 
-        ``None`` when the last layer is not a small metadata layer or carries no such file.
+        It is copied in near the end of the build, so the small layers are read from the
+        newest down (a later large layer, such as a package upgrade, is skipped). ``None``
+        when no small layer holds the file.
         """
         manifest = json.loads(self._document(repo, "manifests", digest))
-        layers = manifest.get("layers") or []
-        if not layers or int(layers[-1].get("size", 0)) > MAX_METADATA_LAYER:
-            return None
-        try:
-            data = self._document(repo, "blobs", layers[-1]["digest"])
-            with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as archive:
-                member = next(
-                    (
-                        m
-                        for m in archive.getmembers()
-                        if m.isfile() and m.name.endswith("build-metadata.yaml")
-                    ),
-                    None,
-                )
-                handle = None if member is None else archive.extractfile(member)
-                return None if handle is None else handle.read().decode()
-        except (tarfile.TarError, OSError, UnicodeDecodeError):
-            return None
+        for layer in reversed(manifest.get("layers") or []):
+            if int(layer.get("size", 0)) > MAX_METADATA_LAYER:
+                continue
+            text = _metadata_file(self._document(repo, "blobs", layer["digest"]))
+            if text is not None:
+                return text
+        return None
 
     def _token(self, challenge: str, path: str) -> str:
         fields = dict(re.findall(r'(\w+)="([^"]*)"', challenge))
