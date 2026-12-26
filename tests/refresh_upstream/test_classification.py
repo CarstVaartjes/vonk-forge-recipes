@@ -1191,9 +1191,10 @@ class EnvelopeTests(unittest.TestCase):
             "runtime": {
                 "environment": [
                     {
-                        "name": "VONK_MODEL_REVISION",
+                        "name": name,
                         "value": old["source"]["revision"],
                     }
+                    for name in ("VONK_MODEL_REVISION", "VONK_OVERLAY_REVISION")
                 ]
             },
             "models": [
@@ -1294,7 +1295,7 @@ class EnvelopeTests(unittest.TestCase):
 
     def test_the_passed_model_revision_moves_with_its_model(self) -> None:
         self.retarget(10_000_000, 10_000_000, 10_000_000)
-        assert self.environment[0]["value"] == NEW
+        assert [v["value"] for v in self.environment] == [NEW, NEW]
 
     def test_small_size_change_shifts_a_derived_envelope(self) -> None:
         disk, result = self.retarget(10_000_000, 10_000_000, 9_999_600)
