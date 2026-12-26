@@ -77,7 +77,6 @@ TOOL_CASES = frozenset(
         "MIS_LOW_T_REPORT",
     }
 )
-VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED", "MIS_LOW_V_RED"})
 STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391", "MIS_LOW_A391")
 UNPARSED_ARITHMETIC = {"A391": "A391_UNPARSED", "A323": "A323_UNPARSED"}
 
@@ -344,6 +343,7 @@ def generic_case_problems(
     slug: str,
     recipe: Mapping[str, Any],
     smoke_cases: list[str],
+    templates: Mapping[str, Any],
     caps: Capabilities,
     display: RecipeDisplay,
 ) -> list[str]:
@@ -390,8 +390,10 @@ def generic_case_problems(
         )
     if (caps.reasoning_parser or engine not in FLAG_ENGINES) and unparsed:
         problems.append(f"{slug}: {unparsed} but the engine parses reasoning")
-    if cases & VISION_CASES and not caps.vision:
-        problems.append(f"{slug}: image cases but the recipe is not multimodal")
+    if not caps.vision and (images := cases & image_cases(templates)):
+        problems.append(
+            f"{slug}: image cases {sorted(images)} but the recipe is not multimodal"
+        )
     return problems
 
 

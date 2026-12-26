@@ -7,6 +7,7 @@ Model the recipe mounts at /models/target and each ``[weights] extra`` pin the M
 check this). Every such adapter ships the one wrapper copy, which also reads a ``[weights.extra]`` or ``[profile.NAME.weights.extra]`` table.
 """
 
+import json
 import os
 import re
 import subprocess
@@ -359,9 +360,13 @@ def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
 @pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
     # [weights] hf is the Model at /models/target; each extra the Model at /models/<name>.
-    # A passed profile's own [profile.<name>.weights] replaces what it names.
+    # A passed profile's own [profile.<name>.weights] replaces what it names. A revision
+    # the hub no longer has is overridden, with its reason, in the kit lock.
     wanted = vendored_kit_recipe.pinned_weights(ROOT, document)
     assert wanted is not None
+    lock = ROOT / document.execution.build.context.path / "kit-lock.json"
+    locked = json.loads(lock.read_text())["dependencies"] if lock.is_file() else {}
+    overridden = {d["repo"]: d for d in locked.values() if "overridden" in d}
     mounted = {}
     for selection in document.models:
         (target,) = {f.mount.target for f in selection.files}
@@ -373,7 +378,7 @@ def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
         assert isinstance(source, ModelSource)
         assert re.fullmatch(r"[0-9a-f]{40}", revision)
         assert str(source.repository) == f"https://huggingface.co/{repo}"
-        assert source.revision == revision
+        assert source.revision == overridden.get(repo, {}).get("revision", revision)
     # A kit that names one [weights] file is served from that file alone: the wrapper's
     # --model /models/target replaces the file, so the Model holds exactly it.
     file = tomllib.loads(kit_recipe(document).read_text())["weights"].get("file")

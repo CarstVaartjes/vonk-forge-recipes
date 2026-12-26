@@ -10,9 +10,10 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "6caa70189305b68df01eab77b343823aed4e9186",
+      "overridden": "Hugging Face no longer has the revision the kit names (6caa7018, the repository's history was squashed); all 798 files catalogued from it are in 0b92667c with the same sha256.",
+      "ref": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683",
       "repo": "kindlingai/glm-5.3-exlr8-k2-k3-k4",
-      "revision": "6caa70189305b68df01eab77b343823aed4e9186"
+      "revision": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683"
     },
     "vision": {
       "datasource": "hf-revision",

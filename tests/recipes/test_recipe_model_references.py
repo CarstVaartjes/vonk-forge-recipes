@@ -13,13 +13,13 @@ from recipe_tooling.checks import recipe_model_references as references
 from vonk_forge_contracts import document_sha256, published_json
 
 MODEL = "deepseek-v4-1-flash-dba1be0a"
-RECIPE = "deepseek-v4-1-flash-exl3-mia-dual"
+RECIPE = "deepseek-v4-1-flash-reap-256e-reederey87-vllm-dual"
 
 
 def _library(tmp_path: Path) -> Path:
     for name in ("models", "recipes", "display/models", "display/recipes"):
         (tmp_path / name).mkdir(parents=True)
-    for slug in (MODEL, "deepseek-v4-1-flash-exl3-2-9bpw-64ba41b6"):
+    for slug in (MODEL, "deepseek-v4-1-flash-reap-256e-76ced425"):
         shutil.copy(ROOT / "models" / f"{slug}.json", tmp_path / "models")
         shutil.copy(
             ROOT / "display/models" / f"{slug}.json", tmp_path / "display/models"

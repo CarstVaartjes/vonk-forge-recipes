@@ -443,7 +443,7 @@ def test_the_served_config_parse_stages_its_json_siblings(tmp_path: Path) -> Non
 
 
 def test_a_trust_remote_code_choice_also_parses_with_remote_code() -> None:
-    source = "recipes/deepseek-v4-1-flash-exl3-mia-dual.json"
+    source = "recipes/deepseek-v4-1-flash-reap-256e-reederey87-vllm-dual.json"
     assert TOOL["trust_remote_code"](recipe(source)) == (False,)
     changed = with_argument(source, "trust-remote-code", True, True)
     assert TOOL["trust_remote_code"](changed) == (False, True)
