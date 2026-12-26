@@ -39,9 +39,7 @@
     "max_slots": 16,
     "min_context": 131072,
     "native_max_model_len": 1048576,
-    "owner": 3,
     "params": "95B-A7B",
-    "sort": 20,
     "summary": "95B-A7B model with 1M context, reasoning and tool calling.",
     "supported_reasoning_efforts": [
       "none",
@@ -53,7 +51,7 @@
     "title": "Mistral 5 Nano",
     "workload": "llm"
   },
-  "schema": "2.0.0",
+  "schema": "2.0.1",
   "variants": [
     {
       "label": "Official BF16 dense and head, MXFP4 experts",
@@ -66,7 +64,7 @@
         "device_bytes": 62830208256,
         "disk_bytes": 63329304190
       },
-      "status": "experimental"
+      "status": "stable"
     },
     {
       "label": "Official BF16 dense and head, MXFP4 experts",
@@ -79,7 +77,7 @@
         "device_bytes": 62830208256,
         "disk_bytes": 63329304190
       },
-      "status": "experimental"
+      "status": "stable"
     },
     {
       "label": "MXFP8 dense and head, MXFP4 experts",
@@ -97,7 +95,30 @@
         "device_bytes": 58067834496,
         "disk_bytes": 63329304190
       },
-      "status": "experimental"
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 dense overlay, INT4 head, MXFP4 experts",
+      "min_tesserax": ">=0.8.20",
+      "name": "exlr8-dense",
+      "note": "EXLR8 dense overlay with INT4 G32 LM head over native MXFP4 MoE experts.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "head_dtype": "int4_g32",
+        "weight_dtype": "mxfp8"
+      },
+      "size": {
+        "device_bytes": 61834090080,
+        "disk_bytes": 64817594902
+      },
+      "status": "stable",
+      "weights": {
+        "extra": {
+          "dense_overlay": "kindlingai/mistral-5-nano-95b-dense-exlr8@dc27400bdb22c24484fe6bb0a39b113f4e76c88b"
+        }
+      }
     },
     {
       "default": true,
@@ -116,7 +137,7 @@
         "device_bytes": 57794487552,
         "disk_bytes": 63329304190
       },
-      "status": "experimental"
+      "status": "stable"
     },
     {
       "config": {
@@ -127,21 +148,23 @@
           "top_p": 0.95
         }
       },
-      "label": "EXLR8 k2 (2.00 bpw)",
-      "min_tesserax": ">=0.8.12",
+      "label": "EXLR8 k2 (2.00 bpw, MXFP8 dense and head)",
+      "min_tesserax": ">=0.8.15",
       "name": "k2",
-      "note": "Kindling EXLR8 k2 quantized weights (BF16 dense and LM head, 2.00 bpw trellis routed experts) for Apple Silicon Metal.",
+      "note": "Kindling EXLR8 k2 quantized weights (load-time MXFP8 dense layers and LM head, 2.00 bpw trellis routed experts) for Apple Silicon Metal.",
       "requires": {
         "backend": "metal"
       },
       "serve": {
-        "manifest": "k2"
+        "head_dtype": "mxfp8",
+        "manifest": "k2",
+        "weight_dtype": "mxfp8"
       },
       "size": {
-        "device_bytes": 41518621952,
+        "device_bytes": 37346632960,
         "disk_bytes": 37872133037
       },
-      "status": "experimental",
+      "status": "stable",
       "weights": {
         "hf": "kindlingai/mistral-5-nano-95b-exlr8@413fc8f7e2d50b6a7f0bf452a5687b2116e28690"
       }

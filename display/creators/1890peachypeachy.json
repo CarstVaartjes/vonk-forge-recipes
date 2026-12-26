@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/1890peachypeachy",
+      "https://github.com/1890peachypeachy/Ling-3.3-flash-NVFP4-4x-DGX-Spark-Tuned",
+      "https://github.com/1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned"
+    ],
+    "summary": "1890peachypeachy is a GitHub account that publishes recipes for serving large mixture-of-experts models (only part of the model works on each word) on NVIDIA DGX Spark, mostly on four Sparks joined by a fast network switch. Many start from another creator's recipe or checkpoint and tune it: the kits hold the launch script, the patches it needs, the benchmark scripts and a log of each setting that was tried, kept or rejected."
+  },
+  "homepage": "https://github.com/1890peachypeachy",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/1890peachypeachy"
+  ],
+  "slug": "1890peachypeachy",
+  "title": "1890peachypeachy"
+}

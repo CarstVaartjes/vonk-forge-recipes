@@ -364,10 +364,10 @@ def test_startup_budget_matches_vllms_free_memory_check() -> None:
     assert startup_budget_warnings(reap) == []
 
     dual = _creator_startup_variant(
-        "deepseek-v4-1-flash-exl3-mia-dual", "0.88", 2_684_354_560
+        "deepseek-v4-1-flash-reap-256e-reederey87-vllm-dual", "0.88", 2_684_354_560
     )
     peak = per_rank_need(dual, catalog_models(), load_inputs()).peak_bytes
-    assert peak == 115_984_824_099
+    assert peak == 116_138_574_512
     for role in dual.topology.roles:
         role.resources.memory.peak_bytes = peak
     dual = RecipeDefinition.model_validate(dual.model_dump(mode="json"))

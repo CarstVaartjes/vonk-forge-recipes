@@ -209,7 +209,7 @@ jobs:
       # list and its order are recipe_tooling.cli.PHASE, each check's rule is its
       # module docstring in src/recipe_tooling/checks/). Git runs here, at the
       # edge: the CLI takes the added-lines diff and the changed paths of the
-      # change against origin/main (added_lines.change_range; on this clean
+      # change against origin/main (added_lines.change_diff; on this clean
       # checkout, the PR's commits) once and hands them to the checks that judge
       # only the change; the checks that compare with a base revision get
       # origin/main. One failing check never stops the others; the step fails if

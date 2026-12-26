@@ -24,8 +24,6 @@ from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
 WRAPPER = ROOT / tessera_wrapper.TOML_WRAPPER
-# The same wrapper, whose render also names the Spark's architecture (``--arch sm_121``).
-ARCH_WRAPPER = ROOT / tessera_wrapper.TOML_ARCH_WRAPPER
 ARCH = ["--arch", "sm_121"]
 # Reads the one-variant model.json that tesserax renders from 0.8.21 (a recipe.toml before); names the architecture.
 JSON_WRAPPER = ROOT / tessera_wrapper.JSON_WRAPPER
@@ -91,21 +89,19 @@ def allowed_wrappers(document: RecipeDefinition) -> tuple[Path, ...]:
     """The wrappers a recipe's placement and Tessera release allow.
 
     From 0.8.15 tesserax gives a described machine no architecture of its own. The creator's
-    per-rank sizes are filed under one, so a render for two or more Sparks must name it.
-    Everywhere else naming it is allowed, never wrong: every Spark is that architecture.
+    per-rank sizes are filed under one, so a render for two or more Sparks must name it, which
+    only the JSON wrapper does: such a recipe has none until 0.8.21.
     From 0.8.21 tesserax renders a model.json, which only the JSON wrapper reads.
     """
     if tessera_wrapper.prints_json(document.release.version):
         return (JSON_WRAPPER,)
     release = tuple(map(int, document.release.version.split(".")))
     if document.topology.node_count > 1 and release >= (0, 8, 15):
-        return (ARCH_WRAPPER,)
-    return (WRAPPER, ARCH_WRAPPER)
+        return ()
+    return (WRAPPER,)
 
 
-@pytest.fixture(
-    params=[WRAPPER, ARCH_WRAPPER, JSON_WRAPPER], ids=["no arch", "arch", "json"]
-)
+@pytest.fixture(params=[WRAPPER, JSON_WRAPPER], ids=["toml", "json"])
 def wrapper_file(request: pytest.FixtureRequest) -> Path:
     return request.param
 
@@ -199,9 +195,7 @@ def test_ranks_render_for_their_placement(run):
     assert serve[-6:-4] == ["--rank", "1"]
 
 
-toml_wrappers = pytest.mark.parametrize(
-    "wrapper_file", [WRAPPER, ARCH_WRAPPER], ids=["no arch", "arch"]
-)
+toml_wrappers = pytest.mark.parametrize("wrapper_file", [WRAPPER], ids=["toml"])
 json_wrapper = pytest.mark.parametrize("wrapper_file", [JSON_WRAPPER], ids=["json"])
 
 

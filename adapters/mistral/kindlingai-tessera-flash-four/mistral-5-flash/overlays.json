@@ -2,7 +2,7 @@
   "$schema": "../schema/model.v2.json",
   "kind": "overlays",
   "model_id": "mistral-5-flash",
-  "note": "Hardware overlays for Mistral 5 Flash on 4x DGX Spark TP=4 (mxfp8 + MTP-2 + zskip=24) and 2x DGX Spark TP=2 (EXLR8 bit250/k2/k1p5 + MTP-3/2); single-node CUDA is unmeasured so model.json bounds keep 1x rows unemitted.",
+  "note": "Hardware overlays for Mistral 5 Flash on 4x DGX Spark TP=4 (mxfp8 + MTP-2 + zskip=24) and 2x DGX Spark TP=2 (EXLR8 bit250/k2/k1p5 + MTP-3/2); single-node CUDA is unmeasured so model.json bounds keep 1x rows unemitted. EXLR8 k3 on a 256 GB Mac Studio (Metal).",
   "overlays": {
     "cuda": {
       "note": "CUDA backend root.",
@@ -188,6 +188,70 @@
                   "size": {
                     "device_bytes": 87646826496
                   }
+                },
+                {
+                  "default_variant": "k2",
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2
+                  },
+                  "note": "Three variants have tested KV settings. k2 was already the default."
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2,
+                    "variant": "k2"
+                  },
+                  "note": "kindlingai/recipes#304 used 16 sessions. Lowered to 12 so each gets 128K.",
+                  "serve": {
+                    "kv_cache_tokens": 1572864,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 12
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2,
+                    "variant": "bit250"
+                  },
+                  "note": "kindlingai/recipes#304 used 16 sessions. Lowered to 8 so each gets 128K.",
+                  "serve": {
+                    "kv_cache_tokens": 1048576,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 8
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2,
+                    "variant": "k1p5"
+                  },
+                  "note": "kindlingai/recipes#304.",
+                  "serve": {
+                    "kv_cache_tokens": 2097152,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 4,
+                    "variant": "mxfp8"
+                  },
+                  "note": "kindlingai/recipes@29d0ae8.",
+                  "serve": {
+                    "kv_cache_tokens": 2621440,
+                    "kv_dtype": "bf16",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
                 }
               ],
               "source": "hand",
@@ -196,7 +260,76 @@
           }
         }
       }
+    },
+    "metal": {
+      "kv": {
+        "bytes_per_token": {
+          "fp8": 8588
+        },
+        "ladder": [
+          "fp8"
+        ]
+      },
+      "min_tesserax": ">=0.8.20",
+      "note": "Apple Silicon Metal backend root for EXLR8 k3 with built-in MTP. Only FP8 KV was tested. fp8 slope: 36,019,781,632 B at 4,194,304 tokens from one tesserax size on v0.8.20, rounded up, so it includes any fixed KV and MTP state.",
+      "overlays": {
+        "applegpu_g17*": {
+          "lower": {
+            "compute": "bf16",
+            "shape": [
+              [
+                "batch:rows",
+                4096
+              ],
+              [
+                "batch:fine_rows",
+                1
+              ],
+              [
+                "picked_trellis_metal:grp_splits",
+                4
+              ]
+            ]
+          },
+          "note": "Apple M5 family: bf16 compute and prefill shapes tested on an M5 Ultra (applegpu_g17d, 256 GB). Size at 4,194,304 tokens: weights 173,693,736,704 + scratch 18,324,914,176 + load copy 2,994,733,056 + ple 92,344,320 = 195,105,728,256 B without KV.",
+          "source": "hand",
+          "status": "experimental"
+        }
+      },
+      "scoped": [
+        {
+          "config": {
+            "generation_config.json": {
+              "min_p": 0.05,
+              "temperature": 0.6,
+              "top_k": 20,
+              "top_p": 0.95
+            }
+          },
+          "for": {
+            "variant": "k3"
+          },
+          "note": "Sampling used in the Mac Studio tests."
+        },
+        {
+          "for": {
+            "memory_gb": 256,
+            "nodes": 1,
+            "variant": "k3"
+          },
+          "note": "M5 Ultra, tesserax v0.8.20, 2026-12-23. A 43 minute mixed load on 16 sessions finished 248 requests with 0 errors. A second test grew the pool to its full size and kept at least 14% of memory free.",
+          "serve": {
+            "kv_cache_tokens": 2097152,
+            "kv_dtype": "fp8",
+            "max_model_len": 1048576,
+            "slots": 16
+          }
+        }
+      ],
+      "serve": {
+        "mtp": "auto"
+      }
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }

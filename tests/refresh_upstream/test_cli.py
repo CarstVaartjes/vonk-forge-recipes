@@ -17,6 +17,7 @@ import pytest
 from refresh_helpers import NEW, OLD, OWN, PATCH_HOME
 from repo_root import ROOT
 
+from recipe_tooling import creator_licence
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -116,6 +117,9 @@ class PerRecipeFaultTests(unittest.TestCase):
                     )
                 return assessments[recipe_id]
 
+            def read_licences(self, _result) -> None:
+                pass
+
         def read_optional(source, action, *_arguments, **_keywords):
             if source == "catalog assessment":
                 return action()
@@ -153,6 +157,15 @@ class PerRecipeFaultTests(unittest.TestCase):
             code = refresh_cli.command_run(arguments)
         (summary,) = written
         return code, summary
+
+    def test_an_unreachable_barred_creator_is_not_quoted_in_the_summary(self) -> None:
+        licence = refresh_model.Licence("o/kit", *[creator_licence.UNREADABLE] * 3)
+        for licences, quoted in (([], True), ([licence], False)):
+            blocked = refresh_model.Assessment(
+                "a", unreachable=["creator-words"], licences=licences
+            )
+            _, summary = self.run_refresh({"a": blocked})
+            assert ("creator-words" in summary.unreachable[0]) is quoted
 
     def test_an_error_in_a_recipe_step_does_not_starve_the_next(self) -> None:
         published: list[str] = []
@@ -216,6 +229,27 @@ class PerRecipeFaultTests(unittest.TestCase):
             ),
         )
         return reopened
+
+    def test_a_group_deferred_while_main_is_broken_files_no_issue(self) -> None:
+        def unpublished(*, failed_checks: bool):
+            def publish(_root, assessment, summary) -> None:
+                summary.healthy = False
+                if failed_checks:
+                    refresh_publish.blame(assessment, "failed", "a check", summary)
+
+            members = {
+                name: self.drifted(name, edits={f"recipes/{name}.json": b"{}"})
+                for name in ("a", "b")
+            }
+            self.run_refresh(
+                members,
+                publish_mechanical=publish,
+                sharing_groups=lambda *_arguments: {m: [*members] for m in members},
+            )
+            return self.synced
+
+        assert unpublished(failed_checks=False) == ["a", "b"]
+        assert unpublished(failed_checks=True) == []
 
     def test_a_fix_merged_during_the_run_leaves_its_issue_closed(self) -> None:
         # A two-hour run assessed main before the recipe's fix merged; at its end it

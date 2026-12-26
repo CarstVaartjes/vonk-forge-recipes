@@ -246,19 +246,10 @@ class Registry:
         (``build_script_commit``, ``build_date``). ``None`` when it records neither: a
         build commit is read, never guessed.
         """
-        manifest = json.loads(self._document(repo, "manifests", digest))
-        config = json.loads(self._document(repo, "blobs", manifest["config"]["digest"]))
-        labels = (config.get("config") or {}).get("Labels") or {}
-        revision = str(labels.get("org.opencontainers.image.revision", ""))
-        named = str(labels.get("org.opencontainers.image.source", ""))
-        if SHA.match(revision) and named.removesuffix(".git").rstrip("/").lower() in {
-            "",
-            f"https://github.com/{source}".lower(),
-        }:
-            created = labels.get("org.opencontainers.image.created") or config.get(
-                "created", ""
-            )
-            return revision, str(created)[:10]
+        labels, created = self._labels(repo, digest)
+        revision = labels.get("org.opencontainers.image.revision", "")
+        if SHA.match(revision) and self._names(labels) in {"", source.lower()}:
+            return revision, created[:10]
         text = self.build_metadata(repo, digest)
         if text is None:
             return None
@@ -269,6 +260,33 @@ class Registry:
             return None
         built = re.search(r"^build_date:\s*(\d{4}-\d{2}-\d{2})", text, re.MULTILINE)
         return commit.group(1), "" if built is None else built.group(1)
+
+    def labelled_revision(self, repo: str, digest: str, source: str) -> str | None:
+        """The commit the image's OCI labels record of ``source``, when they name both."""
+        labels, _ = self._labels(repo, digest)
+        revision = labels.get("org.opencontainers.image.revision", "")
+        if SHA.match(revision) and self._names(labels) == source.lower():
+            return revision
+        return None
+
+    def _labels(self, repo: str, digest: str) -> tuple[dict[str, str], str]:
+        """The image's OCI labels and when it was created (none for an image index)."""
+        manifest = json.loads(self._document(repo, "manifests", digest))
+        if "config" not in manifest:
+            return {}, ""
+        config = json.loads(self._document(repo, "blobs", manifest["config"]["digest"]))
+        labels = (config.get("config") or {}).get("Labels") or {}
+        created = labels.get("org.opencontainers.image.created")
+        return labels, str(created or config.get("created", ""))
+
+    @staticmethod
+    def _names(labels: dict[str, str]) -> str:
+        """The GitHub repository the source label names, lower case ("" without one)."""
+        named = labels.get("org.opencontainers.image.source", "")
+        return (
+            named.removesuffix(".git").rstrip("/").lower()
+            .removeprefix("https://github.com/")
+        )  # fmt: skip
 
     def build_metadata(self, repo: str, digest: str) -> str | None:
         """The ``build-metadata.yaml`` the image's last layer adds, as eugr's images do.

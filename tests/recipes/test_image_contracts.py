@@ -25,10 +25,9 @@ VLLM_SCRIPT_WRITE = re.compile(
     r"(?:>>?|\btee(?:\s+-a)?)\s*/usr/local/bin/vllm\b"
     r"|\b(?:cp|mv|install|ln|COPY)\b[^&|;]*\s/usr/local/bin/vllm\s*(?:$|&&|;|\|\|)"
 )
-# Observed failures: these builds once shipped a CUDA extension without a Spark kernel (diso
-# built CPU-only without FORCE_CUDA; flash-attn for another arch). Each build proves its kernel.
+# Observed failures: these builds once shipped a CUDA extension without a Spark kernel
+# (flash-attn for another arch). Each build proves its kernel.
 SPARK_KERNEL_PROOFS = {
-    "adapters/three-d/triposg/Dockerfile": "diso",
     "adapters/three-d/skintokens/Dockerfile": "flash_attn_2_cuda",
 }
 

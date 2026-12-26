@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1",
+      "kind": "digest",
+      "ref": "sha256:fce36dbf0fefea2f97cc90c9f19ca2d9acd2687044d33a7ffea31b9ddc9f0044",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "d0d804950c214b287dae1505ee2bc8f235dbb08f",
+      "repo": "atakans/Hy4.1-flash-NVFP4-Engram-FP8",
+      "revision": "d0d804950c214b287dae1505ee2bc8f235dbb08f"
+    }
+  },
+  "kit": {
+    "commit": "174793aca152243e8dbf963ec9ba920916e147eb",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

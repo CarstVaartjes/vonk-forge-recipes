@@ -112,9 +112,8 @@ def front(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
 
 @pytest.fixture
 def served(front: ModuleType, monkeypatch: pytest.MonkeyPatch) -> Iterator[int]:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        monkeypatch.setattr(front.SparkScoreRelay, "upstream", probe.getsockname())
+    # Nothing answers on a privileged port: the engine is not there yet.
+    monkeypatch.setattr(front.SparkScoreRelay, "upstream", ("127.0.0.1", 1))
     server = sys.modules["systemone_relay"].Front(
         ("127.0.0.1", 0), front.SparkScoreRelay
     )
@@ -181,11 +180,12 @@ def test_the_engine_runs_the_creators_command_with_the_platforms_values_last(
 
 
 def test_the_relay_answers_in_the_platforms_shapes(
-    front: ModuleType, served: int
+    front: ModuleType, served: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert _ask(served, "GET", "/health")[0] == 503
 
-    engine = ThreadingHTTPServer(front.SparkScoreRelay.upstream, Engine)
+    engine = ThreadingHTTPServer(("127.0.0.1", 0), Engine)
+    monkeypatch.setattr(front.SparkScoreRelay, "upstream", engine.server_address)
     threading.Thread(target=engine.serve_forever, daemon=True).start()
     try:
         status, body = _ask(served, "POST", "/v1/systemone", REQUEST)

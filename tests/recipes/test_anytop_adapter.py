@@ -15,8 +15,10 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
+import numpy as np
 import pytest
 from repo_root import ROOT
 
@@ -33,8 +35,10 @@ CLIP_B = (FIXTURES / "anytop-rig-walk-b.bvh").read_bytes()
 REST = (FIXTURES / "anytop-rig-tpos.bvh").read_bytes()
 
 
-def _load_run() -> Any:
-    spec = importlib.util.spec_from_file_location("anytop_run", ADAPTER / "run.py")
+def _load(name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(
+        f"anytop_{name}", ADAPTER / f"{name}.py"
+    )
     assert spec
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -43,7 +47,7 @@ def _load_run() -> Any:
     return module
 
 
-run = _load_run()
+run = _load("run")
 
 
 def _stage(root: Path, files: list[tuple[str, str, bytes]]) -> None:
@@ -282,6 +286,72 @@ def test_the_creators_bvh_header_gets_the_frame_time_of_its_20_fps() -> None:
     assert run.retimed(text).count("Frame Time") == 1
 
 
+# --- the worker ----------------------------------------------------------------------------
+
+
+def test_the_creators_preprocessing_turns_any_heading_to_positive_z(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """180 degrees is the qualification rig's own heading."""
+
+    class Quaternions:
+        def __init__(self, qs: Any) -> None:
+            self.qs = qs
+
+    degrees = np.array([0.0, 37.0, 90.0, 180.0, -135.0])
+    angle = np.radians(degrees)
+    forward = np.stack([np.sin(angle), 0 * angle, np.cos(angle)], axis=-1)
+    forward[3] = [0.0, 0.0, -1.0]
+    turned: list[Any] = []
+
+    def process_skeleton(*_: object) -> None:
+        between = Quaternions.between  # type: ignore[attr-defined]
+        turned.append(between(forward, np.tile([0.0, 0.0, 1.0], (5, 1))).qs)
+
+    package = "data_loaders.truebones.truebones_utils"
+    stubs: dict[str, dict[str, Any]] = {
+        "BVH": {"load": lambda _: (None, ["a", "b", "c", "d"], 0.05)},
+        "Quaternions": {"Quaternions": Quaternions},
+        "data_loaders": {},
+        "data_loaders.truebones": {},
+        package: {},
+        f"{package}.motion_process": {"process_skeleton": process_skeleton},
+        f"{package}.param_utils": {"MAX_JOINTS": 143},
+        "sample": {},
+        "sample.generate": {"main": lambda: None},
+    }
+    for name, members in stubs.items():
+        module = ModuleType(name)
+        module.__dict__.update(members)
+        monkeypatch.setitem(sys.modules, name, module)
+        parent, _, child = name.rpartition(".")
+        if parent:
+            setattr(sys.modules[parent], child, module)
+    worker = _load("worker")
+    (tmp_path / "walk.bvh").write_bytes(CLIP_A)
+    argv = ["worker", f"--bvh-dir={tmp_path}", "--face-joints", "a", "b", "c", "d"]
+    argv += ["--checkpoint=c", "--seed=1", "--motion-length-seconds=2"]
+    argv += [
+        "--num-repetitions=1",
+        f"--save-dir={tmp_path}",
+        f"--output-dir={tmp_path}",
+    ]
+    monkeypatch.setattr(sys, "argv", argv)
+    worker.main()
+    w, x, y, z = turned[0].T
+    assert np.allclose([x, z], 0.0)
+    assert np.allclose(w * w + y * y, 1.0)
+    # a unit quaternion (w, 0, y, 0) turns by 2 atan2(y, w) about Y
+    cosine, sine = w * w - y * y, 2 * w * y
+    landed = np.stack(
+        [
+            cosine * forward[:, 0] + sine * forward[:, 2],
+            cosine * forward[:, 2] - sine * forward[:, 0],
+        ]
+    )
+    assert np.allclose(landed, [[0.0] * 5, [1.0] * 5])
+
+
 # --- the job -------------------------------------------------------------------------------
 
 
@@ -302,6 +372,7 @@ def _job(
     *,
     frames: int = 40,
     written: int = 2,
+    value: str | None = None,
 ) -> Path:
     _stage(tmp_path / "inputs", QUALIFICATION_FILES)
     outputs = tmp_path / "outputs"
@@ -322,7 +393,10 @@ def _job(
     def generate(command: list[str], *_: object) -> None:
         generated = Path(command[command.index("--output-dir") + 1])
         for index in range(written):
-            (generated / run.GENERATED.format(index)).write_text(_motion(frames))
+            text = _motion(frames)
+            if value is not None:
+                text = f"{text.rstrip()} {value}\n"
+            (generated / run.GENERATED.format(index)).write_text(text)
 
     monkeypatch.setattr(run, "run_generation", generate)
     return outputs
@@ -362,3 +436,13 @@ def test_a_generation_off_the_contract_publishes_nothing_and_keeps_the_runtime_d
         run.main(_argv(outputs))
     assert sorted(path.name for path in outputs.iterdir()) == ["cache", "tmp"]
     assert list((outputs / "tmp").iterdir()) == []
+
+
+@pytest.mark.parametrize("value", ["nan", "inf"])
+def test_a_motion_with_one_non_finite_value_fails_the_job_and_publishes_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+) -> None:
+    outputs = _job(monkeypatch, tmp_path, value=value)
+    with pytest.raises(SystemExit):
+        run.main(_argv(outputs))
+    assert sorted(path.name for path in outputs.iterdir()) == ["cache", "tmp"]

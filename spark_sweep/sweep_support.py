@@ -62,6 +62,20 @@ ENDPOINT_RECHECK_SECONDS = 20.0
 DOCUMENT_EVIDENCE_LIMIT = 65536
 
 
+def smoke_changed(entry: Mapping[str, Any], key: str, definitions: Definitions) -> bool:
+    """The recipe's smoke failed on other cases or API facts than this source holds.
+
+    Only a failure in the smoke: nothing before it reads them. Deferred counts too: a
+    request wrong from the first is refused before anything shows that the route serves.
+    An entry that recorded no digest differs once.
+    """
+    return (
+        entry.get("status") in (RecipeStatus.FAILED, RecipeStatus.DEFERRED)
+        and entry.get("phase") == "smoke"
+        and entry.get("smoke_digest") != definitions.smoke_digest(key)
+    )
+
+
 def retest_reason(
     view: QualificationStatusView | None,
     current: Callable[[], QualificationIdentity],
@@ -69,10 +83,12 @@ def retest_reason(
     unpublishable: bool = False,
     revalidate_passes: bool = True,
     recheck: bool = False,
+    smoke_changed: bool = False,
 ) -> RetestReason | None:
-    """Why a recorded verdict asks for a new run, from the derived status alone.
+    """Why a recorded verdict asks for a new run.
 
-    The one due-rule: `run` requeues by it and `plan` counts by it.
+    The one due-rule: `run` requeues by it and `plan` counts by it. Changed smoke inputs
+    ask a failure again, never a pass.
     """
     if view is None:
         return None
@@ -90,6 +106,11 @@ def retest_reason(
     }.get(view.status)
     if why == RetestReason.PASSED_OLDER_REVISION and not revalidate_passes:
         why = None
+    if smoke_changed and view.status in (
+        QualificationStatus.FAILED_RECIPE,
+        QualificationStatus.BLOCKED_PLATFORM,
+    ):
+        why = RetestReason.FAILED_OLDER_SMOKE
     return why or (RetestReason.OPERATOR_RECHECK if recheck else None)
 
 
@@ -147,9 +168,17 @@ class RealClock:
 FLEET_SKIP = SkipReasonKind.FLEET
 #: Skipped because the recipe left the complete catalog; undone when it comes back.
 CATALOG_SKIP = SkipReasonKind.CATALOG
-#: Older state files hold job recipes skipped as "platform cannot load yet" (the removed
-#: ``--job-recipes`` gate); reconcile returns every such entry to pending.
-PLATFORM_SKIP = SkipReasonKind.PLATFORM
+#: The failure facts of an entry: a result row copies them, a pass or a requeue clears them.
+FAILURE_FIELDS = (
+    "phase",
+    "failure_class",
+    "code",
+    "signature",
+    "cluster",
+    "evidence",
+    "evidence_bundle",
+    "diagnostics",
+)
 
 
 def _fleet_skip(entry: Mapping[str, Any]) -> bool:
@@ -201,8 +230,8 @@ class SweepConfig:
     publish_evidence: bool = False
     # The stall window while bytes are copied to a Spark (the learned window covers the rest).
     copy_stall_seconds: float = 600.0
-    # A held receipt's wait whose marks have not risen this long ends: the Controller's own
-    # stall window (``PROFILE_STALL_WINDOW_SECONDS``).
+    # A held receipt's wait whose marks have not risen this long ends: the sweep's own bound on
+    # how long a load that does not move keeps a Spark, whatever the Controller's window is.
     held_stall_seconds: float = 1800.0
     # Preparation waits use this shorter bound, capped by the lane budget.
     # Expiry re-plans without spending an attempt.

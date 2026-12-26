@@ -35,6 +35,7 @@ from spark_sweep.evidence_publisher import SweepEvidenceExit
 from spark_sweep.fanout import DaemonExecutor, gather
 from spark_sweep.issues import LABEL, file_issues, title_for
 from spark_sweep.lifecycle import RecipeStatus, RetestReason
+from spark_sweep.plan import retesting
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.qualification import current_identity, history_evidence, recheck_due
 from spark_sweep.state import ResultsLog, StateLock
@@ -258,7 +259,7 @@ def test_status_and_report_commands_read_the_state_dir(tmp_path: Path, capsys) -
     (tmp_path / "state.json").write_text(
         json.dumps(
             {
-                "schema": 1,
+                "schema": 2,
                 "recipes": {
                     "vonk-forge/a": {
                         "status": "passed",
@@ -886,6 +887,7 @@ def _mid_job(
     sweep, fleet, clock = make_sweep(
         tmp_path, [recipe], [FakeModel("m1")], restore_owner=2, timeouts=TIMEOUTS
     )
+    sweep.executor = DaemonExecutor()  # the signal arrives while the smoke is in flight
     submitted = fleet._recipe_job
 
     def running(a: list[str]) -> tuple[int, Any]:
@@ -896,12 +898,11 @@ def _mid_job(
 
     fleet._recipe_job = running
     asleep = smoke_job.smoke_job
-    waiting: list[int] = []
-    gone = threading.Event()
+    polling, gone = threading.Event(), threading.Event()
     request.addfinalizer(gone.set)
 
     def watch(_seconds: float) -> None:  # the smoke thread polls the running job
-        waiting.append(0)
+        polling.set()
         gone.wait(30)
         raise RuntimeError("this process is gone")
 
@@ -911,7 +912,7 @@ def _mid_job(
     sent = _send(
         signal.SIGTERM,
         clock,
-        lambda: _phase(sweep) == "smoking" and bool(waiting),
+        lambda: STOP_KEY in sweep.futures and polling.wait(30),
     )
 
     def finished_while_away() -> None:
@@ -1501,7 +1502,12 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     models = [FakeModel("1" * 64), FakeModel("2" * 64), FakeModel("3" * 64)]
     sweep, fleet, _ = make_sweep(tmp_path, recipes, models, gateway=gateway)
     sweep.run()
-    assert sweep.state.recipes["vonk-forge/bad"]["status"] == "failed"
+    failed = sweep.state.recipes["vonk-forge/bad"]
+    assert failed["status"] == "failed"
+    assert failed["evidence"]
+    assert failed["evidence_bundle"]
+    failed["diagnostics"] = ["read of the failed attempt"]
+    sweep.state.save()
     # A fix lands: the refresh publishes new revisions of `bad` (fixed) and `good` (touched).
     fleet.recipes["vonk-forge/bad"].content = "d" * 64
     fleet.recipes["vonk-forge/bad"].fail_load = None
@@ -1515,6 +1521,9 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     assert states["bad"] == ("pending", "failed-on-older-revision")
     assert states["good"] == ("pending", "passed-on-older-revision")
     assert states["same"] == ("passed", None)
+    # The old attempt's proof does not describe the new content.
+    proof = {"evidence", "evidence_bundle", "diagnostics"}
+    assert not proof & again.state.recipes["vonk-forge/bad"].keys()
     # Failures first, revalidation of old passes last.
     again.pending()
     assert again.run() == 0
@@ -1523,6 +1532,62 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     assert (
         again.state.recipes["vonk-forge/same"]["content_sha256"] == "c" * 64
     )  # untouched, not retested
+
+
+def test_changed_smoke_cases_ask_a_failed_recipe_again_once_and_never_a_passed_one(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    good = FakeRecipe("good", ("1" * 64,), content="a" * 64)
+    bad = FakeRecipe("bad", ("2" * 64,), content="b" * 64)
+    models = [FakeModel("1" * 64), FakeModel("2" * 64)]
+    fleet = FakeFleet(FakeClock(), [good, bad], models, gateway.start())
+
+    def process(answer: str) -> Any:
+        """A process whose source expects ``answer`` of `bad` and also changed `good`'s case."""
+        sweep, _, _ = make_sweep(tmp_path, [good, bad], models, fleet=fleet)
+        document = sweep.defs.document
+        templates = document["service_case_templates"]
+        reply = {"kind": "path.equals", "path": "choices.0.message.content"}
+        templates["BAD"] = {
+            **templates["A391"],
+            "assertions": [{**reply, "value": answer}],
+        }
+        templates["GOOD"] = {
+            **templates["A391"],
+            "timeout_seconds": 100 + len(answer),
+        }
+        document["service_recipes"][bad.key]["smoke_cases"] = ["BAD"]
+        document["service_recipes"][good.key]["smoke_cases"] = ["GOOD"]
+        return sweep
+
+    first = process("1")
+    first.run()
+    recipes = list(first.recipes.values())
+
+    def due(sweep: Any) -> set[str]:
+        return retesting(recipes, 2, sweep.state.data, tmp_path, sweep.defs)
+
+    assert first.state.entry(bad.key)["status"] == RecipeStatus.FAILED
+    assert due(first) == set()
+
+    second = process("22")  # another case, wrong again
+    assert due(second) == {bad.key}
+    second.refresh_catalog()
+    entry = second.state.entry(bad.key)
+    assert entry["requeued_because"] == RetestReason.FAILED_OLDER_SMOKE
+    assert second.state.entry(good.key)["status"] == RecipeStatus.PASSED
+    gateway.broken.add("bad")  # this time every request is refused: a deferral
+    second.run()
+    second.refresh_catalog()
+    assert second.state.entry(bad.key)["status"] == RecipeStatus.DEFERRED
+    assert second.state.entry(bad.key)["phase"] == "smoke"
+    assert due(second) == set()  # once per change, never a loop
+
+    gateway.broken.clear()
+    fixed = process("391")
+    assert due(fixed) == {bad.key}
+    fixed.run()
+    assert fixed.state.entry(bad.key)["status"] == RecipeStatus.PASSED
 
 
 def test_no_revalidate_keeps_old_passes(tmp_path: Path, gateway: Gateway) -> None:

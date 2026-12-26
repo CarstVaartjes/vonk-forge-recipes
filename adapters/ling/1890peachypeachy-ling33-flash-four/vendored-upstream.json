@@ -1,0 +1,39 @@
+{
+  "also": [
+    {
+      "commit": "acdac024f29293dfac5fea0af3273ef56d40b02c",
+      "files": [
+        "docker/"
+      ],
+      "repo": "1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned"
+    }
+  ],
+  "kit": {
+    "dependencies": {
+      "sparknet": {
+        "datasource": "git-ref",
+        "file": "docs/HILLCLIMB.md",
+        "pattern": "^Runtime: .*\\*\\*SparkNet (?P<version>v[0-9.]+)\\*\\*",
+        "repo": "christopherowen/dgx-spark-networking"
+      },
+      "vllm": {
+        "datasource": "git-ref",
+        "file": "docs/HILLCLIMB.md",
+        "pattern": "^Runtime: \\*\\*vLLM `v[^`]*\\+g(?P<version>[0-9a-f]{7,40})`\\*\\*",
+        "repo": "vllm-project/vllm"
+      }
+    }
+  },
+  "ours": [
+    "cap-vllm-media.py",
+    "licenses/",
+    "peer_watch.py",
+    "prepare_checkpoint.py",
+    "scan-sm121.py",
+    "verify-runtime.py",
+    "vllm-wrapper"
+  ],
+  "reason": {
+    "docker/ling32_sparknet/__init__.py": "vendored byte for byte from the creator's Ling 3.2 Flash kit (MIT): the vLLM plugin that puts SparkNet behind the engine's collectives; the 3.3 kit sets its LING32_SPARKNET variable but does not carry it"
+  }
+}

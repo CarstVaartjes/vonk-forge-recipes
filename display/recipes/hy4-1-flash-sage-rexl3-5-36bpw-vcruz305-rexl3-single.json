@@ -1,0 +1,22 @@
+{
+  "alignment": "standard",
+  "description": "Tencent's Hy4.1 flash (a mixture-of-experts model with 220 billion parameters in total, 64 billion of them in Engram lookup tables, and about 12 billion active per token) in vcruz305's SAGE REXL3 5.36 bits-per-weight pack on one DGX Spark with REXL3's rexl3-serve, the Rust and CUDA engine that serves the creator's SAGE REXL3 (EXL3 trellis) packs with its own OpenAI-compatible server (chat completions and completions, streaming, reasoning returned as reasoning_content and tool calls parsed from the template's own call syntax). The GPU holds 101.42 GiB of weights with every expert resident; the 60.24 GiB of Engram tables stay on the disk and are read row by row while it runs, so the model needs fast local storage. The engine is the creator's required build: a branch of the REXL3 repository whose pull request is not merged, so this image builds it from source rather than from a release. The launch mirrors the creator's serving kit for a DGX Spark: 262,144 tokens per request with four slots, or, as an option, the model's full 1,048,576 tokens with one slot (the creator measured both and says four slots do not fit at a million tokens); the model's built-in five-layer DFly2.1 drafter with the creator's confidence threshold; the engine's own compressed KV cache and prefill size, which the kit says not to set by hand; the prefix cache on; request and queue timeouts of an hour; and --allow-unvalidated-pack, which the server needs because the pack has no validation receipt. Reasoning is on by default (effort high); the only other setting the model knows is no_think, and the engine refuses any other effort and the enable_thinking switch. Text only: this engine build has no vision tower for the model and refuses images. Forced tool choice (required or a named function) is refused by the engine; auto and none work, and after a tool call the content field can hold an empty tool-call wrapper tag, which a client should ignore. Constrained JSON output (response_format, without tools) is served by the engine; the creator did not test it with this kit. Memory is tight: the creator's lowest free-memory reading is 3.5 GiB with four requests running and 4.2 GiB with the million-token setting, so keep other work off the Spark; the declared peaks are the host's memory less those readings and the 2 GiB platform floor, estimates until the hardware try measures them. The creator reports a median of 28.9 tokens per second for one stream (39.4 on code, 24.1 on prose) and 20.7 and 25.5 tokens per second in total at two and four streams, where the drafter stands down, and cold prefill of 1,071 to 1,466 tokens per second from 4K to 32K prompt tokens. Differences from the creator's kit: the engine binds the platform's address with its --allow-keyless-network-bind switch (the kit binds loopback) and runs in a container as the platform's user. The kit's other pack, the DEFUSED variant, is not offered. Licences, for information: the weights Tencent Hy License, the engine AGPL-3.0, the creator's kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-sage-rexl3-5-36bpw-vcruz305-rexl3-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "exl3",
+    "hy4-1-flash",
+    "reasoning",
+    "rexl3",
+    "sage",
+    "single",
+    "spark",
+    "tencent",
+    "tool-use",
+    "vcruz305"
+  ],
+  "title": "Hy4.1 flash SAGE REXL3 5.36bpw rexl3-serve single Spark (vcruz305)"
+}

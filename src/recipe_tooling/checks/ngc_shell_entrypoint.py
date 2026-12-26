@@ -9,9 +9,10 @@ it and runs on the host's older driver, where the image's newer PTX fails with
 ``cudaErrorUnsupportedPtxVersion``.
 
 For every recipe whose Dockerfile's final stage is such an image, the file installed as
-``runtime.entrypoint[0]`` is judged when the diff given with ``--diff FILE|-`` adds or
-changes it or its Dockerfile (a new adapter adds both; a base-image switch changes the
-Dockerfile). Recipes whose launcher and Dockerfile the diff leaves alone are not judged. There is no count and no allowlist.
+``runtime.entrypoint[0]`` is judged when the diff given with ``--diff FILE|-`` adds the
+line that decides it: the launcher's first line, a ``FROM``, or a Dockerfile line that
+names the launcher. Any other edit leaves a launcher that ran as it ran. There is no count
+and no allowlist.
 """
 
 from __future__ import annotations
@@ -22,12 +23,12 @@ from pathlib import Path
 
 from recipe_tooling.added_lines import parse_added, read_diff
 from recipe_tooling.build_context import copied_context_sources
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import recipe
 
 ROOT = REPO_ROOT
 
-FROM = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)", re.MULTILINE)
 NGC = re.compile(
     r"^nvcr\.io/nvidia/(?:vllm|pytorch|tensorrt-llm)(?:/[\w.-]+)*(?:[:@]|$)"
 )
@@ -48,6 +49,17 @@ def is_shell(launcher: Path) -> bool:
     return bool(first) and first[0] in SHELLS
 
 
+def decides(root: Path, changed: dict[str, set[int]], build: str, source: str) -> bool:
+    """Whether the change decides how ``source``, installed by Dockerfile ``build``, starts."""
+    if 1 in changed.get(source, ()):
+        return True
+    text = (root / build).read_text(encoding="utf-8")
+    lines, added = text.splitlines(), changed.get(build, set())
+    return any(base.line in added for base in base_images(text)) or any(
+        Path(source).name in lines[number - 1] for number in added
+    )
+
+
 def check(root: Path, diff: str) -> list[str]:
     changed = parse_added(diff, judged)
     if not changed:
@@ -56,8 +68,8 @@ def check(root: Path, diff: str) -> list[str]:
     for path in sorted((root / "recipes").glob("*.json")):
         definition = recipe(path.stem, root)
         build = definition.execution.build
-        bases = FROM.findall((root / build.dockerfile).read_text(encoding="utf-8"))
-        if not bases or not NGC.match(bases[-1]):
+        bases = base_images((root / build.dockerfile).read_text(encoding="utf-8"))
+        if not bases or not NGC.match(bases[-1].image):
             continue
         sources = copied_context_sources(
             build.context.path,
@@ -68,8 +80,8 @@ def check(root: Path, diff: str) -> list[str]:
         problems.extend(
             f"{source}: {path.name}: {ADVICE}"
             for source in sources
-            if (source in changed or build.dockerfile in changed)
-            and not is_shell(root / source)
+            if not is_shell(root / source)
+            and decides(root, changed, build.dockerfile, source)
         )
     return problems
 

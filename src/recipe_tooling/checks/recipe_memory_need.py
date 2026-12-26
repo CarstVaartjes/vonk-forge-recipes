@@ -14,10 +14,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 from pathlib import Path
 
-from recipe_tooling.added_lines import change_range
+from recipe_tooling.added_lines import change_diff
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.evidence_store import read_evidence
 from recipe_tooling.qualification.memory_need.args import memory_variants
@@ -48,19 +47,11 @@ ROOT = REPO_ROOT
 
 
 def touched_recipes(root: Path, base: str) -> list[Path]:
-    """Recipe files added or modified since the merge base, including untracked."""
-
-    def git(*args: str) -> list[str]:
-        return subprocess.run(
-            ["git", "-C", str(root), *args, "--", "recipes/*.json"],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.splitlines()
-
-    names = git("diff", "--name-only", "--diff-filter=AMR", *change_range(base))
-    names += git("ls-files", "--others", "--exclude-standard")
-    return sorted({root / name for name in names})
+    """Recipe files the change adds or modifies (``added_lines.change_diff``)."""
+    names = change_diff(
+        root, base, "--name-only", "--diff-filter=AMR", paths=("recipes/*.json",)
+    )
+    return sorted(root / name for name in names.splitlines())
 
 
 def report_markdown(unavailable: list[str]) -> str:

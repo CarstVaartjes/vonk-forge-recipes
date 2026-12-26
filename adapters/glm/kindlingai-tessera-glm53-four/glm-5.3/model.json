@@ -14,12 +14,13 @@
         "top_p": 0.95
       }
     },
-    "min_tesserax": ">=0.6.12",
+    "min_tesserax": ">=0.8.2",
     "serve": {
-      "manifest": "bit387",
+      "guided": true,
       "max_batch_rows": 8192,
       "reuse_prefix": true,
       "sampling_defaults": "model",
+      "served_model_name": "glm-5.3",
       "task": "generate"
     },
     "weights": {
@@ -27,7 +28,7 @@
         "draft": "kindlingai/glm-5.3-kfly@6392786fb596d94af7b4241b1d969dc74f10313b",
         "vision_path": "kindlingai/glm-5.3-vision@e480535d39975357ccbb7a4398707363ca4b0c5a"
       },
-      "hf": "kindlingai/glm-5.3-exlr8-k2-k3-k4@8e56f83ceae3a35cc465c544f5fbaf71e8a6c789"
+      "hf": "kindlingai/glm-5.3-exlr8-k2-k3-k4@0b92667c2f9ecf5b685d707f1f66b1ac772d6683"
     }
   },
   "kind": "model",
@@ -43,16 +44,17 @@
   },
   "model": {
     "available": true,
+    "capabilities": [
+      "vision"
+    ],
     "default_model_name": "glm-5.3",
     "gated": false,
     "id": "glm-5.3",
     "max_slots": 8,
     "min_context": 131072,
     "native_max_model_len": 1048576,
-    "owner": 2,
     "params": "744B",
-    "sort": 0,
-    "summary": "744B mixture-of-experts model with vision and 160K context.",
+    "summary": "744B mixture-of-experts model with vision and 1M context.",
     "target_context": 262144,
     "title": "GLM-5.3",
     "workload": "llm"
@@ -61,15 +63,109 @@
   "variants": [
     {
       "default": true,
-      "label": "EXLR8 bit387",
-      "name": "bit387",
-      "note": "EXLR8 bit387 with the KFly drafter and the vision encoder.",
-      "requires": {
-        "backend": "cuda"
+      "label": "EXLR8 qh387 (tuned)",
+      "min_tesserax": ">=0.8.17",
+      "name": "qh387",
+      "note": "Tuned 3.87 bpw EXLR8 1.0 manifest with refined per-layer norms and expert scales.",
+      "serve": {
+        "manifest": "qh387"
       },
       "size": {
-        "device_bytes": 420736438784,
-        "disk_bytes": 0
+        "device_bytes": 371579266839,
+        "disk_bytes": 426942954758
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 qh322 (tuned)",
+      "min_tesserax": ">=0.8.17",
+      "name": "qh322",
+      "note": "Tuned 3.22 bpw EXLR8 1.0 manifest for long-context 4x clusters or 3x unified hosts.",
+      "serve": {
+        "manifest": "qh322"
+      },
+      "size": {
+        "device_bytes": 305503121780,
+        "disk_bytes": 626899385606
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 qh280 (tuned)",
+      "min_tesserax": ">=0.8.17",
+      "name": "qh280",
+      "note": "Tuned 2.80 bpw EXLR8 1.0 manifest.",
+      "serve": {
+        "manifest": "qh280"
+      },
+      "size": {
+        "device_bytes": 268903419604,
+        "disk_bytes": 675344981254
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit400",
+      "name": "bit400",
+      "note": "Highest-precision 4.00 bpw EXLR8 1.0 weights with the KFly drafter and vision encoder.",
+      "serve": {
+        "manifest": "bit400"
+      },
+      "size": {
+        "device_bytes": 383701743423,
+        "disk_bytes": 390262844678
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit387",
+      "name": "bit387",
+      "note": "EXLR8 1.0 bit387 weights with the KFly drafter and vision encoder.",
+      "serve": {
+        "manifest": "bit387"
+      },
+      "size": {
+        "device_bytes": 371579266839,
+        "disk_bytes": 426643844358
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit322",
+      "name": "bit322",
+      "note": "EXLR8 1.0 bit322 weights for long-context 4x clusters or 3x unified hosts.",
+      "serve": {
+        "manifest": "bit322"
+      },
+      "size": {
+        "device_bytes": 305503121780,
+        "disk_bytes": 626598112518
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit280",
+      "name": "bit280",
+      "note": "EXLR8 1.0 bit280 weights.",
+      "serve": {
+        "manifest": "bit280"
+      },
+      "size": {
+        "device_bytes": 268903419604,
+        "disk_bytes": 675059035398
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit225",
+      "name": "bit225",
+      "note": "Compact 2.25 bpw EXLR8 1.0 weights for 2x DGX Spark or 256 GB unified hosts.",
+      "serve": {
+        "manifest": "bit225"
+      },
+      "size": {
+        "device_bytes": 218778887139,
+        "disk_bytes": 639504706822
       },
       "status": "stable"
     }

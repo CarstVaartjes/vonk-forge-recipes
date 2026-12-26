@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "KindlingAI's copy of DeepSeek-V4.1-Flash-1214, the same files DeepSeek released.",
+  "family_title": "DeepSeek V4.1 Flash 1214",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "deepseek-v4-1-flash-1214-native-kindlingai-cee7d7dd"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "DeepSeek-AI",
+      "KindlingAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/kindlingai/DeepSeek-V4.1-Flash-1214/blob/cee7d7dd30d26c2fba7d669c25918c563719a219/LICENSE"
+  },
+  "lineage": {
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek-ai",
+    "deepseek-v4-1-flash-1214"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Xylolabs NVFP4 build of inclusionAI's Ling 3.3 Flash (560B total, 25B active hybrid mixture-of-experts model with a vision encoder): the 512 routed experts of layers 4 to 71 are NVFP4 (experts-04 to experts-71, one shard per layer); everything else is BF16, or F32 where the release has F32 (rest-*). 341.8 GB of weights plus the model's remote code. The repository also carries an adapted configuration for inclusionAI's separate DSpark drafter, whose weights it does not ship.",
+  "family_title": "Ling",
+  "identity": {
+    "publisher": "xylolabs",
+    "slug": "ling-3-3-flash-nvfp4-e38e77a2"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "inclusionAI",
+      "Xylolabs"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Xylolabs/Ling-3.3-flash-NVFP4/blob/e38e77a21edcf5b1062b902750404d7ee4c0080c/LICENSE"
+  },
+  "lineage": {
+    "base_model": "inclusionAI/Ling-3.3-flash",
+    "family": "ling",
+    "generation": "Ling 3.3",
+    "line": "ling-flash-560b",
+    "model": "ling-3-3-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Ling 3.3 Flash",
+  "tags": [
+    "inclusionai",
+    "ling"
+  ]
+}

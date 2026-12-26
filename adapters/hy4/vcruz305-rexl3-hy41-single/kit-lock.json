@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "6f3300ecc8eb73c6534b8489d82be5a3fc588323",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "6f3300ecc8eb73c6534b8489d82be5a3fc588323",
+      "repo": "REXL3/REXL3"
+    }
+  },
+  "kit": {
+    "commit": "cd8093e23bfe20d662794931fff3befeaa92ae83",
+    "repo": "vcruz305/Hy4.1-Flash-SAGE-REXL3-recipe"
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/hy4/vcruz305-rexl3-hy41-single"
+      },
+      "dockerfile": "adapters/hy4/vcruz305-rexl3-hy41-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "index.crates.io",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "static.crates.io"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-sage-rexl3-5-36bpw-vcruz305-rexl3-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "Hy4.1-Flash-SAGE-REXL3-5.36bpw"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "e36caf1fb8c87dd2c8a5410720a50d898d4e8fe3ec5d47705101256877169e25",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "hy4-1-flash-sage-rexl3-5-36bpw-921925b9"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's default; the creator measured 3.5 GiB of free memory at the lowest, with four requests running.",
+          "label": "262K, four slots (default)",
+          "value": "standard"
+        },
+        {
+          "args": [
+            {
+              "name": "slots",
+              "value": 1
+            },
+            {
+              "name": "max-model-len",
+              "value": 1048576
+            }
+          ],
+          "help": "The model's full window for one request at a time (MAX_MODEL_LEN=1048576 SLOTS=1 in the kit); the creator measured 4.2 GiB of free memory at the lowest.",
+          "label": "1M, one slot",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 124006032179,
+              "reserve_bytes": 0
+            }
+          },
+          "value": "max-1m"
+        }
+      ],
+      "help": "The creator's two measured settings on one Spark: 262,144 tokens a request with four slots, or the model's full 1,048,576 with one.",
+      "label": "Context window",
+      "name": "window"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "vcruz305 (the Hy4.1 flash SAGE REXL3 pack and the serving kit, MIT)",
+      "REXL3 (the rexl3-serve engine, AGPL-3.0)",
+      "Tencent (Hy4.1 flash, Tencent Hy License)"
+    ],
+    "source_reference": "https://github.com/vcruz305/Hy4.1-Flash-SAGE-REXL3-recipe/tree/cd8093e23bfe20d662794931fff3befeaa92ae83/dgx-spark"
+  },
+  "release": {
+    "released_at": "2026-12-26",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "allow-keyless-network-bind",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "Hy4.1-Flash-SAGE-REXL3-5.36bpw"
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "spec",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "default-thinking",
+        "setting": null,
+        "value": "template"
+      },
+      {
+        "name": "default-reasoning-effort",
+        "setting": null,
+        "value": "high"
+      },
+      {
+        "name": "prefix-cache",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "request-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "queue-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "allow-unvalidated-pack",
+        "setting": null,
+        "value": true
+      }
+    ],
+    "engine": "rexl3",
+    "entrypoint": [
+      "/opt/vonk/bin/rexl3-serve"
+    ],
+    "environment": [
+      {
+        "name": "REXL3_MTP_CONF",
+        "value": "0.75"
+      },
+      {
+        "name": "REXL3_GLM_PDL",
+        "value": "0"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 173645238281,
+            "image_bytes": 6000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 124757651456,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Hy4.1-Flash-SAGE-REXL3-5.36bpw",
+              "reasoning_effort": "no_think"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

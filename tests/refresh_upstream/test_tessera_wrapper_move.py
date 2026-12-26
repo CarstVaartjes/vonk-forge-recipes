@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from refresh_helpers import NEW, OLD, comparison
+from refresh_helpers import NEW, OLD, NoReleases, comparison
 
 from recipe_tooling.adapter_mirror import documents
 from recipe_tooling.adapter_sources import AdapterSources, materialize
@@ -24,7 +24,7 @@ SOURCE = "kindlingai/tessera"
 CONTEXT = "adapters/x"
 WRAPPERS = {
     name: f"adapters/_shared/{name}-tessera-serve"
-    for name in ("23f0641a", "b4f8728a", "d969ab4b", "ef2273c2")
+    for name in ("23f0641a", "d969ab4b", "ef2273c2")
 }
 INSTALLED = "/opt/vonk/tessera/examples/recipes"
 DOCKERFILE = f"""# The wrapper is byte-identical to {{wrapper}}.
@@ -114,7 +114,7 @@ def refresh(
         item.image = (IMAGE, f"sha256:{digest}")
         return refresh_model.Assessment(slug, items=[item])
 
-    assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+    assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
     with patch.object(refresh_items, "collect_items", moved_image):
         return {slug: assessor.assess(slug) for slug in RECIPES}
 
@@ -135,11 +135,10 @@ def checks(root: Path) -> list[list[str]]:
     return [shlex.split(c) for c in commands if c.rstrip().endswith("--check")]
 
 
-@pytest.mark.parametrize("wrapper", ["23f0641a", "b4f8728a"])
 def test_reaching_0_8_21_moves_the_wrapper_and_checks_every_selection(
-    tmp_path: Path, wrapper: str
+    tmp_path: Path,
 ) -> None:
-    write_tree(tmp_path, wrapper)
+    write_tree(tmp_path)
     apply(tmp_path, refresh(tmp_path, "0.8.21"))
 
     serve = "/opt/vonk/bin/tessera-serve"
@@ -153,7 +152,7 @@ def test_reaching_0_8_21_moves_the_wrapper_and_checks_every_selection(
         [*fast, "k2", "--components", "draft=none", "--check"],
         [*fast, "k3", "--components", "draft=d2", "--check"],
     ]
-    assert WRAPPERS[wrapper] not in (tmp_path / CONTEXT / "Dockerfile").read_text()
+    assert WRAPPERS["23f0641a"] not in (tmp_path / CONTEXT / "Dockerfile").read_text()
 
     # A later refresh finds the new wrapper and moves only the image.
     before = (tmp_path / "adapter-sources.json").read_bytes()

@@ -451,12 +451,6 @@ def learn(
 # --------------------------------------------------------------------------
 
 _COPYING = re.compile(r"cop(y|ying)|transfer|distribut|download|sync", re.IGNORECASE)
-# Bumped when the load-timeout rules change; results from older rules may be retried once.
-LOAD_RULES = 3
-# Bumped when the smoke assertions change what fails a recipe. 2: a model's answer
-# (the exact value) is a quality note, only a functional miss fails a recipe.
-# 4: an answer's format (a bare integer, one word) is a quality note too.
-SMOKE_RULES = 4
 
 
 @dataclass(frozen=True)

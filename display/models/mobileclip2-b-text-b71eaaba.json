@@ -13,7 +13,7 @@
       "KindlingAI"
     ],
     "spdx": "LicenseRef-Apple-AMLR",
-    "url": "https://github.com/apple/ml-mobileclip/blob/main/LICENSE_MODEL"
+    "url": "https://github.com/apple/ml-mobileclip/blob/48faa0fea4b08d74188b3841771aca6ff2c92852/LICENSE_MODELS"
   },
   "modalities": [
     "text"

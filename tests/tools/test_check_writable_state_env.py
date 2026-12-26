@@ -71,15 +71,27 @@ def test_flags_the_mimo_dockerfile_lines_as_added(tmp_path: Path) -> None:
         "    TRITON_CACHE_DIR=/outputs/cache/triton\nWORKDIR /state\n"
     )
     found = _change(_repo(tmp_path), BUILT, mimo)
-    assert len(found) == 1
-    assert found[0].startswith(f"{BUILT}:3: STATE_PATH=/state")
+    assert [line.split(" ")[1] for line in found] == [
+        "STATE_PATH=/state",
+        "HOME=/state",
+        "XDG_CACHE_HOME=/outputs/cache",
+    ]
+
+
+def test_judges_the_line_that_sets_the_name(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    old = "FROM base\nENV CUDA_HOME=/c \\\n    HOME=/state\n"
+    assert _change(root, BUILT, old)
+    other = old.replace("CUDA_HOME=/c", "CUDA_HOME=/d")
+    assert not _change(root, BUILT, other)
+    assert _change(root, BUILT, other.replace("HOME=/state", "HOME=/tmp"))
 
 
 def test_ignores_existing_lines_unbuilt_files_and_platform_names(
     tmp_path: Path,
 ) -> None:
     root = _repo(tmp_path)
-    assert not _change(root, BUILT, EXISTING + "ENV HOME=/state TMPDIR=/state\n")
+    assert not _change(root, BUILT, EXISTING + "ENV TMPDIR=/state\n")
     assert not _change(
         root, "adapters/x/demo/Dockerfile.upstream", EXISTING + "ENV A_DIR=/opt/a\n"
     )

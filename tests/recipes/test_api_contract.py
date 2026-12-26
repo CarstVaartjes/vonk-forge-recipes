@@ -243,22 +243,72 @@ def test_the_guard_checks_an_option_choice_against_its_own_runtime(
     assert "max_input_tokens exceeds" in found[0]
 
 
-def test_llama_cpp_slots_divide_the_context_unless_the_kv_pool_is_unified(
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    ("slug", "field", "value"),
+    [
+        (
+            "inkling-2-small-exl3-2-55bpw-mia-tensorfold-dual",
+            ("reasoning", "effort", "levels"),
+            ["none", "low", "high"],
+        ),
+        (
+            "gemma-4-e2b-it-q8-0-ggml-org-llamacpp-single",
+            ("tools", "tool_choice"),
+            ["auto", "none", "required"],
+        ),
+        (
+            "glm-5-3-flash-fp4-local-atakann-tensorfold-dual",
+            ("default_output_tokens",),
+            {"remaining": "context"},
+        ),
+        (
+            "qwen3-8-flash-next-nvfp4-vllm-single",
+            ("reasoning", "effort", "levels"),
+            ["xhigh", "medium", "low", "deepest"],
+        ),
+        (
+            "glm-5-3-flash-mlx-taussoe-tensorfold-dual",
+            ("input_modalities", "image"),
+            False,
+        ),
+    ],
+)
+def test_the_guard_refuses_a_fact_the_launch_contradicts(
+    tmp_path: Path, slug: str, field: tuple[str, ...], value: object
 ) -> None:
-    slug = "qwen4-35b-a3b-ud-q6-k-xl-unsloth-llamacpp-single"
     root = _library(tmp_path, slug)
-    assert GUARD["problems"](root, [slug]) == []  # --parallel 4 with --kv-unified
+    assert GUARD["problems"](root, [slug]) == []
+    path = root / f"api/recipes/{slug}.json"
+    document = _json(path)
+    block = document["api"]
+    for name in field[:-1]:
+        block = block[name]
+    block[field[-1]] = value
+    path.write_text(json.dumps(document), encoding="utf-8")
+    assert GUARD["problems"](root, [slug])
+
+
+@pytest.mark.parametrize(
+    ("slug", "argument"),
+    [
+        # --parallel 4 gives each slot a share unless --kv-unified pools them.
+        ("qwen4-35b-a3b-ud-q6-k-xl-unsloth-llamacpp-single", "kv-unified"),
+        # Images reach the model only through the projector.
+        ("gemma-4-31b-it-q4-0-ggml-org-llamacpp-single", "mmproj"),
+    ],
+)
+def test_the_guard_refuses_a_llama_cpp_launch_without_an_argument_its_facts_need(
+    tmp_path: Path, slug: str, argument: str
+) -> None:
+    root = _library(tmp_path, slug)
+    assert GUARD["problems"](root, [slug]) == []
     path = root / f"recipes/{slug}.json"
     document = _json(path)
     document["runtime"]["arguments"] = [
-        argument
-        for argument in document["runtime"]["arguments"]
-        if argument["name"] != "kv-unified"
+        entry for entry in document["runtime"]["arguments"] if entry["name"] != argument
     ]
     path.write_text(json.dumps(document), encoding="utf-8")
-    found = GUARD["problems"](root, [slug])
-    assert len(found) == 1
+    assert len(GUARD["problems"](root, [slug])) == 1
 
 
 def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:

@@ -4,8 +4,8 @@ An OpenAI-interface generation, decision, embedding or detection recipe needs ``
 (the ``recipe-api`` document: token limits, modalities, reasoning, tools,
 endpoints). The document must agree with the recipe's runtime for its engine,
 through every option choice (``check_recipe_api``), and with the Models the
-recipe selects (``check_api_models``). An edited API document is checked
-together with its recipe.
+recipe selects (``check_api_models``), its tags and the chat template in its
+build context. An edited API document is checked together with its recipe.
 
 Whether the route really serves tools or a reasoning parser is not re-derived
 here: ``recipe_tooling.qualification.capabilities.serving_capabilities`` owns that fact (runtime
@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 from pathlib import Path
 
 from recipe_tooling.adapter_sources import materialize_or_exit
@@ -30,12 +31,17 @@ from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import (
     KIND_MODES,
     RecipeApiError,
+    accepted_modalities,
     api_variants,
     check_api_models,
     check_recipe_api,
     join_problems,
 )
-from recipe_tooling.qualification.capabilities import serving_capabilities
+from recipe_tooling.qualification.capabilities import (
+    INPUT_TAGS,
+    serving_capabilities,
+    tags,
+)
 from recipe_tooling.qualification.documents import (
     has_recipe_api,
     model_display,
@@ -47,12 +53,20 @@ from vonk_forge_contracts import (
     ChatApi,
     RecipeApi,
     RecipeDefinition,
+    RecipeDisplay,
 )
-from vonk_forge_contracts.api import ApiReasoningNone, ApiToolsNone
+from vonk_forge_contracts.api import (
+    ApiReasoningEffortLevels,
+    ApiReasoningNone,
+    ApiToolsNone,
+)
 
 ROOT = REPO_ROOT
 
 SERVING_KINDS = frozenset(KIND_MODES)
+# A template that compares the requested effort with a list; one that writes any
+# text into the prompt has no closed set of levels.
+_CLOSED_EFFORT = re.compile(r"effort\w*\s+(?:not\s+)?in\s*[\[(]")
 
 
 def parser_problems(
@@ -83,6 +97,58 @@ def parser_problems(
                 [],
             ).append(label)
     return [join_problems(found, count)] if found else []
+
+
+def tag_problems(
+    document: RecipeDefinition, api: RecipeApi, shown: RecipeDisplay
+) -> list[str]:
+    """Tags naming an input that no option choice of the recipe accepts."""
+
+    accepted = [accepted_modalities(b) for _, _, b in api_variants(document, api)]
+    return [
+        f"tag {tag!r} names {modality} input, which no option choice accepts"
+        for modality, names in INPUT_TAGS.items()
+        if not any(getattr(inputs, modality) for inputs in accepted)
+        for tag in sorted(tags(shown) & names)
+    ]
+
+
+def effort_problems(
+    root: Path, document: RecipeDefinition, api: RecipeApi
+) -> list[str]:
+    """Effort levels the chat template in the recipe's build context never names.
+
+    TensorFold translates the level a request sends to one its template knows, so
+    its templates do not bound the levels.
+    """
+
+    if document.runtime.engine == "tensorfold":
+        return []
+    context = root / str(document.execution.build.context.path)
+    templates = [
+        text
+        for path in sorted(context.rglob("*.jinja"))
+        if _CLOSED_EFFORT.search(text := path.read_text(encoding="utf-8"))
+    ]
+    if not templates:
+        return []
+    named = {
+        word for text in templates for word in re.findall(r"['\"](\w+)['\"]", text)
+    }
+    unknown = {
+        level
+        for _, _, block in api_variants(document, api)
+        if isinstance(block, ChatApi)
+        and isinstance(
+            effort := getattr(block.reasoning, "effort", None), ApiReasoningEffortLevels
+        )
+        for level in effort.levels
+        if level not in named
+    }
+    return [
+        f"effort level {level!r} is not in the chat template"
+        for level in sorted(unknown)
+    ]
 
 
 def problems(root: Path, slugs: list[str]) -> list[str]:
@@ -130,6 +196,8 @@ def problems(root: Path, slugs: list[str]) -> list[str]:
             messages.append(str(error))
         try:
             messages += parser_problems(root, slug, document, api)
+            messages += tag_problems(document, api, shown)
+            messages += effort_problems(root, document, api)
         except ValueError as error:  # an engine serving_capabilities has no rule for
             messages.append(str(error))
         found += [f"{slug}: {message}" for message in messages]

@@ -18,7 +18,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from recipe_tooling.added_lines import change_range
+from recipe_tooling.added_lines import change_diff, merge_base
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import accepted_modalities, api_variants
 from recipe_tooling.qualification.capabilities import image_smoke_problems
@@ -37,36 +37,20 @@ def added_slugs(names: list[str]) -> list[str]:
 
 
 def _names(root: Path, base: str, filter_: str) -> list[str]:
-    return subprocess.run(
-        [
-            "git",
-            "-C",
-            str(root),
-            "diff",
-            "--name-only",
-            f"--diff-filter={filter_}",
-            *change_range(base),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.splitlines()
+    return change_diff(
+        root, base, "--name-only", f"--diff-filter={filter_}"
+    ).splitlines()
 
 
 def _earlier_apis(root: Path, base: str) -> dict[str, RecipeApi | None]:
     """The base API document (None: it had none) of each slug whose API changed."""
-    merge_base = subprocess.run(
-        ["git", "-C", str(root), "merge-base", base, "HEAD"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
+    commit = merge_base(root, base)
     earlier: dict[str, RecipeApi | None] = {}
     for name in _names(root, base, "AM"):
         if not (name.startswith("api/recipes/") and name.endswith(".json")):
             continue
         shown = subprocess.run(
-            ["git", "-C", str(root), "show", f"{merge_base}:{name}"],
+            ["git", "-C", str(root), "show", f"{commit}:{name}"],
             capture_output=True,
             text=True,
             check=False,

@@ -1,0 +1,229 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/qwen/tu95-openjev-single"
+      },
+      "dockerfile": "adapters/qwen/tu95-openjev-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com",
+          "codeload.github.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-openjev-tu95-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "qwen4-35b-a3b-openjev"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "25d7e0d00593d62a65365dcef282eda009e440a56938e5cc3a6d69291d6850a4",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-b5e5f103"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "readme-5b43c833ade4-b335630551",
+          "id": "swift-delta-readme-5b43c833ade4-b335630551",
+          "mount": {
+            "target": "/models/swift-delta"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "swift-deltas-qwen4-877dedcdc397-5b529b236a",
+          "id": "swift-delta-swift-deltas-qwen4-877dedcdc397-5b529b236a",
+          "mount": {
+            "target": "/models/swift-delta"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "swift-delta",
+      "model": {
+        "content_sha256": "f56b289d10e15739a53e2b2c0c10eb635c99e75bfa03d6bf420715f542f934ab",
+        "kind": "model",
+        "publisher": "theideaisthere",
+        "slug": "qwen4-35b-a3b-swift-delta-7e2d5247"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "tu95 (OpenJev adapter and server, MIT)",
+      "RadixArk (NVFP4 quantization)",
+      "theideaisthere and ukisai (Swift delta)",
+      "Qwen"
+    ],
+    "source_reference": "https://github.com/tu95/openjev-qwen4/tree/7c4da9a554d8188f0416f5293a23e9f7b4bac98e"
+  },
+  "release": {
+    "released_at": "2026-12-16",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-server",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-server"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    },
+    "kind": "decision",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 49479102310,
+            "image_bytes": 16000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 88600000000,
+            "reserve_bytes": 2000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "decision.probabilities"
+          ],
+          "kind": "openai.systemone",
+          "name": "d3_text",
+          "request": {
+            "body": {
+              "model": "qwen4-35b-a3b-openjev",
+              "questions": {
+                "difficulty": {
+                  "criteria": [
+                    "easy",
+                    "medium",
+                    "hard"
+                  ],
+                  "instructions": "How difficult is this task?",
+                  "type": "score"
+                },
+                "kind": {
+                  "criteria": {
+                    "chat": "Anything else",
+                    "code": "Writing or fixing code",
+                    "math": "Mathematics"
+                  },
+                  "instructions": "What kind of work is this?",
+                  "type": "choice"
+                },
+                "reasoning": {
+                  "instructions": "Does answering this need multiple reasoning steps?",
+                  "type": "noul"
+                }
+              },
+              "state": "Write a Python function that merges two sorted lists."
+            },
+            "method": "POST",
+            "path": "/v1/systemone",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

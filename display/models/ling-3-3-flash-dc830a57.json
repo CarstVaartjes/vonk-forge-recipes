@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "inclusionAI's Ling 3.3 Flash in the released block FP8 format: a mixture-of-experts model with 560B parameters, 25B active per token, a vision encoder for images and video, and a context of up to a million tokens. 53 safetensors shards (566.7 GB) plus the model's remote code; shards 1 and 2 hold every tensor outside the routed experts.",
+  "family_title": "Ling",
+  "identity": {
+    "publisher": "inclusionai",
+    "slug": "ling-3-3-flash-dc830a57"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "inclusionAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash/blob/dc830a57e4d00d675978946b7a48f33115a6af6c/README.md"
+  },
+  "lineage": {
+    "base_model": "inclusionAI/Ling-3.3-flash",
+    "family": "ling",
+    "generation": "Ling 3.3",
+    "line": "ling-flash-560b",
+    "model": "ling-3-3-flash",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Ling 3.3 Flash",
+  "tags": [
+    "inclusionai",
+    "ling"
+  ]
+}

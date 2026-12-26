@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "Tencent's Hy4.1 flash (a mixture-of-experts model with 220 billion parameters in total, 64 billion of them in Engram lookup tables, and about 12 billion active per token) on two DGX Sparks, as atakann's kit runs it: vLLM's public Hy4.1 flash image (by digest, nothing patched) with tensor parallel 2 and expert parallel over the link between the Sparks, serving atakann's copy of RadixArk's NVFP4 checkpoint with the Engram tables as FP8 rows (165 GB on each Spark). The tables stay in memory, split over the two Sparks. Settings as the creator ships them: 262,144 tokens per request (the model's own window is 1,048,576; the creator sets 262,144), four requests at a time, 8,192-token prefill chunks, a 6 GiB KV cache on each Spark, one image per request, and the model's built-in DFly2.1 drafter with seven guesses per step. Reasoning is on by default at effort high; the model's only other setting is no_think, chosen with chat_template_kwargs reasoning_effort; any other effort is refused by the checkpoint's chat template. Text and image input; the creator publishes no image test for this model. The creator reports, on two Sparks with one user and thinking off: 55.6 tokens per second on code, 48.6 on JSON, 47.7 on a rewrite, 34.9 on an explanation, 23.9 on a translation and 21.5 on a story, and at a 128K-token prompt 2,115 tokens per second of prefill and 24.5 of decode. The first start compiles and tunes kernels and takes longer. Memory: the creator measured 13 to 14 GiB still available on each Spark; the declared peak is the host's memory less the lower reading and the 2 GiB platform floor, an estimate until the hardware try. We add the launcher that takes both ranks' addresses from the Controller, a watchdog for a lost peer, the runtime user, cache paths and the library's media download step. Licences, for information: the weights Tencent Hy License; vLLM Apache-2.0; the creator's kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-engram-fp8-atakann-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dfly",
+    "dual",
+    "engram",
+    "expert-parallel",
+    "hy4-1-flash",
+    "image-understanding",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tencent",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Hy4.1 flash NVFP4 vLLM two Sparks (atakann)"
+}

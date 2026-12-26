@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cee7d7dd30d26c2fba7d669c25918c563719a219",
+      "repo": "kindlingai/DeepSeek-V4.1-Flash-1214",
+      "revision": "cee7d7dd30d26c2fba7d669c25918c563719a219"
+    }
+  },
+  "kit": {
+    "commit": "59d2cfa499ef98995a7eca110a86bf7d03b2ab65",
+    "repo": "bertholomus/deepseek-v4.1-flash-tessera"
+  }
+}

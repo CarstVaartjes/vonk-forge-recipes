@@ -1,0 +1,715 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/hy4/lastingchild-spark-hy41-dual"
+      },
+      "dockerfile": "adapters/hy4/lastingchild-spark-hy41-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "ports.ubuntu.com",
+          "developer.download.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-lastingchild-vllm-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "hy4.1-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "93018da205af81c55eb39f8ef565985b9fdb8588877774d9bdf6c832efee3e5c",
+        "kind": "model",
+        "publisher": "xylolabs",
+        "slug": "hy4-1-flash-nvfp4-xylolabs-93ff8098"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Tencent Hy",
+      "Xylolabs Inc.",
+      "lastingchild (Seoul Information Evaluation Co., Ltd.)",
+      "Christopher Owen",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/lastingchild/spark-hy41/tree/7dba77b3dd9f5dba95e454cd6335c7719c35642a"
+  },
+  "release": {
+    "released_at": "2026-12-26",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "hy4.1-flash"
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 2
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8_ds_mla"
+      },
+      {
+        "name": "no-disable-hybrid-kv-cache-manager",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mm-processor-cache-gb",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.89"
+      },
+      {
+        "name": "kv-cache-memory-bytes",
+        "setting": null,
+        "value": 18253611008
+      },
+      {
+        "name": "limit-mm-per-prompt",
+        "setting": null,
+        "value": "{\"image\":16,\"video\":0}"
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"max_cudagraph_capture_size\":64,\"cudagraph_capture_sizes\":[1,2,3,4,5,6,7,8,10,12,14,16,20,24,28,32,40,48,56,64]}"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "hy_v4"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "hy_v4"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"cpu_offload\":false}"
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "kernel-config",
+        "setting": null,
+        "value": "{\"linear_backend_per_quant\":{\"fp8_w8a8\":\"humming\"}}"
+      },
+      {
+        "name": "quantization-config",
+        "setting": null,
+        "value": "{\"targets\":{\"language_model.model.layers.*.self_attn.fused_qkv_a_proj\":\"fp8_per_channel\",\"language_model.model.layers.*.self_attn.q_b_proj\":\"fp8_per_channel\",\"language_model.model.layers.*.self_attn.linear_gate\":\"fp8_per_channel\",\"language_model.model.layers.*.self_attn.o_proj\":\"fp8_per_channel\",\"language_model.model.layers.0.mlp.gate_up_proj\":\"fp8_per_channel\",\"language_model.model.layers.0.mlp.down_proj\":\"fp8_per_channel\",\"language_model.model.layers.*.mlp.routed_expert_down_proj\":\"fp8_per_channel\",\"language_model.model.layers.*.mlp.routed_expert_up_proj\":\"fp8_per_channel\",\"language_model.model.layers.*.mlp.shared_experts.gate_up_proj\":\"fp8_per_channel\",\"language_model.model.layers.*.mlp.shared_experts.down_proj\":\"fp8_per_channel\"}}"
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "humming"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dfly\",\"num_speculative_tokens\":7,\"enable_adaptive_verification\":true}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "VLLM_USE_DEEP_GEMM",
+        "value": "1"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "8"
+      },
+      {
+        "name": "MALLOC_ARENA_MAX",
+        "value": "2"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "garbage_collection_threshold:0.85"
+      },
+      {
+        "name": "VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS",
+        "value": "trtllm_fp8_per_tensor_scale_moe,trtllm_fp8_block_scale_moe"
+      },
+      {
+        "name": "SPARK_HY41_NVFP4_MOE_MODE",
+        "value": "w4a16"
+      },
+      {
+        "name": "SPARK_HY41_BF16_ROUTER_GEMM",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_DFLY_ONLOAD_FP8",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_DFLY_LM_HEAD_FP8",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_DFLY_LOCAL_ARGMAX",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_LATENT_UP_COMMUTATIVE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_MLA_BMM_FP8",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_MLA_BMM_W8A16_MAX_M",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_HY41_ENGRAM_ONLOAD_FP8",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_INPLACE_MQA_Q_CAT",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_PF_DISCARD_L2",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_PROMPT_LOGPROB_CHUNK",
+        "value": "128"
+      },
+      {
+        "name": "SPARK_HY41_SM121_MLA_EXTEND",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_HY41_SM121_MLA_SWA_MIN_ROWS",
+        "value": "16"
+      },
+      {
+        "name": "SPARK_HY41_SM121_MLA_SPARSE_MIN_ROWS",
+        "value": "32"
+      },
+      {
+        "name": "SPARK_HY41_SM121_ONESHOT_NORM",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_ROCE_SPLIT_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_ROCE_SPLIT_MIN_ROWS",
+        "value": "89"
+      },
+      {
+        "name": "SPARK_HY41_SM121_ROUTER_TOPK",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_GATE_MUL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_ENGRAM",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_MOE_SWIGLU",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_IHC_BOUNDARY",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_IHC_INPLACE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_IHC_MIN_ROWS",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_W8A16_BLOCK",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_W8A16_MAX_M",
+        "value": "64"
+      },
+      {
+        "name": "SPARK_HY41_SM121_MROPE_NORM",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_MOE_MUL_SUM",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_MOE_MUL_SUM_MAX_M",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_HY41_SM121_SWA_MHA_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_SM121_SWA_MHA_MIN_M",
+        "value": "65"
+      },
+      {
+        "name": "SPARK_HY41_PREFILL_DENSE_W8A8",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_HY41_PREFILL_W8A8_MIN_M",
+        "value": "129"
+      },
+      {
+        "name": "SPARK_HY41_PREFILL_W8A8_SUBCHUNK_M",
+        "value": "1024"
+      },
+      {
+        "name": "SPARK_HY41_PREFILL_SP",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_PREFILL_SP_MIN_M",
+        "value": "512"
+      },
+      {
+        "name": "SPARK_HY41_MOE_PREFILL_WIN_M",
+        "value": "16896"
+      },
+      {
+        "name": "SPARK_HY41_FINE_DECODE_GRAPHS",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_HY41_AV_RANDOMIZE_PROFILE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_AV_MIN_SURVIVAL",
+        "value": "0.08"
+      },
+      {
+        "name": "SPARK_HY41_AV_VERIFY_COST_SCALE",
+        "value": "2.6"
+      },
+      {
+        "name": "SPARK_HY41_AV_MIN_DRAFTS",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_HY41_YTREE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_YTREE_TAU_SPLIT",
+        "value": "0.85"
+      },
+      {
+        "name": "SPARK_HY41_YTREE_MIN_ALT_UTILITY_T0",
+        "value": "0.075"
+      },
+      {
+        "name": "SPARK_HY41_YTREE_MIN_ALT_UTILITY_T1",
+        "value": "0.105"
+      },
+      {
+        "name": "SPARK_HY41_TARGET_LOCAL_GREEDY",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_COPY_DRAFTER",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_HY41_COPY_MIN_MATCH",
+        "value": "16"
+      },
+      {
+        "name": "SPARK_HY41_COPY_MAX_DRAFTS",
+        "value": "31"
+      },
+      {
+        "name": "SPARK_HY41_COPY_INITIAL_DRAFTS",
+        "value": "8"
+      },
+      {
+        "name": "VLLM_DISABLE_PYNCCL",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ROCE_ALLREDUCE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ROCE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_SHARE_PYNCCL_COMMS",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_TOPOLOGY",
+        "value": "direct"
+      },
+      {
+        "name": "SPARKNET_ROCE_PROXY_CPU",
+        "value": "fast"
+      },
+      {
+        "name": "SPARKNET_ROCE_MESH_WORKER_CPU",
+        "value": "fast"
+      },
+      {
+        "name": "SPARKNET_ROCE_DIRECT_MESH_MB",
+        "value": "640"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
+        "value": "67108864"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
+        "value": "67108864"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",
+        "value": "16777216"
+      },
+      {
+        "name": "SPARKNET_ROCE_MAX_COLLECTIVE_BYTES",
+        "value": "268435456"
+      },
+      {
+        "name": "SPARKNET_ROCE_HOST_WAKE",
+        "value": "0"
+      },
+      {
+        "name": "SPARKNET_ROCE_IDLE_SPIN_MS",
+        "value": "25"
+      },
+      {
+        "name": "SPARKNET_ROCE_PREFILL_POLL_BUSY",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_TIMEOUT_MS",
+        "value": "60000"
+      },
+      {
+        "name": "SPARKNET_MULTI_CTA",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_NET_PLUGIN",
+        "value": "none"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_PREFIX_LEN",
+        "value": "24"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_MNNVL_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CUMEM_HOST_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "NCCL_DEBUG_SUBSYS",
+        "value": "INIT"
+      },
+      {
+        "name": "VLLM_NATIVE_CACHE_DIR",
+        "value": "/opt/spark-hy41/native"
+      },
+      {
+        "name": "SPARKNET_ROCE_CACHE_DIR",
+        "value": "/opt/sparknet/roce"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 16896
+    }
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 164974935188,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 124452516352,
+            "reserve_bytes": 5000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 164974935188,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 124452516352,
+            "reserve_bytes": 5000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "hy4.1-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

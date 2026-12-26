@@ -11,12 +11,13 @@ import re
 import sys
 import tarfile
 import tempfile
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.future_vector import build_future_vector
 from recipe_tooling.library_checks import (
     creator_by_owner,
@@ -32,7 +33,10 @@ from recipe_tooling.qualification.api_checks import (
     served_capabilities,
 )
 from recipe_tooling.qualification.case_assertions import require_valid_case_assertions
-from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.definitions_loader import (
+    load_definitions,
+    require_definitions_per_topology,
+)
 from recipe_tooling.qualification.documents import (
     creators,
     engines,
@@ -106,9 +110,6 @@ SCHEMA_SOURCE = (
     ROOT / "contracts" / "src" / "vonk_forge_contracts" / "schema" / INDEX_SCHEMA_ASSET
 )
 EXAMPLES_SOURCE = ROOT / "contracts" / "src" / "vonk_forge_contracts" / "examples"
-FROM_LINE = re.compile(
-    r"^FROM(?:\s+--platform=(\S+))?\s+(\S+)(?:\s+AS\s+(\S+))?\s*$", re.IGNORECASE
-)
 
 
 def canonical(document: object) -> bytes:
@@ -303,7 +304,11 @@ def _recipe_closure(
 def _archive(files: list[tuple[str, bytes]]) -> bytes:
     stream = io.BytesIO()
     with (
-        gzip.GzipFile(fileobj=stream, mode="wb", mtime=0) as compressed,
+        # The level is fixed: Python 3.15 changed the default, and the package
+        # digest is made from these bytes.
+        gzip.GzipFile(
+            fileobj=stream, mode="wb", compresslevel=9, mtime=0
+        ) as compressed,
         tarfile.open(
             fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT
         ) as archive,
@@ -326,17 +331,15 @@ def _dockerfile_build_inputs(content: bytes, *, label: str) -> list[dict[str, st
         raise SystemExit(f"Dockerfile is not UTF-8: {label}") from error
     inputs: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
+    try:
+        bases = base_images(text)
+    except ValueError as error:
+        raise SystemExit(f"Dockerfile {error}: {label}") from error
+    for base in bases:
+        reference = base.image
+        if reference == "scratch":  # an empty stage, no image to fetch
             continue
-        if not line.upper().startswith("FROM"):
-            continue
-        match = FROM_LINE.fullmatch(line)
-        if match is None:
-            raise SystemExit(f"Dockerfile FROM syntax is invalid: {label}: {line}")
-        platform, reference, _alias = match.groups()
-        platform = platform or "linux/arm64"
+        platform = base.platform or "linux/arm64"
         if platform not in {"linux/arm64", "linux/arm64/v8"}:
             raise SystemExit(
                 f"Dockerfile FROM platform is not ARM64: {label}: {platform}"
@@ -604,7 +607,8 @@ def validate_recipe_archive(
 
         if not any(matches_base(item) for item in inputs):
             raise SystemExit(
-                "recipe package base image is absent from Dockerfile build inputs"
+                f"{expected_recipe.identity.slug}: recipe package base image is absent "
+                "from Dockerfile build inputs"
             )
         for check in expected_recipe.validation.serving.checks:
             missing = sorted(
@@ -702,7 +706,10 @@ def build(
     source_commit: str,
     source_date_epoch: int,
     prebuilt_images: dict[str, dict[str, str]] | None = None,
+    select: Callable[[RecipeDefinition], bool] = lambda _: True,
 ) -> dict[str, Any]:
+    """The index of the recipes ``select`` takes (a local check takes a change's); the
+    whole library's displays, APIs and Families are validated either way."""
     package_dir.mkdir(parents=True, exist_ok=True)
     entities = _catalog_entity_documents()
 
@@ -744,7 +751,9 @@ def build(
     models_by_slug = {
         document["identity"]["slug"]: document for document in entities.values()
     }
-    for path in recipe_paths:
+    for path, definition in zip(recipe_paths, recipe_documents, strict=True):
+        if not select(definition):
+            continue
         document = read_recipe_document(path, models_by_slug.get)
 
         try:
@@ -915,6 +924,17 @@ def qualification_index(catalog: dict[str, Any]) -> dict[str, object]:
     definitions = load_definitions(QUALIFICATION_ROOT)
     require_valid_service_aliases(definitions)
     require_valid_case_assertions(definitions)
+    require_definitions_per_topology(
+        definitions,
+        {
+            f"{identity['publisher']}/{identity['slug']}": topology["node_count"]
+            for entry in catalog.get("recipes", [])
+            for identity, topology in [
+                (entry["document"]["identity"], entry["document"]["topology"])
+            ]
+        },
+        {path.name for path in (ROOT / "recipes").glob("*.json")},
+    )
     available = {
         f"{entry['document']['identity']['publisher']}/{entry['document']['identity']['slug']}": entry[
             "content_sha256"
@@ -943,7 +963,11 @@ def rendered_vector(document: dict[str, Any]) -> bytes:
 
 
 def write_outputs(
-    directory: Path, *, source_commit: str, source_date_epoch: int
+    directory: Path,
+    *,
+    source_commit: str,
+    source_date_epoch: int,
+    select: Callable[[RecipeDefinition], bool] = lambda _: True,
 ) -> dict[str, Any]:
     """Write the catalog build outputs under ``directory`` in checkout layout.
 
@@ -957,6 +981,7 @@ def write_outputs(
         package_dir=package_dir,
         source_commit=source_commit,
         source_date_epoch=source_date_epoch,
+        select=select,
     )
     expected = {
         PurePosixPath(str(row["package"]["path"])).name for row in document["recipes"]

@@ -12,7 +12,7 @@ import urllib
 import urllib.error
 import wave
 from collections.abc import Iterator
-from concurrent.futures import Future
+from concurrent.futures import Future, wait
 from email import message_from_bytes
 from email.policy import HTTP
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -27,6 +27,7 @@ from sweep_fakes import (
     FakeModel,
     FakeRecipe,
     Gateway,
+    make_definitions,
     make_sweep,
     production_service_cases,
 )
@@ -36,7 +37,6 @@ from recipe_tooling.qualification.case_assertions import invalid_case_assertions
 from recipe_tooling.qualification.documents import recipe, recipe_api
 from spark_sweep import (
     memory,
-    policy,
     recovery,
     run,
     smoke,
@@ -45,6 +45,7 @@ from spark_sweep import (
     verdict,
 )
 from spark_sweep.definitions import CaseRenderError, Definitions
+from spark_sweep.fanout import DaemonExecutor
 from spark_sweep.issues import file_issues
 from spark_sweep.memory import OS_FLOOR_BYTES
 from spark_sweep.qualification import HistoricalQualityCheck, history_evidence
@@ -55,6 +56,37 @@ from spark_sweep.smoke_job import job_budget_seconds
 from spark_sweep.vonkctl import Reply
 from vonk_forge_contracts.api import ApiTokenValue
 from vonk_forge_contracts.qualification_status import QualificationQualityNote
+
+# ----------------------------------------------------------------------------
+# What a recorded smoke failure is compared with (``Definitions.smoke_digest``).
+
+
+def test_the_smoke_digest_follows_the_cases_job_and_api_facts_a_recipe_is_tested_by() -> (
+    None
+):
+    chat, ocr = FakeRecipe("chat"), FakeRecipe("ocr", adapter="artifact-job")
+
+    def digests(
+        change: Any = lambda document: None, api: Any = None
+    ) -> tuple[str, str]:
+        definitions = make_definitions([chat, ocr])
+        change(definitions.document)
+        if api is not None:
+            definitions._recipe_apis = {"chat": api, "ocr": api}
+        return definitions.smoke_digest(chat.key), definitions.smoke_digest(ocr.key)
+
+    before = digests()
+    assert digests() == before
+    # A case it does not select, and a job case the sweep never runs, are not its smoke.
+    assert digests(lambda d: d["service_case_templates"].pop("MIS_A391")) == before
+    assert digests(lambda d: d["recipes"][ocr.key].update(cases=[{}])) == before
+    case = digests(lambda d: d["service_case_templates"]["A391"].update(x=1))
+    assert (case[0] != before[0], case[1] == before[1]) == (True, True)
+    fixture = digests(lambda d: d["fixtures"]["service-digit7-png"].update(sha256="0"))
+    assert (fixture[0] == before[0], fixture[1] != before[1]) == (True, True)
+    facts = digests(api=recipe_api("agents-a1-nvfp4-r0b0tlab-vllm-single", ROOT))
+    assert (facts[0] != before[0], facts[1] == before[1]) == (True, True)
+
 
 # ----------------------------------------------------------------------------
 # A smoking job lane shows the budget its smoke enforces, and only its own wait.
@@ -304,6 +336,7 @@ def test_the_facts_are_resolved_off_the_tick_thread(
 ) -> None:
     recipe = FakeRecipe("r")
     sweep, _, clock = make_sweep(tmp_path, [recipe], [FakeModel("m1")], gateway=gateway)
+    sweep.executor = DaemonExecutor()
     main = threading.current_thread()
     seen: list[threading.Thread] = []
     release = threading.Event()
@@ -326,6 +359,7 @@ def test_the_facts_are_resolved_off_the_tick_thread(
     assert blocked_ticks >= 20
     assert seen
     assert seen[0] is not main
+    wait(sweep.futures.values(), timeout=60)
     for _ in range(4000):
         sweep.tick()
         if sweep.state.status(recipe.key) == "passed":
@@ -952,48 +986,13 @@ def test_history_evidence_keeps_the_quality_notes(
     )
 
 
-def test_a_recipe_that_failed_on_an_answer_under_the_old_rules_is_requeued(
-    tmp_path: Path, gateway: Gateway
-) -> None:
-    gateway.messages["a"] = {"content": "305"}
-    recipe = FakeRecipe("a")
-    sweep, fleet, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], gateway=gateway)
-    sweep.run()
-    # As the old sweep left it: the exact answer failed the smoke case.
-    entry = _entry(sweep)
-    entry.update(
-        status="failed",
-        phase="smoke",
-        failure_class="smoke-assertion",
-        error="path.regex failed at choices.0.message.content: got '305'",
-    )
-    entry.pop("smoke_rules", None)
-    entry.pop("quality", None)
-    sweep.state.data["schema"] = 1
-    sweep.state.save()
-    again, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], fleet=fleet)
-    assert again.run() == 0
-    assert _entry(again)["status"] == "passed"
-    assert _entry(again)["quality"][0]["got"] == "305"
-    assert any(
-        "adopted " in row["message"]
-        and "smoke rules changed: answer quality no longer fails a recipe"
-        in row["message"]
-        for row in again.state.data["events"]
-    )
-    rows = [row for row in again.log.entries() if row.get("step") == "requeue"]
-    assert len(rows) == 1
-    assert rows[0]["previous"]["status"] == "failed"
-
-
-def test_a_functional_failure_under_the_new_rules_is_not_requeued_again(
+def test_a_functional_failure_is_not_requeued_by_a_restart(
     tmp_path: Path, gateway: Gateway
 ) -> None:
     gateway.messages["a"] = {"content": ""}
     recipe = FakeRecipe("a")
     sweep, fleet, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], gateway=gateway)
     sweep.run()
-    assert _entry(sweep)["smoke_rules"] == policy.SMOKE_RULES
     again, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], fleet=fleet)
     again.run()
     assert not [

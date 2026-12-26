@@ -1,0 +1,28 @@
+{
+  "capabilities": [],
+  "description": "Alssndr0's extra weight files for Qwen4 35B-A3B: the dense layers and output head in 3 to 6 bits, made from RadixArk's NVFP4 checkpoint, and the experts in 4 bits, made from Qwen's FP8 checkpoint. The creator's vLLM recipe loads them in place of the same layers of the NVFP4 checkpoint; they are not a model on their own.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "alssndr0",
+    "slug": "qwen4-35b-a3b-spark-weights-1-alssndr0"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Alssndr0",
+      "Qwen",
+      "RadixArk"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/blob/44dfead5961608b434cd9916aa183d81d35cdf1a/NOTICE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B Spark weights",
+  "tags": [
+    "alssndr0",
+    "qwen4",
+    "auxiliary"
+  ]
+}

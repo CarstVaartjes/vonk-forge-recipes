@@ -17,7 +17,6 @@ from unittest.mock import patch
 from refresh_helpers import OWN, failing
 from repo_root import ROOT
 
-from recipe_tooling import cli
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import github as refresh
 from recipe_tooling.refresh_upstream import model as refresh_model
@@ -212,8 +211,9 @@ class MergeGateTests(unittest.TestCase):
                 assert f"main changed {moved}" in summary.deferred[0]
 
     def test_arming_after_a_push_sees_the_pushed_files(self) -> None:
+        recipe = {"execution": {"build": {"context": {"path": "adapters/b"}}}}
         assessment = refresh_model.Assessment(
-            "recipe-b", edits={"recipes/b.json": b"new pin\n"}
+            "recipe-b", edits={"recipes/b.json": json.dumps(recipe).encode()}
         )
         summary = refresh_publish.Summary()
         summary.healthy = True
@@ -256,6 +256,42 @@ class MergeGateTests(unittest.TestCase):
 
         assert not [c for c in calls if c[:2] == ("pr", "merge")]
         assert "#419" in summary.deferred[0]
+
+    def test_a_failure_while_main_is_broken_does_not_blame_the_recipe(self) -> None:
+        phase = "check phase failed:\n"
+        for healthy, output, check in (
+            (True, "BOOM", ""),
+            (False, f"{phase}BOOM", "check phase"),
+            (
+                False,
+                f"{phase}recipes-cli check: 3 of 4 pass; failed: kit-pins (exit 1)\n",
+                "kit-pins",
+            ),
+            (
+                False,
+                "full test suite failed:\nFAILED tests/a.py::b - no",
+                "tests/a.py::b",
+            ),
+        ):
+            assessment = refresh_model.Assessment("a", edits={"a.txt": b"new pin\n"})
+            summary = refresh_publish.Summary(healthy=healthy)
+            with (
+                tempfile.TemporaryDirectory() as temporary,
+                patch(
+                    "recipe_tooling.refresh_upstream.github.gh_json", return_value=[]
+                ),
+                patch("recipe_tooling.refresh_upstream.github.git", return_value=""),
+                patch(
+                    "recipe_tooling.refresh_upstream.apply.verify", return_value=output
+                ),
+            ):
+                number = refresh_publish.publish_mechanical(
+                    Path(temporary), assessment, summary
+                )
+            assert number is None
+            assert bool(assessment.reasons) is healthy
+            assert len(summary.failures) == (not healthy)  # the run ends red
+            assert all(check in failure for failure in summary.failures)
 
     def test_open_pulls_are_listed_once_per_run(self) -> None:
         summary = refresh_publish.Summary()
@@ -533,49 +569,13 @@ class SelfHealingTests(unittest.TestCase):
             == "passed"
         )
 
-    def test_verify_runs_every_data_check_of_validate_yml(self) -> None:
-        ci = {check.command for check in cli.PHASE}
-        # needing a base ref or judging a PR diff, not data the refresh edits
-        skipped = {
-            "check-recipe-topology",
-            "check-concurrency-binding",  # judges a PR diff; the refresh PR runs it in CI
-            "check-image-provenance",
-            "check-image-smoke-case",  # judges a changed recipe; the refresh PR runs it in CI
-            "check-recipe-memory-need",  # warnings only; the refresh raises peaks itself
-            "check-upstream-licences",  # informative; fails only for an added adapter
-            "check-evidence-retention",  # judges changed evidence files, not refresh data
-            "check-test-git",
-            "check-trap-kill-variable",  # judges added test lines, not refresh data
-            "check-final-stage-ldd",
-            "check-dockerfile-paths",  # judges added tooling code, not refresh data
-            "check-serial-reads",
-            "check-nccl-ib-hca",
-            "check-nccl-selector-copy",
-            "check-ngc-shell-entrypoint",
-            "check-wire-only",
-            "check-closed-sets",  # structural pass over contracts/src, not refresh data
-            "check-identity-compare",
-            "check-display-licences",
-            "check-display-pins",  # judges added display text; a refresh never edits display/recipes
-            "check-added-file-size",  # checks a PR diff, not refresh data
-            "check-pickle-loads",  # checks a PR diff, not refresh data
-            # judges a change's new engines, source accounts and Families; a refresh
-            # moves pins in place and adds none of them
-            "check-display-about",
-            "check-recipe-source-reference",  # a refresh moves a pinned sha in place
-            # whole-library checks the refresh has never run (its full-suite step runs
-            # their tests); before the phase moved into one command these ran outside
-            # the bare-python3 steps this test read
-            "check-recipe-api",
-            "check-model-modalities",
-            "compact-recipe-files",
-        }
-        covered = {part for _, cmd in refresh_apply.verify_steps() for part in cmd}
-        assert sorted(ci - skipped - covered) == []
-        assert "check" in dict(refresh_apply.verify_steps())["kit-declared pins"]
-
     def republish(
-        self, rollup, *, pin: bytes = b"new pin\n", main_change: str | None = None
+        self,
+        rollup,
+        *,
+        pin: bytes = b"new pin\n",
+        main_change: str | None = None,
+        healthy: bool = True,
     ) -> tuple[list[Any], str, str, Any, bool]:
         """A refresh PR prepared earlier; this run assesses ``pin`` against main."""
         assessment = refresh_model.Assessment("recipe", edits={"recipe.json": pin})
@@ -637,7 +637,7 @@ class SelfHealingTests(unittest.TestCase):
                 ),
             ):
                 refresh_publish.publish_mechanical(
-                    root, assessment, refresh_publish.Summary()
+                    root, assessment, refresh_publish.Summary(healthy=healthy)
                 )
             after = _branch_tip(root, "refresh/recipe")
             forward = (
@@ -676,6 +676,12 @@ class SelfHealingTests(unittest.TestCase):
         _, before, after, assessment, _ = self.republish([{"conclusion": "CANCELLED"}])
         assert before == after
         assert "cancelled" in assessment.reasons[0]
+
+    def test_a_failed_pr_is_not_blamed_on_the_recipe_while_main_is_broken(self) -> None:
+        _, before, after, assessment, _ = self.republish(failing(), healthy=False)
+        assert before == after
+        assert assessment.reasons == []
+        assert assessment.pull_request is None  # so its open issue is not closed
 
     def test_passing_unchanged_pr_is_left_alone(self) -> None:
         calls, before, after, _, _ = self.republish([{"conclusion": "SUCCESS"}])

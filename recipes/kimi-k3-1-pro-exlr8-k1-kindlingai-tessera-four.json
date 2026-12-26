@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
+        "digest": "f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -4240,11 +4240,11 @@
       "KindlingAI",
       "Moonshot AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/kimi-k3.1-pro"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/kimi-k3.1-pro"
   },
   "release": {
-    "released_at": "2026-12-20",
-    "version": "0.8.14"
+    "released_at": "2026-12-24",
+    "version": "0.8.23"
   },
   "runtime": {
     "arguments": [
@@ -4286,7 +4286,7 @@
       {
         "name": "kv-cache-tokens",
         "setting": null,
-        "value": 196608
+        "value": 131072
       },
       {
         "name": "served-model-name",
@@ -4306,7 +4306,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 4
+      "value": 1
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -4338,9 +4338,9 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "load_peak_bytes": 137030520505,
+            "load_peak_bytes": 136174816953,
             "minimum_swap_bytes": 11811160064,
-            "peak_bytes": 128376161403,
+            "peak_bytes": 127520457851,
             "reserve_bytes": 8000000000
           }
         }
@@ -4357,9 +4357,9 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "load_peak_bytes": 137030520505,
+            "load_peak_bytes": 136174816953,
             "minimum_swap_bytes": 11811160064,
-            "peak_bytes": 128376161403,
+            "peak_bytes": 127520457851,
             "reserve_bytes": 8000000000
           }
         }

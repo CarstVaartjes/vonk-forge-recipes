@@ -1,10 +1,17 @@
 {
   "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "9ab9d4aa5aa89e631f4f2e8b640e96e03943abd6",
+      "repo": "tlwu/NemoChonk-Nano-95B-A7B-DFlash2",
+      "revision": "9ab9d4aa5aa89e631f4f2e8b640e96e03943abd6"
+    },
     "engine": {
-      "commit": "588aabb2aa91a4683a8a572b8c44c65f61aa4309",
+      "commit": "9188b2ab72d524ddd45ff5c9d8cac060833265e6",
       "datasource": "git-ref",
       "kind": "commit",
-      "ref": "588aabb2aa91a4683a8a572b8c44c65f61aa4309",
+      "ref": "9188b2ab72d524ddd45ff5c9d8cac060833265e6",
       "repo": "Enntity/atlas"
     },
     "model": {
@@ -16,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "1805bce46f15a46df0238631e1f2b8bff2a8f06e",
+    "commit": "b02b1c1996332ad7747dcd572c83961927ebd31d",
     "repo": "Enntity/sparkchonk"
   }
 }

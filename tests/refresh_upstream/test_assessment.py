@@ -24,7 +24,15 @@ from urllib.request import Request
 import documents
 import pytest
 from catalog_documents import catalog_models
-from refresh_helpers import NEW, OLD, OLD_YAML, comparison, head_facts, model_with
+from refresh_helpers import (
+    NEW,
+    OLD,
+    OLD_YAML,
+    NoReleases,
+    comparison,
+    head_facts,
+    model_with,
+)
 from repo_root import ROOT
 from warning_asserts import assert_not_warns, assert_warns
 
@@ -37,6 +45,7 @@ from recipe_tooling import (
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import upstream as kit_upstream
+from recipe_tooling.model_files import curate
 from recipe_tooling.qualification import documents as qualification_documents
 from recipe_tooling.qualification.memory_need.evidence import load_inputs
 from recipe_tooling.qualification.memory_need.warnings import (
@@ -118,7 +127,7 @@ class EmbeddedSourceReviewTests(unittest.TestCase):
                 }
             },
         )
-        assessor = refresh_assessment.Assessor(catalog, object(), None, embedded)  # pyright: ignore[reportArgumentType]
+        assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, embedded)  # pyright: ignore[reportArgumentType]
         target = refresh_model.Target(
             "github",
             "example/recipe",
@@ -665,13 +674,17 @@ class VendoredCreatorMoveTests(unittest.TestCase):
                 assert "adapters/x/recipes/r.yaml" not in result.edits
 
     def test_running_the_file_is_not_editing_it(self) -> None:
-        result = self.assess(
-            self.NOTE + OLD_YAML,
-            dockerfile="RUN cd /app && bash ./recipes/r.yaml 2>/dev/null\n",
-        )
-        reasons = " ".join(result.reasons)
-        assert "changed" in reasons
-        assert "not vendored verbatim" not in reasons
+        for command in (
+            "cd /app && bash ./recipes/r.yaml 2>/dev/null",
+            "cp /app/recipes/r.yaml /srv/patch/x.patch",  # a path is no command
+        ):
+            with self.subTest(command=command):
+                result = self.assess(
+                    self.NOTE + OLD_YAML, dockerfile=f"RUN {command}\n"
+                )
+                reasons = " ".join(result.reasons)
+                assert "changed" in reasons
+                assert "not vendored verbatim" not in reasons
 
 
 class CompareTruncationTests(unittest.TestCase):
@@ -833,9 +846,7 @@ class GatedRepositoryTests(unittest.TestCase):
                     )
                 # The real ungated path curates the new snapshot the same way.
                 before = {e["path"] for e in self.trees["before"]}
-                curated = refresh_classification.curate(
-                    old, before, ungated, declared=False
-                )
+                curated = curate(old, before, ungated, declared=False)
                 assert self.gated(
                     old, after
                 ) == refresh_classification.payload_identical(old, curated)
@@ -1149,7 +1160,7 @@ class WholeFalseKitMoveTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                NoReleases(),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )

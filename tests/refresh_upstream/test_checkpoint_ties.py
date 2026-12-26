@@ -13,7 +13,16 @@ from unittest.mock import patch
 from urllib.request import Request
 
 import pytest
-from refresh_helpers import DATE, NEW, OLD, comparison, display_of, files, model_with
+from refresh_helpers import (
+    DATE,
+    NEW,
+    OLD,
+    NoReleases,
+    comparison,
+    display_of,
+    files,
+    model_with,
+)
 from upstream_fakes import patched_open
 
 from recipe_tooling.refresh_upstream.assessment import Assessor
@@ -82,7 +91,7 @@ def assess(
         "topology": {"roles": []},
     }
     catalog = Catalog(root, recipes={"recipe": recipe}, models={slug: old})
-    assessor = Assessor(catalog, object(), cache, {})  # pyright: ignore[reportArgumentType]
+    assessor = Assessor(catalog, NoReleases(), cache, {})  # pyright: ignore[reportArgumentType]
     heads = {"o/kit": KIT_HEAD if head is not None else KIT_PINNED, "o/r": NEW}
     inventories = {
         OLD: old["files"],
