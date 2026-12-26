@@ -1,0 +1,78 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-1f85c917c9a5-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1f85c917c9a5b17e29b84e340c58e9efa0859041cca6fe98afb530b5837314e2",
+      "size_bytes": 1770
+    },
+    {
+      "id": "readme-5b43c833ade4-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "5b43c833ade4ef8c6e2d54f46356d7196460668891a743cfe405da9d84b6dd25",
+      "size_bytes": 9244
+    },
+    {
+      "id": "apply-delta-qwen4-cbad1c0f4444-9c8e32c0d5",
+      "path": "apply_delta_qwen4.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "cbad1c0f4444a7e1dc69f665dc877794ff11f0bd9d7210598553ac79e1a2bff2",
+      "size_bytes": 4268
+    },
+    {
+      "id": "swift-deltas-qwen4-877dedcdc397-5b529b236a",
+      "path": "swift-deltas-qwen4.npz",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "877dedcdc397394b66f7d45f68f27ad92772c421020e4d9b42949736618b6cb2",
+      "size_bytes": 2558572434
+    },
+    {
+      "id": "swift-delta-qwen4-2c69a8a02aa4-d997eb1e05",
+      "path": "swift_delta_qwen4.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "2c69a8a02aa43a91954d20823fe021dfe0b95d2395f3c943835025374873adae",
+      "size_bytes": 5470
+    },
+    {
+      "id": "verify-swift-roundtrip-2fd1ed4348ce-25884b74d0",
+      "path": "verify_swift_roundtrip.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "2fd1ed4348ce941949b3a052aeb5fae07fb32f4f8175e20eca05f3a5b01e3e47",
+      "size_bytes": 7968
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen4-35b-a3b-swift-delta"
+    },
+    "publisher": "theideaisthere",
+    "slug": "qwen4-35b-a3b-swift-delta-7e2d5247",
+    "variant": "Qwen4 35B-A3B Swift delta 7e2d5247",
+    "version": "Qwen4 35B-A3B Swift delta 7e2d5247"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/theideaisthere/Qwen4-35B-A3B-Swift-Delta",
+    "revision": "7e2d5247420f828ad6c9f030c15e0653b785b7ad"
+  }
+}
