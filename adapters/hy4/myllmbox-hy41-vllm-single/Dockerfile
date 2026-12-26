@@ -18,9 +18,7 @@ RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && printf '%s\n' '#!/bin/sh' 'set -eu' 'mkdir -p "$HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$HF_HOME" "$VLLM_CACHE_ROOT" "$FLASHINFER_WORKSPACE_BASE" "$TRITON_CACHE_DIR" "$TORCH_HOME" "$TORCH_EXTENSIONS_DIR" "$TORCHINDUCTOR_CACHE_DIR" "$CUDA_CACHE_PATH"' 'exec vllm "$@"' > /opt/vonk/bin/vllm \
     && chmod 0755 /opt/vonk/bin/vllm
 
-ENV HOME=/outputs/cache/home \
-    XDG_CACHE_HOME=/outputs/cache/xdg \
-    XDG_CONFIG_HOME=/outputs/cache/config \
+ENV XDG_CONFIG_HOME=/outputs/cache/config \
     HF_HOME=/outputs/cache/huggingface \
     VLLM_CACHE_ROOT=/outputs/cache/vllm \
     FLASHINFER_WORKSPACE_BASE=/outputs/cache/flashinfer \

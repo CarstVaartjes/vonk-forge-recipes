@@ -17,9 +17,7 @@ RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home --shell /usr/sbin/nologin vonk; fi \
     && install --directory --owner=10001 --group=10001 /state /outputs /outputs/cache /outputs/cache/flashinfer /outputs/cache/triton
 
-ENV HOME=/state \
-    XDG_CACHE_HOME=/outputs/cache \
-    VLLM_CACHE_ROOT=/outputs/cache \
+ENV VLLM_CACHE_ROOT=/outputs/cache \
     FLASHINFER_WORKSPACE_BASE=/outputs/cache/flashinfer \
     TRITON_CACHE_DIR=/outputs/cache/triton
 

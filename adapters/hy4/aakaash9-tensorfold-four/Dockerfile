@@ -55,8 +55,6 @@ RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
  && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 
 ENV HF_HUB_OFFLINE=1 \
-    HOME=/outputs/cache/home \
-    XDG_CACHE_HOME=/outputs/cache \
     TMPDIR=/outputs/cache/tmp
 WORKDIR /opt/vonk
 USER 10001:10001
