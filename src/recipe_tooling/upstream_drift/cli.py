@@ -10,7 +10,7 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_drift.embedded import embedded_inventory
@@ -89,6 +89,12 @@ def _write_cache(directory: Path | None, client: ProviderClient) -> None:
     )
 
 
+def warn(text: str, file: TextIO | None = None) -> None:
+    """One GitHub annotation; escaped, as an unescaped line break ends the command."""
+    escaped = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::warning::{escaped}", file=file)
+
+
 def write_ledger(summary_path: str | None) -> None:
     """Every provider open of this audit, to the step summary; warnings as annotations.
 
@@ -97,7 +103,7 @@ def write_ledger(summary_path: str | None) -> None:
     """
     lines, warnings = ledger_report()
     for warning in warnings:  # a workflow annotation; the audit still reports
-        print(f"::warning::{warning}", file=sys.stderr)
+        warn(warning, file=sys.stderr)
     if summary_path:
         with Path(summary_path).open("a", encoding="utf-8") as handle:
             handle.write(
@@ -181,6 +187,12 @@ def main(argv: list[str] | None = None) -> int:
         rendered_json if arguments.format == "json" else render_table(observations),
         end="",
     )
+    for observation in observations:
+        if observation.status in {"missing", "unchecked", "error"}:
+            warn(
+                f"{observation.entity} {observation.status}: {observation.detail}",
+                file=sys.stderr,
+            )
     write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
     _write_cache(arguments.cache_dir, client)
     if any(observation.status in {"missing", "error"} for observation in observations):
@@ -208,7 +220,7 @@ def _judged(issue: dict[str, Any]) -> list[str]:
     try:
         return parse_issue_body(issue["body"]).judged
     except ValueError as error:
-        print(f"::warning::issue #{issue['number']} record unreadable: {_why(error)}")
+        warn(f"issue #{issue['number']} record unreadable: {_why(error)}")
         return []
 
 
@@ -263,7 +275,7 @@ def file_issues(signals: CreatorSignals) -> int:
         try:
             _gh("label", "create", label, "--force")
         except GH_ERRORS as error:
-            print(f"::warning::label {label}: {_why(error)}")
+            warn(f"label {label}: {_why(error)}")
     for finding in signals.findings:
         title = f"[{finding.label}] {finding.dedupe_key}"
         series = finding.dedupe_key.split("@", 1)[0]
@@ -297,6 +309,11 @@ def file_issues(signals: CreatorSignals) -> int:
             whole = any(i["title"] == title and not judged for i, judged in closed)
             opened = [i for i in same if i["state"] == "OPEN"]
             if opened:
+                if (opened[0]["title"], opened[0]["body"].strip()) == (
+                    title,
+                    body.strip(),
+                ):
+                    continue
                 _gh(
                     "issue", "edit", str(opened[0]["number"]),
                     "--title", title, "--body", body,
@@ -314,7 +331,7 @@ def file_issues(signals: CreatorSignals) -> int:
                 )
         except (*GH_ERRORS, ValueError, KeyError) as error:
             failures += 1
-            print(f"::warning::issue for {finding.dedupe_key}: {_why(error)}")
+            warn(f"issue for {finding.dedupe_key}: {_why(error)}")
     return failures
 
 

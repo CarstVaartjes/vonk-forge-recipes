@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from refresh_helpers import NEW, OLD, comparison
+from refresh_helpers import NEW, OLD, NoReleases, comparison
 
 from recipe_tooling.adapter_mirror import documents
 from recipe_tooling.adapter_sources import AdapterSources, materialize
@@ -114,7 +114,7 @@ def refresh(
         item.image = (IMAGE, f"sha256:{digest}")
         return refresh_model.Assessment(slug, items=[item])
 
-    assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+    assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
     with patch.object(refresh_items, "collect_items", moved_image):
         return {slug: assessor.assess(slug) for slug in RECIPES}
 
