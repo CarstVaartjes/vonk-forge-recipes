@@ -19,12 +19,11 @@ from pathlib import Path, PurePosixPath
 
 from recipe_tooling.added_lines import read_diff
 from recipe_tooling.checks.model_construction_device import added_lines
+from recipe_tooling.checks.writable_state_env import WRITABLE
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
 
-# The job's writable mounts; the rest of the image is read-only.
-WRITABLE = (PurePosixPath("/tmp"), PurePosixPath("/outputs"))
 # Entries the platform's output collector leaves to the runtime: its scratch
 # (TMPDIR=/outputs/tmp) and the cache mount. Everything else must be a file.
 RUNTIME_OWNED = frozenset({"tmp", "cache"})

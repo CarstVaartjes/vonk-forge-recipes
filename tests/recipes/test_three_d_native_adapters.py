@@ -231,7 +231,10 @@ class NativeThreeDAdapterTests(unittest.TestCase):
         )
         dinov2 = recipe["models"][1]
         dinov2_model = model_document(dinov2["model"]["slug"])
-        assert dinov2_model["source"]["repository"] == "facebook/dinov2-large"
+        assert (
+            dinov2_model["source"]["repository"]
+            == "https://huggingface.co/facebook/dinov2-large"
+        )
         assert {selection["file_id"] for selection in dinov2["files"]} == {
             file["id"] for file in dinov2_model["files"]
         }
