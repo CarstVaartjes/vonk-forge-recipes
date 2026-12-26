@@ -46,7 +46,7 @@ RUN curl -fsSL --retry 5 "https://codeload.github.com/tu95/openjev-qwen4/tar.gz/
 
 COPY openjev_front.py systemone_relay.py decision_response.py /opt/vonk/source/
 # The imports of the checkpoint's own tokenizer, then the server's own.
-RUN python3 -c "import tiktoken; from transformers.tokenization_utils import PreTrainedTokenizer; from transformers.convert_slow_tokenizer import bytes_to_unicode" \
+RUN python3 -c "import tiktoken, xgrammar; from transformers.tokenization_utils import PreTrainedTokenizer; from transformers.convert_slow_tokenizer import bytes_to_unicode" \
     && python3 /opt/openjev/python/openjev_server.py --help > /dev/null \
     && python3 /opt/vonk/source/openjev_front.py --help > /dev/null \
     && install --directory --mode=0755 /opt/vonk/bin \

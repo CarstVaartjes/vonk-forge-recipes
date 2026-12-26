@@ -20,6 +20,8 @@ from systemone_relay import Relay, run
 SERVER = "/opt/openjev/python/openjev_server.py"
 ADAPTER = "/opt/openjev/qwen4_openjev_final.safetensors"
 MODEL = "/models"
+# The adapter was trained on the base with this delta added; without it the server loads the plain base and says nothing.
+SWIFT_DELTA = "/models/swift-delta/swift-deltas-qwen4.npz"
 # The creator's port.
 UPSTREAM = ("127.0.0.1", 8091)
 # The engine reads a body of any length; its prompt never holds more than --max-tokens of it.
@@ -47,6 +49,7 @@ def engine_command(max_tokens: int) -> list[str]:
         sys.executable, SERVER,
         "--model-dir", MODEL,
         "--adapter", ADAPTER,
+        "--swift-delta", SWIFT_DELTA,
         "--max-tokens", str(max_tokens),
         "--host", UPSTREAM[0],
         "--port", str(UPSTREAM[1]),

@@ -62,12 +62,44 @@
         "publisher": "radixark",
         "slug": "qwen4-35b-a3b-nvfp4-radixark-b5e5f103"
       }
+    },
+    {
+      "files": [
+        {
+          "file_id": "readme-5b43c833ade4-b335630551",
+          "id": "swift-delta-readme-5b43c833ade4-b335630551",
+          "mount": {
+            "target": "/models/swift-delta"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "swift-deltas-qwen4-877dedcdc397-5b529b236a",
+          "id": "swift-delta-swift-deltas-qwen4-877dedcdc397-5b529b236a",
+          "mount": {
+            "target": "/models/swift-delta"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "swift-delta",
+      "model": {
+        "content_sha256": "f56b289d10e15739a53e2b2c0c10eb635c99e75bfa03d6bf420715f542f934ab",
+        "kind": "model",
+        "publisher": "theideaisthere",
+        "slug": "qwen4-35b-a3b-swift-delta-7e2d5247"
+      }
     }
   ],
   "provenance": {
     "attribution": [
       "tu95 (OpenJev adapter and server, MIT)",
       "RadixArk (NVFP4 quantization)",
+      "theideaisthere and ukisai (Swift delta)",
       "Qwen"
     ],
     "source_reference": "https://github.com/tu95/openjev-qwen4/tree/7c4da9a554d8188f0416f5293a23e9f7b4bac98e"
@@ -97,7 +129,7 @@
     "concurrency": null,
     "context_tokens": {
       "change_effect": "restart",
-      "value": 16384
+      "value": 8192
     },
     "kind": "decision",
     "knobs": {},
@@ -119,13 +151,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 46920520632,
+            "artifact_bytes": 49479102310,
             "image_bytes": 16000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 4000000000
           },
           "memory": {
-            "peak_bytes": 86000000000,
+            "peak_bytes": 88600000000,
             "reserve_bytes": 2000000000
           }
         }

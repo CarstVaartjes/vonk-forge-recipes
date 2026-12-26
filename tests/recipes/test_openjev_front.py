@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from types import ModuleType
 
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.documents import model, recipe
 from vonk_forge_contracts.systemone import (
     SystemOneRequest,
     SystemOneResponse,
@@ -59,17 +61,31 @@ NATIVE = {
 }
 
 
-def test_the_engines_answer_becomes_a_valid_decision(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.fixture
+def front(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     # The front imports the shared relay and completion by name, as it does in the image.
     monkeypatch.syspath_prepend(str(ROOT / "adapters/_shared"))
     spec = importlib.util.spec_from_file_location("openjev_front", FRONT)
     assert spec
     assert spec.loader
-    front = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(front)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
+
+def test_the_server_gets_the_delta_the_recipe_mounts(front: ModuleType) -> None:
+    # The server ignores a missing delta file and answers with the plain base model.
+    document = recipe("qwen4-35b-a3b-openjev-tu95-pytorch-single")
+    [binding] = [b for b in document.models if b.id == "swift-delta"]
+    paths = {file.id: file.path for file in model(binding.model.slug).files}
+    mounted = {f"{f.mount.target}/{paths[f.file_id]}" for f in binding.files}
+
+    command = front.engine_command(8192)
+
+    assert command[command.index("--swift-delta") + 1] in mounted
+
+
+def test_the_engines_answer_becomes_a_valid_decision(front: ModuleType) -> None:
     served = SystemOneResponse.model_validate_json(
         front.complete(json.dumps(REQUEST).encode(), json.dumps(NATIVE).encode())
     )

@@ -1,0 +1,29 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "The per-tensor BF16 difference between ukisai's Swift-Qwen4-35B-A3B and Qwen4-35B-A3B at revision 7e2d5247: 130 attention tensors that a server adds to the base model's weights at load. Not a model by itself.",
+  "family_title": "Qwen4",
+  "identity": {
+    "publisher": "theideaisthere",
+    "slug": "qwen4-35b-a3b-swift-delta-7e2d5247"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "theideaisthere",
+      "ukisai",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/theideaisthere/Qwen4-35B-A3B-Swift-Delta/blob/7e2d5247420f828ad6c9f030c15e0653b785b7ad/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B Swift delta",
+  "tags": [
+    "qwen",
+    "qwen4-35b-a3b-swift-delta"
+  ]
+}
