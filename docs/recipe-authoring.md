@@ -2459,8 +2459,13 @@ repository's newest revision or an image repository's newest tag.
   scripts included, so their change is delayed to the next real move, never lost. An adapter that
   names a script it does not carry, or a script glob, runs upstream scripts that may call any
   other, so nothing is waived. An adapter that mirrors a creator script's values (install pins,
-  launch flags) names that script in a comment beside them. A used Makefile stays a reason
-  whatever its diff (a help line included).
+  launch flags) or ports a creator script into its own file names that script in a comment beside them.
+  A used Makefile stays a reason whatever its diff (a help line included).
+- **Files an adapter names.** When only the files an adapter uses are judged (no clone, archive or kit;
+  a release download included), a changed creator file whose repository path the adapter names
+  anywhere, comments included, is one of them (`catalog_view.named_changes`): write
+  `scripts/draw.py`, not "the creator's draw script". A script at the repository root counts by its
+  name, unless the adapter ships a file of that name. Vendored copies are compared byte for byte instead.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued

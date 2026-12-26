@@ -499,6 +499,8 @@ class Assessor:
             and not refresh_catalog_view.active_mods(pin.directory)
             and refresh_catalog_view.release_asset_only(pin.directory, item.repo)
         )
+        # What the adapter and recipe say, read once for the questions below.
+        texts = refresh_catalog_view.adapter_texts(context, recipe)
         if is_kit:
             # The adapter is built from this repository's patches and scripts, so a
             # change to what runs is a reason even though no file is named by URL.
@@ -541,8 +543,16 @@ class Assessor:
                 judged = refresh_items.completed(
                     comparison, item.repo, item.current, item.target.sha
                 )
-        # What the adapter and recipe say, read once for both questions below.
-        texts = refresh_catalog_view.adapter_texts(context, recipe)
+        if used_changes is not None:
+            named = refresh_catalog_view.named_changes(
+                refresh_items.completed(
+                    comparison, item.repo, item.current, item.target.sha
+                ),
+                texts,
+                refresh_catalog_view.copied_paths(context, item.repo),
+            )
+            used = (used or {}) | named
+            used_changes = sorted(used)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
             if refresh_catalog_view.installs_library(texts, item.repo)

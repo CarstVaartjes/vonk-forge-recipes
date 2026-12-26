@@ -256,6 +256,26 @@ class NothingRunsTests(unittest.TestCase):
             self.addCleanup(active.stop)
         return assessor.assess("recipe")
 
+    def test_a_creator_file_the_adapter_names_but_does_not_ship_is_judged(self) -> None:
+        def reasons(*changed: str) -> list[str]:
+            source = f"https://github.com/example/recipe/tree/{OLD}"
+            document = single_recipe_catalog(source).recipes["recipe"]
+            with tempfile.TemporaryDirectory() as directory:
+                for name, text in {
+                    "job.py": '"""As scripts/draw.py and start.sh run it."""\n',
+                    "serve.sh": "exec job.py  # our own serve.sh\n",
+                }.items():
+                    (Path(directory) / name).write_text(text)
+                document["execution"] = {"build": {"context": {"path": directory}}}
+                return self.assess(
+                    comparison(files=changed), used={}, document=document
+                ).reasons
+
+        for named in ("scripts/draw.py", "start.sh"):
+            assert any(named in reason for reason in reasons("src/a.py", named))
+        # Not named, or only the name of our own files.
+        assert reasons("scripts/other.py", "serve.sh", "job.py") == []
+
     def test_a_version_is_stepped_only_when_no_upstream_publishes_numbers(self) -> None:
         # The new commit names no version: 1.0.1 would look like the creator's next one,
         # also when the creator withdrew 1.0.0.
