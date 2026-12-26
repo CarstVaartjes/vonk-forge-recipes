@@ -4,9 +4,10 @@ Containers run with a read-only root, a tmpfs /tmp and the /outputs bind (its
 cache/ included). The platform sets the standard cache, home and temp variables
 at container start (its ``runtime.env``, mirrored in
 ``tests/fixtures/compiled_workload_v2.json``, the one owner of that list), so
-they are not checked. Any other ``*_PATH``/``*_DIR``/``*_ROOT``/``*CACHE*``
+their values are not checked. Any other ``*_PATH``/``*_DIR``/``*_ROOT``/``*CACHE*``
 variable that an adapter Dockerfile sets in its final stage is the adapter's
-own state: it must point under /tmp or /outputs. MiMo's ``STATE_PATH=/state``
+own state: it must point under /tmp or /outputs. ``HOME`` and ``XDG_CACHE_HOME`` are
+refused outright: the platform replaces them, so the line only misleads. MiMo's ``STATE_PATH=/state``
 died on ``/state/launch.json.tmp`` before SGLang started.
 
 Only ENV lines added since the merge base with ``--base`` (working tree
@@ -46,6 +47,8 @@ READ_ONLY = frozenset(
         "TIKTOKEN_RS_CACHE_DIR",
     }
 )
+# Copied from Dockerfile to Dockerfile although the platform sets both at start.
+REPLACED = frozenset({"HOME", "XDG_CACHE_HOME"})
 ADVICE = (
     "the root filesystem is read-only: point it under /outputs/cache (writable for "
     "every role) or /tmp; see docs/recipe-authoring.md."
@@ -128,6 +131,13 @@ def findings(
             where = next(
                 (n for n in range(first, last + 1) if name in lines[n - 1]), first
             )
+            if where in added and name in REPLACED & platform:
+                yield (
+                    f"{path}:{where}: {name}={value} has no effect: the platform sets "
+                    f"{name} at container start. Remove it; a build step that needs it "
+                    "sets it in its own RUN."
+                )
+                continue
             value_path = PurePosixPath(value)
             if (
                 where in added

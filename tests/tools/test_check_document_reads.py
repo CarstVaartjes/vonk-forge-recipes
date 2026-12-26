@@ -58,6 +58,13 @@ def start(tmp_path, launcher):
         text = text.replace(old, new)
     return text
 """
+CONTAINER_READ = """
+from pathlib import Path
+def f(launcher, cache):
+    text = launcher.read_text().replace("/models/draft", "x")
+    bundle = cache / ".cache/vonk-forge-recipes/tools"
+    return text, (bundle / "features.json").read_text(), open("/models/x/config.json")
+"""
 PACKAGE_READ = """
 def packages(catalog, package_dir):
     for row in catalog["recipes"]:
@@ -139,6 +146,10 @@ def test_a_reassigned_name_is_no_document_read(
     """A launcher read whose text a test rewrites for ``/models/draft`` reads no document:
     the name the read is assigned to is not read there."""
     assert _check(tmp_path, {"tests/test_launcher.py": LAUNCHER_COPY}) == []
+
+
+def test_a_container_path_or_a_longer_name_is_no_document_path(tmp_path: Path) -> None:
+    assert _check(tmp_path, {"tests/test_launcher.py": CONTAINER_READ}) == []
 
 
 def test_a_key_of_a_built_index_is_no_document_path(tmp_path: Path) -> None:

@@ -92,7 +92,8 @@ wheel). Its evidence is the hardware try, preceded by a build-time scan that the
 kernel libraries the recipe uses carry code sm_121 can load (cubins sm_121,
 sm_121a or sm_121f, or plain or family sm_120 or sm_120f; PTX only when it is
 not arch-specific and targets 121 or lower, or sm_121a); sm_120a-only code does
-not load, and every file with device code needs at least one loadable image. Another build of the same commit (a different toolkit or arch list)
+not load, and every file with device code needs at least one loadable image
+(`adapters/_shared/scan-sm121.py`, shared into the context; every image that compiles against CUDA runs it, `check-source-build`). Another build of the same commit (a different toolkit or arch list)
 ships different GPU kernels: it is a new runtime that needs its own hardware proof.
 
 Compare each previous pin with the proposed pin in the same source repository.
@@ -2622,6 +2623,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | --- | --- |
 | `tests/tools/test_contracts.py`, `tests/tools/test_contract_examples.py` | Strict root/field/relationship validation, bounded paths/argv, source/file identities. Correct data to the current definitions; regenerate examples/schemas after a contract change. |
 | `tools/recipes-cli check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
+| `tools/recipes-cli check-source-build`, `tests/tools/test_check_source_build.py` | An added or changed Dockerfile fetches rustup-init by version from `rustup/archive` with its published sha256, and runs the sm_121 scan on what it compiles against CUDA. Add the step; a Dockerfile no change touches is not judged. |
 | `tools/recipes-cli compact-recipe-files --check`, `tests/tools/test_recipe_source.py` | A Model file list that a `file_selection` rule reproduces exactly is authored as the rule; expansion is the published document. Run `tools/recipes-cli compact-recipe-files`. |
 | `tools/recipes-cli check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
 | `tools/recipes-cli check-display-about`, `tests/tools/test_check_display_about.py` | An added or changed recipe whose `runtime.engine` has no `display/engines/<engine>.json`, whose source account no `display/creators/*.json` claims in `owners`, a source account two creators claim, or an added or changed Family without `about`. Write the missing explanation from primary sources (see the Model section on explaining choices); add the account to the existing creator when it is the same person or organisation. |
