@@ -75,8 +75,8 @@ def instructions(text: str) -> list[Instruction]:
                 continues = CONTINUATION.search(line) is not None
             if not continues:
                 break
-        words = logical.split(maxsplit=1)
-        if not words:
+        words = re.split(r"[\t\v\f\r ]+", logical.strip(BLANKS), maxsplit=1)
+        if not words[0]:
             continue
         keyword, argument = (*words, "")[:2]
         keyword, argument = keyword.upper(), argument.rstrip()
