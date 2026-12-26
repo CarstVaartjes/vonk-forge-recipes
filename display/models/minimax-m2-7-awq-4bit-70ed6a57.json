@@ -18,7 +18,7 @@
       "cyankiwi"
     ],
     "spdx": "LicenseRef-MiniMax-Modified-MIT",
-    "url": "https://github.com/MiniMax-AI/MiniMax-M2.7/blob/main/LICENSE"
+    "url": "https://github.com/MiniMax-AI/MiniMax-M2.7/blob/2ac690975dd1c2ad887f505554dd70d21a0881e6/LICENSE"
   },
   "lineage": {
     "base_model": "MiniMaxAI/MiniMax-M2.7",
