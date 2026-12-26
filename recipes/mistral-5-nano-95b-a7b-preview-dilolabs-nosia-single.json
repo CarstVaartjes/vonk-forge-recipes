@@ -2,8 +2,8 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701",
-        "repository": "docker.io/nvidia/cuda"
+        "digest": "92050635eae6b425e92a14de8f7824885d4cc1061ad3a2de2ea55fe25ecf8244",
+        "repository": "ghcr.io/dilolabs/nosia-nano"
       },
       "context": {
         "path": "adapters/mistral/dilolabs-nosia-nano"
@@ -12,11 +12,8 @@
       "network": {
         "hosts": [
           "archive.ubuntu.com",
-          "codeload.github.com",
-          "index.crates.io",
           "ports.ubuntu.com",
-          "security.ubuntu.com",
-          "static.crates.io"
+          "security.ubuntu.com"
         ]
       },
       "patches": []
@@ -63,11 +60,11 @@
       "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
       "Nosia AI (dilolabs; the nosia-nano engine, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/dilolabs/nosia-nano/tree/7ba9e66d5078d99e6eb76d98d8fa50333fec9034"
+    "source_reference": "https://github.com/dilolabs/nosia-nano/tree/bb4ad4bc34c4d52621ec86612405d51d11d8aeb2"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "9.0.0"
+    "released_at": "2026-12-23",
+    "version": "10.2.0"
   },
   "runtime": {
     "arguments": [
@@ -126,7 +123,7 @@
             "working_bytes": 1000000000
           },
           "memory": {
-            "peak_bytes": 104902528886,
+            "peak_bytes": 107545190400,
             "reserve_bytes": 0
           }
         }

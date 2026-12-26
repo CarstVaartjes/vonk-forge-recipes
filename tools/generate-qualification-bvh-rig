@@ -2,7 +2,8 @@
 """Generate the deterministic CC0 synthetic-rig BVH qualification fixtures.
 
 An 18-joint humanoid-like rig whose joint names include the AnyTop creator's default
-face joints (RLeg1, LLeg1, RArm1, LArm1): two short walking clips and a rest pose.
+face joints (RLeg1, LLeg1, RArm1, LArm1): two short walking clips and a rest pose. The rig
+faces -Z, the direction whose turn to the creator's +Z has no shortest arc.
 """
 
 from __future__ import annotations
@@ -47,6 +48,7 @@ def _hierarchy() -> list[str]:
     def emit(name: str, depth: int) -> None:
         pad = "\t" * depth
         x, y, z = offsets[name]
+        x, z = 0.0 - x, 0.0 - z  # RIG faces +Z
         root = depth == 0
         lines.extend(
             [
@@ -67,11 +69,11 @@ def _hierarchy() -> list[str]:
 
 
 def build(frames: int, period: int, amplitude: float) -> bytes:
-    """A walking clip: sinusoidal limb swing, the hips advancing along +Z."""
+    """A walking clip: sinusoidal limb swing, the hips advancing along -Z."""
     lines = [*_hierarchy(), "MOTION", f"Frames: {frames}", f"Frame Time: {FRAME_TIME}"]
     for frame in range(frames):
         phase = 2.0 * math.pi * frame / period
-        values = [0.0, HIPS_HEIGHT, 0.6 * frame, 0.0, 0.0, 0.0]
+        values = [0.0, HIPS_HEIGHT, 0.0 - 0.6 * frame, 0.0, 0.0, 0.0]
         for index, (name, _, _) in enumerate(RIG[1:], start=1):
             swing = amplitude * math.sin(
                 phase + (math.pi if name.startswith("R") else 0.0)

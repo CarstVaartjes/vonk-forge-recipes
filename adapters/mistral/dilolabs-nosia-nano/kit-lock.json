@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:92050635eae6b425e92a14de8f7824885d4cc1061ad3a2de2ea55fe25ecf8244",
+      "kind": "tag",
+      "overridden": "compose.yaml joins the tag from the version it names and the default profile, ${NANO_PROFILE:-512k}",
+      "ref": "10.1.0-512k",
+      "repo": "ghcr.io/dilolabs/nosia-nano"
+    }
+  },
+  "kit": {
+    "commit": "bb4ad4bc34c4d52621ec86612405d51d11d8aeb2",
+    "repo": "dilolabs/nosia-nano"
+  }
+}

@@ -234,7 +234,8 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
 - `chat`: `max_output_tokens` (`{"value": N}` or `{"setting": "context_tokens"}`),
   `default_output_tokens` (`{"argument": "<runtime argument>"}`, read from the
   recipe's arguments so the number is never copied; `{"value": N}` only when the
-  server code fixes it; or `{"remaining": "context"|"slot_context"}`),
+  server code fixes it, as TensorFold does without `--max-tokens`; or
+  `{"remaining": "context"|"slot_context"}`),
   `max_input_tokens` (`null`, or the engine's own lower prompt cap: TRT-LLM
   without chunked prefill, a llama.cpp slot's share of `--ctx-size`),
   `input_modalities` (`text`, `image`, `video`, `audio`, `pdf`), `audio_output`,
@@ -243,18 +244,30 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
 - `reasoning` is `{"kind": "none"}`, `{"kind": "always-on", "effort": ...}` or
   `{"kind": "switch", "via", "keys", "on", "off", "default": "on"|"off"|"model",
   "effort": ...}`. `always-on` means no request turns reasoning off, also when
-  the checkpoint decides per turn and a thinking flag only lowers the effort.
+  the checkpoint decides per turn and a thinking flag only lowers the effort, so
+  its levels never hold `none`, even when the template accepts that word.
   `effort` is `null`, `{"kind": "levels", via, key, levels, default}` with the
   default one of the levels, or `{"kind": "text", via, key, default}` when the
   template takes any string (`default` `null`: with none set, the template writes
-  no effort). List only the names a client picks; an engine's numeric scale
+  no effort). List exactly the names a client picks that the template or engine
+  accepts; where the build context holds a chat template with a closed set of
+  efforts, each level must be in it (TensorFold translates names itself and is
+  not judged). An engine's numeric scale
   behind them, or a boolean prompt flag, is not an effort. A `text` effort needs
   a platform that executes it (`effort_kinds` in its `platform-features.json`,
   checked by `tools/recipes-cli check-platform-contracts`). State what
   this route's engine and template do, not what the model family does.
 - `tools` is `{"kind": "none"}` or `{"kind": "supported", "tool_choice": [...],
   "parallel_calls": bool}`; an empty `tool_choice` means the field is only a
-  prompt nudge.
+  prompt nudge, and `none` is implied and never listed. llama.cpp compiles
+  `required` into a grammar when it recognises the template's tool-call format (a
+  parser in `common/parsers/` or its automatic one); list `named` only when the
+  pinned server reads a `tool_choice` object (an older one logs a warning and
+  falls back to `auto`) and the parser the template routes to restricts its tools
+  to the named one (it loops with `common_chat_foreach_tool`; one that loops over
+  every tool only forces some call).
+- An input a recipe tag names (`vision`, `image-input`, `video`, ...) is accepted by
+  the default launch or by an option choice.
 - `decision` (the `/v1/systemone` recipes): `max_input_tokens` and
   `input_modalities`, plus the born-optional `decision_attention_layouts`: the
   `read_kwargs.decision_attention_layout` values the launch serves besides the
@@ -1477,26 +1490,30 @@ same on every rank) into `$XDG_CACHE_HOME/kimi-fast-tp4/r<rank>`, passes the dra
 (not packed in) and exports the creator's 512k lossless environment from `scripts/tp4_cluster_start.sh`. Its options
 `--turbo` and `--preset 1m` are not offered.
 
-knapcio's ds41-fast recipe (`runtime.engine: ds41-fast`, `adapters/deepseek/knapcio-ds41-fast-four`,
-`tests/recipes/test_ds41_fast_launcher.py`) is his own engine for DeepSeek-V4.1-Flash-1214 on four Sparks (not a fork of
-christopherowen's spark-ds41f): `libds41_fast.so` from `make -B lib-cuda` (CUDA 13.0, nvcc 13.0.88) and the zero-crate
-`ds41-serve` from `cargo build --locked --release`, from the commit and archive digest the Dockerfile pins. The kit names no
-weights revision (it takes the Hugging Face head), so the recipe binds the catalogued head. `ds41-fast-launch` prepares this
-rank's files into `$XDG_CACHE_HOME/ds41-fast/r<rank>` once (a staging directory renamed into place): the creator's
-`export_aux_tables_1214.py --split-engram --cert-int8` has no `--rank` and writes every rank's Engram tables and INT8 head, so
-it runs first and the other ranks' files are deleted at once (the peak is about 210 GB and the steady state about 150 GB;
-`working_bytes` declares the peak), then `pack_model_1214.py --rank <r>` and `export_engram_hash_1214.py` (the packers run in a venv
-from `requirements.lock`; the hash exporter imports the creator's `tools/golden_teacher_1214.py`, so `pack/` and `tools/` keep
-their layout). No `pack_manifest.json` is made (only the packer's all-ranks pass writes one and the engine reads none).
-`--peers` is each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the
-engine takes, so the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from the first two
-`NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others `--worker`. The
-creator's `DS41_ENV` is exported byte for byte (since v0.7 the three operational overrides; the lossless TP4 settings are the
-engine's built-in defaults); `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
-offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are bound to the recipe's settings. The server
-answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes `tool_choice` only as prompt text and ignores
-`response_format`, so the API lists `auto` only and no structured output. The four Sparks need a 200G RoCE switch, so
-`fabric_ring` stays unset.
+knapcio's ds41-fast recipes (`runtime.engine: ds41-fast`, one image for two and four Sparks,
+`adapters/deepseek/knapcio-ds41-fast-four`, `tests/recipes/test_ds41_fast_launcher.py`) run his own engine for
+DeepSeek-V4.1-Flash-1214 (not a fork of christopherowen's spark-ds41f): `libds41_fast.so` from `make -B lib-cuda` (CUDA
+13.0, nvcc 13.0.88) and the zero-crate `ds41-serve` from `cargo build --locked --release`, from the commit and archive
+digest the Dockerfile pins. The kit names no weights revision (it takes the Hugging Face head), so the recipe binds the
+catalogued head. `ds41-fast-launch` prepares this rank's files into `$XDG_CACHE_HOME/ds41-fast/r<rank>` once (a staging
+directory renamed into place): the creator's `export_aux_tables_1214.py --split-engram --cert-int8` has no `--rank` and
+writes every rank's Engram tables and INT8 head, so it runs first and the other ranks' files are deleted at once (on four
+Sparks the peak is about 210 GB and the steady state about 150 GB; two end at 258 GB each, because
+`rank<r>.experts.bin` holds the routed experts the engine reads from the SSD; `working_bytes` declares the peak), then
+`pack_model_1214.py --rank <r>` and `export_engram_hash_1214.py` (the packers run in a venv from `requirements.lock`; the
+hash exporter imports the creator's `tools/golden_teacher_1214.py`, so `pack/` and `tools/` keep their layout). No
+`pack_manifest.json` is made (only the packer's all-ranks pass writes one and the engine reads none). `--peers` is each
+`VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the engine takes, so
+the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from
+the first two `NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others
+`--worker`. The launcher exports the settings of the creator's `cluster_start.sh` and the `DS41_ENV` of his example for the
+Spark count; on two Sparks `DS41_TP2_AVG_CAP=auto` fills the memory that is free at the start with experts and the
+KV pool grows until 3.5 GiB are left, which is what the two-Spark recipe declares as its peak. `DS41_PREBOOT_COMPACT` (it needs
+sudo) and his MemAvailable watchdog are not offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are
+bound to the recipe's settings. The server answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes
+`tool_choice` only as prompt text and ignores `response_format`, so the API lists `auto` only and no structured output. Four
+Sparks need a 200G RoCE switch, so `fabric_ring` stays unset. Three Sparks are not offered: the creator measured them only
+as a cable ring.
 
 Blackwellboy's Ocean's 12 recipe (`runtime.engine: janght-cuda`, `adapters/deepseek/blackwellboy-janght-dual`,
 `tests/recipes/test_janght_serve_launcher.py`) runs his tuned, prebuilt build of jjang-ai's janght-cuda (`libds41j.so`,
@@ -1687,20 +1704,16 @@ Peak memory is an estimate from the engine's allocations (weights, score and vis
 8 GiB pack store with its 512 MiB slab pool) plus the 8 GB overhead, since the creator publishes no MemAvailable.
 
 dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
-`tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload
-archive, fetched with curl and checked with `sha256sum`) with the creator's own stages: the three digest-pinned bases, `cargo fetch --locked`,
-and `cargo build --frozen --release --features long-context` (the 512K profile the creator's Docker default tunes; the 1M
-paged-context build is labelled unqualified by the creator and is not carried). The creator's cpu-tests stage is skipped.
+`tests/recipes/test_nosia_serve_launcher.py`) runs the image the creator's `compose.yaml` names, in its default 512K profile
+(the 1M paged-context build is labelled unqualified by the creator and is not carried). Compose joins the tag from the version
+and `NANO_PROFILE`, so `vendored-upstream.json` overrides the tag: set it by hand when Compose names a newer version.
 The window is fixed by that build (524,288 positions, no engine argument), so the API document states `max_input_tokens`
 and `CONTEXT_ARGUMENTS` has no entry; the session count is `NANO_SESSIONS` (2 to 4 on this build) and the recipe binds
 `--sessions` to `concurrency` (`CONCURRENCY_ARGUMENTS`). The engine refuses a non-loopback bind without an API key, so
 `nosia-serve` (`--host`, `--port`, `--sessions`) runs it on loopback with its key variables unset (not emptied: an empty
 `NANO_API_KEY_FILE` beside `NANO_CLIENT_KEYS_FILE` means something else to it) and puts socat on the platform's address,
 discarding socat's output and ending both processes when either ends, as `tensorfold-loopback` does. The final image has no
-Python, so the launcher is bash. Peak memory comes from the engine's own start-up memory gate (fixed weights and buffers,
-plus per session its state and the K/V cache at 512K, plus a 4 GiB margin) and the 3.49 GiB the creator allows for the vision
-encoder the first image loads, since the creator publishes no MemAvailable measurement; it is an estimate until the hardware try.
-The engine accepts images (data URLs only), so the recipe API document lists image input.
+Python, so the launcher is bash. The engine accepts images (data URLs only), so the recipe API document lists image input.
 
 MiaAI-Lab's NemoChonk Nano recipe (`runtime.engine: nemochonk-engine`, `adapters/mistral/mia-nemochonk-engine-single`,
 `tests/recipes/test_nemochonk_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload archive) as the
@@ -1752,7 +1765,7 @@ from the creator's two-server measurement (the idle free memory less the largest
 
 The creator's two-model kit runs two such servers on one Spark. A kit like that is one recipe per server, combined in a profile, never one recipe:
 `adapters/llm/vcruz305-rexl3-lfm3` is its LFM3 worker, built like the Muse Glimmer image from the branch the kit follows (`bin/env.sh`,
-a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
+a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. The same image serves the kit's two workers, LFM3 1.7B and LFM3-VL-2B (`LFM3_VARIANT=vl-2b`, three image flags). LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
 Liquid AI says LFM3 1.7B can still write reasoning with thinking off, and the engine splits at `</think>` only when the prompt opened the block, so a
 thinking-off answer can hold a stray `</think>`: the recipe passes `--default-thinking template` (on) and its answer case is `NEM_REASON`.
 
@@ -1942,7 +1955,7 @@ disagree with its launch. The same test checks each smoke case's request
 function; `auto` for `T_PRODUCT`, `NEM_TOOL` and `LOW_T_WEATHER`; a case with tools and no
 `tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
 list is non-empty it must hold the case's class (`auto` and `none` are always
-honoured), or the engine refuses the forced choice with HTTP 400 (TensorFold has
+honoured; a route with tools `none` takes no tool case), or the engine refuses the forced choice with HTTP 400 (TensorFold has
 no grammar). Use a case that sends a listed choice, or list the choice only when
 the engine enforces it. An SGLang recipe with `--reasoning-parser inkling`
 copies and runs the shared `inkling-forced-tool-grammar.py` build patch, so a
@@ -2494,6 +2507,8 @@ A fixture whose creator data cannot be committed is generated deterministically 
 `tools/generate-qualification-cube-glb` writes the unit-cube GLB and
 `tools/generate-qualification-bvh-rig` the synthetic rig and clips of the AnyTop recipe
 (`tests/recipes/test_anytop_adapter.py` keeps the committed bytes equal to the generator's).
+A motion or 3D job adapter refuses to publish NaN or infinite output values: a GLB through
+`glb_validation.py`, a BVH or its arrays in the adapter itself.
 A job input slot for a file type the Controller's extension table does not know (`.bvh`) declares
 that one extension and exactly one media type (`text/plain`); the Controller then derives it.
 
@@ -2674,7 +2689,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `src/recipe_tooling/added_lines.py`, `tests/tools/test_added_lines.py` | The one parser of the diff the added-line guards read (the `check-*` guards above, `check-model-construction-device`, `check-writable-state-env`). A block the same diff deletes unchanged (a verbatim move or split; one uniform indentation shift allowed; Python launchers and `.py` count as one file type) is not an addition, so moving code does not re-surface old findings. Each guard passes its own `judged` predicate, and a deletion pays only when it judges both the file the block left and the file it entered: a block leaving an exempt owner or an out-of-scope file is still new work where it lands. A deleted block pays for one copy only; an edited or copied line stays added. A guard whose verdict depends on context (`check-serial-reads` reads the loop line, `check-estimate-gates` the test function) judges again when that context gained a line. |
 | `tests/tools/test_guard_paths_exist.py` | Every repository path a guard names matches at least one path in the tree: slash literals, `ROOT / "a" / "b"` chains and bare top-level names (`RECIPES = "recipes"`) in the check modules (`src/recipe_tooling/checks/`) and `src/recipe_tooling/added_lines.py`; the same kinds of scope in four test-side scans (`test_admissible_memory_declarations`, `test_admission_maximum_cap`, `test_own_pulls`, `test_qualification_evidence_publisher`); both `single-source-values.json` files; and each `LAYERS` directory must also own a file the import-direction walker reads (`.py` or a shebang launcher). It catches a scope whose directory disappeared. It does NOT protect a prefix scope on a directory that survives the move (`tools/` after code leaves it still exists): a review of a move must re-point those by hand. The first segment is a listed name or a current top-level directory, so a new directory such as `src/` is covered. Write scopes as plain literals or `/` chains. No allowlist. |
 | `tools/recipes-cli check-document-reads`, `src/recipe_tooling/added_lines.py`, `tests/tools/test_check_document_reads.py` | An added line reads a Recipe, Model or display JSON by hand (`json.loads` then `doc["runtime"]`). Read it through `vonk_forge_contracts` (`read_recipe`, `read_model`, `read_recipe_display`, `read_model_display`, `read_recipe_api`) or `src/recipe_tooling/qualification/documents.py` (`src/recipe_tooling/qualification/recipe_source.py` owns the authored `recipes/<slug>.json` read and its expansion); only added lines are checked. A bare `recipes`/`models`/`display` key of a loaded value (`catalog["recipes"]`, `catalog.get("recipes")`) names no document; a path-valued key (`files["recipes/a.json"]`) does, and a name being assigned is not a read of it. |
-| `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding) or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
+| `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding, tool choices, effort levels), the recipe's tags or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
 | `tools/recipes-cli nightly-checks` (`.github/workflows/nightly-checks.yml`), `tests/tools/test_nightly_checks.py` | A whole-tree check fails on main: the one `nightly-checks` issue names each failing check and its output (the recipes, Models or files it judges). Fix what it names with that check's row in this table; the issue closes on the next green run. A new `tools/recipes-cli check-*` goes into `recipe_tooling.nightly_checks.whole_tree`, or into `NOT_NIGHTLY` with its reason when it judges only added lines or a base comparison. |
 | `tools/recipes-cli check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |
 | `tools/recipes-cli check-platform-contracts`, `tests/qualification/test_platform_contracts.py` | A recipe uses a serving kind, interface adapter, API mode, reasoning-effort kind or Model source provider that a channel's `platform-features.json` (in its recipe-tools bundle) does not list, so that platform cannot execute it. On dev this fails: land the platform support in forge and let its release publish the bundle; there is no version table here. On stable it is a warning only (`--report-words`): a stable Controller withholds the recipe until it upgrades. Capabilities are never gated. The row also fires on a contracts major newer than the channel's `contract_major`: pin this commit in vonk-forge and release it first. |

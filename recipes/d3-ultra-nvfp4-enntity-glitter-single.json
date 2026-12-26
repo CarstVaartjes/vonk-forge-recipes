@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "f1eaab4f5b209fa5de28355cbe543ef593eb77e74a5843f037b6dae57b32b060",
+        "digest": "26420ca2a1278ac97b0d9aad6e41f4ed5bbd92147e5b52d587f86977e529aab8",
         "repository": "ghcr.io/enntity/sparkscore"
       },
       "context": {
@@ -56,11 +56,11 @@
       "Enntity",
       "vLLM Semantic Router"
     ],
-    "source_reference": "https://github.com/Enntity/sparkscore/tree/d125de65920ba0be6d5558a2fd36748a9373e7cb"
+    "source_reference": "https://github.com/Enntity/sparkscore/tree/2ee25355e2d76ae299174e1c8a51fafdfe25dff7"
   },
   "release": {
-    "released_at": "2026-12-16",
-    "version": "2026.12.15"
+    "released_at": "2026-12-25",
+    "version": "2026.12.25"
   },
   "runtime": {
     "arguments": [

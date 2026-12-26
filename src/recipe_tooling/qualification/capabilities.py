@@ -116,9 +116,12 @@ _YAML_TOOL = re.compile(r"^\s*tool_parser\s*:", re.MULTILINE)
 _YAML_REASONING = re.compile(r"^\s*reasoning_parser\s*:", re.MULTILINE)
 _SKIPPED_DIRS = frozenset({"vendor", "patches", "tests", "licenses", "model-cards"})
 _SKIPPED_SUFFIXES = frozenset({".md", ".patch", ".gz", ".json", ".lock", ".txt"})
-_VISION_TAGS = frozenset(
-    {"vision", "multimodal", "image-input", "vision-language", "native-vision"}
-)
+# The recipe tags that name an input the route accepts.
+INPUT_TAGS = {
+    "image": frozenset({"vision", "image-input", "vision-language", "native-vision"}),
+    "video": frozenset({"video", "video-input"}),
+}
+_VISION_TAGS = INPUT_TAGS["image"] | {"multimodal"}
 _VISION_OFF = re.compile(r"language-model-only|limit-mm-per-prompt\W+\{?\W*image\W+0\b")
 
 
@@ -311,20 +314,24 @@ def tool_choice_problems(
     smoke_cases: Iterable[str],
     templates: Mapping[str, Any],
 ) -> list[str]:
-    """A smoke case forces a tool_choice class the route's api block does not list.
+    """A smoke case sends tools, or a tool_choice, the route's api block rules out.
 
     ``auto`` and ``none`` are always honoured. An empty list means non-auto
     choices are accepted but not enforced, so only a non-empty list can refuse
     (HTTP 400). ``declared`` is ``None`` for a route that serves no tools.
     """
-    if not declared:
-        return []
-    listed = {"auto", "none", *declared}
+    listed = {"auto", "none", *(declared or ())}
     problems: list[str] = []
     for case in smoke_cases:
         body = templates[case].get("body")
         used = case_tool_choice(body) if isinstance(body, Mapping) else None
-        if used is not None and used not in listed:
+        if used is None:
+            continue
+        if declared is None:
+            problems.append(
+                f"{slug}: smoke case {case} sends tools but the api block serves none"
+            )
+        elif declared and used not in listed:
             problems.append(
                 f"{slug}: smoke case {case} sends tool_choice {used!r} but the "
                 f"api block lists only {sorted(declared)}; list it or use "

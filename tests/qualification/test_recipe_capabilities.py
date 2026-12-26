@@ -97,6 +97,12 @@ def test_a_named_tool_case_needs_named_in_the_api_block() -> None:
     assert not tool_choice_problems("x", ["auto"], ["T_PRODUCT", "M0"], templates)
 
 
+def test_a_route_without_tools_has_no_tool_case() -> None:
+    templates = DEFINITIONS["service_case_templates"]
+    assert not tool_choice_problems("x", None, ["M0"], templates)
+    assert tool_choice_problems("x", None, ["T_PRODUCT"], templates)
+
+
 def test_every_non_chat_route_lists_a_smoke_case_on_its_endpoint() -> None:
     templates = DEFINITIONS["service_case_templates"]
     problems: list[str] = []

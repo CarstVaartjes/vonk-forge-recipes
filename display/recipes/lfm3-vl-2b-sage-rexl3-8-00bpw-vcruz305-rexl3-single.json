@@ -1,0 +1,25 @@
+{
+  "alignment": "standard",
+  "description": "Liquid AI's LFM3-VL-2B, a small model that reads images and text, for local agents and tool calls (24 layers that mix short convolutions with attention, a vision tower, a 128,000-token context), in vcruz305's SAGE REXL3 8 bits-per-weight pack on one DGX Spark with REXL3's rexl3-serve, a Rust and CUDA engine with its own OpenAI-compatible server (chat completions and completions, streaming, reasoning returned as reasoning_content, tool calls), together with the creator's DFlash-2 draft for speculative decoding. The creator offers it as the worker that can see, in place of the LFM3 1.7B text worker, beside a Muse Glimmer 1.5 30B or METAMUSIL 1.5 lead on the same Spark, so that an agent hands its sub-tasks to it; this library has both leads as their own recipes, and a profile can run one of them together with this one. The launch mirrors the creator's worker: four slots, automatic speculative decoding, 4,096-token prefill chunks with FP8 prefill, the prefix cache on, request and queue timeouts of an hour, a 256 MiB image cache, four image workers, at most four images in a request, and --allow-unvalidated-pack, which the server needs because the packs have no validation receipt. Thinking is on unless a request sets chat_template_kwargs enable_thinking to false; allow output tokens for the reasoning, which the engine returns apart from the answer. Liquid AI recommends leaving it on: with thinking off this model can still write its reasoning into the answer, followed by a stray </think>, which the engine passes on as text, so a client that turns thinking off should drop everything up to that marker. The qualification therefore tests an answer with thinking on, and makes no claim of a clean answer with it off. Structured output (response_format) works without tools in the same request; forced tool choice (required or a named function) is refused by the engine, auto and none work. Images must be sent as data URIs: the engine refuses web links and files. The model also understands video, but the engine takes no video file, so video is not offered. The engine is a branch of the REXL3 repository whose pull request is not merged, so this image builds it from source. Memory is an estimate until the hardware try: what the LFM3 1.7B recipe used on our Spark plus 2 GiB for the larger weights, the vision tower and the image cache. The creator checked this worker together with a METAMUSIL lead, but its published test run does not cover it and gives no speed. A model this small can get commands wrong, so give it precise instructions and check its results. Differences from the creator's kit: thinking is on by default (the kit leaves the engine's default, off), the engine binds the platform's address with its --allow-keyless-network-bind switch (the kit binds loopback) and runs in a container as the platform's user. Licences, for information: the weights LFM Open License v1.0, the engine AGPL-3.0, the creator's kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "lfm3-vl-2b-sage-rexl3-8-00bpw-vcruz305-rexl3-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "exl3",
+    "image-input",
+    "lfm3",
+    "liquidai",
+    "multimodal",
+    "reasoning",
+    "rexl3",
+    "sage",
+    "single",
+    "spark",
+    "tool-use",
+    "vcruz305"
+  ],
+  "title": "LFM3-VL 2B SAGE REXL3 8.00bpw rexl3-serve single Spark (vcruz305)"
+}

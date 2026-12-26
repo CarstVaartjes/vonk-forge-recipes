@@ -11,14 +11,14 @@
     ],
     "input_modalities": {
       "audio": false,
-      "image": false,
+      "image": true,
       "pdf": false,
       "text": true,
       "video": false
     },
     "max_input_tokens": null,
     "max_output_tokens": {
-      "value": 32768
+      "value": 131072
     },
     "mode": "chat",
     "reasoning": {
