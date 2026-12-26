@@ -767,7 +767,7 @@ def _pass(guard: OwnerGuard, now: float):
     return guard.check(now)
 
 
-FINISHED = {"id": "old", "state": "completed", "request_key": "k"}
+FINISHED = {"id": "old", "state": LifecycleState.SUCCEEDED, "request_key": "k"}
 
 
 def test_one_502_on_the_first_pass_is_not_a_preemption(tmp_path: Path) -> None:

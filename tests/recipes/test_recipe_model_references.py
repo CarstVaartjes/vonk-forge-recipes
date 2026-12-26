@@ -6,20 +6,21 @@ import json
 import shutil
 from pathlib import Path
 
-from documents import model
+from documents import model, recipe
 from repo_root import ROOT
 
 from recipe_tooling.checks import recipe_model_references as references
 from vonk_forge_contracts import document_sha256, published_json
 
-MODEL = "deepseek-v4-1-flash-dba1be0a"
 RECIPE = "deepseek-v4-1-flash-reap-256e-reederey87-vllm-dual"
+MODELS = [selection.model.slug for selection in recipe(RECIPE).models]
+MODEL = MODELS[-1]
 
 
 def _library(tmp_path: Path) -> Path:
     for name in ("models", "recipes", "display/models", "display/recipes"):
         (tmp_path / name).mkdir(parents=True)
-    for slug in (MODEL, "deepseek-v4-1-flash-reap-256e-76ced425"):
+    for slug in MODELS:
         shutil.copy(ROOT / "models" / f"{slug}.json", tmp_path / "models")
         shutil.copy(
             ROOT / "display/models" / f"{slug}.json", tmp_path / "display/models"
@@ -46,7 +47,7 @@ def test_a_missing_model_document_is_named(tmp_path: Path) -> None:
     (library / "display/models" / f"{MODEL}.json").unlink()
     [problem] = references.check(library)
     assert RECIPE in problem
-    assert "deepseek-ai/deepseek-v4-1-flash-dba1be0a" in problem
+    assert MODEL in problem
     assert "no document" in problem
 
 

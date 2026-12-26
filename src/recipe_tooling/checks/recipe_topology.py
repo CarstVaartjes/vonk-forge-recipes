@@ -13,6 +13,7 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 from recipe_tooling.paths import REPO_ROOT
@@ -76,28 +77,28 @@ def identity(document: object) -> tuple[str, str] | None:
     return None
 
 
-def base_recipes(root: Path, base: str) -> dict[tuple[str, str], tuple[str, int]]:
-    """Recipe identity -> (path, Spark count) at the base revision."""
-    result: dict[tuple[str, str], tuple[str, int]] = {}
+def base_recipes(root: Path, base: str) -> dict[tuple[str, str], int]:
+    """Recipe identity -> Spark count at the base revision."""
+    result: dict[tuple[str, str], int] = {}
     paths = _git(root, "ls-tree", "-r", "--name-only", base, f"{RECIPES}/").split()
     paths = [path for path in paths if path.endswith(".json")]
-    for path, blob in zip(paths, _blobs(root, base, paths), strict=True):
+    for blob in _blobs(root, base, paths):
         document = json.loads(blob)
         key, count = identity(document), spark_count(document)
         if key is not None and count is not None:
-            result[key] = (path, count)
+            result[key] = count
     return result
 
 
-def violations(root: Path, base: str) -> list[str]:
-    previous = base_recipes(root, base)
+def violations(root: Path, previous: Mapping[tuple[str, str], int]) -> list[str]:
+    """The recipes under ``root`` whose Spark count is not their ``previous`` one."""
     problems: list[str] = []
     for path in sorted((root / RECIPES).glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
         key, count = identity(document), spark_count(document)
         if key is None or count is None or key not in previous:
             continue
-        _, old_count = previous[key]
+        old_count = previous[key]
         if old_count != count:
             problems.append(
                 f"{path.relative_to(root)}: recipe {key[0]}/{key[1]} changes its "
@@ -118,10 +119,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     arguments = parser.parse_args(argv)
     try:
-        problems = violations(arguments.root, arguments.base)
+        previous = base_recipes(arguments.root, arguments.base)
     except TopologyCheckError as error:
         print(f"Cannot compare with {arguments.base}: {error}", file=sys.stderr)
         return 2
+    problems = violations(arguments.root, previous)
     for problem in problems:
         print(f"::error::{problem}" if _in_actions() else problem, file=sys.stderr)
     if problems:

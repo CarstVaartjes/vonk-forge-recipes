@@ -49,10 +49,9 @@ def _library() -> tuple[
 
 
 def test_a_document_refuses_a_display_field_written_back_into_it() -> None:
-    recipe_document: dict[str, Any] = published_json(recipe("d3-flash-vllm-single"))
-    model_document: dict[str, Any] = published_json(
-        model("deepseek-v4-1-flash-dba1be0a")
-    )
+    typed = recipe("d3-flash-vllm-single")
+    recipe_document: dict[str, Any] = published_json(typed)
+    model_document: dict[str, Any] = published_json(model(typed.models[0].model.slug))
     with pytest.raises(ValueError, match="Extra inputs are not permitted"):
         RecipeDefinition.model_validate({**recipe_document, "metadata": {"title": "x"}})
     with pytest.raises(ValueError, match="Extra inputs are not permitted"):

@@ -230,8 +230,8 @@ class NativeThreeDAdapterTests(unittest.TestCase):
             for selection in primary_files
         )
         dinov2 = recipe["models"][1]
-        dinov2_model = model_document("dinov2-large-47b73eef")
-        assert dinov2["model"]["slug"] == "dinov2-large-47b73eef"
+        dinov2_model = model_document(dinov2["model"]["slug"])
+        assert dinov2_model["source"]["repository"] == "facebook/dinov2-large"
         assert {selection["file_id"] for selection in dinov2["files"]} == {
             file["id"] for file in dinov2_model["files"]
         }

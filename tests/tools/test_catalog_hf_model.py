@@ -10,6 +10,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import pytest
+from documents import model_display, recipe
 from repo_root import ROOT
 
 from recipe_tooling import catalog_hf_model
@@ -291,21 +292,21 @@ class CatalogHfModelSafetyTests(unittest.TestCase):
             namespace["main"]()
 
     def test_current_qwen_snapshot_has_unique_complete_files(self) -> None:
-        version = load(ROOT / "models/qwen3-8-27b-fp8-c3a462cc.json")
-        files = version["files"]
+        (selection,) = recipe("qwen3-8-27b-fp8-vllm-single").models
+        files = load(ROOT / f"models/{selection.model.slug}.json")["files"]
         assert len(files) > 70
         assert len({item["id"] for item in files}) == len(files)
         assert len({item["path"] for item in files}) == len(files)
 
     def test_qwen_dense_models_advertise_native_multimodal_capabilities(self) -> None:
         for slug in (
-            "qwen3-5-9b-c2022362",
-            "qwen3-6-27b-8f33b989",
-            "qwen3-8-27b-37561816",
+            "qwen3-5-9b-vllm-single",
+            "qwen3-6-27b-vllm-single",
+            "qwen3-8-27b-vllm-single",
         ):
-            display = load(ROOT / f"display/models/{slug}.json")
-            capabilities = set(display["capabilities"])
-            assert capabilities & {"text-generation", "image-understanding"}, slug
+            display = model_display(recipe(slug).models[0].model.slug)
+            capabilities = {capability.value for capability in display.capabilities}
+            assert capabilities >= {"text-generation", "image-understanding"}, slug
 
 
 if __name__ == "__main__":
