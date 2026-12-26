@@ -468,6 +468,10 @@ secrets/
 /adapters/kimi/knapcio-kimi-fast-six/start_gate.py
 /adapters/kolibri/atakann-llamacpp-single/LICENSE
 /adapters/kolibri/atakann-llamacpp-single/scan-sm121.py
+/adapters/ling/1890peachypeachy-ling32-flash-four/apply-patches.py
+/adapters/ling/1890peachypeachy-ling32-flash-four/cap-vllm-media.py
+/adapters/ling/1890peachypeachy-ling32-flash-four/peer_watch.py
+/adapters/ling/1890peachypeachy-ling32-flash-four/vllm-wrapper
 /adapters/ling/1890peachypeachy-ling33-flash-four/peer_watch.py
 /adapters/ling/1890peachypeachy-ling33-flash-four/scan-sm121.py
 /adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE
@@ -479,7 +483,9 @@ secrets/
 /adapters/ling/enntity-atlas-sparkling-sante/atlas-serve
 /adapters/ling/enntity-atlas-sparkling/atlas-serve
 /adapters/ling/tonyd2wild-ling32-air-single/vllm
+/adapters/ling/tonyd2wild-ling32-flash-four/apply-patches.py
 /adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py
+/adapters/ling/tonyd2wild-ling32-flash-four/vllm-wrapper
 /adapters/llama-cpp/ggml-org-b13151-single/llama-server
 /adapters/llm/ajensenwaud-muspark-tensorfold-dual/licenses/LICENSE
 /adapters/llm/ajensenwaud-muspark-tensorfold-dual/scan-sm121.py

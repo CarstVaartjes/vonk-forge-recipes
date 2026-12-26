@@ -1566,6 +1566,11 @@ kit's image is a local tag, so the Dockerfile builds its runtime from what `docs
 dependencies of the kit: vLLM's own wheel of that commit over the nearest nightly image, and SparkNet with the vLLM plugin of
 the creator's Ling 3.2 Flash kit. A refresh that moves either commit also moves its digest `ARG` by hand.
 
+The same creator's Ling 3.2 Flash recipe (`adapters/ling/1890peachypeachy-ling32-flash-four`) is built on tonyd2wild's kit, so
+both adapters share the patch step and the launcher (`adapters/_shared/ling32-flash-*`). It adds SparkNet v0.6.0 and the
+creator's plugin to tonyd2wild's image; the kit's `launch-v13-reasoning.sh` mounts a patched `protocol.py` the kit does not
+carry, so the recipe runs `launch-v12-sparknet.sh`.
+
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,
 `q4_http` and `libdual_sam_v2.so` from the engine commit the kit's `profiles.sh` declares (`FORK_COMMIT`, a `git-ref`

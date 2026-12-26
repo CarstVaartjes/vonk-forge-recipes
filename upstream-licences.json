@@ -31,6 +31,7 @@
     "1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned": {
       "license": "MIT",
       "texts": [
+        "adapters/ling/1890peachypeachy-ling32-flash-four/LICENSE",
         "adapters/ling/1890peachypeachy-ling33-flash-four/licenses/LICENSE.ling-3.2-kit"
       ]
     },
