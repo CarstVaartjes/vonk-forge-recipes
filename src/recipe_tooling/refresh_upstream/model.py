@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
 
+from recipe_tooling.creator_licence import CreatorLicence
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -334,6 +335,22 @@ class Item:
         return f"{self.kind} {self.provider}:{self.repo}"
 
 
+@dataclass(frozen=True, slots=True)
+class Licence:
+    """A creator repository's licence at the pin, at the new commit and at its head."""
+
+    repo: str
+    pinned: CreatorLicence
+    moved: CreatorLicence
+    head: CreatorLicence
+
+    @property
+    def excludes_claude(self) -> bool:
+        return any(
+            licence.excludes_claude for licence in (self.pinned, self.moved, self.head)
+        )
+
+
 @dataclass(slots=True)
 class Assessment:
     recipe_id: str
@@ -356,6 +373,16 @@ class Assessment:
     # move raised any role peak: the PR body claims only what happened.
     declined: list[str] = field(default_factory=list)
     peaks_raised: bool = False
+    # The licences of the creator repositories the recipe comes from.
+    licences: list[Licence] = field(default_factory=list)
+
+    @property
+    def excludes_claude(self) -> bool | None:
+        """Whether only the Gemini agent may open an upstream of this recipe; None when
+        no licence was read."""
+        if not self.licences:
+            return None
+        return any(licence.excludes_claude for licence in self.licences)
 
     @property
     def label(self) -> str:

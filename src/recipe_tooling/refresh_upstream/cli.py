@@ -39,6 +39,7 @@ from recipe_tooling.refresh_upstream import github as refresh_github
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import publish as refresh_publish
+from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_drift import embedded as drift_embedded
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_drift import observe as drift_heads
@@ -120,7 +121,9 @@ def command_run(arguments: argparse.Namespace) -> int:
 
         def assess_one(recipe_id: str) -> refresh_model.Assessment:
             try:
-                return assessor.assess(recipe_id)
+                result = assessor.assess(recipe_id)
+                assessor.read_licences(result)
+                return result
             # not checked this run; the next run asks again
             except UpstreamUnanswered as error:
                 return refresh_model.Assessment(
@@ -158,7 +161,7 @@ def command_run(arguments: argparse.Namespace) -> int:
         lambda diagnostic: summary.failures.append(diagnostic.model_dump_json()),
     )
     if arguments.dry_run:
-        for result in results:
+        for result in map(refresh_render.own_facts, results):
             if result.drifted or result.unreachable:
                 state = (
                     "unreachable"
@@ -212,11 +215,15 @@ def command_run(arguments: argparse.Namespace) -> int:
                 continue
             if result.unreachable:
                 summary.unreachable.append(
-                    f"{result.recipe_id}: {'; '.join(result.unreachable)}"
+                    f"{result.recipe_id}: "
+                    + "; ".join(refresh_render.own_facts(result).unreachable)
                 )
                 refresh_publish.sync_issue(result, summary, paths, create=False)
                 continue
-            summary.newer_lines += [f"{result.recipe_id}: {n}" for n in result.notes]
+            summary.newer_lines += [
+                f"{result.recipe_id}: {n}"
+                for n in refresh_render.own_facts(result).notes
+            ]
             if not result.drifted:
                 continue
             if result.prepared:
@@ -292,7 +299,7 @@ def command_run(arguments: argparse.Namespace) -> int:
                             refresh_publish.explain_members(
                                 members,
                                 assessed,
-                                combined.reasons
+                                refresh_render.own_facts(combined).reasons
                                 or ["its group pull request was not published"],
                             )
             if result.reasons or result.held or result.group_outcome:

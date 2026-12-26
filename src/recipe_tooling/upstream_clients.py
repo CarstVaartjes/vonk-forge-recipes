@@ -38,7 +38,7 @@ IMMUTABLE_URL = re.compile(
     rf"commits/{_SHA}"
     rf"|compare/{_SHA}\.\.\.{_SHA}(?:\?[^?]*)?"
     rf"|contents/[^?]+\?ref={_SHA}"
-    rf"|readme\?ref={_SHA}"
+    rf"|(?:readme|license)\?ref={_SHA}"
     rf"|git/(?:trees|blobs)/{_SHA}(?:\?[^?]*)?"
     r")$"
     rf"|^https://huggingface\.co/api/models/[^?]+/revision/{_SHA}$"
