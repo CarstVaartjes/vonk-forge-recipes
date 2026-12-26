@@ -20,6 +20,15 @@
       "size_bytes": 14605
     },
     {
+      "id": "license-a0dc42256084-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a0dc422560841fd68e06d974907f8b4c709bca44a67daad2b528437bdf676c08",
+      "size_bytes": 3235
+    },
+    {
       "id": "readme-c45c199a5774-b335630551",
       "path": "README.md",
       "roles": [
@@ -95,7 +104,7 @@
       "id": "merges-a9d356d7bdf1-b0d6dcfed4",
       "path": "merges.txt",
       "roles": [
-        "metadata"
+        "tokenizer"
       ],
       "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
       "size_bytes": 3353259
@@ -534,14 +543,13 @@
       "slug": "qwen3-8-flash-next-nvfp4-qad"
     },
     "publisher": "local-inference-lab",
-    "slug": "qwen3-8-flash-next-nvfp4-lil-6c01ac37",
-    "variant": "Qwen3.8 Flash Next NVFP4 QAD 6c01ac37",
-    "version": "Qwen3.8 Flash Next NVFP4 QAD 6c01ac37"
+    "slug": "qwen3-8-flash-next-nvfp4-lil-c7905098",
+    "variant": "Qwen3.8 Flash Next NVFP4 QAD c7905098",
+    "version": "Qwen3.8 Flash Next NVFP4 QAD c7905098"
   },
   "kind": "model",
-  "requires_token": false,
   "source": {
     "repository": "https://huggingface.co/local-inference-lab/Qwen3.8-Flash-Next-NVFP4",
-    "revision": "6c01ac378d22f6652c9f392c87700496eca8e5dc"
+    "revision": "c7905098299b9db92f4fa6814759be6e609632f7"
   }
 }

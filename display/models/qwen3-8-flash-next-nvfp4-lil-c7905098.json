@@ -12,7 +12,7 @@
   "family_title": "Qwen",
   "identity": {
     "publisher": "local-inference-lab",
-    "slug": "qwen3-8-flash-next-nvfp4-lil-6c01ac37"
+    "slug": "qwen3-8-flash-next-nvfp4-lil-c7905098"
   },
   "kind": "model-display",
   "license": {
@@ -39,8 +39,6 @@
   "model_title": "Qwen3.8 Flash Next NVFP4 (QAD, local-inference-lab)",
   "tags": [
     "local-inference-lab",
-    "qwen3-8-flash-next-nvfp4-lil",
-    "multimodal",
-    "candidate"
+    "qwen"
   ]
 }
