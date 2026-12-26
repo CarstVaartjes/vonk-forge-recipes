@@ -1,4 +1,4 @@
-"""The sweep's side of the repository evidence: history, state adoption and scheduling."""
+"""The sweep's side of the repository evidence: history and scheduling."""
 
 from __future__ import annotations
 
@@ -28,7 +28,6 @@ from recipe_tooling.qualification.status import (
 from vonk_forge_contracts import (
     QualificationBlame,
     QualificationCauseCode,
-    QualificationDerivationInput,
     QualificationEvidenceRecord,
     QualificationIdentity,
     QualificationMeasuredRoleMemory,
@@ -279,58 +278,6 @@ def from_history(value: Mapping[str, Any]) -> QualificationEvidenceRecord | None
     )
 
 
-def adopt_state_evidence(
-    data: Mapping[str, Any],
-) -> dict[str, RecipeQualificationEvidence]:
-    """One load-time adoption of saved verdicts; never bind them to today's catalog.
-
-    Sparse requeue snapshots retain unknown provenance. The saved completion time
-    (or, if absent, the state's observation time) orders them; this is not a new
-    hardware measurement. Subsequent loads consume only the adopted evidence.
-    """
-    adopted: dict[str, RecipeQualificationEvidence] = {}
-    for key, value in data.get("qualification_inputs", {}).items():
-        try:
-            adopted[key] = QualificationDerivationInput.model_validate(value).evidence
-        except ValueError:
-            continue  # an older shape cannot certify a recipe; the loop below still adopts its verdict
-    for key, entry in data.get("recipes", {}).items():
-        for saved in (entry.get("previous", {}), entry):
-            if saved.get("status") not in (
-                RecipeStatus.PASSED,
-                RecipeStatus.FAILED,
-                RecipeStatus.DEFERRED,
-            ):
-                continue
-            # A sparse previous snapshot predates the current result. Never give
-            # it the state's newer timestamp and thereby override a later failure.
-            timestamp = saved.get("finished_at") or (
-                data.get("updated_at", 0) if saved is entry else 0
-            )
-            try:
-                record = from_history(
-                    {
-                        **saved,
-                        "recipe": key,
-                        "step": QualificationEvidenceStep.SMOKE,
-                        "recorded_at": datetime.fromtimestamp(
-                            timestamp, UTC
-                        ).isoformat(),
-                    }
-                )
-            except (ValueError, TypeError, OverflowError):
-                continue  # unusable provenance cannot certify a recipe
-            if record is not None:
-                evidence = RecipeQualificationEvidence(
-                    recipe_key=key, records=(record,)
-                )
-                adopted[key] = merge_evidence(
-                    adopted.get(key, RecipeQualificationEvidence(recipe_key=key)),
-                    evidence,
-                )
-    return adopted
-
-
 class BackfillResult(BaseModel):
     read: int = 0
     imported: int = 0
@@ -341,9 +288,7 @@ class BackfillResult(BaseModel):
 def read_state_evidence(path: Path) -> dict[str, RecipeQualificationEvidence]:
     """The sweep's merged evidence from its saved state, read only.
 
-    State.load already adopted the saved verdicts, so only the persisted
-    `qualification_evidence` is read. Never use State.load here (its recovery
-    path mutates source state). An entry that does not validate is skipped; an
+    Never use State.load here (its recovery path mutates source state). An entry that does not validate is skipped; an
     unreadable file prints its cause and publishes history as before.
     """
     try:

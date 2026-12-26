@@ -89,7 +89,7 @@ FAKE_SLEEP = """#!/bin/sh
 exec /bin/sleep "$@"
 """
 FAKE_VISION = """import os, signal, socket, sys, time
-signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
 args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 with open(os.environ["LOG"], "a") as log:
     log.write("vision_encoder " + " ".join(sys.argv[1:]) + " VISION_PRELOAD=" + os.environ["VISION_PRELOAD"] + "\\n")

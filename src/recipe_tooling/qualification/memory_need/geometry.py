@@ -45,6 +45,7 @@ ATTENTION_ARCHITECTURES = frozenset(
         "GlmMoeDsaForCausalLM",
         "GptOssForCausalLM",
         "HYV3ForCausalLM",
+        "HYV4FlashForConditionalGeneration",
         "LagunaForCausalLM",
         "LlamaForCausalLM",
         "MiMoV2ForCausalLM",

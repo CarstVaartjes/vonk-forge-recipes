@@ -16,7 +16,7 @@ from recipe_tooling import kindling_v2
 from recipe_tooling.adapter_mirror import without
 from recipe_tooling.adapter_sources import SHARED, AdapterSources
 from recipe_tooling.build_context import adapter_dockerfiles
-from recipe_tooling.kit_pins.consumers import FROM_LINE
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.vendored_kit_recipe import INSTALL_ROOT, installed_paths
 from recipe_tooling.vendored_manifest import VendoredManifest
 from recipe_tooling.vendored_upstream import MANIFEST
@@ -85,7 +85,7 @@ def _with_step(directory: Path, dockerfile: Path, text: str) -> str:
         raise WrapperError(
             f"the Dockerfile does not COPY {WRAPPER} to one path of that name"
         )
-    if len(FROM_LINE.findall(text)) != 1:
+    if len(base_images(text)) != 1:
         raise WrapperError("the Dockerfile has more than one build stage")
     end = max((m.end() for m in _BUILDS.finditer(text)), default=0)
     if not _CONFIGURES.match(text, end):

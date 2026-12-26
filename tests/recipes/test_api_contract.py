@@ -288,22 +288,27 @@ def test_the_guard_refuses_a_fact_the_launch_contradicts(
     assert GUARD["problems"](root, [slug])
 
 
-def test_llama_cpp_slots_divide_the_context_unless_the_kv_pool_is_unified(
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    ("slug", "argument"),
+    [
+        # --parallel 4 gives each slot a share unless --kv-unified pools them.
+        ("qwen4-35b-a3b-ud-q6-k-xl-unsloth-llamacpp-single", "kv-unified"),
+        # Images reach the model only through the projector.
+        ("gemma-4-31b-it-q4-0-ggml-org-llamacpp-single", "mmproj"),
+    ],
+)
+def test_the_guard_refuses_a_llama_cpp_launch_without_an_argument_its_facts_need(
+    tmp_path: Path, slug: str, argument: str
 ) -> None:
-    slug = "qwen4-35b-a3b-ud-q6-k-xl-unsloth-llamacpp-single"
     root = _library(tmp_path, slug)
-    assert GUARD["problems"](root, [slug]) == []  # --parallel 4 with --kv-unified
+    assert GUARD["problems"](root, [slug]) == []
     path = root / f"recipes/{slug}.json"
     document = _json(path)
     document["runtime"]["arguments"] = [
-        argument
-        for argument in document["runtime"]["arguments"]
-        if argument["name"] != "kv-unified"
+        entry for entry in document["runtime"]["arguments"] if entry["name"] != argument
     ]
     path.write_text(json.dumps(document), encoding="utf-8")
-    found = GUARD["problems"](root, [slug])
-    assert len(found) == 1
+    assert len(GUARD["problems"](root, [slug])) == 1
 
 
 def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:

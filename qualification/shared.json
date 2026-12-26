@@ -634,7 +634,9 @@
             "<|channel>",
             "<|tool_call>",
             "<think>",
-            "</think>"
+            "</think>",
+            "[THINK]",
+            "[/THINK]"
           ]
         }
       ],
@@ -692,7 +694,9 @@
             "<|channel>",
             "<|tool_call>",
             "<think>",
-            "</think>"
+            "</think>",
+            "[THINK]",
+            "[/THINK]"
           ]
         }
       ],
@@ -1438,6 +1442,70 @@
         "max_tokens": 2048,
         "stream": false,
         "reasoning_effort": "low"
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "model",
+          "value": "$ALIAS"
+        },
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "[\\s\\S]*\\bred\\b[\\s\\S]*",
+          "expected": "red"
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "^\\s*[A-Za-z]+[.!]?\\s*$",
+          "expected": "only one word in content"
+        }
+      ]
+    },
+    "HY_V_RED": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": {
+                    "$fixture_data_uri": "generic-image-png"
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "text": "What color fills this image? Reply with one lowercase color word."
+              }
+            ]
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "chat_template_kwargs": {
+          "reasoning_effort": "no_think"
+        }
       },
       "timeout_seconds": 180,
       "max_response_bytes": 262144,
@@ -2795,6 +2863,68 @@
             "</think>"
           ],
           "expected": "no thinking tags in the translation"
+        }
+      ]
+    },
+    "HI": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "seed": 42,
+        "chat_template_kwargs": {
+          "enable_thinking": false,
+          "thinking": false
+        }
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "model",
+          "value": "$ALIAS"
+        },
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "[\\s\\S]*\\S[\\s\\S]*"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "stop"
+        },
+        {
+          "kind": "raw.not-contains",
+          "values": [
+            "<|",
+            "<｜",
+            "<think>",
+            "</think>"
+          ]
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "(?i)[\\s\\S]*\\b(hi|hello|hey|help|welcome)\\b[\\s\\S]*",
+          "expected": "a greeting"
         }
       ]
     },

@@ -15,8 +15,9 @@ from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any, cast
 
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.kit_pins.archive import archive_url
-from recipe_tooling.kit_pins.consumers import FROM_LINE, split_image
+from recipe_tooling.kit_pins.consumers import split_image
 from recipe_tooling.kit_pins.model import FETCH_ERRORS, MANIFEST, KitError, adapter_of
 from recipe_tooling.kit_pins.upstream import Upstream
 from recipe_tooling.upstream_http import UpstreamUnavailable
@@ -240,9 +241,9 @@ def dockerfile_images(adapter: Path, recipe: dict[str, Any]) -> set[str]:
     dockerfile = adapter / "Dockerfile"
     text = dockerfile.read_text(encoding="utf-8") if dockerfile.is_file() else ""
     used = {
-        image_name(split_image(m["image"])[0])
-        for m in FROM_LINE.finditer(text)
-        if "$" not in m["image"]
+        image_name(split_image(base.image)[0])
+        for base in base_images(text)
+        if "$" not in base.image
     }
     base = recipe.get("execution", {}).get("build", {}).get("base_image") or {}
     if base.get("repository"):

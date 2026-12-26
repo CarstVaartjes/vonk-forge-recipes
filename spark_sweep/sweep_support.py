@@ -168,9 +168,17 @@ class RealClock:
 FLEET_SKIP = SkipReasonKind.FLEET
 #: Skipped because the recipe left the complete catalog; undone when it comes back.
 CATALOG_SKIP = SkipReasonKind.CATALOG
-#: Older state files hold job recipes skipped as "platform cannot load yet" (the removed
-#: ``--job-recipes`` gate); reconcile returns every such entry to pending.
-PLATFORM_SKIP = SkipReasonKind.PLATFORM
+#: The failure facts of an entry: a result row copies them, a pass or a requeue clears them.
+FAILURE_FIELDS = (
+    "phase",
+    "failure_class",
+    "code",
+    "signature",
+    "cluster",
+    "evidence",
+    "evidence_bundle",
+    "diagnostics",
+)
 
 
 def _fleet_skip(entry: Mapping[str, Any]) -> bool:
@@ -222,8 +230,8 @@ class SweepConfig:
     publish_evidence: bool = False
     # The stall window while bytes are copied to a Spark (the learned window covers the rest).
     copy_stall_seconds: float = 600.0
-    # A held receipt's wait whose marks have not risen this long ends: the Controller's own
-    # stall window (``PROFILE_STALL_WINDOW_SECONDS``).
+    # A held receipt's wait whose marks have not risen this long ends: the sweep's own bound on
+    # how long a load that does not move keeps a Spark, whatever the Controller's window is.
     held_stall_seconds: float = 1800.0
     # Preparation waits use this shorter bound, capped by the lane budget.
     # Expiry re-plans without spending an attempt.

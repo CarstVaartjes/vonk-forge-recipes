@@ -221,7 +221,7 @@ A new rustup install in a Dockerfile fetches `rustup/archive/<version>/<target>/
 sha256, and an added or changed Dockerfile that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
 `tools/recipes-cli check-source-build` judges only a changed Dockerfile that a recipe builds.
 
-Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
+Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`). `FROM scratch` has no image and passes. Tools read the base images and stages of an adapter's Dockerfile only through `recipe_tooling.dockerfile`, which knows continuations, comments and heredocs. Line patterns stay for edits in place and for a search that also covers scripts or requirements files.
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
@@ -722,7 +722,7 @@ derives the files from the bases of `Sweep` (a new mixin is picked up by adding 
 whose method reads the name.
 
 A held Controller receipt suspends only the engine window, never the no-progress bound: once a held wait's
-forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the Controller's stall window) the
+forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the sweep's own bound) the
 lane ends through `_expire_wait` (deferral `sweep.wait_budget_exhausted`), the status alerts name the lineage,
 and a `ControllerWaitHold` keyed on (execution identity, Controller release) keeps the recipe out until one
 changes or the wait resumes. The bound reads the wait clock (`wait_started_at`) alone: only a rising forward mark
@@ -858,7 +858,6 @@ Actions write. A `gh` failure is logged and changes nothing else.
 6. Run `vonkctl key list` and check that no key is named `vonk-sweep-nas`. A create replaces a key of the same name, so it must not be the laptop sweep's key.
 7. Paused checks:
    - the log shows serve's login, then, within the hour, `minted the gateway client key` (the first cycle idles under `pause` until its poll bound, and the next process mints the key);
-   - the status page answers;
    - in the container terminal, `GH_TOKEN=$(cat /run/secrets/github-token) /cache/src/tools/sweep-recipes publish-evidence --state-dir /state` opens or updates the evidence PR and arms auto-merge. Terminal commands need that `GH_TOKEN` prefix.
 8. Hand-over. Two sweeps must never run at once.
    1. Send TERM to the laptop sweep's Python process (detach).
@@ -1036,7 +1035,10 @@ accepted operation retires it and requests again with a new key. A never-loaded 
 downloaded/untested sets; a pin failure is visible but cannot stop cached work.
 The Controller alone owns NAS space: a download it blocks for space is a queued
 `download_blocked` wait while LRU eviction frees unpinned model files; the sweep
-shows a typed NAS-space wait that pauses no other work. While untested sets fill
+shows a typed NAS-space wait that pauses no other work. A download that waits on
+NAS space, on access terms or on an operator (`needs-operator`, kept as the
+record's state) holds no download slot; its request stays, at most one per model
+set in the planning window, and each wait is logged once. While untested sets fill
 the pin profile, new model downloads wait (typed pin-capacity hold) so no
 untested set is evicted and downloaded again; sets waiting for offline lanes
 count too, but hold nothing unless a set the online lanes can test will drain
@@ -1112,7 +1114,7 @@ and a status alert names them for the life of the run
 (`spark_sweep/source_serving.py`,
 `tests/sweep/test_sweep_loading.py`).
 
-Use the typed `Disposition` and `RecipeVerdict` contracts; never guess a recipe
+Use the typed `Disposition` and `RecipeStatus` contracts; never guess a recipe
 fault from arbitrary error text:
 
 | Outcome | Meaning and response |

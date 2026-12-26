@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "f0845cb0fccc2133661d7e343f176f14b081a1e9",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "f0845cb0fccc2133661d7e343f176f14b081a1e9",
+      "repo": "ashhart/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "1e84bce5843fd80cb48d9bc0c8cfe9bc1b543be9",
+      "repo": "RadixArk/Hy4.1-flash-NVFP4",
+      "revision": "1e84bce5843fd80cb48d9bc0c8cfe9bc1b543be9"
+    }
+  },
+  "kit": {
+    "commit": "9e8982250ae977bd912fb1496c3b9f0a0dc51e91",
+    "repo": "aakaash9/Hy4.1-Flash-NVFP4-4x-DGX-Spark"
+  }
+}
