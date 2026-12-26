@@ -77,7 +77,10 @@ VERIFY_STEPS = (
     ),
     (
         "full test suite",
-        ("-m", "pytest", "-q", "-x", "-m", "not lane", "-p", "no:cacheprovider"),
+        (
+            *("-m", "pytest", "-n", "auto", "--dist", "worksteal", "-q", "-x"),
+            *("-m", "not lane", "-p", "no:cacheprovider"),
+        ),
     ),
 )
 

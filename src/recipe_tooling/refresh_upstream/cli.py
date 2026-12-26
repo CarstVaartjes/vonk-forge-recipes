@@ -295,7 +295,7 @@ def command_run(arguments: argparse.Namespace) -> int:
                             refresh_publish.supersede_member_prs(
                                 members, combined.recipe_id, number, summary
                             )
-                        else:
+                        elif combined.recipe_id not in summary.main_broken:
                             refresh_publish.explain_members(
                                 members,
                                 assessed,
