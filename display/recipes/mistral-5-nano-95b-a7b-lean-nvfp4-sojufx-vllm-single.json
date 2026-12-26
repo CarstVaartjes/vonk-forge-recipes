@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "Mistral 5 Nano Lean (95.2B total and 6.7B active parameters, text and image input) on one DGX Spark with the creator's recipe and the creator's own checkpoint: Mistral 5 Nano Preview with 75% of the change of detectivevoke's Concise fine-tune, so it thinks for a shorter time before it answers. The engine is the one of the creator's Mistral 5 Nano NVFP4 recipe: Mistral's NemoChonk vLLM fork patched for the GB10, NVFP4 routed experts on FlashInfer's CUTLASS kernels for prompts and on the creator's sparse 4-bit kernel for decode steps of 1 to 8 tokens, beside the rest of the layer, a BF16 trunk quantized to NVFP4 at load, an FP8 output head screened by a 2-bit copy that is built at the first start, fused linear-attention kernels, 6 to 10 experts per token, and FlashInfer's kernel choices timed once at the first start. What differs: MTP drafting at depth 1 scores the 49,280 tokens these weights use most, the prefix cache keeps resume points inside a long chat so the next agent step reads only what is new, and gpu-memory-utilization is 0.75, which leaves more memory free. It serves the model's full 1,048,576-token context, up to 4 sequences and prompt chunks of 8,192 tokens, with Mistral tokenizer, config and load formats, the mistral reasoning and tool-call parsers and automatic tool choice. Option trunk picks the creator's TRUNK setting: the default NVFP4 trunk, or every trunk linear in FP8 (closer to the original, slower). The creator reports, on one Spark at temperature 0 with 512 output tokens: 98.9 tokens a second for one user and 222.7 in total for four users on code prompts, 5,088 tokens a second of prompt processing at about 19K tokens, a KV pool of about 2.7 million tokens, and a first start of 5 to 10 minutes. With reasoning_effort high the creator counted 64% fewer output tokens than the original on 164 coding tasks (160 right against 159) and 58% fewer on 60 maths questions (59 right for both), one run each and measured before the last engine change; the two were not compared on harder tests. The longest prompt the creator tested is about 60K tokens. Reasoning cannot be switched off: a request picks reasoning_effort low, high (the default) or max, and chat_template_kwargs is refused. Mistral recommends temperature 1.0, top_p 1.0 and min_p 0.005 per request. Memory is an estimate until a hardware try: the 0.75 utilization budget plus what the creator's other Mistral 5 Nano recipe used above its budget on our Spark. Difference from the creator's setup: the image runs as a non-root user on a read-only root, with FlashInfer's expert module compiled at build time. Licences, for information: weights under the Mistral 5 Ecosystem Open-Weight License; the fork, vLLM, FlashInfer and SGLang Apache-2.0; the creator's patches and scripts Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-lean-nvfp4-sojufx-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "mistral",
+    "mistral-5",
+    "mtp",
+    "multimodal",
+    "nemochonk",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Mistral 5 Nano 95B-A7B Lean NVFP4 MTP vLLM single Spark (sojufx)"
+}

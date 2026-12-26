@@ -64,7 +64,7 @@
       "choices": [
         {
           "default": true,
-          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: all 200 trunk projections quantized to NVFP4 at load, only the sparse-attention indexer FP8. The creator reports 76.1 tok/s for one user and 170.3 for four users (code prompts), and a perplexity of 4.3477 against 4.1409 for the BF16 reference (KL 0.0888, a quarter more drift than its previous mixed NVFP4/FP8 trunk).",
+          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: all 200 trunk projections quantized to NVFP4 at load, only the sparse-attention indexer FP8. The creator reports 91.9 tok/s for one user and 204.0 for four users (code prompts), and, measured before the sparse expert kernel, a perplexity of 4.3477 against 4.1409 for the BF16 reference (KL 0.0888).",
           "label": "NVFP4 trunk (default)",
           "value": "nvfp4"
         },
@@ -72,12 +72,12 @@
           "env": {
             "NEMO_TRUNK": "fp8"
           },
-          "help": "TRUNK=fp8, the creator's lower-drift path: every trunk linear in FP8. The creator reports 45.8 tok/s for one user and 116.2 for four users (code prompts, measured before its drafter head and b12x changes), and a perplexity of 4.1970 (KL 0.0290).",
+          "help": "TRUNK=fp8, the creator's lower-drift path: every trunk linear in FP8. The creator reports 45.8 tok/s for one user and 116.2 for four users (code prompts, measured before most of its later speed work), and a perplexity of 4.1970 (KL 0.0290).",
           "label": "FP8 trunk",
           "value": "fp8"
         }
       ],
-      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 32K-vocab drafter head, b12x decode MoE, the 2-bit head screen, the fused GDP linear-attention kernels, 6 to 10 experts per token (adaptive top-k), the 1,048,576-token context and gpu-memory-utilization 0.80.",
+      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 32K-vocab drafter head, the sparse 4-bit decode experts, the 2-bit head screen, the fused GDP linear-attention kernels, 6 to 10 experts per token (adaptive top-k), the 1,048,576-token context and gpu-memory-utilization 0.83.",
       "label": "Trunk precision",
       "name": "trunk"
     }
@@ -91,11 +91,11 @@
       "FlashInfer contributors (CUTLASS NVFP4 fused MoE, Apache-2.0)",
       "SGLang contributors (base image, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/50c93892311a2c41e26b72f2c6a263ac85953420"
+    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/6da1891c8f8c5363a510f04f4d7a016e88eb3832"
   },
   "release": {
-    "released_at": "2026-12-20",
-    "version": "1.1.0"
+    "released_at": "2026-12-26",
+    "version": "1.2.0"
   },
   "runtime": {
     "arguments": [
@@ -155,6 +155,11 @@
         "value": null
       },
       {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
         "name": "max-model-len",
         "setting": "context_tokens",
         "value": null
@@ -162,7 +167,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.80"
+        "value": "0.83"
       },
       {
         "name": "mm-encoder-attn-backend",
@@ -170,9 +175,14 @@
         "value": "TORCH_SDPA"
       },
       {
+        "name": "enable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1}"
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1,\"draft_sample_method\":\"probabilistic\"}"
       }
     ],
     "engine": "vllm",
@@ -209,6 +219,26 @@
       {
         "name": "NEMO_B12X_DECODE",
         "value": "1"
+      },
+      {
+        "name": "NEMO_MOE4",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_KEEP_ROWS",
+        "value": "14"
+      },
+      {
+        "name": "NEMO_MEMORY_CAP",
+        "value": "0.87"
+      },
+      {
+        "name": "NEMO_OVERLAP",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_OVERLAP_PRIORITY",
+        "value": "experts"
       },
       {
         "name": "NEMO_DRAFT_VOCAB",
@@ -290,7 +320,10 @@
     },
     "kind": "generation",
     "knobs": {},
-    "max_batch_tokens": null
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
   },
   "topology": {
     "name": "solo",
@@ -314,7 +347,7 @@
             "working_bytes": 33128258245
           },
           "memory": {
-            "peak_bytes": 110730585191,
+            "peak_bytes": 116397171056,
             "reserve_bytes": 8000000000
           }
         }

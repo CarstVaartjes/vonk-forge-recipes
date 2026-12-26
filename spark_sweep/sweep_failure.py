@@ -505,6 +505,7 @@ class SweepFailure:
             ),
             rules=policy.LOAD_RULES,
             smoke_rules=policy.SMOKE_RULES,
+            smoke_digest=self.defs.smoke_digest(key),
             content_sha256=recipe.content_sha256
             if recipe
             else entry.get("content_sha256"),

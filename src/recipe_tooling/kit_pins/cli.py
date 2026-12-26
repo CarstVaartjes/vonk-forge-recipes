@@ -94,6 +94,9 @@ recorded for that recipe in ``policy/kit-image-exceptions.json`` with a reason::
 
     {"<recipe id>": {"ghcr.io/owner/name": "why the recipe does not run it"}}
 
+The check also reads the TensorFold version each recipe runs, whatever form its pin has, and fails
+when the launcher lacks what that version requires (``recipe_tooling.tensorfold``).
+
 ``tools/recipes-cli kit-pins images [<recipe>...]`` prints what the scan finds.
 
 ``tools/recipes-cli kit-pins lock <recipe>`` also moves the consumers: it fetches the base archive for
@@ -111,6 +114,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling import tensorfold
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.kit_pins.check import check_images, check_recipe, cli_source
 from recipe_tooling.kit_pins.image_scan import dockerfile_images, kit_images, kit_scope
@@ -221,6 +225,10 @@ def main(argv: list[str]) -> int:
         process(command, recipe_id, recipes[recipe_id], source) for recipe_id in targets
     )
     if command == "check":
+        checked = {n: recipes[n] for n in names} if targets is names else recipes
+        for problem in tensorfold.check(ROOT, checked, source.github, print_notice):
+            print(problem, file=sys.stderr)
+            failed += 1
         if not names or names == ["--all"]:
             for problem in check_images(
                 ROOT,

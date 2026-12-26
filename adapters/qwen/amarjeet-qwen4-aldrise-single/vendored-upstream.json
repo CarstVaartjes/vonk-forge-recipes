@@ -23,6 +23,7 @@
     "whole": false
   },
   "ours": [
-    "aldrise-serve"
+    "aldrise-serve",
+    "patches/no-local-media-files.diff"
   ]
 }

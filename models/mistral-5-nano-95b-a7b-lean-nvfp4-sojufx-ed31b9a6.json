@@ -1,0 +1,123 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-a1533fad1fb4-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a1533fad1fb49e1230aff61a60028ea63bc924b4cc4501447351b50b9c840683",
+      "size_bytes": 1567
+    },
+    {
+      "id": "license-6fe2ba6703c7-4673a3aba0",
+      "path": "LICENSE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6fe2ba6703c7530629e338d7e6cbb5e31a3bce8140872798fd75f21f2f70d38b",
+      "size_bytes": 3010
+    },
+    {
+      "id": "readme-a0bdc305058b-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a0bdc305058b35e7e8c7ef5de88a95e24be83b45a46a017f98518c66eb35a246",
+      "size_bytes": 4107
+    },
+    {
+      "id": "readme-upstream-e0154e6d46ea-c1baad95e6",
+      "path": "README.upstream.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e0154e6d46eaadeaeb678c11364ee9ca4e4741974ba978ea6de687a3ef592208",
+      "size_bytes": 15278
+    },
+    {
+      "id": "consolidated-00001-of-00004-7e0c396ba6b4-a3ded364e3",
+      "path": "consolidated-00001-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7e0c396ba6b4858c48ba7aa08083e92dbef7fc64421056f28c5f89f95a880f95",
+      "size_bytes": 20918893634
+    },
+    {
+      "id": "consolidated-00002-of-00004-ce89226c81c9-1ac8ec2748",
+      "path": "consolidated-00002-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ce89226c81c9d21ad664f403badade53e5cb9077345c39907d8c847eb838b0d0",
+      "size_bytes": 21073996074
+    },
+    {
+      "id": "consolidated-00003-of-00004-5c6dd77ceb70-9cbd38a151",
+      "path": "consolidated-00003-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "5c6dd77ceb70c0265427d8700016a4ef218cafd73bba62f44e6adc3b39cc425f",
+      "size_bytes": 20806175212
+    },
+    {
+      "id": "consolidated-00004-of-00004-f9947a9df0a8-4d16057d31",
+      "path": "consolidated-00004-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f9947a9df0a8281142dcb728bd4bf7243daf1fd887a0dae45a43eff160b7c135",
+      "size_bytes": 3414290414
+    },
+    {
+      "id": "consolidated-safetensors-index-825d2216ea3f-b6dac7997a",
+      "path": "consolidated.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "825d2216ea3fe82ff2a698cc4997d8e7c0e1168cf6475e10624c9d332d31a3b2",
+      "size_bytes": 7835730
+    },
+    {
+      "id": "params-6adf0b5db1e5-7b631c57f5",
+      "path": "params.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "6adf0b5db1e58074b1eb878c3e177563ad305bb883ad408e1e14ac8fedad683b",
+      "size_bytes": 4187
+    },
+    {
+      "id": "tekken-27aeaa4a09f0-1750e96afb",
+      "path": "tekken.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c",
+      "size_bytes": 33528416
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4-experts-mxfp8-bf16-trunk"
+  },
+  "identity": {
+    "model": {
+      "publisher": "mistralai",
+      "slug": "mistral-5-nano-95b-a7b-preview"
+    },
+    "publisher": "sojufx",
+    "slug": "mistral-5-nano-95b-a7b-lean-nvfp4-sojufx-ed31b9a6",
+    "variant": "Mistral 5 Nano 95B-A7B Lean NVFP4 sojufx ed31b9a6",
+    "version": "Mistral 5 Nano 95B-A7B Lean NVFP4 sojufx ed31b9a6"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/sojufx/NemoChonk-Nano-95B-A7B-Lean-NVFP4",
+    "revision": "ed31b9a6be13e378f381eb437809159838b1fe8e"
+  }
+}
