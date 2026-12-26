@@ -887,6 +887,7 @@ def _mid_job(
     sweep, fleet, clock = make_sweep(
         tmp_path, [recipe], [FakeModel("m1")], restore_owner=2, timeouts=TIMEOUTS
     )
+    sweep.executor = DaemonExecutor()  # the signal arrives while the smoke is in flight
     submitted = fleet._recipe_job
 
     def running(a: list[str]) -> tuple[int, Any]:
@@ -897,12 +898,11 @@ def _mid_job(
 
     fleet._recipe_job = running
     asleep = smoke_job.smoke_job
-    waiting: list[int] = []
-    gone = threading.Event()
+    polling, gone = threading.Event(), threading.Event()
     request.addfinalizer(gone.set)
 
     def watch(_seconds: float) -> None:  # the smoke thread polls the running job
-        waiting.append(0)
+        polling.set()
         gone.wait(30)
         raise RuntimeError("this process is gone")
 
@@ -912,7 +912,7 @@ def _mid_job(
     sent = _send(
         signal.SIGTERM,
         clock,
-        lambda: _phase(sweep) == "smoking" and bool(waiting),
+        lambda: STOP_KEY in sweep.futures and polling.wait(30),
     )
 
     def finished_while_away() -> None:
