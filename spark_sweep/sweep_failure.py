@@ -24,10 +24,9 @@ from .identity import (
     content_identity,
     verdict_matches,
 )
-from .lifecycle import ACTIVE as ACTIVE_APP
 from .lifecycle import (
+    OPEN,
     LifecycleState,
-    ReconciliationStatus,
     ReleaseAuthority,
 )
 from .report import write_status
@@ -56,6 +55,7 @@ from .sweep_contract import (
 )
 from .sweep_support import (
     CATALOG_SKIP,
+    FAILURE_FIELDS,
     IDENTICAL_EXIT_LIMIT,
     SweepProfileOwnershipError,
     _bounded_document,
@@ -66,19 +66,6 @@ from .verdict import Disposition
 
 if TYPE_CHECKING:
     from .run import Sweep
-
-
-# The failure facts a result row copies from its entry (``_facts``); a pass clears them all.
-FAILURE_FIELDS = (
-    "phase",
-    "failure_class",
-    "code",
-    "signature",
-    "cluster",
-    "evidence",
-    "evidence_bundle",
-    "diagnostics",
-)
 
 
 class SweepFailure:
@@ -131,20 +118,6 @@ class SweepFailure:
             )
 
     def _run(self: Sweep) -> int:  # pyright: ignore[reportGeneralTypeIssues]
-        # Adoption parses no remote state and writes nothing during read-only
-        # loads. Publish its evidence only under this run's exclusive lock.
-        for row in self.state.adoptions:
-            if not self.record_result(
-                row.recipe,
-                "requeue",
-                ReconciliationStatus.REQUEUED,
-                reason=row.reason,
-                previous=row.previous,
-            ):
-                return 1
-        if self.state.adoptions:
-            self.state.save()
-            self.state.adoptions.clear()
         self.state.data.pop("end", None)
         self._begin_run()
         # Retired sources may be forgotten, but restarting does not prove that a
@@ -254,7 +227,7 @@ class SweepFailure:
         if not self.catalog_loaded:
             return False  # the Controller has not answered yet: keep trying
         busy = bool(self.state.slots) or any(
-            r.get("state") in ACTIVE_APP
+            r.get("state") in OPEN
             or (r.get("retry_at") and r.get("state") == LifecycleState.FAILED)
             for r in self.state.downloads.values()
         )
@@ -503,8 +476,6 @@ class SweepFailure:
             recovery_basis=recovery.failure_basis(
                 failure.code, self._component_observations()
             ),
-            rules=policy.LOAD_RULES,
-            smoke_rules=policy.SMOKE_RULES,
             smoke_digest=self.defs.smoke_digest(key),
             content_sha256=recipe.content_sha256
             if recipe
@@ -762,7 +733,6 @@ class SweepFailure:
             timings=timings,
             smoke=result.kind,
             perf=result.perf,
-            smoke_rules=policy.SMOKE_RULES,
             revalidate=False,
         )
         fleet = self.vk.run("fleet")

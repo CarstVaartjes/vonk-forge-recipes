@@ -13,7 +13,7 @@ from sweep_fakes import (
     FakeModel,
     FakeRecipe,
     Gateway,
-    ImmediateCatalogExecutor,
+    ImmediateExecutor,
     make_sweep,
 )
 from test_admission_maximum_cap import record
@@ -104,7 +104,7 @@ def soak_sweep(tmp_path: Path, gateway: Gateway, fake: FakeRecipe, **overrides: 
         **{**settings, **overrides},
     )
     sweep.defs._recipe_apis["a"] = recipe_api(SINGLE, ROOT)
-    sweep.executor = ImmediateCatalogExecutor()  # requests answer within their pass
+    sweep.executor = ImmediateExecutor()  # requests answer within their pass
     return sweep, fleet, clock
 
 

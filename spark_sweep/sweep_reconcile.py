@@ -52,8 +52,8 @@ from .sweep_contract import (
 )
 from .sweep_support import (
     CATALOG_SKIP,
+    FAILURE_FIELDS,
     FLEET_SKIP,
-    PLATFORM_SKIP,
     _fleet_skip,
     retest_reason,
     smoke_changed,
@@ -278,13 +278,16 @@ class SweepReconcile:
         if not complete:
             return
         self._observe_source_behind()
-        if self.source_serving is SourceServing.SERVED:
-            return
         differing = unserved(
             {key: recipe.content_sha256 for key, recipe in self.recipes.items()},
             self.authored,
             self._selected_key,
         )
+        if self.source_serving is SourceServing.SERVED:
+            if self.source_alert and not differing:  # served after the wait expired
+                self.source_alert = ""
+                self.state.event("the catalog now serves this sweep's source")
+            return
         self._source_transition(
             SourceEvent.UNSERVED_PASS if differing else SourceEvent.SERVED_PASS,
             differing,
@@ -457,11 +460,10 @@ class SweepReconcile:
                 revalidate=False,
             )
             for stale in (
+                *FAILURE_FIELDS,
+                "error",
                 "reason",
                 "reason_kind",
-                "failure_class",
-                "error",
-                "code",
                 "requeued_because",
             ):
                 entry.pop(stale, None)
@@ -475,14 +477,6 @@ class SweepReconcile:
                 recipe.key, "reconcile", "pending", reason="back in the catalog"
             )
             self.state.event(f"{recipe.key} is back in the catalog: pending")
-        if entry.get("reason_kind") == PLATFORM_SKIP:
-            entry["status"] = "pending"
-            entry.pop("reason", None)
-            entry.pop("reason_kind", None)
-            self.record_result(
-                recipe.key, "reconcile", "pending", reason="loadable on this platform"
-            )
-            self.state.event(f"{recipe.key} is loadable on this platform: pending")
         if recipe.node_count > enrolled_sparks and (
             entry.get("status") == "pending" or _fleet_skip(entry)
         ):
@@ -576,11 +570,7 @@ class SweepReconcile:
             requeued_because=why,
         )
         for stale in (
-            "phase",
-            "failure_class",
-            "code",
-            "signature",
-            "cluster",
+            *FAILURE_FIELDS,
             "error",
             "quality",
             "review_freeing",

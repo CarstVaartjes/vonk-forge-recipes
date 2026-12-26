@@ -18,12 +18,12 @@ removing its hold in the same change. ``tools/recipes-cli refresh-upstream`` nev
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, ValidationError
 
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification import documents
 from recipe_tooling.refresh_upstream import catalog_view
@@ -31,9 +31,6 @@ from vonk_forge_contracts import RecipeDefinition
 
 ROOT = REPO_ROOT
 HOLDS = "policy/base-image-holds.json"
-FROM = re.compile(
-    r"^[ \t]*FROM[ \t]+(?:--\S+[ \t]+)*(?P<image>\S+)", re.MULTILINE | re.IGNORECASE
-)
 
 
 class HeldBaseImage(BaseModel):
@@ -136,14 +133,14 @@ def problems(root: Path) -> list[str]:
             )
         dockerfile = root / build.dockerfile
         if dockerfile.is_file():
-            for match in FROM.finditer(dockerfile.read_text(encoding="utf-8")):
-                name, _, pinned = match["image"].partition("@")
+            for base in base_images(dockerfile.read_text(encoding="utf-8")):
+                name, _, pinned = base.image.partition("@")
                 if ":" in name.rsplit("/", 1)[-1]:
                     name = name.rsplit(":", 1)[0]  # a tag beside the digest
                 if name.lower() == repository.lower() and pinned != f"sha256:{digest}":
                     found.append(
                         f"{where}: {dockerfile.relative_to(root)} builds FROM "
-                        f"{match['image']}, but {describe(hold)}"
+                        f"{base.image}, but {describe(hold)}"
                     )
     return found
 

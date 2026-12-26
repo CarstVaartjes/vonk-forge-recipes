@@ -32,6 +32,7 @@ SERVE = [
 # Logs its name, argv and whether its --unix-socket path exists, then waits until the other fake has logged too (a
 # barrier, no fixed sleeps). It then exits with $<NAME>_EXIT if set, else runs until TERM (logged, exit 0) or until its
 # parent is gone. The fake socat writes what real socat writes for each probe refused during the load.
+# TERM ends it with os._exit: a SystemExit raised while a file is closing is dropped, and the fake would live on.
 FAKE = """import json, os, signal, sys, time
 name = os.path.basename(sys.argv[0]).upper()
 argv = sys.argv[1:]
@@ -40,7 +41,7 @@ def log(entry):
         out.write(json.dumps(entry) + "\\n")
 def stop(*_):
     log({"term": name})
-    sys.exit(0)
+    os._exit(0)
 signal.signal(signal.SIGTERM, stop)
 parent = os.getppid()
 socket = argv[argv.index("--unix-socket") + 1] if "--unix-socket" in argv else None

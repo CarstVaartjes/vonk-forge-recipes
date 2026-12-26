@@ -21,6 +21,13 @@ from recipe_tooling.checks import nccl_selector_copy as guard
         'export iface="${NCCL_SOCKET_IFNAME}"',
         '  -e MN_IF_NAME="${NCCL_SOCKET_IFNAME:-}" \\',
         "TF_ROCE_HCA=${NCCL_IB_HCA:?unset} exec engine",
+        'env["UCX_NET_DEVICES"] = env["NCCL_SOCKET_IFNAME"]',
+        'child_env["UCX_NET_DEVICES"] = os.environ["NCCL_SOCKET_IFNAME"]',
+        'export UCX_NET_DEVICES="${UCX_NET_DEVICES:-${NCCL_SOCKET_IFNAME}}"',
+        "UCX_NET_DEVICES=${UCX_NET_DEVICES:-$NCCL_SOCKET_IFNAME}",
+        'mpirun --mca btl_tcp_if_include "$NCCL_SOCKET_IFNAME" engine',
+        'command += ["--iface", os.environ["NCCL_SOCKET_IFNAME"]]',
+        'engine --iface="$NCCL_SOCKET_IFNAME"',
     ],
 )
 def test_the_raw_selector_in_another_variable_is_a_hit(code: str) -> None:
@@ -40,6 +47,11 @@ def test_the_raw_selector_in_another_variable_is_a_hit(code: str) -> None:
         'if not os.environ.get("NCCL_SOCKET_IFNAME"):',
         'echo "fabric $NCCL_SOCKET_IFNAME"',
         "# export UCX_NET_DEVICES=$NCCL_SOCKET_IFNAME",
+        'env["UCX_NET_DEVICES"] = env["NCCL_SOCKET_IFNAME"].lstrip("=")',
+        'env["NCCL_SOCKET_IFNAME"] = os.environ["NCCL_SOCKET_IFNAME"]',
+        'engine --iface "${NCCL_SOCKET_IFNAME#=}"',
+        'command += ["--iface", os.environ["NCCL_SOCKET_IFNAME"].lstrip("=")]',
+        "docker run --env NCCL_IB_HCA=$NCCL_IB_HCA image",
     ],
 )
 def test_strips_forwards_locals_and_reads_pass(code: str) -> None:

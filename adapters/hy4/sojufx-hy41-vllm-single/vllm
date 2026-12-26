@@ -1,0 +1,8 @@
+#!/bin/sh
+# sojufx's docker/Dockerfile runs the engine as `python -m vllm.entrypoints.cli.main` with /opt/sglang/bin first on
+# PATH; the platform owns PATH, so the image's Python is named by its path. The arguments are the authored Recipe's.
+# The creator's start.sh makes the autotune cache folder before the start; here it lives under /outputs/cache.
+set -eu
+
+mkdir -p "$VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR"
+exec /opt/sglang/bin/python -m vllm.entrypoints.cli.main "$@"

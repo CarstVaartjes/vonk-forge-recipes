@@ -27,6 +27,7 @@ from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
 from recipe_tooling.added_lines import ChangeError, git_diff, parse_added
+from recipe_tooling.dockerfile import final_stage
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -73,32 +74,12 @@ def added_lines(root: Path, base: str, names: set[str]) -> dict[str, set[int]]:
     return {name: lines for name, lines in parsed.items() if name in names}
 
 
-def _instructions(text: str) -> Iterator[tuple[int, int, str]]:
-    """Logical (first line, last line, text) instructions, continuations joined."""
-    first, parts = 0, []
-    for number, raw in enumerate(text.splitlines(), 1):
-        if not parts:
-            first = number
-        if raw.rstrip().endswith("\\"):
-            parts.append(raw.rstrip()[:-1])
-            continue
-        parts.append(raw)
-        yield first, number, " ".join(parts).strip()
-        parts = []
-
-
 def findings(
     path: str, text: str, added: set[int], platform: frozenset[str]
 ) -> Iterator[str]:
     lines = text.splitlines()
-    instructions = list(_instructions(text))
-    stage = max(
-        (n for n, _, line in instructions if line.upper().startswith("FROM ")),
-        default=0,
-    )
-    for first, last, line in instructions:
-        keyword, _, rest = line.partition(" ")
-        if first < stage or keyword.upper() != "ENV":
+    for first, last, keyword, rest in final_stage(text):
+        if keyword != "ENV":
             continue
         tokens = shlex.split(rest, comments=True)
         if tokens and "=" not in tokens[0]:  # `ENV NAME value` form

@@ -27,7 +27,7 @@ from spark_sweep.definitions import Definitions
 from spark_sweep.job_assertions import EVALUATED, NOT_EVALUATED, Output, evaluate
 from spark_sweep.smoke import AssertionFailed
 from spark_sweep.smoke_job import _tail, job_budget_seconds, smoke_job
-from spark_sweep.sweep_support import IDENTICAL_EXIT_LIMIT, PLATFORM_SKIP
+from spark_sweep.sweep_support import IDENTICAL_EXIT_LIMIT
 from spark_sweep.vonkctl import Vonkctl
 
 # ----------------------------------------------------------------------------
@@ -1447,23 +1447,6 @@ def test_job_recipe_is_pending_without_any_flag(tmp_path: Path) -> None:
     sweep, _, _ = make_sweep(tmp_path, [job], [FakeModel("m1")])
     sweep.refresh_catalog()
     assert sweep.state.status(job.key) == "pending"
-    assert [r.key for r in sweep.pending()] == [job.key]
-
-
-def test_an_older_platform_skip_returns_to_pending(tmp_path: Path) -> None:
-    job = FakeRecipe("ocr", adapter="artifact-job")
-    sweep, _, _ = make_sweep(tmp_path, [job], [FakeModel("m1")])
-    sweep.refresh_catalog()
-    sweep.state.recipes[job.key].update(
-        status="skipped",
-        reason="job recipes are not loadable through a fleet profile on this platform yet",
-        reason_kind=PLATFORM_SKIP,
-    )
-    sweep.refresh_catalog()
-    entry = sweep.state.recipes[job.key]
-    assert entry["status"] == "pending"
-    assert "reason" not in entry
-    assert "reason_kind" not in entry
     assert [r.key for r in sweep.pending()] == [job.key]
 
 

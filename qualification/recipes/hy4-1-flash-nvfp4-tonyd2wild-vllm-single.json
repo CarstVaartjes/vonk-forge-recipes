@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/hy4-1-flash-nvfp4-tonyd2wild-vllm-single",
+  "service_recipes": {
+    "alias": "hy4.1-flash",
+    "higher_tiers": {
+      "recovery": [
+        "Controller-only warm-cache recovery"
+      ],
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "HY_A391_OFF",
+      "HY_TOOL",
+      "T_REPORT"
+    ]
+  }
+}
