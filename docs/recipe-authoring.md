@@ -962,7 +962,8 @@ checks free memory ≥ utilization × total before loading weights.
 An absolute pool must also hold one request at the declared context (or the
 pinned model default when the engine context is omitted/automatic), including block rounding, packed scales
 and per-rank cache layout. Tensor parallelism shards GQA heads but does not
-halve replicated MLA latents. `absolute_kv_warnings` checks every option
+halve replicated MLA latents; vLLM's `decode-context-parallel-size` spreads the cached tokens over that many
+ranks, so each rank's need is divided by it. `absolute_kv_warnings` checks every option
 combination; the multi-Spark startup invariant precedes the historical-content
 waiver. SGLang absolute token pools must hold one context too. TRT-LLM fractional
 pools are outside this absolute-pool check. Cache geometry binds configuration

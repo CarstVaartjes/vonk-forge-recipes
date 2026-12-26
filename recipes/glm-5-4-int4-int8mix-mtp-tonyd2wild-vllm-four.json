@@ -91,7 +91,7 @@
           "env": {
             "VLLM_ROCE_1SHOT_DCP": "1"
           },
-          "help": "The creator's preset dcp4_1m: the model's full 1,048,576-token context by spreading the KV cache over the four Sparks (1,059,987 tokens in the creator's run), 3 guessed tokens a step. The creator measured 17.7 to 25.6 tok/s for one request and slower prompt reading (about 326 tok/s at 54,000 tokens).",
+          "help": "The creator's preset dcp4_1m: the model's full 1,048,576-token context by spreading the KV cache over the four Sparks (1,059,987 tokens in the creator's run), 3 guessed tokens a step. The creator measured 17.7 to 25.6 tok/s for one request and slower prompt reading (about 326 tok/s at 54,000 tokens). He states that his runs without the KV spread used no swap; he gives no memory figure for this one.",
           "label": "Full 1M",
           "value": "full-1m"
         }
