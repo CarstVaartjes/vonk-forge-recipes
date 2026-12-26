@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The Vonk Forge placement wrapper for knapcio/ds41-fast (docs/running.md): the creator's offline packing of this rank's
 # share of the checkpoint, then his ds41-serve launch (scripts/cluster_start.sh with the cluster*.conf.example of the Spark
-# count) on one, two or four Sparks, one rank per Spark.
+# count) on two or four Sparks, one rank per Spark.
 #
 #   arguments  --host H --port P (rank 0's HTTP bind; the Controller binds the port to the host endpoint), --max-model-len N
 #              (DS41_MAX_MODEL_LEN, the per-request cap), --kv-tokens N (DS41_KV_TOKENS, the KV pool all requests share),
@@ -9,16 +9,15 @@
 #   prepare    the creator's docs/running.md section 2 for this rank alone, from the read-only checkpoint (/models/target) into
 #              $XDG_CACHE_HOME/ds41-fast/r<rank>: export_aux_tables_1214.py --split-engram --cert-int8 (it has no --rank:
 #              it writes every rank's Engram tables and certified INT8 head, so the other ranks' files are deleted at once),
-#              pack_model_1214.py --rank <r> (rank<r>.ds41, and on one and two Sparks rank<r>.experts.bin, the routed experts
+#              pack_model_1214.py --rank <r> (rank<r>.ds41, and on two Sparks rank<r>.experts.bin, the routed experts
 #              the engine reads from the SSD), and export_engram_hash_1214.py (engram_hash_meta_1214.bin, the same on every
 #              rank). They are written into a staging directory renamed into place once complete, so a run killed mid-way
 #              prepares again and a complete one is reused (the cache belongs to this installation, whose engine and
 #              checkpoint never change). A stop (TERM) during it ends it at once. pack_model_1214.py writes no
 #              pack_manifest.json for one rank (only its --all-ranks pass does) and the engine reads none, so none is made;
 #              tokenizer.json is read from the checkpoint.
-#   placement  the Spark count from VONK_WORLD_SIZE (one when unset) and the rank from VONK_RANK. One Spark gets no --peers and
-#              no --verbs. On more, --peers is every VONK_PEER_ADDRS entry (rank order) at VONK_MASTER_PORT: rank 0 listens on
-#              its own entry and each rank binds its RoCE handshake listeners to its own. --verbs is the platform's RDMA
+#   placement  the Spark count from VONK_WORLD_SIZE and the rank from VONK_RANK. --peers is every VONK_PEER_ADDRS entry (rank
+#              order) at VONK_MASTER_PORT: rank 0 listens on its own entry and each rank binds its RoCE handshake listeners to its own. --verbs is the platform's RDMA
 #              devices and GID index (read, never set): the first two NCCL_IB_HCA entries (the two devices of the fabric port;
 #              the first again when it names one), each without the "=" prefix and ":port" suffix, as
 #              dev0:NCCL_IB_GID_INDEX,dev1:NCCL_IB_GID_INDEX (the creator's format; the engine uses the first index for both).
@@ -26,7 +25,7 @@
 #              through SSH; here the Controller binds the port), the other ranks get --worker.
 #   environment the creator's: the settings cluster_start.sh adds on every Spark count, and the DS41_ENV of the example of this
 #              Spark count. DS41_MIN_FREE_MIB is the engine's free-memory floor (cluster_start.sh gives it 512 MiB more than the
-#              3072 of the example on one and two Sparks). DS41_PREBOOT_COMPACT is left out (it needs sudo), and so is the
+#              3072 of the example on two Sparks). DS41_PREBOOT_COMPACT is left out (it needs sudo), and so is the
 #              launcher's MemAvailable watchdog (the platform guards host memory).
 #   start gate before ds41-serve, every rank waits until every rank's files are prepared (start_gate.py, at VONK_MASTER_PORT +
 #              4: the engine takes +1..+3, +6, +7 and +11 for its rank pairs, +16 for two more, and +101..+103 for its control
@@ -59,33 +58,30 @@ done
   fail "--host, --port, --max-model-len, --kv-tokens and --max-slots are required"
 
 # --- placement --------------------------------------------------------------------------------------------------------
-world=${VONK_WORLD_SIZE:-1}
-case "$world" in 1 | 2 | 4) ;; *) fail "ds41-fast runs on one, two or four Sparks, not VONK_WORLD_SIZE=$world" ;; esac
+world=${VONK_WORLD_SIZE:-}
+case "$world" in 2 | 4) ;; *) fail "ds41-fast runs on two or four Sparks, not VONK_WORLD_SIZE=$world" ;; esac
 rank=${VONK_RANK:-0}
 case "$rank" in 0 | 1 | 2 | 3) ;; *) fail "VONK_RANK must be 0-3" ;; esac
 [ "$rank" -lt "$world" ] || fail "VONK_RANK $rank is outside VONK_WORLD_SIZE=$world"
-network=()
-if [ "$world" -gt 1 ]; then
-  local_addr=${VONK_LOCAL_ADDR:?ds41-fast-launch: VONK_LOCAL_ADDR is not set}
-  master_port=${VONK_MASTER_PORT:?ds41-fast-launch: VONK_MASTER_PORT is not set}
-  IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?ds41-fast-launch: VONK_PEER_ADDRS is not set}"
-  [ "${#addrs[@]}" = "$world" ] || fail "VONK_PEER_ADDRS must name $world ranks ('$VONK_PEER_ADDRS')"
-  [ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
-  peers=
-  for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$master_port; done
-  hca=${NCCL_IB_HCA:?ds41-fast-launch: NCCL_IB_HCA is not set; the RoCE mesh needs its RDMA devices}
-  hca=${hca#=}
-  devices=()
-  IFS=, read -r -a entries <<< "$hca"
-  for entry in "${entries[@]}"; do
-    [ -z "$entry" ] || devices+=("${entry%%:*}")
-  done
-  [ "${#devices[@]}" -ge 1 ] && [ -n "${devices[0]}" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
-  gid=${NCCL_IB_GID_INDEX:?ds41-fast-launch: NCCL_IB_GID_INDEX is not set}
-  verbs=${devices[0]}:$gid,${devices[1]:-${devices[0]}}:$gid
-  network=(--peers "$peers" --verbs "$verbs")
-  export DS41_PEERS=$peers DS41_VERBS=$verbs
-fi
+local_addr=${VONK_LOCAL_ADDR:?ds41-fast-launch: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?ds41-fast-launch: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?ds41-fast-launch: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = "$world" ] || fail "VONK_PEER_ADDRS must name $world ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+peers=
+for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$master_port; done
+hca=${NCCL_IB_HCA:?ds41-fast-launch: NCCL_IB_HCA is not set; the RoCE mesh needs its RDMA devices}
+hca=${hca#=}
+devices=()
+IFS=, read -r -a entries <<< "$hca"
+for entry in "${entries[@]}"; do
+  [ -z "$entry" ] || devices+=("${entry%%:*}")
+done
+[ "${#devices[@]}" -ge 1 ] && [ -n "${devices[0]}" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+gid=${NCCL_IB_GID_INDEX:?ds41-fast-launch: NCCL_IB_GID_INDEX is not set}
+verbs=${devices[0]}:$gid,${devices[1]:-${devices[0]}}:$gid
+network=(--peers "$peers" --verbs "$verbs")
+export DS41_PEERS=$peers DS41_VERBS=$verbs
 
 # --- prepare: this rank's files ---------------------------------------------------------------------------------------
 [ -f "$CKPT/tokenizer.json" ] && [ -f "$CKPT/model.safetensors.index.json" ] || fail "no checkpoint at $CKPT"
@@ -131,14 +127,12 @@ if ! complete "$pack"; then
 fi
 
 # --- start gate: every rank prepared ----------------------------------------------------------------------------------
-if [ "$world" -gt 1 ]; then
-  gate_port=$((master_port + 4))
-  python3 "$GATE" open "$local_addr" "$gate_port" &
-  python3 "$GATE" wait "$gate_port" "${addrs[@]}"
-fi
+gate_port=$((master_port + 4))
+python3 "$GATE" open "$local_addr" "$gate_port" &
+python3 "$GATE" wait "$gate_port" "${addrs[@]}"
 
 # --- ds41-serve -------------------------------------------------------------------------------------------------------
-# cluster_start.sh's settings for every Spark count, then the DS41_ENV of cluster{1,2,}.conf.example with the floors it adds.
+# cluster_start.sh's settings for every Spark count, then the DS41_ENV of cluster{2,}.conf.example with the floors it adds.
 DS41_ENV=(DS41_SPEC_K=5 DS41_BATCH_INVARIANT_EXACT=1 DS41_CDFP16_RS=0 DS41_W2_DIRECT_MR_CDFP16=0 DS41_SPEC_MEM=0
   DS41_KV_VMM=1 DS41_CONC_UNIFY=1 DS41_PREFILL_SLICE_ADAPTIVE=1 DS41_C1_TREE_COST_V2=1 DS41_C1_DUAL_CONF_CUTOFF=1
   DS41_GRAPH_NODE_PRIO=0 DS41_KV_PACKED_ONLY=1)
@@ -146,7 +140,7 @@ if [ "$world" = 4 ]; then
   DS41_ENV+=(DS41_ENGRAM_CACHE_MIB=8192 DS41_DRIVER_BURST_CAP_US=12000 DS41_ENGRAM_SAFETY_FLOOR_MIB=4096
     DS41_MIN_FREE_MIB=3072)
 else
-  # DS41_TP2_AVG_CAP=auto fills the memory that is free at the start with experts; the TP2 names apply to one Spark too.
+  # DS41_TP2_AVG_CAP=auto fills the memory that is free at the start with experts.
   DS41_ENV+=(DS41_ENGRAM_CACHE_MIB=384 DS41_TP2_AVG_CAP=auto DS41_TP2_CUDA_GRAPH=1 DS41_PREFIX_MICRO_CONT=1
     DS41_Z2B_MXFP8=0 MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 DS41_ENGRAM_SAFETY_FLOOR_MIB=3072
     DS41_MIN_FREE_MIB=3584)
@@ -161,4 +155,4 @@ fi
 # The creator's launch: exec, so a stop reaches ds41-serve directly. The files are complete by construction (staged, then
 # renamed into place), so a failed or stopped run keeps them and the next start reuses them.
 exec "$DS/ds41-serve" --lib "$DS/libds41_fast.so" --rank "$rank" --world-size "$world" --pack "$pack/rank$rank.ds41" \
-  --max-slots "$slots" ${network[@]+"${network[@]}"} "${role[@]}" --vision
+  --max-slots "$slots" "${network[@]}" "${role[@]}" --vision

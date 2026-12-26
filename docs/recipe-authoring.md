@@ -1499,8 +1499,7 @@ sudo) and his MemAvailable watchdog are not offered. The context (`DS41_MAX_MODE
 bound to the recipe's settings. The server answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes
 `tool_choice` only as prompt text and ignores `response_format`, so the API lists `auto` only and no structured output. Four
 Sparks need a 200G RoCE switch, so `fabric_ring` stays unset. Three Sparks are not offered: the creator measured them only
-as a cable ring. The launcher also handles one Spark, which has no recipe because the platform's `ds41-fast` harness takes
-several Sparks only.
+as a cable ring.
 
 Blackwellboy's Ocean's 12 recipe (`runtime.engine: janght-cuda`, `adapters/deepseek/blackwellboy-janght-dual`,
 `tests/recipes/test_janght_serve_launcher.py`) runs his tuned, prebuilt build of jjang-ai's janght-cuda (`libds41j.so`,

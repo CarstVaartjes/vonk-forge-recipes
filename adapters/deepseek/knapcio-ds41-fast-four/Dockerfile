@@ -1,6 +1,6 @@
-# knapcio/ds41-fast (MIT): knapcio's own engine for DeepSeek-V4.1-Flash-1214 on one, two or four DGX Sparks (one image,
+# knapcio/ds41-fast (MIT): knapcio's own engine for DeepSeek-V4.1-Flash-1214 on two or four DGX Sparks (one image,
 # the launcher reads the Spark count): a from-scratch C++17 / CUDA (sm_121a) / libibverbs library (libds41_fast.so) behind a zero-crate Rust front end (ds41-serve) that
-# speaks the OpenAI and Anthropic APIs, with the engine's own RoCE verbs mesh between the Sparks. On one and two Sparks the
+# speaks the OpenAI and Anthropic APIs, with the engine's own RoCE verbs mesh between the Sparks. On two Sparks the
 # engine keeps the most used experts in RAM and reads the others from the SSD with io_uring.
 # It is not a fork of christopherowen's spark-ds41f.
 #
