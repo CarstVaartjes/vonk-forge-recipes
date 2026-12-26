@@ -29,6 +29,36 @@ FROM_LINE = re.compile(
     re.MULTILINE | re.IGNORECASE,
 )
 
+LABEL_REVISION = re.compile(r'org\.opencontainers\.image\.revision="([^"]+)"')
+LABEL_SOURCE = re.compile(
+    r'org\.opencontainers\.image\.source="https://github\.com/([^"/]+/[^"/]+?)(?:\.git)?/?"'
+)
+
+
+def kit_label(adapter: Path, repo: str, commit: str, pins: list[Pin]) -> list[str]:
+    """Why a Dockerfile whose source label names the kit does not name a locked commit of
+    it: the kit's own, or that of an engine the kit pins in the same repository. A
+    revision label states it; an ``ARG`` or no label leaves it to the file or the lock it
+    copies."""
+    locked = {commit} | {p.immutable for p in pins if p.repo.lower() == repo.lower()}
+    problems: list[str] = []
+    for dockerfile in adapter_dockerfiles(adapter):
+        text = dockerfile.read_text(encoding="utf-8")
+        source = LABEL_SOURCE.search(text)
+        if source is None or source.group(1).lower() != repo.lower():
+            continue
+        label = LABEL_REVISION.search(text)
+        if label is not None and "$" not in label.group(1):
+            named = label.group(1) in locked
+        else:
+            named = any(c in text for c in locked) or COPY_LOCK.search(text) is not None
+        if not named:
+            problems.append(
+                f"{dockerfile.name}'s labels name the kit {repo}, but not at a commit the "
+                f"lock holds of it ({', '.join(sorted(locked))})"
+            )
+    return problems
+
 
 def base_consumers(adapter: Path, pin: Pin) -> list[str]:
     """What the files that consume the base pin say; empty when they follow it."""
@@ -64,7 +94,7 @@ def base_consumers(adapter: Path, pin: Pin) -> list[str]:
                 )
             if f"vendor/{named[0].name}" not in text:
                 problems.append(f"Dockerfile does not COPY vendor/{named[0].name}")
-    revision = re.search(r'org\.opencontainers\.image\.revision="([^"]+)"', text)
+    revision = LABEL_REVISION.search(text)
     if revision is not None and revision.group(1) != pin.immutable:
         problems.append(
             f"Dockerfile's image revision label is {revision.group(1)}, not the locked "

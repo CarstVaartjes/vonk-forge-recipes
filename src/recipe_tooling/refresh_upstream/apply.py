@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from recipe_tooling.checks import media_url_cap
+from recipe_tooling.checks import image_provenance, media_url_cap
+from recipe_tooling.kit_pins import upstream as kit_upstream
 
 APP_AUTH: Any = None
 
@@ -20,8 +21,9 @@ APP_AUTH: Any = None
 
 def apply_edits(root: Path, edits: dict[str, bytes | None]) -> dict[str, bytes | None]:
     """Write edits, then give an edited vLLM or TensorRT-LLM image its media cap step
-    (``media_url_cap.add_steps``); returns what is needed to undo the edits (the refresh
-    resets the tree, which also drops an added step)."""
+    (``media_url_cap.add_steps``) and correct a label about the image a changed recipe runs
+    (``image_provenance.state_recorded_commits``); returns what is needed to undo the edits (the refresh
+    resets the tree, which also drops these two)."""
     undo: dict[str, bytes | None] = {}
     for name, data in edits.items():
         path = root / name
@@ -32,6 +34,9 @@ def apply_edits(root: Path, edits: dict[str, bytes | None]) -> dict[str, bytes |
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
     media_url_cap.add_steps(root, {name for name, data in edits.items() if data})
+    image_provenance.state_recorded_commits(
+        root, set(edits), kit_upstream.Registry(kit_upstream.fetch)
+    )
     return undo
 
 

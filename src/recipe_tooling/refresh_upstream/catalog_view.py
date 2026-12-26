@@ -106,8 +106,8 @@ def image_label_claim(directory: Path | None, pin: AdapterPin | None) -> bool:
     the image's) and never uses the repository (``adapter_usage``: no clone, archive, URL or
     commit-named file; labels and a NOTICE only cite it), the label is a claim about what the image is built
     from, not a git pin the refresh may advance: the upstream repository's newest release
-    is not what the digest contains. The refresh never moves such a label; it is
-    corrected only by a change that also states what the image records.
+    is not what the digest contains. A refresh only corrects such a label to the commit
+    the image records (``image_provenance.state_recorded_commits``).
     """
     if directory is None or pin is None or adapter_manifest(directory):
         return (
