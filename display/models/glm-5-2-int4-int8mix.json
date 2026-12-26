@@ -19,7 +19,7 @@
       "QuantTrio"
     ],
     "spdx": "MIT",
-    "url": "https://huggingface.co/QuantTrio/GLM-5.2-Int4-Int8Mix/blob/main/LICENSE"
+    "url": "https://huggingface.co/QuantTrio/GLM-5.2-Int4-Int8Mix/blob/1d3bcfe5ec549ecd000fd80b37f191183842e983/LICENSE"
   },
   "lineage": {
     "base_model": "zai-org/GLM-5.2",
