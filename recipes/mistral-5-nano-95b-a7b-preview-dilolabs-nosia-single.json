@@ -63,11 +63,11 @@
       "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
       "Nosia AI (dilolabs; the nosia-nano engine, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/dilolabs/nosia-nano/tree/7ba9e66d5078d99e6eb76d98d8fa50333fec9034"
+    "source_reference": "https://github.com/dilolabs/nosia-nano/tree/bb4ad4bc34c4d52621ec86612405d51d11d8aeb2"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "9.0.0"
+    "released_at": "2026-12-23",
+    "version": "10.2.0"
   },
   "runtime": {
     "arguments": [
@@ -126,7 +126,7 @@
             "working_bytes": 1000000000
           },
           "memory": {
-            "peak_bytes": 104902528886,
+            "peak_bytes": 107545190400,
             "reserve_bytes": 0
           }
         }
