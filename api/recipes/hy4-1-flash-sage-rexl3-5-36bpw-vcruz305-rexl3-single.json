@@ -65,7 +65,7 @@
           "text": true,
           "video": false
         },
-        "max_input_tokens": null,
+        "max_input_tokens": 1048576,
         "max_output_tokens": {
           "value": 1048576
         },
