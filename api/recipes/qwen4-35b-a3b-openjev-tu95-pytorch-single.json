@@ -1,0 +1,19 @@
+{
+  "api": {
+    "input_modalities": {
+      "audio": false,
+      "image": false,
+      "pdf": false,
+      "text": true,
+      "video": false
+    },
+    "max_input_tokens": null,
+    "mode": "decision"
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-openjev-tu95-pytorch-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

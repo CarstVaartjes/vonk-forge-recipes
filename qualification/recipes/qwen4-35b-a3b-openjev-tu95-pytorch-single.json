@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-openjev-tu95-pytorch-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-openjev",
+    "smoke_cases": [
+      "M0",
+      "D3_TEXT"
+    ]
+  }
+}

@@ -949,6 +949,8 @@ secrets/
 /adapters/qwen/sfxnz-flash-next-tensorfold-dual/tensorfold-serve
 /adapters/qwen/sfxnz-flash-next-tensorfold-dual/vendor/tensorfold-56e2e3ec55bc0ae1d7d5158c4fa2c79a3567ab21.tar.gz
 /adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py
+/adapters/qwen/tu95-openjev-single/decision_response.py
+/adapters/qwen/tu95-openjev-single/systemone_relay.py
 /adapters/qwen/vcruz-fp4-local-vllm-single/LICENSE.upstream
 /adapters/qwen/vcruz305-flash-next-exl3-tabby-single/LICENSE
 /adapters/qwen/vcruz305-flash-next-exl3-tabby-single/patch-tabby-admin.py

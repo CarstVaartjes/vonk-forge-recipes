@@ -1218,7 +1218,8 @@
     "adapters/_shared/decision_response.py": [
       "adapters/llm/clef-flash-transformers/decision_response.py",
       "adapters/llm/enntity-glitter-sparkscore/decision_response.py",
-      "adapters/llm/kindlingai-tessera-clef2-single/decision_response.py"
+      "adapters/llm/kindlingai-tessera-clef2-single/decision_response.py",
+      "adapters/qwen/tu95-openjev-single/decision_response.py"
     ],
     "adapters/_shared/dsgb10-rank": [
       "adapters/deepseek/bonellisystems-pico-four/dsgb10-rank",
@@ -1589,7 +1590,8 @@
     ],
     "adapters/_shared/systemone_relay.py": [
       "adapters/llm/enntity-glitter-sparkscore/systemone_relay.py",
-      "adapters/llm/kindlingai-tessera-clef2-single/systemone_relay.py"
+      "adapters/llm/kindlingai-tessera-clef2-single/systemone_relay.py",
+      "adapters/qwen/tu95-openjev-single/systemone_relay.py"
     ],
     "adapters/_shared/tensorfold-loopback": [
       "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback",
