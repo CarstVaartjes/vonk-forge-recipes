@@ -20,7 +20,8 @@
     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/dba1be0a40aa45a94ad051997016db3960a90277/LICENSE"
   },
   "modalities": [
-    "image"
+    "image",
+    "text"
   ],
   "model_title": "DeepSeek V4.1 Flash",
   "tags": [
