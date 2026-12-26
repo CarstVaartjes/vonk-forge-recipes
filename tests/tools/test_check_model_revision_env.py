@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from recipe_tooling.checks import model_revision_env
+from recipe_tooling.qualification.documents import recipe
+from vonk_forge_contracts import RecipeDefinition
+
+SHIPPED = "deepseek-v4-1-flash-1214-mia-tensorfold-single"
 
 
-def document(value: str, model: str) -> dict[str, Any]:
-    return {
-        "models": [{"model": {"slug": model}}],
-        "runtime": {"environment": [{"name": "VONK_MODEL_REVISION", "value": value}]},
-    }
+def document(value: str, model: str) -> RecipeDefinition:
+    definition = recipe(SHIPPED).model_copy(deep=True)
+    (variable,) = [
+        v
+        for v in definition.runtime.environment
+        if v.name == model_revision_env.MODEL_REVISION_ENV
+    ]
+    variable.value = value
+    definition.models[0].model.slug = model
+    return definition
 
 
 def test_only_a_mismatch_the_change_introduces_fails() -> None:
@@ -20,6 +27,7 @@ def test_only_a_mismatch_the_change_introduces_fails() -> None:
     stale = document("a" * 40, "model-new")
     assert model_revision_env.problem(None, stale, bound)  # an added recipe
     assert model_revision_env.problem(old, stale, bound)  # its Model moved
-    assert model_revision_env.problem(stale, dict(stale), bound) is None  # as it was
+    as_it_was = document("a" * 40, "model-new")
+    assert model_revision_env.problem(as_it_was, stale, bound) is None
     moved = document("b" * 40, "model-new")
     assert model_revision_env.problem(old, moved, bound) is None
