@@ -67,7 +67,7 @@ from urllib.request import Request
 from recipe_tooling.adapter_sources import MANIFEST as ADAPTER_SOURCES
 from recipe_tooling.adapter_sources import AdapterSources, materialize_or_exit
 from recipe_tooling.adapter_sources import load as load_adapter_sources
-from recipe_tooling.added_lines import change_range
+from recipe_tooling.added_lines import change_diff, merge_base
 from recipe_tooling.image_labels import label_source
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_http import UpstreamBusy, fetch
@@ -330,7 +330,7 @@ def _git(root: Path, *arguments: str) -> str:
 
 
 def changed_paths(root: Path, base: str) -> set[str]:
-    """Paths this change touches against ``base`` (``added_lines.change_range``).
+    """Paths this change touches against ``base`` (``added_lines.change_diff``).
 
     A changed file under ``adapters/_shared/`` touches every path it is placed at, and so
     does a placed path declared from other content than at the merge base. A placed
@@ -338,18 +338,18 @@ def changed_paths(root: Path, base: str) -> set[str]:
     untouched: it only moved out of Git. Judging that reads the placed tree.
     """
     sources = load_adapter_sources(root)
-    merge_base = _git(root, "merge-base", base, "HEAD").strip()
+    commit = merge_base(root, base)
     declared = AdapterSources.model_validate_json(
-        _git(root, "show", f"{merge_base}:{ADAPTER_SOURCES}")
+        _git(root, "show", f"{commit}:{ADAPTER_SOURCES}")
     )
     names = sources.touched(
-        set(_git(root, "diff", "--name-only", *change_range(base)).split()), declared
+        set(change_diff(root, base, "--name-only").split()), declared
     )
     placed = sorted(names.intersection(sources.placed_paths()))
     if not placed:
         return names
     entries = {}
-    for record in _git(root, "ls-tree", "-z", merge_base, "--", *placed).split("\0"):
+    for record in _git(root, "ls-tree", "-z", commit, "--", *placed).split("\0"):
         if record:
             meta, name = record.split("\t", 1)
             mode, _, blob = meta.split()

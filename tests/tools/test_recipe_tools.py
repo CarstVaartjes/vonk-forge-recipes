@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -163,3 +165,16 @@ def test_no_workflow_pins_a_forge_commit() -> None:
     workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
     assert workflows
     assert [p.name for p in workflows if pinned.search(p.read_text("utf-8"))] == []
+
+
+def test_an_attestation_check_that_hangs_is_stopped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gh = tmp_path / "gh"
+    gh.write_text("#!/bin/sh\nexec sleep 60\n")
+    gh.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setattr(recipe_tools, "ATTESTATION_SECONDS", 0.2)
+    pointer = Pointer("dev", "a" * 40, "refs/heads/main", "bundle", "b" * 64)
+    with pytest.raises(subprocess.TimeoutExpired):
+        recipe_tools.attestation_verify(tmp_path / "bundle", pointer)

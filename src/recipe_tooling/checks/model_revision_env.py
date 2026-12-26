@@ -17,8 +17,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from recipe_tooling.added_lines import merge_base
 from recipe_tooling.checks.concurrency_binding import (
-    _git,
     base_recipe,
     changed_recipes,
 )
@@ -62,11 +62,11 @@ def problem(
 
 
 def problems(root: Path, base: str) -> list[str]:
-    merge_base = _git(root, "merge-base", base, "HEAD").strip()
+    commit = merge_base(root, base)
     found: list[str] = []
     for old, slug in changed_recipes(root, base):
         # None for an added recipe, and for one whose Models are gone at the head.
-        before = None if old is None else base_recipe(root, merge_base, old)
+        before = None if old is None else base_recipe(root, commit, old)
         after = recipe(slug, root)
         # A release-asset source has no revision.
         revisions = {

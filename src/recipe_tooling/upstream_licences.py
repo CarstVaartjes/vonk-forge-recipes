@@ -15,7 +15,6 @@ informative: the entry records the status, it never gates a recipe.
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 from pathlib import Path
 from typing import Literal
@@ -23,7 +22,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 
 from recipe_tooling.adapter_sources import materialize_or_exit
-from recipe_tooling.added_lines import change_range
+from recipe_tooling.added_lines import change_diff
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.vendored_upstream import adapter_dirs, upstream_files
 
@@ -95,24 +94,11 @@ def check(root: Path, added: set[str]) -> tuple[list[str], list[str]]:
 
 
 def added_adapters(root: Path, base: str) -> set[str]:
-    """Adapter directories whose Dockerfile this change adds (``added_lines.change_range``)."""
-    completed = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(root),
-            "diff",
-            "--name-only",
-            "--diff-filter=A",
-            *change_range(base),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+    """Adapter directories whose Dockerfile this change adds (``added_lines.change_diff``)."""
+    added = change_diff(root, base, "--name-only", "--diff-filter=A")
     return {
         name.removeprefix("adapters/").removesuffix("/Dockerfile")
-        for name in completed.stdout.split()
+        for name in added.split()
         if name.startswith("adapters/") and name.endswith("/Dockerfile")
     }
 

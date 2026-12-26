@@ -214,13 +214,18 @@ context) in its final stage: on the engine text it knows, it caps a web-link med
 leaves any other text as it is. The refresh adds the step to the Dockerfiles it edits; `tools/recipes-cli check-media-url-cap`
 judges added or changed Dockerfiles ([authoring guide, media downloads](docs/recipe-authoring.md#media-downloads)).
 
+A new rustup install in a Dockerfile fetches `rustup/archive/<version>/<target>/rustup-init` and checks its published
+sha256, and an added or changed Dockerfile that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
+`tools/recipes-cli check-source-build` judges only a changed Dockerfile that a recipe builds.
+
 Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
 only when a shell starts, and a Python launcher runs on the older host driver (`cudaErrorUnsupportedPtxVersion`).
 `tools/recipes-cli check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint
-whose launcher or Dockerfile the diff adds or changes, so a base-image switch is judged too.
+when the diff adds the launcher's first line, a `FROM` or a Dockerfile line naming the launcher, so a base-image switch is
+judged and a label edit is not.
 
 Use a task-local writable uv cache when the default is unavailable. From the
 repository root, reproduce the producer environment in
@@ -659,11 +664,17 @@ patches the defining module). Tests import the module, never load a script.
 in order; one failing check never stops the others). `--base REV` (default `origin/main`) takes the
 added-lines diff and the changed paths once and hands them to the checks that judge only the change;
 the checks that compare with a base revision get REV. The change is the working tree against the merge
-base with REV (`added_lines.change_range`, the one owner of that range): staged and unstaged edits count,
-so a run before the commit judges what CI will judge; untracked files do not. `--cached` judges the staged
+base with REV (`added_lines.change_diff`, the one owner of that range): staged, unstaged and untracked
+files count (ignored ones do not), so a run before the commit judges what CI will judge. `--cached` judges the staged
 change with the checks that judge only the change (the pre-commit hook); `--diff FILE` and
 `--paths-from FILE` take those inputs as given; names restrict the run (`tools/recipes-cli check
-check-test-git check-pickle-loads`). A new check is a module in `checks/`, a `COMMANDS` entry, and
+check-test-git check-pickle-loads`). A local run also has `check-changed-recipes`: the catalog build and the dev
+channel's own `validate-recipe-library` (the signed recipe-tools bundle, kept in `~/.cache/vonk-forge-recipes/recipe-tools`),
+over a library of only the changed recipes, beside the other checks. So a local run refuses what CI's catalog and
+platform jobs refuse: a base image that is not the Dockerfile's, a platform-owned environment name, an entrypoint that
+is not the engine's launcher, an engine or topology the platform lacks, missing or refused qualification definitions. It needs
+`gh` logged in for a new bundle's attestation, and fails when it cannot get one. The test suite, the image builds and a change to the
+contracts or the catalog builder are judged only in CI. A new check is a module in `checks/`, a `COMMANDS` entry, and
 a `PHASE` entry when validate.yml runs it.
 `check-trap-kill-variable` refuses an added line, in a test or an adapter shell launcher (`adapters/**`: no extension
 or `*.sh`), whose `trap` kills one `"$var"` (a TERM between `cmd &` and `var=$!` orphans the child; use

@@ -137,6 +137,16 @@ def verify_steps() -> list[tuple[str, list[str]]]:
             ],
         ),
         (
+            "source builds",
+            [
+                sys.executable,
+                "tools/recipes-cli",
+                "check-source-build",
+                "--base",
+                "origin/main",
+            ],
+        ),
+        (
             "estimate gates",
             [
                 sys.executable,
