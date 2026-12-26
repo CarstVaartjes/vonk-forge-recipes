@@ -3,7 +3,7 @@
 # https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/mistral-5-nano) runs tesserax,
 # tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on Mistral AI's
 # NemoChonk-Nano-95B-A7B-Preview checkpoint plus KindlingAI's EXLR8 dense overlay (the [weights.extra] dense_overlay,
-# mounted at /models/dense_overlay), an INT4_G32 head, one rank, a 4,194,304-token FP8 KV pool, built-in MTP-4, 16
+# mounted at /models/dense_overlay), an INT4_G32 head, one rank, a 3,670,016-token FP8 KV pool, built-in MTP-4, eight
 # slots of up to 1,048,576 tokens, prefix reuse and guided decoding. The kit needs tesserax 0.8.20 or newer (its
 # model.json names it for this variant). This pins tessera's published release image ghcr.io/kindlingai/tessera, which
 # the published-image follow moves. The kit names no image (its README installs tessera with install.sh) and patches

@@ -121,7 +121,7 @@
       {
         "name": "kv-cache-tokens",
         "setting": null,
-        "value": 4194304
+        "value": 3670016
       },
       {
         "name": "served-model-name",
@@ -141,7 +141,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 16
+      "value": 8
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -173,7 +173,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 118467559424,
+            "peak_bytes": 123619485123,
             "reserve_bytes": 8000000000
           }
         }
