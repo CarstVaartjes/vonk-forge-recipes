@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "description": "DeepSeek-V4.1-Flash-1214 on four DGX Sparks with tu95's sparking, a C++/CUDA engine of the dsgb10 family (from the same author's dsgx10 and Picom-code's pico-dgx-ds4) at tensor parallel 4 over the ConnectX-7 fabric, with a Rust front end (dsfront) that serves the OpenAI chat and responses APIs, the Anthropic Messages API and metrics. It runs the creator's prebuilt v0.4.1 release, checked by its sha256, with the creator's own launch script. On first start each Spark converts its share of DeepSeek's official checkpoint (read in place, about 510 GB a box) into the engine's weight file and Engram shards, kept in the installation's cache; every rank waits until all four are done before the ring starts. Defaults are the creator's: native FP8/FP4 weights with nothing requantised, 16 chats at once each up to 1,048,576 tokens, speculative drafts with the 1214 confidence gate, copy drafts, a 4 GiB Engram cache filled at the start, and up to 128 GiB of each Spark's disk as a second-level store for earlier conversations. Images (up to 100 per request) go through the checkpoint's own vision encoder, which runs on the first Spark. Changes from the creator's setup: each Spark runs its own rank instead of the creator's SSH supervisor; the platform's fabric gives each Spark one address on one RDMA device, so every link uses it (the creator names a 200G switch as an alternative to its direct ring and publishes no numbers for it); the ring relays through the CPU, because the network-card hairpin needs direct cables and a service on the host; the creator's root-only host tuning (GPU clock lock at 3,003 MHz, interrupt pinning) is off, so the profile's clock range applies; the web console is left out. On a 580 driver the image's own CUDA 13.5 compatibility library is used, as the creator does. Creator claims, measured on its own directly cabled ring with the hairpin and clock lock, unmeasured here: 99 tok/s for one stream of prose and 184 of Python, 384 and 528 in total for 16; prefill 12.8K to 19.5K tok/s from 4K to 960K tokens. Memory is an estimate: the creator publishes no peak. The first Spark's figure follows the creator's lowest measured free memory (8.4 GiB during a request of 40 full-size images) less the 4 GiB Engram cache; the others' follows the 6.5 GiB the engine keeps free when it sizes its session store. Thinking is off by default; a request turns it on with chat_template_kwargs thinking or enable_thinking, the thinking field or a reasoning_effort. A required or named tool and a JSON response format are passed to the model as an instruction only, so neither is guaranteed. Licences, for information: engine MIT, weights MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-tu95-sparking-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "deepseek-v4-1",
+    "1214",
+    "dsgb10",
+    "sparking",
+    "engine",
+    "engram",
+    "four",
+    "dspark",
+    "reasoning",
+    "roce",
+    "spark",
+    "tool-use",
+    "vision"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 sparking four Sparks (tu95)"
+}

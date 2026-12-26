@@ -1293,6 +1293,13 @@
         "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/LICENSE",
         "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/NOTICE"
       ]
+    },
+    "tu95/sparking": {
+      "license": "MIT",
+      "texts": [
+        "licenses/tu95/sparking/LICENSE",
+        "licenses/tu95/sparking/NOTICE"
+      ]
     }
   }
 }
