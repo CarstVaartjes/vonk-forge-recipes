@@ -609,56 +609,6 @@ def mirrored_paths(directory: Path, repo: str, scope: tuple[str, ...]) -> set[st
     return own | {path for path in below if not refresh_model.documentation(path)}
 
 
-RANK_KEY_MARKERS = ("TF_RANK_SECRET_FILE", "--rank-secret")
-
-
-def passes_rank_key(context: Path) -> bool:
-    """Whether the adapter's launcher passes TensorFold's shared rank key.
-
-    TensorFold 1.3.8 and later refuse a multi-host group without one. The sources are
-    the top-level files of the build context except ``vendored-upstream.json``; the
-    one predicate for the refresh rule and the launcher guard test.
-    """
-    return any(
-        marker in path.read_text(errors="ignore")
-        for path in context.iterdir()
-        if path.is_file() and path.name != vendored.MANIFEST
-        for marker in RANK_KEY_MARKERS
-    )
-
-
-# TensorFold 1.4.5 and later refuse to serve a non-loopback --host without an API key.
-LOOPBACK_ONLY_SINCE = (1, 4, 5)
-LOOPBACK_MARKERS = ("tensorfold-loopback", "TENSORFOLD_API_KEY", "--api-key")
-
-
-def passes_loopback_bind(context: Path) -> bool:
-    """Whether the adapter's launcher serves TensorFold on loopback or with a key.
-
-    The sources are the launchers: the top-level files of the build context except
-    ``vendored-upstream.json``, the Dockerfile and the shared ``tensorfold-loopback``
-    itself (which names the markers whether or not a launcher runs it); the one
-    predicate for the refresh rule and the launcher guard test.
-    """
-    skipped = {vendored.MANIFEST, "Dockerfile", "tensorfold-loopback"}
-    return any(
-        marker in path.read_text(errors="ignore")
-        for path in context.iterdir()
-        if path.is_file() and path.name not in skipped
-        for marker in LOOPBACK_MARKERS
-    )
-
-
-def refuses_open_bind(repo: str, version: str | None) -> bool:
-    """Whether release ``version`` of the GitHub ``repo`` is a TensorFold that refuses an unkeyed open bind."""
-    if repo.rsplit("/", 1)[-1].lower() != "tensorfold":
-        return False
-    parts = (version or "").split(".")
-    if len(parts) != 3 or not all(part.isdigit() for part in parts):
-        return False
-    return tuple(int(part) for part in parts) >= LOOPBACK_ONLY_SINCE
-
-
 def source_pin(recipe: dict[str, Any]) -> tuple[str, str, str] | None:
     """(provider, repository, commit) of ``provenance.source_reference``."""
     reference = recipe.get("provenance", {}).get("source_reference")

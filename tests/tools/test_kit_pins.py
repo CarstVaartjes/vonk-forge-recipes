@@ -20,10 +20,15 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import pytest
-from documents import json_document
+from documents import json_document, tensorfold_document
 from repo_root import ROOT
 
-from recipe_tooling import adapter_mirror, github_facts, vendored_upstream
+from recipe_tooling import (
+    adapter_mirror,
+    github_facts,
+    tensorfold,
+    vendored_upstream,
+)
 from recipe_tooling.adapter_sources import AdapterSourceError
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import check as kit_check
@@ -357,13 +362,14 @@ def write_adapter(
     dockerfile_commit: str | None = None,
     base_kind: str = "tag",
     base_repo: str = BASE,
+    launcher: str = "#!/usr/bin/env python3\n",
 ) -> Path:
 
     directory = root / "adapters/mia"
     (directory / "vendor").mkdir(parents=True)
     (directory / "patches").mkdir()
     (directory / "patches/0001-a.patch").write_text("--- a\n+++ b\n")
-    (directory / "tensorfold-serve").write_text("#!/usr/bin/env python3\n")
+    (directory / "tensorfold-serve").write_text(launcher)
     (directory / "vendored-upstream.json").write_text(
         json.dumps(manifest if manifest is not None else MANIFEST)
     )
@@ -916,6 +922,40 @@ class AssessmentTests(unittest.TestCase):
             for r in result.reasons
         ), result.reasons
         assert not any("v0.6.2" in r or "0.6.1" in r for r in result.reasons)
+
+    def test_a_moved_engine_names_what_its_version_requires_of_the_launcher(
+        self,
+    ) -> None:
+        def reasons(launcher: str) -> set[str]:
+            with (
+                tempfile.TemporaryDirectory() as directory,
+                patch.object(
+                    tensorfold, "version_at", return_value="1.3.8"
+                ) as version_at,
+            ):
+                catalog = kit_catalog(
+                    Path(directory),
+                    KIT_OLD,
+                    base_commit=BASE_050,
+                    base_ref="v0.5.0",
+                    launcher=launcher,
+                )
+                document = tensorfold_document(2, slug="mia", context="adapters/mia")
+                catalog.recipes["mia"] = document | {
+                    k: recipe_for(KIT_OLD)[k] for k in ("provenance", "release")
+                }
+                api = FakeApi()
+                api.compare[(KIT_OLD, KIT_NEW)] = {
+                    "status": "ahead",
+                    "commits": [],
+                    "files": [],
+                    "html_url": "u",
+                }
+                result = assessor_for(catalog, api, KIT_NEW).assess("mia")
+                assert version_at.call_args.args[1:] == (BASE, BASE_060)
+                return set(result.reasons)
+
+        assert reasons("export TF_RANK_SECRET_FILE\n") < reasons("exec engine\n")
 
     def test_a_docs_and_tools_only_kit_move_is_mechanical_and_moves_every_citation(
         self,

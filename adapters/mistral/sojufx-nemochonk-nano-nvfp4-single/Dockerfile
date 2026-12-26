@@ -5,10 +5,11 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # Python environment (/opt/sglang); PyTorch 2.14.0+cu132 and the fork's requirements/cuda.txt; the aarch64 vLLM
 # wheel the model card pins (WHEEL_COMMIT; sha256-checked here); Mistral's NemoChonk vLLM fork at the commit
 # build.sh checks out (FORK_COMMIT; a digest-checked codeload archive instead of a git clone) with the kit's
-# patches/nemochonk-sm121.diff and then patches/florian-ports.diff (Florian's GDP kernels, parser cache, MTP prefill row skip and adaptive top-k routing) applied and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
+# seven patches/ applied in build.sh's order and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
 # scripts/patch-flashinfer.py and its CUTLASS fused-MoE module prebuilt for sm_121a with the kit's environment; the b12x
 # decode MoE kernel patched by scripts/patch-flashinfer-b12x.py; and tuning/fp4-modules.json and
-# tuning/draft-vocab-32768.json at /tuning, where the patched model reads them. The kit's 2-bit head screen (q2head/)
+# tuning/draft-vocab-32768.json at /tuning, where the patched model reads them. The kit's sparse 4-bit expert kernel
+# (moe4/) is built as nemo_moe4. The kit's 2-bit head screen (q2head/)
 # is built (screen.so), and its screening weights are made from the checkpoint at the first start into /outputs/cache by
 # the launcher, where /tuning/q2-head-g64-v1.pt links to them. The requirements resolve against PyPI as of
 # 2026-12-17T21:47:25Z, the time of the kit commit that first pinned them (uv --exclude-newer), so later releases cannot change the build. The kit builds and serves as root, so the
@@ -16,7 +17,7 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # FlashInfer loads before any cache, so the non-root runtime on a read-only root loads it instead of compiling it on
 # its first start. We add the Vonk launcher and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark" \
-      org.opencontainers.image.revision="50c93892311a2c41e26b72f2c6a263ac85953420" \
+      org.opencontainers.image.revision="6da1891c8f8c5363a510f04f4d7a016e88eb3832" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV VIRTUAL_ENV=/opt/sglang PATH=/opt/sglang/bin:$PATH
@@ -27,15 +28,20 @@ ARG WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2
 ARG VLLM_WHEEL=vllm-0.35.0rc1.dev1031+g5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl
 ARG VLLM_WHEEL_SHA256=580cdc7b90b56f04fa707fa7a9bd03b9415faa99655034de06d788d24af5f65a
 
-COPY patches/nemochonk-sm121.diff patches/florian-ports.diff /opt/vonk/build/
+COPY patches /opt/vonk/build/patches
 RUN mkdir -p /opt/vonk/build/engine \
     && curl -fsSL "https://codeload.github.com/mistral/Mistral5-NemoChonk-Preview/tar.gz/${NEMOCHONK_COMMIT}" -o /tmp/nemochonk.tar.gz \
     && echo "${NEMOCHONK_ARCHIVE_SHA256}  /tmp/nemochonk.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/nemochonk.tar.gz --strip-components=1 -C /opt/vonk/build/engine \
     && rm /tmp/nemochonk.tar.gz \
     && cd /opt/vonk/build/engine \
-    && git apply /opt/vonk/build/nemochonk-sm121.diff \
-    && git apply /opt/vonk/build/florian-ports.diff \
+    && git apply /opt/vonk/build/patches/nemochonk-sm121.diff \
+    && git apply /opt/vonk/build/patches/gdp-adaptive-experts.diff \
+    && git apply /opt/vonk/build/patches/sparse-experts.diff \
+    && git apply /opt/vonk/build/patches/expert-overlap.diff \
+    && git apply /opt/vonk/build/patches/prompt-reading.diff \
+    && git apply /opt/vonk/build/patches/drafter-shortcut.diff \
+    && git apply /opt/vonk/build/patches/decode-router.diff \
     && curl -fsSL "https://wheels.vllm.ai/${WHEEL_COMMIT}/vllm-0.35.0rc1.dev1031%2Bg5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl" -o "/tmp/${VLLM_WHEEL}" \
     && echo "${VLLM_WHEEL_SHA256}  /tmp/${VLLM_WHEEL}" | sha256sum -c - \
     && uv pip install --python /opt/sglang/bin/python \
@@ -63,8 +69,16 @@ RUN dest="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/
     && mkdir -p "$dest" && cp /opt/vonk/build/q2head/*.py "$dest/" \
     && "$CUDA_HOME/bin/nvcc" -O3 -std=c++17 -arch=sm_121a -shared -Xcompiler -fPIC /opt/vonk/build/q2head/screen.cu -o "$dest/screen.so" \
     && python /opt/vonk/build/scan-sm121.py --require "$dest/screen.so"
+COPY moe4 /opt/vonk/build/moe4
+RUN dest="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/nemo_moe4" \
+    && mkdir -p "$dest" && cp /opt/vonk/build/moe4/__init__.py "$dest/" \
+    && "$CUDA_HOME/bin/nvcc" -gencode arch=compute_121a,code=sm_121a -O3 -std=c++17 -shared -Xcompiler -fPIC,-w /opt/vonk/build/moe4/moe4.cu -o "$dest/libnemo_moe4.so" \
+    && python /opt/vonk/build/scan-sm121.py --require "$dest/libnemo_moe4.so"
 COPY tuning/fp4-modules.json tuning/draft-vocab-32768.json /tuning/
 RUN ln -s /outputs/cache/nemochonk/q2-head-g64-v1.pt /tuning/q2-head-g64-v1.pt
+
+COPY cap-vllm-media.py /tmp/cap-vllm-media.py
+RUN python /tmp/cap-vllm-media.py && rm /tmp/cap-vllm-media.py
 
 COPY verify-runtime.py /opt/vonk/build/verify-runtime.py
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm

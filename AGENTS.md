@@ -73,11 +73,12 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
   guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
   `tests/recipes/test_peer_watch.py` fails a launcher with no copy of the shared one beside it.
-- A multi-host TensorFold launcher at release 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank);
-  `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py::test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key` guards it.
-- A TensorFold launcher at release 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
-  a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key; `tests/recipes/test_tensorfold_loopback.py` guards it, and the
-  refresh makes a release move without either a review reason (authoring guide, TensorFold).
+- A multi-host TensorFold launcher at 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank).
+- A TensorFold launcher at 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
+  a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key. The one exception is a recipe whose creator's patch lets
+  the engine serve an open listener: it sets `TENSORFOLD_ALLOW_OPEN_LAN=1` in `runtime.environment`, and the build carries that patch.
+- `recipe_tooling.tensorfold` owns both rules; `kit-pins check` applies them to a release or commit pin, and the refresh names what a move
+  lacks (authoring guide, TensorFold).
 - Use contract models and enums for structures, states, reasons and codes we
   control. External wire extensions are distinct from locally owned structures.
   Platform wire consumers use the Pydantic → JSON Schema → typify Rust chain
@@ -110,6 +111,11 @@ ended deferred stays deferred while the flag names it (investigate it). A pendin
 recheck survives a restart without the flag (`STICKY_REQUEUES`), and a name that
 is no recipe stops `plan` and `run`. Names in `state/recheck.txt` are also
 read on each catalog reconcile; unknown ones are logged once, never refused.
+
+A recipe that failed or was deferred in its smoke is asked again once when its rendered smoke cases
+(for a job recipe its job and fixtures) or the API facts it is tested by differ from those it failed on
+(`Definitions.smoke_digest`, recorded on the state entry as `smoke_digest`; `failed-on-older-smoke`). The digest
+is no part of any identity, so a pass is never re-tested for it, and a failure before the smoke is not asked again.
 
 Evidence files keep only what the readers consult (`retained()` in
 `src/recipe_tooling/qualification/evidence_retention.py`): per identity of the current content the newest pass,
@@ -190,7 +196,7 @@ A tessera adapter that runs a vendored `recipe.toml` carries `adapters/_shared/d
 and `[profile.NAME.weights.extra]` tables); it forwards no KV pool or dtype, so such a recipe passes neither;
 `tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes or such an argument.
 A tessera adapter that runs a KindlingAI v2 model definition (`<model>/model.json` and `overlays.json`, vendored at their kit paths) lists every selection its recipes launch in `successor` of `vendored-upstream.json` (model, variant, every applicable component's rung or `null`, nodes); a kit dependency declares `<model>/model.json` and its pattern reads those selections' weights (`recipe_tooling.kindling_v2.pins_text`), and the refresh and kit-moved signal judge the two files only by what the selections launch (`docs/recipe-authoring.md`).
-From Tessera 0.8.21 (its render is a `model.json`) such an adapter carries `adapters/_shared/ef2273c2-tessera-serve` and its Dockerfile runs it with `--check` for every declared selection, so an engine that does not render a selection, or not in a form the wrapper reads, fails the image build (the serve flags are not tried); a refresh across 0.8.21 moves the wrapper in `adapter-sources.json` and adds that step itself (`recipe_tooling.tessera_wrapper`), and is a review when a Dockerfile has a shape it cannot edit. On an older release it carries `adapters/_shared/23f0641a-tessera-serve` or `adapters/_shared/b4f8728a-tessera-serve`, the same wrapper but naming the architecture in its render (`--arch sm_121`). On two or more Sparks with Tessera 0.8.15 or later it must be the second; on one Spark either is accepted, but from 0.8.15 a render without the architecture refuses a variant with `requires.arch` and skips the creator's `sm_12*` overlays. Tesserax renders the selection a launch passes (`recipe`, `variant`, and `components` naming every component of the variant, `none` for one not used) into a recipe (tesserax refuses a selection it does not have) and serves the render with the launch's numbers, which it applies after the render's. A KV launch (the base and every option choice) passes `kv-dtype`, `kv-cache-tokens`, `max-model-len` and `slots` (the render's own come from a roomy machine description), and its pool holds its context; each launch runs a selection its adapter declares and each declared selection is launched (`tests/recipes/test_tessera_v2_serve_wrapper.py`).
+From Tessera 0.8.21 (its render is a `model.json`) such an adapter carries `adapters/_shared/ef2273c2-tessera-serve` and its Dockerfile runs it with `--check` for every declared selection, so an engine that does not render a selection, or not in a form the wrapper reads, fails the image build (the serve flags are not tried); a refresh across 0.8.21 moves the wrapper in `adapter-sources.json` and adds that step itself (`recipe_tooling.tessera_wrapper`), and is a review when a Dockerfile has a shape it cannot edit. On an older release it carries `adapters/_shared/23f0641a-tessera-serve`, whose render does not name the architecture: from Tessera 0.8.15 it cannot serve two or more Sparks, refuses a variant with `requires.arch` and skips the creator's `sm_12*` overlays. Tesserax renders the selection a launch passes (`recipe`, `variant`, and `components` naming every component of the variant, `none` for one not used) into a recipe (tesserax refuses a selection it does not have) and serves the render with the launch's numbers, which it applies after the render's. A KV launch (the base and every option choice) passes `kv-dtype`, `kv-cache-tokens`, `max-model-len` and `slots` (the render's own come from a roomy machine description), and its pool holds its context; each launch runs a selection its adapter declares and each declared selection is launched (`tests/recipes/test_tessera_v2_serve_wrapper.py`).
 A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
 `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.
 `test_the_effective_kv_pool_holds_the_context` fails a `recipe.toml` launch (the base and every option choice) whose effective pool (the toml's `[serve]` value under the passed profile) is smaller than its `context_tokens`.

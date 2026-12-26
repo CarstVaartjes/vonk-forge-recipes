@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import base_image_holds as base_holds
-from recipe_tooling import kindling_v2, vendored_kit_recipe
+from recipe_tooling import kindling_v2, tensorfold, vendored_kit_recipe
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -183,6 +183,18 @@ def check_kit_dependencies(
         if pin.datasource == "oci-image":
             kit_image_moved(recipe, pin, locked, info, result, kit_moved=kit_moved)
             continue
+        if tensorfold.is_engine(pin.repo):
+            # the move is a review below; say what the new version requires as well
+            try:
+                version = tensorfold.version_at(
+                    kit_source.github, pin.repo, pin.immutable
+                )
+            except (UpstreamUnanswered, kit_model.KitError) as error:
+                result.evidence.append(
+                    f"- {pin.repo}: engine version not read: {str(error)[:200]}\n"
+                )
+            else:
+                result.reasons.extend(tensorfold.missing(version, directory, recipe))
         if pin.kind == "branch" and locked.get("ref") == pin.ref:
             # the kit still names the same branch; its head moved since the lock
             result.reasons.append(

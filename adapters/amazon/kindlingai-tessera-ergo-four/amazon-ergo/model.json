@@ -14,20 +14,22 @@
         "activations": "bf16"
       }
     },
-    "min_tesserax": ">=0.6.6",
+    "min_tesserax": ">=0.8.2",
     "serve": {
       "draft": "auto",
       "dtype": ":operand=bf16",
+      "guided": true,
       "head_dtype": "mxfp8",
       "manifest": "exlr8-2p5",
       "max_batch_rows": 2048,
       "reuse_prefix": true,
       "sampling_defaults": "model",
+      "served_model_name": "amazon-ergo",
       "task": "generate",
       "weight_dtype": "mxfp8"
     },
     "weights": {
-      "hf": "kindlingai/amazon-ergo-exlr8-k2-k3-k4@a721509ad2bd0180d6727d3f7552eb4549ddaa24"
+      "hf": "kindlingai/amazon-ergo-exlr8-k2-k3-k4@02d6989b85d5835592ac0fc741dcbdd8a0ae5805"
     }
   },
   "kind": "model",
@@ -49,9 +51,7 @@
     "max_slots": 10,
     "min_context": 131072,
     "native_max_model_len": 1048576,
-    "owner": 3,
-    "sort": 0,
-    "summary": "Amazon Ergo mixture-of-experts model with 128K context.",
+    "summary": "Amazon Ergo mixture-of-experts model with 1M context.",
     "target_context": 262144,
     "title": "Amazon Ergo",
     "workload": "llm"

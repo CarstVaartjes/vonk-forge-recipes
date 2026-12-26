@@ -12,6 +12,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from documents import tensorfold_document
 from refresh_helpers import (
     NEW,
     OLD,
@@ -25,7 +26,7 @@ from refresh_helpers import (
 from repo_root import ROOT
 from test_admission_maximum_cap import record
 
-from recipe_tooling import vendored_kit_recipe, vendored_upstream
+from recipe_tooling import tensorfold, vendored_kit_recipe, vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.memory_need import evidence as memory_evidence
@@ -984,6 +985,7 @@ class ReleaseAssetTests(unittest.TestCase):
         files: dict[str, str] | None = None,
         owned: bool = True,
         dockerfile: str | None = None,
+        document: dict[str, Any] | None = None,
     ):
         test = self
         releases = {
@@ -1025,15 +1027,20 @@ class ReleaseAssetTests(unittest.TestCase):
         catalog = refresh_catalog_view.Catalog(
             root,
             recipes={
-                "recipe": {
-                    "identity": {"slug": "recipe"},
+                "recipe": (
+                    document
+                    or {
+                        "identity": {"slug": "recipe"},
+                        "models": [],
+                        "execution": {"build": {"context": {"path": "adapters/tf"}}},
+                    }
+                )
+                | {
                     "provenance": {
                         "attribution": ["Ash Hart (TensorFold)"],
                         "source_reference": f"https://github.com/{self.REPO}/tree/{OLD}",
                     },
                     "release": {"version": "1.2.3", "released_at": "2026-11-05"},
-                    "models": [],
-                    "execution": {"build": {"context": {"path": "adapters/tf"}}},
                 }
             },
         )
@@ -1104,10 +1111,12 @@ class ReleaseAssetTests(unittest.TestCase):
     def test_a_release_that_refuses_an_open_bind_moves_only_behind_loopback(
         self,
     ) -> None:
+        recipe = tensorfold_document(1, slug="recipe", context="adapters/tf")
         # The target (1.2.4) stands for the first release that serves an unkeyed listener only on loopback.
-        with patch.object(refresh_catalog_view, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
-            open_bind = self.assess()
+        with patch.object(tensorfold, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
+            open_bind = self.assess(document=recipe)
             behind = self.assess(
+                document=recipe,
                 extra='exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native "$@"\n',
             )
         assert not open_bind.mechanical

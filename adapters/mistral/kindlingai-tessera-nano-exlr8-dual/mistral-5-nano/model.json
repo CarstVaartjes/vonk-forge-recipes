@@ -51,7 +51,7 @@
     "title": "Mistral 5 Nano",
     "workload": "llm"
   },
-  "schema": "2.0.0",
+  "schema": "2.0.1",
   "variants": [
     {
       "label": "Official BF16 dense and head, MXFP4 experts",
@@ -99,7 +99,7 @@
     },
     {
       "label": "EXLR8 dense overlay, INT4 head, MXFP4 experts",
-      "min_tesserax": ">=0.8.10",
+      "min_tesserax": ">=0.8.20",
       "name": "exlr8-dense",
       "note": "EXLR8 dense overlay with INT4 G32 LM head over native MXFP4 MoE experts.",
       "requires": {

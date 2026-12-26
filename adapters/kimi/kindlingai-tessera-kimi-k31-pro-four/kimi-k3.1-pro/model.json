@@ -12,8 +12,8 @@
     "min_tesserax": ">=0.8.2",
     "serve": {
       "dtype": ":operand=bf16",
+      "guided": true,
       "head_dtype": "bf16",
-      "manifest": "k1",
       "max_batch_rows": 512,
       "reuse_prefix": true,
       "sampling_defaults": "model",
@@ -51,9 +51,7 @@
     "max_slots": 4,
     "min_context": 131072,
     "native_max_model_len": 1048576,
-    "owner": 3,
     "params": "2.8T-A104B",
-    "sort": 0,
     "summary": "2.8T-A104B agentic model with 1M context.",
     "target_context": 262144,
     "title": "Kimi-K3.1-Pro",
@@ -62,6 +60,27 @@
   "schema": "2.0.0",
   "variants": [
     {
+      "label": "EXLR8 K1.5+K2",
+      "name": "k1p5",
+      "note": "Higher-precision EXLR8 K1.5+K2 weights (MXFP8 dense, INT4 head) with the DSpark drafter for 6x clusters.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "head_dtype": "int4_g32",
+        "manifest": "k1p5",
+        "weight_dtype": "mxfp8"
+      },
+      "size": {
+        "device_bytes": 605138786648,
+        "disk_bytes": 610098748537
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "kindlingai/Kimi-K3.1-Pro-exlr8-k1p5@84b2e312cd722750104c1730ec89d468ef56760b"
+      }
+    },
+    {
       "default": true,
       "label": "EXLR8 K1.0+K3",
       "name": "k1",
@@ -69,11 +88,14 @@
       "requires": {
         "backend": "cuda"
       },
+      "serve": {
+        "manifest": "k1"
+      },
       "size": {
         "device_bytes": 404559669266,
         "disk_bytes": 404559669266
       },
-      "status": "experimental"
+      "status": "stable"
     }
   ]
 }

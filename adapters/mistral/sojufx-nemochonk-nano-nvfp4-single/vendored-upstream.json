@@ -22,6 +22,7 @@
     }
   },
   "ours": [
+    "cap-vllm-media.py",
     "prebuild-moe.py",
     "scan-sm121.py",
     "verify-runtime.py",

@@ -12,7 +12,14 @@ from typing import Any
 
 import pytest
 from repo_root import FIXTURES
-from sweep_fakes import GB, FakeModel, FakeRecipe, Gateway, make_sweep
+from sweep_fakes import (
+    GB,
+    FakeModel,
+    FakeRecipe,
+    Gateway,
+    make_definitions,
+    make_sweep,
+)
 
 from recipe_tooling.qualification.evidence_store import write_evidence
 from recipe_tooling.qualification.memory_need.constants import SPARK_MEMORY_BYTES
@@ -583,8 +590,11 @@ def test_a_newer_controller_release_makes_a_platform_deferral_due(
 ) -> None:
     blocked = recipe("blocked")
     state = {"recipes": {blocked.key: {"status": "deferred", "release": "old-api"}}}
-    assert retesting([blocked], 1, state, tmp_path, deployed="old-api") == set()
-    assert retesting([blocked], 1, state, tmp_path, deployed="new-api") == {blocked.key}
+    defs = make_definitions([])
+    assert retesting([blocked], 1, state, tmp_path, defs, deployed="old-api") == set()
+    assert retesting([blocked], 1, state, tmp_path, defs, deployed="new-api") == {
+        blocked.key
+    }
 
 
 def _pass(identity, day: int) -> RecipeQualificationEvidence:
@@ -615,9 +625,10 @@ def test_retesting_reads_the_state_evidence_over_the_checkout_file(tmp_path) -> 
     current = current_identity(x)
     stale = current.model_copy(update={"content_sha256": "f" * 64})
     write_evidence(tmp_path, _pass(stale, 0))
-    assert retesting([x], 1, {}, tmp_path) == {x.key}
+    assert retesting([x], 1, {}, tmp_path, make_definitions([])) == {x.key}
     saved = {x.key: _pass(current, 1).model_dump(mode="json")}
-    assert retesting([x], 1, {"qualification_evidence": saved}, tmp_path) == set()
+    state = {"qualification_evidence": saved}
+    assert retesting([x], 1, state, tmp_path, make_definitions([])) == set()
 
 
 # ----------------------------------------------------------------------------
