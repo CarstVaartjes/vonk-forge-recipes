@@ -70,7 +70,8 @@ def disagreements(capabilities: Iterable[str], modalities: Iterable[str]) -> lis
     A Model is checked when it is not a generator and either declares an
     understanding capability or takes text together with another modality (a
     stand-alone encoder, classifier or VAE that lists only its own modality
-    declares no understanding and is not a language Model).
+    declares no understanding and is not a language Model). A Model that generates
+    text takes text.
     """
 
     capabilities = set(capabilities)
@@ -78,9 +79,16 @@ def disagreements(capabilities: Iterable[str], modalities: Iterable[str]) -> lis
     declares = any(
         CapabilityName(c).role is CapabilityRole.UNDERSTANDING for c in capabilities
     )
-    if is_generator(capabilities) or not (declares or {"text"} < modalities):
+    if is_generator(capabilities):
         return []
-    return [
+    found = []
+    if CapabilityName.TEXT_GENERATION in capabilities and "text" not in modalities:
+        found.append(
+            f"capability {str(CapabilityName.TEXT_GENERATION)!r} needs modality 'text'"
+        )
+    if not (declares or {"text"} < modalities):
+        return found
+    return found + [
         f"capability {str(capability)!r} and modality {modality!r} must come together"
         for modality, capability in INPUT_MODALITY_CAPABILITIES.items()
         if (capability in capabilities) != (modality in modalities)

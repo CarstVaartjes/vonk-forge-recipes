@@ -189,6 +189,28 @@ def test_gated_sets_hold_no_download_slot(tmp_path: Path, gateway: Gateway) -> N
     assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}
 
 
+def test_downloads_that_wait_for_nas_space_leave_the_slots_to_others(
+    tmp_path: Path,
+) -> None:
+    """The one slot moves past every blocked download, and each is requested once."""
+    blocked = [
+        FakeRecipe(f"b{i}", (f"b{i}",), download_blocked_behind="free")
+        for i in range(4)
+    ]
+    sweep, fleet, clock = make_sweep(
+        tmp_path,
+        [*blocked, FakeRecipe("free", ("free",))],
+        [*(FakeModel(f"b{i}", bytes=TIB) for i in range(4)), FakeModel("free")],
+        prefetch=PrefetchConfig(max_model_downloads=1),
+    )
+    for _ in range(40):
+        sweep.tick()
+        clock.sleep(sweep.cfg.poll_seconds)
+    asked = [c[2] for _, c in fleet.calls if c[:2] == ("recipe", "download")]
+    assert sorted(asked) == sorted({*asked})
+    assert {r.key for r in blocked} <= set(asked)
+
+
 def test_a_controller_space_hold_longer_than_the_window_pauses_no_other_work(
     tmp_path: Path, gateway: Gateway
 ) -> None:
@@ -213,7 +235,7 @@ def test_a_controller_space_hold_longer_than_the_window_pauses_no_other_work(
         gateway=gateway,
         prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
     )
-    fleet.download_seconds = 1500.0
+    fleet.download_seconds = 2500.0
     fleet.page_size = 100  # the first catalog view is complete: plan order is fixed
     start = clock.now()
     during: list[
@@ -265,12 +287,8 @@ def test_a_controller_space_hold_longer_than_the_window_pauses_no_other_work(
         w.get("wait_started_at", start) > start + DOWNLOAD_STALL_SECONDS
         for w in watches
     )
-    renewals = [
-        e
-        for e in sweep.state.data["events"]
-        if "still waits (nas space)" in e["message"]
-    ]
-    assert 1 <= len(renewals) <= (during[-1][0] - start) // DOWNLOAD_STALL_SECONDS
+    renewals = [e for e in sweep.state.data["events"] if "still waits" in e["message"]]
+    assert len(renewals) == 1  # said once, not once per window
     shown = [
         item["waiting_on"]
         for *_, in_flight in during

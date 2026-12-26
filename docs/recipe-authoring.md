@@ -648,9 +648,9 @@ credential requirements and report provider access errors accurately.
 
 Reference exact validated Model documents by the `document_sha256` of their
 published JSON (written as `models[].model.content_sha256`), and their file IDs
-(`file_id`); do not duplicate their manifests. Mount the selected files for the
-required topology roles: a selector's `roles` are `topology.roles[].name`
-values, not the Model file's roles. Model mounts are always read-only.
+(`file_id`); do not duplicate their manifests. Every file names every role of the
+recipe in `roles`, because each Spark gets the whole model; the values are
+`topology.roles[].name`, not the Model file's roles. Model mounts are always read-only.
 
 A selection that mounts every file of its Model, in the Model's order, with one
 mount and one `roles` list, is authored as a rule instead of a list:
@@ -666,8 +666,8 @@ is authoring shorthand only: the build expands it against `models/<slug>.json`
 `files`, is the published Recipe whose digest is the `content_sha256`. Tools read a
 recipe through `read_recipe_document` (or `qualification/documents.py`), never raw,
 when they hash it, validate it or read `models[].files`; writers pass the result
-through `authored_recipe`. A subset, a different order, or per-file mounts or
-roles stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
+through `authored_recipe`. A subset, a different order or per-file mounts
+stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
 rule-shaped list; run `tools/recipes-cli compact-recipe-files` to rewrite it (the published
 document cannot change).
 
@@ -888,7 +888,12 @@ role measured above the admission maximum, a row measured under a larger vLLM bu
 the new recipe's, and content that ran other model digests (a weight switch) carry nothing.
 The whole-catalog run (no `--base`) lists a lower peak as a `WARNING` and stays advisory
 permanently. It is checked for admissibility
-on an idle Spark. An honest peak that is not admissible is an estimate; the
+on an idle Spark.
+A creator's lowest MemAvailable is subtracted from the total memory that creator reports, and from a Spark's
+130,663,231,488 bytes only when it reports none. An engine that sizes itself to the free memory declares the
+creator's measured peak, not the ceiling it may grow to. A job recipe whose request sets the resolution or length
+declares the peak of the creator's documented default until the try measures it.
+An honest peak that is not admissible is an estimate; the
 try decides, so it warns and never blocks. Never shave the number. Before the
 first try, compare selected weights per rank plus loading overhead with usable
 memory (`per_rank_need`) and record the predicted outcome, and any creator
@@ -1661,7 +1666,7 @@ serves the Controller's `--host`/`--port`, a worker's own listener stays on loop
 one of the tokens it replaces refuses, and the image build runs `atlas-serve --check` (the creator's `launch()` for
 both ranks of every two-Spark profile in the image), so a creator interface change fails the build, not the hardware
 start. The creator's `docker run` host settings are left out: `--ipc host`, `IPC_LOCK` and `SYS_NICE` (nothing in the
-engine needs them) and `--memory 114g` (the platform sets no container memory limit). The engine's whole footprint is
+engine needs them) and `--memory 114g` (the platform sets no container memory limit). SparkGLM's whole footprint is
 bounded by the profile's `--gpu-memory-utilization` of the device total (Atlas sizes its KV pool to that ceiling,
 lowered, never raised, by free memory: `crates/spark-model/src/factory/build/kv_budget.rs`), a fixed amount on a Spark.
 A two-Spark recipe owns its Sparks, so it takes the creator's dedicated-node value through the creator's own switch
@@ -1727,6 +1732,19 @@ creator's eight slots. A prompt longer than the window also never ends. Peak mem
 slots), plus 64 MiB of score buffer for the longer window, minus 52,021,248 bytes for each slot fewer, plus the 8 GB runtime overhead: an
 estimate until the hardware try.
 
+The one-Spark Hy4.1 flash NVFP4 recipes (`adapters/hy4/{myllmbox,tonyd2wild,sojufx}-hy41-vllm-single`) serve RadixArk's checkpoint on vLLM with the
+Engram tables read from disk (`engram-config` `disk_offload`), so their table shards are listed in `engram_files`. The checkpoint's own chat template
+takes `reasoning_effort` `high` or `no_think` only and raises on any other value; tonyd2wild's and sojufx's templates map the other levels. The smoke
+cases `HY_A391_OFF`, `HY_TOOL` and `HY_V_RED` send `no_think` in `chat_template_kwargs`, which every one of them takes. tonyd2wild's kit converts the
+four table shards from BF16 to FP8 on the user's machine: the recipe binds RadixArk's Model without those four files and takes them from the Model
+`atakans/hy4-1-flash-nvfp4-engram-fp8-*` (binding `engram`, a component), both mounted at `/models`. sojufx's image shares its parts with
+the creator's Mistral 5 Nano one, and its reader compiles `engram_disk.c` with the image's gcc into `$TMPDIR` at every start. atakann's two-Spark
+recipe (`adapters/hy4/atakann-hy41-vllm-dual`) serves the whole `atakans` Model with the tables in memory.
+aakaash9's four-Spark recipe (`adapters/hy4/aakaash9-tensorfold-four`, `runtime.engine: tensorfold`) builds the source tree the kit's `build.sh`
+checks and leaves out what describes the creator's switchless ring (the relay, per-cable subnets, the NCCL patch), as our other recipes from ring
+kits do; it uses the launcher of `adapters/glm/bizuayeu-sage-tensorfold-dual`. That launcher names the ports in `TF_ROCE_HCA` only, where the kit
+sets `TF_TP_ROCE_HCA`, so the engine picks its own ports for the all-gather; the kit's `NCCL_CROSS_NIC=1` is not set either.
+
 vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
 `tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged
 pull request head; AGPL-3.0, so the image labels name the kit and engine sources) from its codeload archive, checked by sha256, with
@@ -1739,8 +1757,8 @@ The engine serves the platform's address itself: the recipe passes `--host 0.0.0
 any other `model`), so the recipe names the creator's pack name there and in `model_aliases`. The window is `--max-model-len`
 (`context_tokens`, 262,144: the creator's measured setting, not the model's configured million) and the decode slots are `--slots`
 (`concurrency`). The engine parses reasoning (efforts low to xhigh; `enable_thinking` false answers without a block) and tool calls
-(auto and none only, one call a turn). With `enable_thinking` false the engine opens the reply at `to=user`, so the model answers
-instead of calling a tool: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
+(auto and none only, several calls a turn). With `enable_thinking` false the engine opens the reply at `to=user`, so the model calls a
+tool only when the prompt clearly asks for one: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
 this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
 short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
 `/opt/vonk/libexec/rexl3-serve`. The packs
@@ -1776,9 +1794,12 @@ vcruz305's Hy4.1 flash recipe (`runtime.engine: rexl3`, `adapters/hy4/vcruz305-r
 Glimmer image, from the kit's own `REXL3_COMMIT` (an unmerged pull request head). The model knows two efforts, `high` and `no_think`; the
 engine answers HTTP 400 to any other effort and to `enable_thinking`, so the API declares `reasoning_effort` as the switch and the smoke
 cases are `HY_A391_OFF` and `HY_TOOL` (`chat_template_kwargs` `reasoning_effort` `no_think` and nothing else). Two settings stay unset because the kit
-forbids them: `--prefill-chunk` (left out, the engine takes 8,192 rows; the flag's own limit is 4,096) and `--kv-dtype` (this family has its
-own compressed KV and refuses the flag). The engine has no vision tower for the model, so the API declares no images although the pack
-holds the tower's tensors. The kit's million-token setting needs one slot and is the option `window`.
+forbids them: `--prefill-chunk` (left out, the engine takes the first chunk that fits from its automatic ladder of 8,192, 4,096, 2,048, 1,024
+and 512 rows, and the creator's runs got the top, 8,192; the flag's own limit is 4,096) and `--kv-dtype` (this family has its own compressed KV
+and refuses the flag). The engine has no vision tower for the model, so the API declares no images although the pack
+holds the tower's tensors. The kit's million-token setting needs one slot and is the option `window`. The memory peaks are 130,663,231,488
+bytes minus the 2 GiB floor and the lowest free memory in the kit README's "Memory footprint": 3.5 GiB with four slots under load and 4.2 GiB
+with the million-token window.
 
 Blackwellboy's two Qwen4 BE recipes run the kits' pinned upstreams. `adapters/qwen/blackwellboy-be-hibana-single` builds unpatched Hibana at the
 kit's `HIBANA_COMMIT`. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache, so the image links those
@@ -1807,8 +1828,8 @@ environment is every value of the kit's `tools/engine.env` (`HIBANA_COPY_DEPTH=1
 the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
 creator's measurement at the kit's first release: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the
-peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for
-kit 1.2.0, and the recipe keeps the higher figure until a hardware try measures the new one.
+peak is the node's memory, minus 12 GiB and 2 GiB); the kit's current README reports
+109 GiB, and the recipe keeps the higher figure.
 
 prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
 seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
@@ -1941,8 +1962,8 @@ disagree with its launch. The same test checks each smoke case's request
 function; `auto` for `T_PRODUCT`, `NEM_TOOL` and `LOW_T_WEATHER`; a case with tools and no
 `tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
 list is non-empty it must hold the case's class (`auto` and `none` are always
-honoured; a route with tools `none` takes no tool case), or the engine refuses the forced choice with HTTP 400 (TensorFold has
-no grammar). Use a case that sends a listed choice, or list the choice only when
+honoured; a route with tools `none` takes no tool case), or the engine refuses the forced choice with HTTP 400 (a TensorFold
+backend without a grammar does). Use a case that sends a listed choice, or list the choice only when
 the engine enforces it. An SGLang recipe with `--reasoning-parser inkling`
 copies and runs the shared `inkling-forced-tool-grammar.py` build patch, so a
 required or named tool choice is one call; without it the reasoning wrapper
@@ -2010,8 +2031,8 @@ build anything.
 **Memory per choice.** When a choice changes what a role uses (a smaller pool for
 sharing the Spark, wider weights, a longer context), give it that role's own
 `memory` block, sourced like any peak (memory section): the creator's lowest
-MemAvailable for that preset, or the creator's stated total as an estimate until
-the hardware try. It replaces the role's whole block for that choice
+MemAvailable for that preset, or the creator's stated total. It stays an estimate: the sweep
+measures the default launch only. It replaces the role's whole block for that choice
 (`with_option_choices` merges it into `topology.roles`), so admission, the fleet
 profile capacity and every offline memory check judge that choice on it. The
 role's own block stays the default launch's, which is what the sweep measures:
@@ -2278,7 +2299,8 @@ a Dockerfile label whose `image.source` is that engine, not the recipe's own sou
 revision the image's OCI labels record of it: read it from the image, never from the tag's release. A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer
 the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
-tag such as `main`, so recipes follow releases. `tools/recipes-cli check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
+tag such as `main`, so recipes follow releases. A kit that needs a newer engine than the promoted tag
+(a pre-release, a commit build) wins: pin what the kit runs. `tools/recipes-cli check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
 An unavailable recorded commit needs the explicit unverified provenance mark
 and review; do not claim a byte comparison that could not run. An unreadable
 provider (registry, GitHub; `check-image-provenance`, `kit-pins check`,
@@ -2359,7 +2381,7 @@ repository's newest revision or an image repository's newest tag.
   Dockerfile's `FROM` or `base_image` for an `oci-image` is not the locked digest.
 - **Override.** A recipe may deliberately deviate (a known-bad upstream, a mutable alias the
   kit names, a security fix) with `"override": {"ref": ..., "reason": ...}` on the
-  dependency (`revision`, `digest` and `repo` are accepted where they apply). The lock records
+  dependency (one of `ref`, `commit`, `revision` or `digest`; `repo` only beside one of them). The lock records
   it, refresh reports it as overridden and proposes nothing.
 - **Monorepo kits.** A kit that is one directory of a creator's repository, of which the
   recipe uses only the declared values (NVIDIA's playbooks name their TensorRT-LLM image in a
@@ -2462,8 +2484,7 @@ repository's newest revision or an image repository's newest tag.
   is not in that content: it is part of the held text the finding already covers. A head that
   moves without changing that content keeps it closed; a changed judged file, a moved pin, or a
   new reason or id in one (an image digest, a kit's declared commit) reopens it.
-  The kit-moved signal keys on blobs too; one shared helper (`refresh_model.content_digest`)
-  follows once PR #4416 lands.
+  The kit-moved signal keys on blobs too.
 
 ## 5. Validate and exercise the result
 
@@ -2511,6 +2532,7 @@ shared cases the recipe selects (A391 turns thinking off per request; MIS_A391
 sends only `reasoning_effort` `none`; a Mistral model on vLLM that refuses `none`,
 such as Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
 reasoning; tessera maps `none` for Mistral 5, so that refusal is vLLM's) and expect uncovered paths to fail first.
+A recipe whose engine or launch treats very short prompts apart (`DS41_BOS_GUARD`) lists `HI`.
 
 A media smoke proves one small, safe output, not full-quality generation. Keep
 native resolution, topology and output codecs; use the smallest frame count the
@@ -2672,7 +2694,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tools/recipes-cli check-recipe-source-reference`, `tests/tools/test_check_recipe_source_reference.py` | A changed recipe whose `provenance.source_reference` the upstream drift watcher cannot pin to a commit (`upstream_drift.inventory.recipe_source_pin`, the one owner of the rule, shared with the watcher). Link the repository at its commit: `huggingface.co/<owner>/<repo>/tree/<sha>` (or `resolve/<sha>`), `github.com/<owner>/<repo>/tree/<sha>` (or `commit/<sha>`); a Hugging Face `/blob/<sha>/README.md` link or a docs page (unsloth.ai) is refused. A recipe without a reference is not watched. Only changed recipes count. |
 | `tools/recipes-cli check-model-revision-env`, `tests/tools/test_check_model_revision_env.py` | A new recipe, or a change of an environment variable named `*_REVISION` or of the selected Models, that leaves such a value other than the `source.revision` of a selected Model. `refresh-upstream` moves an environment value equal to a moved Model's old revision. A recipe unchanged in both is not judged: correcting it moves a proven recipe's digest. |
 | `tools/recipes-cli check-nccl-ib-hca`, `tests/tools/test_check_nccl_ib_hca.py` | An added line under `adapters/` (scripts and extensionless launchers too, not `.md`/`.rst`/`.txt`) that assigns `NCCL_IB_HCA` to anything but the inherited platform value (`$NCCL_IB_HCA`, `environ["NCCL_IB_HCA"]`, optionally with a `${NCCL_IB_HCA:-...}` default). Each 200 Gb/s port is two RDMA devices and the helper names both; one device cuts the link to about 112 Gb/s. Read or forward the variable, never set it. A verbatim creator copy (`recipe_tooling.verbatim_copies`, as for `check-pickle-loads`) keeps the creator's own value and is not judged (owner, 2026-12-13). Only added lines count. |
-| `tools/recipes-cli check-nccl-selector-copy`, `tests/tools/test_check_nccl_selector_copy.py` | An added line under `adapters/` (not `.md`/`.rst`/`.txt`) that hands the inherited `NCCL_SOCKET_IFNAME` or `NCCL_IB_HCA` unchanged to another environment variable (`environ[x] =`, `setdefault`, a `"NAME":` entry, an upper-case `NAME=`, or any name after `export`/`-e`/`--env`). The helper exports them with NCCL's exact-match `=` (`==<netdev>`, `==<dev>:<port>[,...]`; `TP_SOCKET_IFNAME` and `GLOO_SOCKET_IFNAME` are bare), which UCX, Open MPI, `MN_IF_NAME`, sockets and RDMA libraries read as a name that does not exist: strip it first (`${NCCL_IB_HCA#=}`, `.lstrip("=")`). Forwarding the same name and lower-case locals (read, then strip) pass. A verbatim creator copy is not judged. Only added lines count. |
+| `tools/recipes-cli check-nccl-selector-copy`, `tests/tools/test_check_nccl_selector_copy.py` | An added line under `adapters/` (not `.md`/`.rst`/`.txt`) that hands the inherited `NCCL_SOCKET_IFNAME` or `NCCL_IB_HCA` unchanged to another environment variable (`environ[x] =`, `env[x] =`, `setdefault`, a `"NAME":` entry, an upper-case `NAME=`, or any name after `export`/`-e`/`--env`, also as its `${NAME:-...}` default) or to a `--option` on the same line. The helper exports them with NCCL's exact-match `=` (`==<netdev>`, `==<dev>:<port>[,...]`; `TP_SOCKET_IFNAME` and `GLOO_SOCKET_IFNAME` are bare), which UCX, Open MPI, `MN_IF_NAME`, sockets and RDMA libraries read as a name that does not exist: strip it first (`${NCCL_IB_HCA#=}`, `.lstrip("=")`). Forwarding the same name and lower-case locals (read, then strip) pass. A verbatim creator copy is not judged. Only added lines count. |
 | `tools/recipes-cli check-ngc-shell-entrypoint`, `tests/tools/test_check_ngc_shell_entrypoint.py` | An adapter launcher installed as `runtime.entrypoint[0]` on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`, including `tensorrt-llm/release`) that does not start with `#!/bin/sh` or `#!/bin/bash`. The image sets `BASH_ENV=/etc/bash.bashrc`, which sources `/etc/shinit_v2` and selects the image's CUDA compat driver; a non-shell launcher (Python `execv`, `#!/usr/bin/env python3`) skips it and runs on the host driver (`cudaErrorUnsupportedPtxVersion`). An NGC-image entrypoint must be a shell script. Judged when the diff adds or changes the launcher or its Dockerfile (a base-image switch counts). |
 | `tools/recipes-cli check-media-url-cap`, `tests/tools/test_check_media_url_cap.py`, `tests/recipes/test_media_url_cap_steps.py` | An adapter Dockerfile the diff adds or changes, built by a `vllm` or `tensorrt-llm` recipe, does not run that engine's cap step (`cap-vllm-media.py`, `cap-trtllm-media.py`) in a final-stage `RUN`, or its build context lacks a byte-identical copy of the one `adapters/_shared/<hash>-<step>` version; or `adapters/_shared/` holds other than one version of a step (a corrected step replaces the old file, and the refresh then replaces each stale copy). The refresh adds both (and lists the copy under `ours`) to the Dockerfiles it edits; by hand: [Media downloads](#media-downloads). Only added or changed Dockerfiles count; there is no allowlist. |
 | `tools/recipes-cli check-source-build`, `tests/tools/test_check_source_build.py` | An added line in a Dockerfile a recipe builds fetches rustup-init by version from `rustup/archive` with its published sha256; an added or changed one that compiles against CUDA runs the sm_121 scan on the result. Add the step; a Dockerfile no change touches is not judged. |

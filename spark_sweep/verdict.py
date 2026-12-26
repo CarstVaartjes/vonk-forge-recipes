@@ -15,7 +15,7 @@ checked against ``tests/fixtures/sweep-vocabulary.json``.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -314,16 +314,25 @@ def held_receipt(load: Mapping[str, Any] | None) -> bool:
     return isinstance(signal, Mapping) and signal.get("wait") is not None
 
 
+def _stalled_blocker(blockers: Iterable[Any] | None) -> Mapping[str, Any] | None:
+    return next(
+        (
+            item
+            for item in blockers or ()
+            if isinstance(item, Mapping) and item.get("code") == STALLED_CODE
+        ),
+        None,
+    )
+
+
 def stalled_detail(document: Mapping[str, Any]) -> str | None:
     """The Controller's stalled-work alarm on an application, or ``None`` (absent: no stall)."""
     progress = document.get("progress")
     held = document.get("blockers") or (
         progress.get("blockers") if isinstance(progress, Mapping) else None
     )
-    for item in held or []:
-        if isinstance(item, Mapping) and item.get("code") == STALLED_CODE:
-            return str(item.get("detail") or STALLED_CODE)
-    return None
+    stalled = _stalled_blocker(held)
+    return None if stalled is None else str(stalled.get("detail") or STALLED_CODE)
 
 
 def download_signal(document: Mapping[str, Any]) -> Signal:
@@ -437,10 +446,7 @@ def stalled_wait_expiry(failure: Failure) -> bool:
     return (
         failure.klass == SweepWaitCode.BUDGET_EXHAUSTED
         and isinstance(controller, Mapping)
-        and any(
-            isinstance(blocker, Mapping) and blocker.get("code") == STALLED_CODE
-            for blocker in controller.get("blockers") or []
-        )
+        and _stalled_blocker(controller.get("blockers")) is not None
     )
 
 

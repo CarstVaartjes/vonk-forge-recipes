@@ -23,41 +23,17 @@ import sys
 from pathlib import Path
 
 from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.dockerfile import instructions
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
 _URL = re.compile(r"^[a-z][a-z0-9+.-]*://|^git@", re.IGNORECASE)
 
 
-def _instructions(text: str) -> list[tuple[int, str]]:
-    """Return (line number, instruction) pairs with continuations joined."""
-    result: list[tuple[int, str]] = []
-    buffer = ""
-    start = 0
-    for number, raw in enumerate(text.splitlines(), 1):
-        stripped = raw.strip()
-        if not buffer and (not stripped or stripped.startswith("#")):
-            continue
-        if buffer and stripped.startswith("#"):
-            continue
-        if not buffer:
-            start = number
-        if stripped.endswith("\\"):
-            buffer += stripped[:-1] + " "
-            continue
-        result.append((start, buffer + stripped))
-        buffer = ""
-    if buffer:
-        result.append((start, buffer))
-    return result
-
-
-def _sources(instruction: str) -> list[str]:
+def _sources(keyword: str, rest: str) -> list[str]:
     """Local source paths of a COPY/ADD instruction, or [] when not applicable."""
-    keyword, _, rest = instruction.partition(" ")
-    if keyword.upper() not in {"COPY", "ADD"}:
+    if keyword not in {"COPY", "ADD"}:
         return []
-    rest = rest.strip()
     if rest.startswith("["):
         try:
             parts = json.loads(rest)
@@ -105,8 +81,8 @@ def check_recipe(path: Path, root: Path = ROOT) -> list[str]:
         else []
     )
     problems: list[str] = []
-    for line, instruction in _instructions(dockerfile.read_text()):
-        for source in _sources(instruction):
+    for line, _, keyword, argument in instructions(dockerfile.read_text()):
+        for source in _sources(keyword, argument):
             relative = source.lstrip("/")
             matches = glob.glob(str(context / relative))  # noqa: PTH207 - glob.glob and Path.glob differ on dotfiles; behaviour is kept
             usable = [

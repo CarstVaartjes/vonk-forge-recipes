@@ -259,7 +259,7 @@ def test_status_and_report_commands_read_the_state_dir(tmp_path: Path, capsys) -
     (tmp_path / "state.json").write_text(
         json.dumps(
             {
-                "schema": 1,
+                "schema": 2,
                 "recipes": {
                     "vonk-forge/a": {
                         "status": "passed",
@@ -887,6 +887,7 @@ def _mid_job(
     sweep, fleet, clock = make_sweep(
         tmp_path, [recipe], [FakeModel("m1")], restore_owner=2, timeouts=TIMEOUTS
     )
+    sweep.executor = DaemonExecutor()  # the signal arrives while the smoke is in flight
     submitted = fleet._recipe_job
 
     def running(a: list[str]) -> tuple[int, Any]:
@@ -897,12 +898,11 @@ def _mid_job(
 
     fleet._recipe_job = running
     asleep = smoke_job.smoke_job
-    waiting: list[int] = []
-    gone = threading.Event()
+    polling, gone = threading.Event(), threading.Event()
     request.addfinalizer(gone.set)
 
     def watch(_seconds: float) -> None:  # the smoke thread polls the running job
-        waiting.append(0)
+        polling.set()
         gone.wait(30)
         raise RuntimeError("this process is gone")
 
@@ -912,7 +912,7 @@ def _mid_job(
     sent = _send(
         signal.SIGTERM,
         clock,
-        lambda: _phase(sweep) == "smoking" and bool(waiting),
+        lambda: STOP_KEY in sweep.futures and polling.wait(30),
     )
 
     def finished_while_away() -> None:
@@ -1502,7 +1502,12 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     models = [FakeModel("1" * 64), FakeModel("2" * 64), FakeModel("3" * 64)]
     sweep, fleet, _ = make_sweep(tmp_path, recipes, models, gateway=gateway)
     sweep.run()
-    assert sweep.state.recipes["vonk-forge/bad"]["status"] == "failed"
+    failed = sweep.state.recipes["vonk-forge/bad"]
+    assert failed["status"] == "failed"
+    assert failed["evidence"]
+    assert failed["evidence_bundle"]
+    failed["diagnostics"] = ["read of the failed attempt"]
+    sweep.state.save()
     # A fix lands: the refresh publishes new revisions of `bad` (fixed) and `good` (touched).
     fleet.recipes["vonk-forge/bad"].content = "d" * 64
     fleet.recipes["vonk-forge/bad"].fail_load = None
@@ -1516,6 +1521,9 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     assert states["bad"] == ("pending", "failed-on-older-revision")
     assert states["good"] == ("pending", "passed-on-older-revision")
     assert states["same"] == ("passed", None)
+    # The old attempt's proof does not describe the new content.
+    proof = {"evidence", "evidence_bundle", "diagnostics"}
+    assert not proof & again.state.recipes["vonk-forge/bad"].keys()
     # Failures first, revalidation of old passes last.
     again.pending()
     assert again.run() == 0

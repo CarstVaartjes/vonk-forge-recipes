@@ -32,6 +32,7 @@
   "modalities": [
     "audio",
     "image",
+    "text",
     "video"
   ],
   "model_title": "MiMo V2.6 Flash RL",

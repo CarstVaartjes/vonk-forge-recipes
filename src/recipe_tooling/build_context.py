@@ -5,6 +5,7 @@ from __future__ import annotations
 import shlex
 from pathlib import Path, PurePosixPath
 
+from recipe_tooling.dockerfile import instructions
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.vendored_manifest import VendoredManifest
 from recipe_tooling.vendored_upstream import MANIFEST
@@ -37,14 +38,13 @@ def copied_context_sources(
     """Build-context files (repository paths) the Dockerfile COPY/ADDs to ``destination``."""
     text = (root / dockerfile).read_text(encoding="utf-8")
     sources: list[str] = []
-    for line in text.replace("\\\n", " ").splitlines():
-        instruction = line.split(maxsplit=1)
-        if not instruction or instruction[0].upper() not in ("COPY", "ADD"):
+    for instruction in instructions(text):
+        if instruction.keyword not in ("COPY", "ADD"):
             continue
-        words = shlex.split(line, comments=True)
-        if any(word.startswith("--from") for word in words[1:]):
+        words = shlex.split(instruction.argument, comments=True)
+        if any(word.startswith("--from") for word in words):
             continue
-        *items, target = [word for word in words[1:] if not word.startswith("--")]
+        *items, target = [word for word in words if not word.startswith("--")]
         for item in items:
             installed = PurePosixPath(target)
             if target.endswith("/"):

@@ -32,7 +32,8 @@
     "variant_kind": "quantization"
   },
   "modalities": [
-    "image"
+    "image",
+    "text"
   ],
   "model_title": "DeepSeek V4.1 Flash EXL3",
   "tags": [

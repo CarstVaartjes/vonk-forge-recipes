@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from recipe_tooling.build_context import adapter_dockerfiles
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.kit_pins.model import PUBLISHED_IMAGES, Declaration, Pin
 
 # ---------------------------------------------------------------------------
@@ -22,6 +23,7 @@ ARCHIVE_DIGEST = re.compile(
 COPY_LOCK = re.compile(
     r"^[ \t]*COPY[ \t]+(?:--\S+[ \t]+)*kit-lock\.json\b", re.MULTILINE | re.IGNORECASE
 )
+# For the edits that move an image in place; a reader uses ``dockerfile.base_images``.
 FROM_LINE = re.compile(
     r"^(?P<lead>[ \t]*FROM[ \t]+(?:--\S+[ \t]+)*)(?P<image>\S+)",
     re.MULTILINE | re.IGNORECASE,
@@ -199,8 +201,8 @@ def followed_image(root: Path, adapter: Path) -> FollowedImage | None:
     if not path.is_file() or not dockerfile.is_file():
         return None
     images = json.loads(path.read_text(encoding="utf-8"))["images"]
-    for match in FROM_LINE.finditer(dockerfile.read_text(encoding="utf-8")):
-        repo, _, digest = split_image(match["image"])
+    for base in base_images(dockerfile.read_text(encoding="utf-8")):
+        repo, _, digest = split_image(base.image)
         entry = images.get(repo.lower())
         if digest and entry:
             return FollowedImage(repo, entry["tag"], digest, entry["source"])
@@ -223,10 +225,10 @@ def image_consumers(adapter: Path, recipe: dict[str, Any], pin: Pin) -> list[str
     dockerfile = adapter / "Dockerfile"
     text = dockerfile.read_text(encoding="utf-8") if dockerfile.is_file() else ""
     named = [
-        m["image"]
-        for m in FROM_LINE.finditer(text)
-        if "$" not in m["image"]
-        and split_image(m["image"])[0].lower() == pin.repo.lower()
+        base.image
+        for base in base_images(text)
+        if "$" not in base.image
+        and split_image(base.image)[0].lower() == pin.repo.lower()
     ]
     if not named:
         problems.append(f"Dockerfile has no FROM of the kit's image {pin.repo}")

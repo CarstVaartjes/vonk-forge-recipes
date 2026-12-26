@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
+from recipe_tooling.dockerfile import base_images, instructions
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -117,10 +118,8 @@ def image_label_claim(directory: Path | None, pin: AdapterPin | None) -> bool:
     pinned = any(
         digest and name in image.lower()
         for image, _, digest in (
-            kit_consumers.split_image(match["image"])
-            for match in kit_consumers.FROM_LINE.finditer(
-                dockerfile.read_text(encoding="utf-8")
-            )
+            kit_consumers.split_image(base.image)
+            for base in base_images(dockerfile.read_text(encoding="utf-8"))
         )
     )
     return pinned and adapter_usage(directory, pin.repo, pin.commit) == (set(), False)
@@ -367,19 +366,17 @@ def archive_installs(dockerfile: str, repo: str) -> bool:
         rf"|github\.com/{re.escape(repo)}/archive/)",
         re.IGNORECASE,
     )
-    text = COMMENT_LINE.sub("", dockerfile).replace("\\\n", " ")
     archives: set[str] = set()
     extracted: set[str] = set()
     workdir = "/"
-    for line in text.splitlines():
-        keyword, _, body = line.strip().partition(" ")
-        if keyword.upper() == "WORKDIR":
-            workdir = posixpath.join(workdir, body.strip())
+    for _, _, keyword, argument in instructions(dockerfile):
+        if keyword == "WORKDIR":
+            workdir = posixpath.join(workdir, argument)
             continue
-        if keyword.upper() != "RUN":
+        if keyword != "RUN":
             continue
         cwd, piped = workdir, False
-        for words, separator in shell_commands(body):
+        for words, separator in shell_commands(argument):
             fetched = any(url.match(word) for word in words)
             if fetched:
                 output = option_value(words, ("-o", "--output", "-O"))
