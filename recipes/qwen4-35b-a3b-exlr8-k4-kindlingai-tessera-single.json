@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670",
+        "digest": "f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1458,11 +1458,11 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/4c2e6cf79bad48e69b990e4da93e1fbad9ceae55/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/qwen4-35b-a3b"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "0.8.10"
+    "released_at": "2026-12-24",
+    "version": "0.8.23"
   },
   "runtime": {
     "arguments": [
@@ -1470,6 +1470,11 @@
         "name": "recipe",
         "setting": null,
         "value": "qwen4-35b-a3b-exlr8-gb10x1"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "bit555"
       },
       {
         "name": "host",
@@ -1490,6 +1495,16 @@
         "name": "slots",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 2883584
       },
       {
         "name": "served-model-name",
