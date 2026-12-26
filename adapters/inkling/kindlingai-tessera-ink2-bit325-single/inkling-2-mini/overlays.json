@@ -7,19 +7,97 @@
     "cuda": {
       "note": "CUDA backend root.",
       "overlays": {
+        "sm_120": {
+          "note": "Discrete Blackwell (RTX 5090).",
+          "scoped": [
+            {
+              "for": {
+                "memory_gb": 32,
+                "nodes": 1,
+                "variant": "bit225"
+              },
+              "note": "Run ink2-20261211-c305-v070-gate-01 (RTX 5090) used 1,048,576 tokens. Lowered because only about 0.9 GiB is left by estimate.",
+              "serve": {
+                "kv_cache_tokens": 917504,
+                "kv_dtype": "fp8",
+                "max_model_len": 917504,
+                "slots": 4
+              }
+            }
+          ]
+        },
         "sm_121": {
           "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): MXFP8 weights and 2048 batch rows, measured on tesserax v0.8.0.",
+          "scoped": [
+            {
+              "default_variant": "bit225",
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1
+              },
+              "note": "Both variants have tested KV settings. bit225 was already the default."
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1,
+                "variant": "bit225"
+              },
+              "note": "Run ink2-20261215-spark-v080-bit225-bench-01.",
+              "serve": {
+                "kv_cache_tokens": 5242880,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 8
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1,
+                "variant": "bit325"
+              },
+              "note": "Run ink2-20261215-spark-v080-bit325-bench-01.",
+              "serve": {
+                "kv_cache_tokens": 4194304,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 8
+              }
+            }
+          ],
           "serve": {
             "max_batch_rows": 2048,
             "weight_dtype": "mxfp8"
           },
           "source": "hand",
-          "status": "experimental"
+          "status": "stable"
         }
       }
     },
     "metal": {
       "note": "Apple Silicon Metal 4 with BF16 compute. Sizes from tesserax size on v0.8.0.",
+      "overlays": {
+        "applegpu_g16g": {
+          "note": "M4 (24 GB Mac mini).",
+          "scoped": [
+            {
+              "for": {
+                "memory_gb": 24,
+                "nodes": 1,
+                "variant": "bit225"
+              },
+              "note": "Run ink2-20261216-mac-m4-v080-cert-01 (24 GB M4) used 4 sessions. Lowered to 2 so each gets 128K.",
+              "serve": {
+                "kv_cache_tokens": 262144,
+                "kv_dtype": "fp8",
+                "max_model_len": 262144,
+                "slots": 2
+              }
+            }
+          ]
+        }
+      },
       "scoped": [
         {
           "for": {
@@ -42,14 +120,28 @@
           "size": {
             "device_bytes": 14446381056
           }
+        },
+        {
+          "for": {
+            "memory_gb": 256,
+            "nodes": 1,
+            "variant": "bit325"
+          },
+          "note": "Run ink2-20261215-mac-studio-v080-bench-01, on an earlier commit of the weights.",
+          "serve": {
+            "kv_cache_tokens": 4194304,
+            "kv_dtype": "bf16",
+            "max_model_len": 1048576,
+            "slots": 8
+          }
         }
       ],
       "serve": {
         "max_batch_rows": 2048
       },
       "source": "hand",
-      "status": "experimental"
+      "status": "stable"
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }
