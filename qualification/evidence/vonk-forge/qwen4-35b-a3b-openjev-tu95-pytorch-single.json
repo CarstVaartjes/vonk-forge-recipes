@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-openjev-tu95-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "919325871096611aec393e4ceb28756d68f973820a6a3c992f9305252252298a",
+        "source_bundle_sha256": "e90c53ef2d3205eb4502b430397f9c873662cae63379f7dca3de9f871bc74494",
+        "runtime_image": {
+          "build_key": "d3d299cd5a3fc2ba3ff1ac0d179bb470c63d1cb9ea03ec60f146bcac2eb0e5a7",
+          "image_digest": "sha256:58269c58b294d08aef37455830687dd7bde9f72831047eec57e5951ed4b6aeaa"
+        },
+        "model_digests": [
+          "25d7e0d00593d62a65365dcef282eda009e440a56938e5cc3a6d69291d6850a4",
+          "f56b289d10e15739a53e2b2c0c10eb635c99e75bfa03d6bf420715f542f934ab"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "c3c43fcdb35a3d9eb0fa658806dfacd4fbef10cbb60134ea713fd7f87620829f"
+      ],
+      "tested_at": "2026-12-26T22:08:47.913388Z",
+      "platform": {
+        "controller_source_sha": "54eccdaadf32fc1adf55ddd652247e12c2038c65",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "919325871096611aec393e4ceb28756d68f973820a6a3c992f9305252252298a",
+      "role": "entrypoint",
+      "steady_bytes": 77531545600
+    }
+  ]
+}
