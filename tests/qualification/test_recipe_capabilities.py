@@ -47,6 +47,7 @@ from vonk_forge_contracts.api import ApiReasoningSwitch
 from vonk_forge_contracts.recipe import RecipeIdentity
 
 DEFINITIONS = load_definitions()
+TEMPLATES = DEFINITIONS["service_case_templates"]
 MODELS = {
     document["identity"]["slug"]: document
     for document in (
@@ -73,7 +74,7 @@ def test_a_recipes_smoke_cases_and_tags_match_what_its_engine_serves(slug: str) 
     display = recipe_display(slug)
     caps = serving_capabilities(recipe, slug, MODEL_DISPLAYS, display)
     cases = DEFINITIONS["service_recipes"][f"vonk-forge/{slug}"]["smoke_cases"]
-    assert generic_case_problems(slug, recipe, cases, caps, display) == []
+    assert generic_case_problems(slug, recipe, cases, TEMPLATES, caps, display) == []
 
 
 def _declared_tool_choices(slug: str) -> list[str] | None:
@@ -302,6 +303,7 @@ def test_a_tool_case_without_a_parser_is_reported() -> None:
         "x",
         recipe,
         ["M0", "A323", "T_PRODUCT"],
+        TEMPLATES,
         serving_capabilities(recipe, "x", {}, display),
         display,
     )
@@ -315,6 +317,7 @@ def test_the_tool_use_tag_must_match_the_parser() -> None:
         "x",
         recipe,
         ["M0", "A323"],
+        TEMPLATES,
         serving_capabilities(recipe, "x", {}, display),
         display,
     )
@@ -325,15 +328,17 @@ def test_a_reasoning_model_without_a_parser_uses_the_unparsed_arithmetic_case() 
     recipe = _vllm()
     display = _display("reasoning")
     caps = serving_capabilities(recipe, "x", {}, display)
-    assert generic_case_problems("x", recipe, ["M0", "A323"], caps, display)
+    assert generic_case_problems("x", recipe, ["M0", "A323"], TEMPLATES, caps, display)
     assert not generic_case_problems(
-        "x", recipe, ["M0", "A323_UNPARSED"], caps, display
+        "x", recipe, ["M0", "A323_UNPARSED"], TEMPLATES, caps, display
     )
     parsed = _vllm(("reasoning-parser", "qwen3"))
     parsed_caps = serving_capabilities(parsed, "x", {}, display)
-    assert not generic_case_problems("x", parsed, ["M0", "A323"], parsed_caps, display)
+    assert not generic_case_problems(
+        "x", parsed, ["M0", "A323"], TEMPLATES, parsed_caps, display
+    )
     assert generic_case_problems(
-        "x", parsed, ["M0", "A323_UNPARSED"], parsed_caps, display
+        "x", parsed, ["M0", "A323_UNPARSED"], TEMPLATES, parsed_caps, display
     )
 
 
@@ -349,14 +354,18 @@ def test_a_parser_that_keeps_thinking_in_content_does_not_parse_reasoning(
     display = _display("reasoning")
     caps = serving_capabilities(appended, "x", {}, display)
     assert not caps.reasoning_parser
-    assert generic_case_problems("x", appended, ["M0", "A391"], caps, display)
+    assert generic_case_problems(
+        "x", appended, ["M0", "A391"], TEMPLATES, caps, display
+    )
     assert not generic_case_problems(
-        "x", appended, ["M0", "A391_UNPARSED"], caps, display
+        "x", appended, ["M0", "A391_UNPARSED"], TEMPLATES, caps, display
     )
     split = _vllm(("reasoning-parser", "minimax_m2"))
     split_caps = serving_capabilities(split, "x", {}, display)
     assert split_caps.reasoning_parser
-    assert not generic_case_problems("x", split, ["M0", "A391"], split_caps, display)
+    assert not generic_case_problems(
+        "x", split, ["M0", "A391"], TEMPLATES, split_caps, display
+    )
 
 
 def test_tensorrt_llm_append_think_still_splits_reasoning() -> None:
@@ -365,18 +374,20 @@ def test_tensorrt_llm_append_think_still_splits_reasoning() -> None:
     assert serving_capabilities(recipe, "x", {}, _display("reasoning")).reasoning_parser
 
 
-def test_an_image_case_needs_a_multimodal_recipe() -> None:
+@pytest.mark.parametrize("case", ["V7", "LFM_OCR"])
+def test_an_image_case_needs_a_multimodal_recipe(case: str) -> None:
     recipe = _vllm()
     display = _display()
     assert generic_case_problems(
         "x",
         recipe,
-        ["M0", "V7"],
+        ["M0", case],
+        TEMPLATES,
         serving_capabilities(recipe, "x", {}, display),
         display,
     )
     assert not generic_case_problems(
-        "x", recipe, ["M0", "V7"], _caps(vision=True), display
+        "x", recipe, ["M0", case], TEMPLATES, _caps(vision=True), display
     )
 
 
