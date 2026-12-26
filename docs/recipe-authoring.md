@@ -234,7 +234,8 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
 - `chat`: `max_output_tokens` (`{"value": N}` or `{"setting": "context_tokens"}`),
   `default_output_tokens` (`{"argument": "<runtime argument>"}`, read from the
   recipe's arguments so the number is never copied; `{"value": N}` only when the
-  server code fixes it; or `{"remaining": "context"|"slot_context"}`),
+  server code fixes it, as TensorFold does without `--max-tokens`; or
+  `{"remaining": "context"|"slot_context"}`),
   `max_input_tokens` (`null`, or the engine's own lower prompt cap: TRT-LLM
   without chunked prefill, a llama.cpp slot's share of `--ctx-size`),
   `input_modalities` (`text`, `image`, `video`, `audio`, `pdf`), `audio_output`,
@@ -243,18 +244,30 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
 - `reasoning` is `{"kind": "none"}`, `{"kind": "always-on", "effort": ...}` or
   `{"kind": "switch", "via", "keys", "on", "off", "default": "on"|"off"|"model",
   "effort": ...}`. `always-on` means no request turns reasoning off, also when
-  the checkpoint decides per turn and a thinking flag only lowers the effort.
+  the checkpoint decides per turn and a thinking flag only lowers the effort, so
+  its levels never hold `none`, even when the template accepts that word.
   `effort` is `null`, `{"kind": "levels", via, key, levels, default}` with the
   default one of the levels, or `{"kind": "text", via, key, default}` when the
   template takes any string (`default` `null`: with none set, the template writes
-  no effort). List only the names a client picks; an engine's numeric scale
+  no effort). List exactly the names a client picks that the template or engine
+  accepts; where the build context holds a chat template with a closed set of
+  efforts, each level must be in it (TensorFold translates names itself and is
+  not judged). An engine's numeric scale
   behind them, or a boolean prompt flag, is not an effort. A `text` effort needs
   a platform that executes it (`effort_kinds` in its `platform-features.json`,
   checked by `tools/recipes-cli check-platform-contracts`). State what
   this route's engine and template do, not what the model family does.
 - `tools` is `{"kind": "none"}` or `{"kind": "supported", "tool_choice": [...],
   "parallel_calls": bool}`; an empty `tool_choice` means the field is only a
-  prompt nudge.
+  prompt nudge, and `none` is implied and never listed. llama.cpp compiles
+  `required` into a grammar when it recognises the template's tool-call format (a
+  parser in `common/parsers/` or its automatic one); list `named` only when the
+  pinned server reads a `tool_choice` object (an older one logs a warning and
+  falls back to `auto`) and the parser the template routes to restricts its tools
+  to the named one (it loops with `common_chat_foreach_tool`; one that loops over
+  every tool only forces some call).
+- An input a recipe tag names (`vision`, `image-input`, `video`, ...) is accepted by
+  the default launch or by an option choice.
 - `decision` (the `/v1/systemone` recipes): `max_input_tokens` and
   `input_modalities`, plus the born-optional `decision_attention_layouts`: the
   `read_kwargs.decision_attention_layout` values the launch serves besides the
@@ -1926,7 +1939,7 @@ disagree with its launch. The same test checks each smoke case's request
 function; `auto` for `T_PRODUCT`, `NEM_TOOL` and `LOW_T_WEATHER`; a case with tools and no
 `tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
 list is non-empty it must hold the case's class (`auto` and `none` are always
-honoured), or the engine refuses the forced choice with HTTP 400 (TensorFold has
+honoured; a route with tools `none` takes no tool case), or the engine refuses the forced choice with HTTP 400 (TensorFold has
 no grammar). Use a case that sends a listed choice, or list the choice only when
 the engine enforces it. An SGLang recipe with `--reasoning-parser inkling`
 copies and runs the shared `inkling-forced-tool-grammar.py` build patch, so a
@@ -2660,7 +2673,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `src/recipe_tooling/added_lines.py`, `tests/tools/test_added_lines.py` | The one parser of the diff the added-line guards read (the `check-*` guards above, `check-model-construction-device`, `check-writable-state-env`). A block the same diff deletes unchanged (a verbatim move or split; one uniform indentation shift allowed; Python launchers and `.py` count as one file type) is not an addition, so moving code does not re-surface old findings. Each guard passes its own `judged` predicate, and a deletion pays only when it judges both the file the block left and the file it entered: a block leaving an exempt owner or an out-of-scope file is still new work where it lands. A deleted block pays for one copy only; an edited or copied line stays added. A guard whose verdict depends on context (`check-serial-reads` reads the loop line, `check-estimate-gates` the test function) judges again when that context gained a line. |
 | `tests/tools/test_guard_paths_exist.py` | Every repository path a guard names matches at least one path in the tree: slash literals, `ROOT / "a" / "b"` chains and bare top-level names (`RECIPES = "recipes"`) in the check modules (`src/recipe_tooling/checks/`) and `src/recipe_tooling/added_lines.py`; the same kinds of scope in four test-side scans (`test_admissible_memory_declarations`, `test_admission_maximum_cap`, `test_own_pulls`, `test_qualification_evidence_publisher`); both `single-source-values.json` files; and each `LAYERS` directory must also own a file the import-direction walker reads (`.py` or a shebang launcher). It catches a scope whose directory disappeared. It does NOT protect a prefix scope on a directory that survives the move (`tools/` after code leaves it still exists): a review of a move must re-point those by hand. The first segment is a listed name or a current top-level directory, so a new directory such as `src/` is covered. Write scopes as plain literals or `/` chains. No allowlist. |
 | `tools/recipes-cli check-document-reads`, `src/recipe_tooling/added_lines.py`, `tests/tools/test_check_document_reads.py` | An added line reads a Recipe, Model or display JSON by hand (`json.loads` then `doc["runtime"]`). Read it through `vonk_forge_contracts` (`read_recipe`, `read_model`, `read_recipe_display`, `read_model_display`, `read_recipe_api`) or `src/recipe_tooling/qualification/documents.py` (`src/recipe_tooling/qualification/recipe_source.py` owns the authored `recipes/<slug>.json` read and its expansion); only added lines are checked. A bare `recipes`/`models`/`display` key of a loaded value (`catalog["recipes"]`, `catalog.get("recipes")`) names no document; a path-valued key (`files["recipes/a.json"]`) does, and a name being assigned is not a read of it. |
-| `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding) or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
+| `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding, tool choices, effort levels), the recipe's tags or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
 | `tools/recipes-cli nightly-checks` (`.github/workflows/nightly-checks.yml`), `tests/tools/test_nightly_checks.py` | A whole-tree check fails on main: the one `nightly-checks` issue names each failing check and its output (the recipes, Models or files it judges). Fix what it names with that check's row in this table; the issue closes on the next green run. A new `tools/recipes-cli check-*` goes into `recipe_tooling.nightly_checks.whole_tree`, or into `NOT_NIGHTLY` with its reason when it judges only added lines or a base comparison. |
 | `tools/recipes-cli check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |
 | `tools/recipes-cli check-platform-contracts`, `tests/qualification/test_platform_contracts.py` | A recipe uses a serving kind, interface adapter, API mode, reasoning-effort kind or Model source provider that a channel's `platform-features.json` (in its recipe-tools bundle) does not list, so that platform cannot execute it. On dev this fails: land the platform support in forge and let its release publish the bundle; there is no version table here. On stable it is a warning only (`--report-words`): a stable Controller withholds the recipe until it upgrades. Capabilities are never gated. The row also fires on a contracts major newer than the channel's `contract_major`: pin this commit in vonk-forge and release it first. |
