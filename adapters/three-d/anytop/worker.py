@@ -13,7 +13,10 @@ creator's own steps in the creator's order:
 
 The creator renders a stick-figure mp4 for every processed clip and every generated motion
 (a visual sanity check, minutes of matplotlib per clip); ``plot_general_skeleton_3d_motion``
-is replaced by a no-op in the two modules that call it, and nothing else is changed.
+is replaced by a no-op in the two modules that call it. The Motion library's
+``Quaternions.between``, which only the creator's ``get_root_quat`` calls, is replaced by
+``turn_to_z``: the original has no answer for a rig that faces exactly away from +Z.
+Nothing else is changed.
 """
 
 from __future__ import annotations
@@ -24,14 +27,28 @@ from pathlib import Path
 
 import BVH
 import data_loaders.truebones.truebones_utils.motion_process as motion_process
+import numpy as np
 import sample.generate as generate
 from data_loaders.truebones.truebones_utils.param_utils import MAX_JOINTS
+from Quaternions import Quaternions
 
 OBJECT = "Rig"
 
 
 def _skip_plot(*_arguments: object, **_keywords: object) -> None:
     return None
+
+
+def turn_to_z(forward: np.ndarray, _z: np.ndarray) -> Quaternions:
+    """The turn about Y that takes each horizontal ``forward`` direction to +Z.
+
+    The same rotation as the shortest arc ``Quaternions.between`` computes, except at 180
+    degrees: there the shortest arc has no axis and comes out as a zero quaternion, which
+    makes the rig's conditioning, and so every generated motion, NaN.
+    """
+    half = -np.arctan2(forward[:, 0], forward[:, 2]) / 2.0
+    zero = np.zeros_like(half)
+    return Quaternions(np.stack([np.cos(half), zero, np.sin(half), zero], axis=-1))
 
 
 def rig_joint_names(clips: list[Path]) -> list[str]:
@@ -72,6 +89,7 @@ def main() -> None:
     # Without a rest pose the empty value is the creator's own default: its find_tpos_path decides.
     motion_process.plot_general_skeleton_3d_motion = _skip_plot
     generate.plot_general_skeleton_3d_motion = _skip_plot
+    Quaternions.between = staticmethod(turn_to_z)
     motion_process.process_skeleton(
         OBJECT, str(args.bvh_dir), list(args.face_joints), str(args.save_dir), args.rest_pose
     )

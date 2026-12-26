@@ -19,6 +19,7 @@ working directory, so the job builds a workspace with a symlink to the mount).
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import re
 import shutil
@@ -290,6 +291,9 @@ def validated_motion(path: Path, frames: int) -> str:
         raise SystemExit(
             f"AnyTop wrote {found.group(1)} frames in {path.name}, not the {frames} asked for"
         )
+    values = text[text.index("Frame Time:") :].split("\n", 1)[1].split()
+    if not values or not all(math.isfinite(float(value)) for value in values):
+        raise SystemExit(f"AnyTop generated NaN or infinite motion values in {path.name}")
     return retimed(text)
 
 
