@@ -1691,20 +1691,16 @@ Peak memory is an estimate from the engine's allocations (weights, score and vis
 8 GiB pack store with its 512 MiB slab pool) plus the 8 GB overhead, since the creator publishes no MemAvailable.
 
 dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
-`tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload
-archive, fetched with curl and checked with `sha256sum`) with the creator's own stages: the three digest-pinned bases, `cargo fetch --locked`,
-and `cargo build --frozen --release --features long-context` (the 512K profile the creator's Docker default tunes; the 1M
-paged-context build is labelled unqualified by the creator and is not carried). The creator's cpu-tests stage is skipped.
+`tests/recipes/test_nosia_serve_launcher.py`) runs the image the creator's `compose.yaml` names, in its default 512K profile
+(the 1M paged-context build is labelled unqualified by the creator and is not carried). Compose joins the tag from the version
+and `NANO_PROFILE`, so `vendored-upstream.json` overrides the tag: set it by hand when Compose names a newer version.
 The window is fixed by that build (524,288 positions, no engine argument), so the API document states `max_input_tokens`
 and `CONTEXT_ARGUMENTS` has no entry; the session count is `NANO_SESSIONS` (2 to 4 on this build) and the recipe binds
 `--sessions` to `concurrency` (`CONCURRENCY_ARGUMENTS`). The engine refuses a non-loopback bind without an API key, so
 `nosia-serve` (`--host`, `--port`, `--sessions`) runs it on loopback with its key variables unset (not emptied: an empty
 `NANO_API_KEY_FILE` beside `NANO_CLIENT_KEYS_FILE` means something else to it) and puts socat on the platform's address,
 discarding socat's output and ending both processes when either ends, as `tensorfold-loopback` does. The final image has no
-Python, so the launcher is bash. Peak memory comes from the engine's own start-up memory gate (fixed weights and buffers,
-plus per session its state and the K/V cache at 512K, plus a 4 GiB margin) and the 3.49 GiB the creator allows for the vision
-encoder the first image loads, since the creator publishes no MemAvailable measurement; it is an estimate until the hardware try.
-The engine accepts images (data URLs only), so the recipe API document lists image input.
+Python, so the launcher is bash. The engine accepts images (data URLs only), so the recipe API document lists image input.
 
 MiaAI-Lab's NemoChonk Nano recipe (`runtime.engine: nemochonk-engine`, `adapters/mistral/mia-nemochonk-engine-single`,
 `tests/recipes/test_nemochonk_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload archive) as the
