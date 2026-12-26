@@ -554,7 +554,12 @@ class SelfHealingTests(unittest.TestCase):
         )
 
     def republish(
-        self, rollup, *, pin: bytes = b"new pin\n", main_change: str | None = None
+        self,
+        rollup,
+        *,
+        pin: bytes = b"new pin\n",
+        main_change: str | None = None,
+        healthy: bool = True,
     ) -> tuple[list[Any], str, str, Any, bool]:
         """A refresh PR prepared earlier; this run assesses ``pin`` against main."""
         assessment = refresh_model.Assessment("recipe", edits={"recipe.json": pin})
@@ -616,7 +621,7 @@ class SelfHealingTests(unittest.TestCase):
                 ),
             ):
                 refresh_publish.publish_mechanical(
-                    root, assessment, refresh_publish.Summary()
+                    root, assessment, refresh_publish.Summary(healthy=healthy)
                 )
             after = _branch_tip(root, "refresh/recipe")
             forward = (
@@ -655,6 +660,12 @@ class SelfHealingTests(unittest.TestCase):
         _, before, after, assessment, _ = self.republish([{"conclusion": "CANCELLED"}])
         assert before == after
         assert "cancelled" in assessment.reasons[0]
+
+    def test_a_failed_pr_is_not_blamed_on_the_recipe_while_main_is_broken(self) -> None:
+        _, before, after, assessment, _ = self.republish(failing(), healthy=False)
+        assert before == after
+        assert assessment.reasons == []
+        assert assessment.pull_request is None  # so its open issue is not closed
 
     def test_passing_unchanged_pr_is_left_alone(self) -> None:
         calls, before, after, _, _ = self.republish([{"conclusion": "SUCCESS"}])

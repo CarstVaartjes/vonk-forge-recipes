@@ -218,9 +218,11 @@ class PerRecipeFaultTests(unittest.TestCase):
         return reopened
 
     def test_a_group_deferred_while_main_is_broken_files_no_issue(self) -> None:
-        def unpublished(healthy: bool):
-            def publish(_root, _assessment, summary) -> None:
-                summary.healthy = healthy
+        def unpublished(*, failed_checks: bool):
+            def publish(_root, assessment, summary) -> None:
+                summary.healthy = False
+                if failed_checks:
+                    refresh_publish.blame(assessment, "checks failed", summary)
 
             members = {
                 name: self.drifted(name, edits={f"recipes/{name}.json": b"{}"})
@@ -233,8 +235,8 @@ class PerRecipeFaultTests(unittest.TestCase):
             )
             return self.synced
 
-        assert unpublished(healthy=True) == ["a", "b"]
-        assert unpublished(healthy=False) == []
+        assert unpublished(failed_checks=False) == ["a", "b"]
+        assert unpublished(failed_checks=True) == []
 
     def test_a_fix_merged_during_the_run_leaves_its_issue_closed(self) -> None:
         # A two-hour run assessed main before the recipe's fix merged; at its end it

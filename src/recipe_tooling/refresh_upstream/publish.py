@@ -39,6 +39,8 @@ class Summary:
     armed: list[int] = field(default_factory=list)
     prepared: int = 0
     healthy: bool | None = None  # publication health, looked up once per run
+    #: Recipes whose checks failed while main was broken.
+    main_broken: set[str] = field(default_factory=set)
     started: str | None = None  # the main commit this run assessed (and runs as)
     open_pulls: list[dict[str, Any]] | None = None  # listed once per run
 
@@ -78,6 +80,20 @@ def main_is_healthy(summary: Summary) -> bool:
     if summary.healthy is None:
         summary.healthy = main_publication_healthy()
     return summary.healthy
+
+
+def blame(assessment: refresh_model.Assessment, reason: str, summary: Summary) -> bool:
+    """Make failed checks a review reason, unless main is broken: main may fail the same
+    checks, so the recipe is deferred to the next run and nothing is said against it."""
+    if main_is_healthy(summary):
+        assessment.reasons.append(reason)
+        return True
+    summary.main_broken.add(assessment.recipe_id)
+    summary.deferred.append(
+        f"{assessment.recipe_id}: its refresh failed checks while the latest publish.yml "
+        "run on main did not succeed; the next run tries again"
+    )
+    return False
 
 
 def file_overlaps(
@@ -411,11 +427,14 @@ def _publish(
     ):
         number = int(open_pr["number"])
         if state in refresh_model.PARKED_CHECK_STATES:
-            assessment.reasons.append(
+            if not blame(
+                assessment,
                 f"refresh PR #{number} carries this exact refresh and its checks "
                 f"{state}; it moves forward again when upstream or main's checks "
-                f"({', '.join(refresh_model.CHECK_PATHS)}) change, or after a repair of the recipe"
-            )
+                f"({', '.join(refresh_model.CHECK_PATHS)}) change, or after a repair of the recipe",
+                summary,
+            ):
+                return None
             assessment.evidence.append(
                 f"### Failed checks of PR #{number}\n\n"
                 f"{failed_check_evidence(open_pr.get('statusCheckRollup'))}\n"
@@ -430,15 +449,9 @@ def _publish(
         return number
     failure = refresh_apply.verify(root)
     if failure is not None:
-        if main_is_healthy(summary):
-            assessment.reasons.append(
-                f"checks failed after applying the refresh: {failure}"
-            )
-        else:  # main may fail the same checks: no reason to blame the recipe
-            summary.deferred.append(
-                f"{recipe_id}: checks failed after applying the refresh, and the latest "
-                "publish.yml run on main did not succeed; the next run tries again"
-            )
+        blame(
+            assessment, f"checks failed after applying the refresh: {failure}", summary
+        )
         refresh_github.git("reset", "--hard", "origin/main", cwd=root)
         refresh_github.git("clean", "-fdq", cwd=root)
         return None
