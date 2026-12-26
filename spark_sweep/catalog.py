@@ -7,8 +7,10 @@ or a missing optional field never stops a sweep.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import partial
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
@@ -30,6 +32,7 @@ if TYPE_CHECKING:
 # trim, so it never builds rows it then drops. The end of a list is the absent cursor.
 PAGE_LIMIT = "100"
 MAX_PAGE_FAILURES = 3
+NO_EXECUTIONS: Mapping[str, str] = MappingProxyType({})
 
 
 def dig(value: Any, *path: str | int, default: Any = None) -> Any:
@@ -86,6 +89,8 @@ class Recipe:
     source_bundle_sha256: str | None = None
     load_peak_bytes: int | None = None  # the largest declared load peak over roles
     minimum_swap_bytes: int = 0  # the largest declared minimum swap over roles
+    # Known for exactly the content this sweep's source authored (``Definitions``).
+    execution_sha256: str | None = None
 
     @property
     def model_set(self) -> frozenset[str]:
@@ -114,7 +119,11 @@ def never_measured(definition: RecipeDefinition) -> bool:
     return is_job_adapter(definition.interfaces[0].adapter)
 
 
-def parse_recipe(row: dict[str, Any], library_commit: str = "") -> Recipe | None:
+def parse_recipe(
+    row: dict[str, Any],
+    library_commit: str = "",
+    executions: Mapping[str, str] = NO_EXECUTIONS,
+) -> Recipe | None:
     projected = RecipeRow.model_validate(row)
     key = dig(row, "selector")
     document = dig(row, "projected", default={})
@@ -168,6 +177,7 @@ def parse_recipe(row: dict[str, Any], library_commit: str = "") -> Recipe | None
         updated_at=str(dig(row, "updated_at", default="")),
         base_image=str(dig(document, "base_image_digest", default="")),
         library_commit=library_commit or None,
+        execution_sha256=executions.get(projected.identity.content_sha256),
         load_peak_bytes=max(
             (
                 peak
@@ -308,8 +318,11 @@ class Listing[T]:
         return True
 
 
-def recipe_listing(vk: Vonkctl) -> Listing[Recipe]:
-    return Listing(vk, "recipe", "recipes", parse_recipe, lambda r: r.key)
+def recipe_listing(
+    vk: Vonkctl, executions: Mapping[str, str] = NO_EXECUTIONS
+) -> Listing[Recipe]:
+    parse = partial(parse_recipe, executions=executions)
+    return Listing(vk, "recipe", "recipes", parse, lambda r: r.key)
 
 
 def model_listing(vk: Vonkctl) -> Listing[Model]:
@@ -474,8 +487,10 @@ def serving_run(
     return run_ids.pop() or None
 
 
-def fetch_recipes(vk: Vonkctl) -> tuple[list[Recipe], str]:
-    listing = recipe_listing(vk)
+def fetch_recipes(
+    vk: Vonkctl, executions: Mapping[str, str] = NO_EXECUTIONS
+) -> tuple[list[Recipe], str]:
+    listing = recipe_listing(vk, executions)
     read_fully(listing)
     return list(listing.rows.values()), listing.commit
 

@@ -47,6 +47,7 @@ from recipe_tooling.qualification.documents import (
 )
 from recipe_tooling.qualification.documents import recipe as recipe_of
 from recipe_tooling.qualification.evidence_store import read_evidence
+from recipe_tooling.qualification.identity import execution_sha256
 from recipe_tooling.qualification.image_evidence import load_images, read_images
 from recipe_tooling.qualification.media_types import require_canonical_recipe_media
 from recipe_tooling.qualification.memory_need.evidence import (
@@ -76,6 +77,7 @@ from vonk_forge_contracts import (
     PublishedMeasuredMemory,
     QualificationIdentity,
     QualificationRuntimeImage,
+    QualificationStatus,
     RecipeDefinition,
     catalog_vocabulary,
     document_sha256,
@@ -813,11 +815,18 @@ def build(
                 )
             ),
             required_sparks=document["topology"]["node_count"],
+            execution_sha256=execution_sha256(document),
         )
         key = f"{document['identity']['publisher']}/{document['identity']['slug']}"
         evidence = read_evidence(ROOT, key)
-        entry["qualification"] = published_status(evidence, identity).model_dump(
-            mode="json", exclude_none=True
+        status = published_status(evidence, identity)
+        entry["qualification"] = status.model_dump(mode="json", exclude_none=True)
+        # Measurements are keyed by content: a pass kept over a text edit keeps the
+        # ones of the content that ran.
+        measured_content = (
+            status.last_pass.identity.content_sha256
+            if status.status == QualificationStatus.WORKING and status.last_pass
+            else entry["content_sha256"]
         )
         # Derived, never authored: what this launch serves, from its endpoint Models'
         # display capabilities and its API document; the functions every consumer shares.
@@ -845,22 +854,21 @@ def build(
         # unknown fields of the status and ignore unknown entry keys.
         peaks = published_measured_peaks(
             recipe_by_slug[document["identity"]["slug"]],
-            entry["content_sha256"],
+            measured_content,
             evidence,
         )
         if peaks:
             entry["measured_memory"] = PublishedMeasuredMemory(roles=peaks).model_dump(
                 mode="json"
             )
-        # Information only, a sibling as above: the current suite's probes of exactly
-        # this content, the all-defaults one apart from the other measured choice sets;
+        # Information only, a sibling as above: the current suite's probes of
+        # that content, the all-defaults one apart from the other measured choice sets;
         # another content's or suite's numbers are never shown for it.
         probes = published_quick_probe(
             (
                 row
                 for row in evidence.quick_probe
-                if row.key[:2]
-                == (entry["content_sha256"], CURRENT_QUICK_PROBE_SUITE.value)
+                if row.key[:2] == (measured_content, CURRENT_QUICK_PROBE_SUITE.value)
             ),
             recipe_by_slug[slug].resolve_options(),
         )

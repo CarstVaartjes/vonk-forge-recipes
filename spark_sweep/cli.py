@@ -526,7 +526,7 @@ def _serve(
             plan = _plan(
                 _parser().parse_args(["plan", *where]),
                 vk,
-                fetch_recipes(vk)[0],
+                fetch_recipes(vk, definitions.executions)[0],
                 source,
                 definitions,
                 clock.now(),
@@ -615,7 +615,7 @@ def main(
     vk = vonkctl_factory(args.vonkctl)
     defs = definitions or Definitions.load()
     if args.command == "plan":
-        recipes, commit = fetch_recipes(vk)
+        recipes, commit = fetch_recipes(vk, defs.executions)
         if _refuse_unknown_rechecks(args.recheck, (r.key for r in recipes)):
             return 2
         source = authored if authored is not None else authored_contents(SOURCE_ROOT)

@@ -21,6 +21,7 @@ from recipe_tooling.qualification.evidence_store import (
     read_evidence,
     write_evidence,
 )
+from recipe_tooling.qualification.identity import execution_sha256
 from recipe_tooling.qualification.status import (
     derive_status,
     published_status,
@@ -60,6 +61,7 @@ from spark_sweep.vonkctl import Reply
 from vonk_forge_contracts import (
     PublishedQualificationStatusView,
     QualificationDerivationInput,
+    QualificationMeasuredRoleMemory,
     document_sha256,
     published_qualification_status_json_schema,
 )
@@ -509,6 +511,7 @@ def test_published_catalog_matches_shared_derivation(built_catalog):
                 sorted({b["model"]["content_sha256"] for b in document["models"]})
             ),
             required_sparks=document["topology"]["node_count"],
+            execution_sha256=execution_sha256(document),
         )
         expected = published_status(read_evidence(ROOT, key), identity)
         assert entry["qualification"] == expected.model_dump(
@@ -568,8 +571,23 @@ def test_catalog_derives_after_resolving_release_image(
             sorted({b["model"]["content_sha256"] for b in document["models"]})
         ),
         required_sparks=document["topology"]["node_count"],
+        execution_sha256=execution_sha256(document),
     )
-    write_evidence(tmp_path, Evidence(recipe_key=key, records=(record(identity),)))
+    # Above every declaration, so published whatever the recipe's launch variants.
+    used = 4 * max(
+        role["resources"]["memory"]["peak_bytes"]
+        for role in document["topology"]["roles"]
+    )
+    measured = tuple(
+        QualificationMeasuredRoleMemory(
+            content_sha256=digest, role=name, steady_bytes=used
+        )
+        for name in sorted(role["name"] for role in document["topology"]["roles"])
+    )
+    write_evidence(
+        tmp_path,
+        Evidence(recipe_key=key, records=(record(identity),), measured_memory=measured),
+    )
     monkeypatch.setitem(globals_, "ROOT", tmp_path)
     monkeypatch.setitem(
         globals_,
@@ -596,6 +614,18 @@ def test_catalog_derives_after_resolving_release_image(
         prebuilt_images=images,
     )
     assert first["recipes"][0]["qualification"]["status"] == Status.WORKING
+    # A change of text alone keeps the pass and what it measured.
+    text = {**document, "release": {**document["release"], "version": "99.0"}}
+    (recipe_dir / f"{slug}.json").write_text(json.dumps(text))
+    kept = build(
+        package_dir=tmp_path / "packages",
+        source_commit="a" * 40,
+        source_date_epoch=int(NOW.timestamp()),
+        prebuilt_images={document_sha256(text): images[digest]},
+    )["recipes"][0]
+    assert kept["qualification"] == first["recipes"][0]["qualification"]
+    assert kept["measured_memory"] == first["recipes"][0]["measured_memory"]
+    (recipe_dir / f"{slug}.json").write_text(json.dumps(document))
     images[digest]["reference"] = "ghcr.io/public/image@sha256:" + "f" * 64
     second = build(
         package_dir=tmp_path / "packages",

@@ -19,7 +19,9 @@ from recipe_tooling.qualification.definitions_loader import (
     QUALIFICATION_ROOT,
     load_definitions,
 )
-from recipe_tooling.qualification.documents import recipe_api
+from recipe_tooling.qualification.documents import recipe_api, recipe_document
+from recipe_tooling.qualification.identity import execution_sha256
+from vonk_forge_contracts import document_sha256
 from vonk_forge_contracts.api import RecipeApi
 
 
@@ -43,6 +45,9 @@ class Definitions:
         self._fixtures: dict[str, Fixture] = {}
         self._recipe_apis: dict[str, RecipeApi] = {}
         self._smoke_digests: dict[str, str] = {}
+        #: Content digest to execution digest of each recipe this source authored: the
+        #: catalog serves digests, not documents, so any other content has none.
+        self.executions: dict[str, str] = {}
 
     @classmethod
     def load(cls, root: Path = QUALIFICATION_ROOT) -> Definitions:
@@ -55,12 +60,23 @@ class Definitions:
         for fixture_id in definitions.document["fixtures"]:
             definitions.fixture(fixture_id)
         definitions._load_recipe_apis()
+        definitions._load_executions()
         return definitions
 
     def _load_recipe_apis(self) -> None:
         """The ``recipe-api`` documents beside the qualification tree (``api/recipes``)."""
         for path in sorted((self.root.parent / "api" / "recipes").glob("*.json")):
             self._recipe_apis[path.stem] = recipe_api(path.stem, self.root.parent)
+
+    def _load_executions(self) -> None:
+        """A recipe that cannot be read has no execution digest: its content decides."""
+        root = self.root.parent
+        for path in sorted((root / "recipes").glob("*.json")):
+            try:
+                document = recipe_document(path.stem, root)
+                self.executions[document_sha256(document)] = execution_sha256(document)
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
 
     def recipe_api(self, slug: str) -> RecipeApi | None:
         """The recipe's published API facts, when it has them."""

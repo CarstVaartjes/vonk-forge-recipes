@@ -11,9 +11,10 @@ from __future__ import annotations
 from enum import StrEnum
 
 from recipe_tooling.qualification.identity import (
-    execution_key,
     image_digest,
+    proves_execution,
     same_execution,
+    same_recipe,
 )
 from vonk_forge_contracts import (
     PublishedQualificationStatusView,
@@ -60,7 +61,7 @@ def _changes(
         for change, differs in (
             (
                 QualificationChange.RECIPE,
-                previous.content_sha256 != current.content_sha256,
+                not same_recipe(previous, current),
             ),
             (
                 QualificationChange.IMAGE,
@@ -219,9 +220,8 @@ def published_status(
         certified = [
             r
             for r in evidence.records
-            if execution_key(r.identity) == execution_key(current_identity)
+            if proves_execution(r.identity, current_identity)
             and r.outcome == QualificationOutcome.PASSED
-            and r.identity.resolved
             and r.platform.resolved
             and (failed_at is None or r.tested_at > failed_at)
         ]

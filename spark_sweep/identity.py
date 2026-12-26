@@ -30,6 +30,10 @@ class VerdictIdentity(BaseModel):
     # cache/request matching. Qualification decisions use evidence, not this key.
     # Never substitute the Docker base image.
     image_library_commit: str | None = None
+    # The recorded proof's own execution digest, never a key of accepted work.
+    execution_sha256: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ControllerWaitHold(BaseModel):
@@ -68,6 +72,7 @@ def content_identity(recipe: Recipe) -> VerdictIdentity:
         image_library_commit=recipe.library_commit
         if recipe.runtime_image is None
         else None,
+        execution_sha256=recipe.execution_sha256,
     )
 
 
@@ -83,6 +88,7 @@ def current_identity(recipe: Recipe) -> QualificationIdentity:
         else None,
         model_digests=identity.model_digests,
         required_sparks=recipe.node_count,
+        execution_sha256=identity.execution_sha256,
     )
 
 

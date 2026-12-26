@@ -159,7 +159,7 @@ class Sweep(
         self.catalog_future: Future[Reply] | None = None
         self.catalog_active: Listing[Recipe] | Listing[Model] | None = None
         # The cached listings: scheduling reads these, a refresh updates them page by page.
-        self.recipe_list = recipe_listing(vk)
+        self.recipe_list = recipe_listing(vk, definitions.executions)
         self.model_list = model_listing(vk)
         self.recipes: dict[str, Recipe] = self.recipe_list.rows
         self.models: dict[str, Model] = self.model_list.rows

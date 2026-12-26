@@ -2686,7 +2686,7 @@
       },
       "PublishedMeasuredMemory": {
         "additionalProperties": false,
-        "description": "A catalog entry's sibling key ``measured_memory``: roles of exactly its content.\n\nNever part of :class:`PublishedQualificationStatusView`, which forbids unknown\nfields: an older Controller reads the status unchanged and ignores this key.",
+        "description": "A catalog entry's sibling key ``measured_memory``: roles of exactly what it runs.\n\nNever part of :class:`PublishedQualificationStatusView`, which forbids unknown\nfields: an older Controller reads the status unchanged and ignores this key.",
         "properties": {
           "roles": {
             "items": {
@@ -2774,7 +2774,7 @@
       },
       "PublishedQuickProbe": {
         "additionalProperties": false,
-        "description": "A catalog entry's sibling key ``quick_probe``: the current suite's probes of\nexactly its content, split by option choices.\n\n``standard`` is the probe with every option at its default: the recipe's headline\nfigures, and the only ones lists, filters and sorting use. ``variants`` are the\nother measured choice sets, shown below it, each labelled by its non-default\nchoices. Only what was measured is published; any choice set may appear.",
+        "description": "A catalog entry's sibling key ``quick_probe``: the current suite's probes of\nexactly what it runs, split by option choices.\n\n``standard`` is the probe with every option at its default: the recipe's headline\nfigures, and the only ones lists, filters and sorting use. ``variants`` are the\nother measured choice sets, shown below it, each labelled by its non-default\nchoices. Only what was measured is published; any choice set may appear.",
         "properties": {
           "standard": {
             "anyOf": [
@@ -3047,6 +3047,19 @@
             "default": true,
             "title": "Models Resolved",
             "type": "boolean"
+          },
+          "execution_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Execution Sha256"
           }
         },
         "required": [

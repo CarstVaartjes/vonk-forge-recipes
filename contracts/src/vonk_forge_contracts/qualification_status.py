@@ -82,6 +82,11 @@ class QualificationIdentity(PublicQualificationModel):
     required_sparks: int | None = Field(default=None, ge=1)
     # Unknown historical model bindings must not equal a proven empty model set.
     models_resolved: bool = True
+    # The recipe document without the text that never runs, so a text edit keeps a
+    # pass. Computed by the producer; absent when unset.
+    execution_sha256: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def canonical_models(self) -> Self:
@@ -300,7 +305,7 @@ class PublishedRoleMemory(PublicQualificationModel):
 
 
 class PublishedMeasuredMemory(PublicQualificationModel):
-    """A catalog entry's sibling key ``measured_memory``: roles of exactly its content.
+    """A catalog entry's sibling key ``measured_memory``: roles of exactly what it runs.
 
     Never part of :class:`PublishedQualificationStatusView`, which forbids unknown
     fields: an older Controller reads the status unchanged and ignores this key.

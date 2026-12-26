@@ -2302,6 +2302,8 @@ def make_sweep(
     authored = overrides.pop(
         "authored", {key: r.content for key, r in fleet.recipes.items()}
     )
+    definitions = make_definitions(recipes)
+    definitions.executions = overrides.pop("executions", {})
     settings: dict[str, Any] = {
         "poll_seconds": 10.0,
         "catalog_seconds": 10.0,
@@ -2320,7 +2322,7 @@ def make_sweep(
         Vonkctl("vonkctl", runner=_locked(fleet.runner)),
         State.load(tmp_path / "state.json", clock.now),
         ResultsLog(tmp_path / "results.jsonl", "test-authority"),
-        make_definitions(recipes),
+        definitions,
         clock,
         executor=ImmediateExecutor(),
         authored=authored,

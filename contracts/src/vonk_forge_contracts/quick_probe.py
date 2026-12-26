@@ -222,7 +222,7 @@ class QuickProbeVariant(_ProbeContract):
 
 class PublishedQuickProbe(_ProbeContract):
     """A catalog entry's sibling key ``quick_probe``: the current suite's probes of
-    exactly its content, split by option choices.
+    exactly what it runs, split by option choices.
 
     ``standard`` is the probe with every option at its default: the recipe's headline
     figures, and the only ones lists, filters and sorting use. ``variants`` are the

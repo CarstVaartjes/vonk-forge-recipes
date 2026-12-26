@@ -59,6 +59,7 @@ class HistoricalIdentity(BaseModel):
     source_bundle_sha256: str | None = None
     runtime_image: QualificationRuntimeImage | None = None
     model_digests: tuple[str, ...] | None = None
+    execution_sha256: str | None = None
 
 
 class HistoricalQualityCheck(BaseModel):
@@ -208,6 +209,7 @@ def from_history(value: Mapping[str, Any]) -> QualificationEvidenceRecord | None
         model_digests=tuple(sorted(set(models or ()))),
         models_resolved=models is not None,
         required_sparks=row.node_count or len(row.node_ids) or None,
+        execution_sha256=recorded.execution_sha256 if recorded else None,
     )
 
     passed = row.status == RecipeStatus.PASSED

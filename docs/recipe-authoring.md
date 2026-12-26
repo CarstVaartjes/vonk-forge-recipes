@@ -26,7 +26,9 @@ retain its measured identity, never fill missing pins from the current library.
 `RecipeQualificationEvidence` and `derive_status` (`recipe_tooling.qualification.status`) are the authority. Evidence lives
 separately in `qualification/evidence/<publisher>/<recipe-slug>.json`; recording
 it never changes the recipe's content digest. Each record binds recipe
-`content_sha256`, resolved runtime image digest/build key, Model digests, test
+`content_sha256`, `execution_sha256` (the same document without its source reference,
+attribution, version and release date, so a change of only those keeps the pass;
+absent when the sweep's source did not author that content), resolved runtime image digest/build key, Model digests, test
 date, Controller source/version, agent version, GB10 hardware class and Spark
 count/topology. Unknown historical provenance stays unknown. Public evidence
 has closed summaries/codes and digest references, never raw messages, host

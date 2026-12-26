@@ -219,8 +219,8 @@ class CatalogRecipeEntry(_IndexContract):
     qualification: Annotated[PublishedQualificationStatusView | None, *_Droppable]
     prebuilt_image: PrebuiltImage | None = None
     measured_memory: PublishedMeasuredMemory | None = None
-    # The quick probe of exactly this content, at the current suite; information only.
-    # The current suite's probes of exactly this content: the all-defaults one and
+    # The quick probe of exactly what this entry runs, at the current suite; information only.
+    # The current suite's probes of exactly what this entry runs: the all-defaults one and
     # the other measured option choice sets (``PublishedQuickProbe``).
     quick_probe: PublishedQuickProbe | None = None
     # Derived by ``served_capabilities``, never authored: what this launch serves.

@@ -103,7 +103,13 @@ Hardware qualification uses `RecipeQualificationEvidence` and
 Proven recipes are never broken pre-emptively: preserve the last pass during a
 re-check. Evidence is newest-only: a revert to a content digest whose records were
 dropped is treated like new content and re-tested (Re-check after a pass, Fix to
-verify after a recipe failure), never restored from old evidence. Only
+verify after a recipe failure), never restored from old evidence. A change of text alone
+(`provenance.source_reference`, `provenance.attribution`, `release.version`, `release.released_at`)
+keeps a pass whose record carries `execution_sha256`: the digest of the published recipe document
+without those fields (`recipe_tooling.qualification.identity.execution_sha256`, the one owner). With it on
+the record and the current identity, it replaces the content digest, and the image digest replaces
+the source bundle; a record without it is judged by its content digest. The sweep records it only for
+content its own source authored. Only
 hardware recipe failures count against recipes; platform faults remain separate.
 Schedule Fix to verify, Untested, platform-blocked work after its fix is observed,
 and Re-check last. `--retry-failed` never requeues Working. `--recheck SLUG`
@@ -142,7 +148,7 @@ declared option's value, defaults included), per key a complete probe over one c
 for a content that keeps a record and only at `CURRENT_QUICK_PROBE_SUITE` (`retained()`; R3
 checks the content). Figures are never written into `recipes/` or `display/`, so a new
 measurement never changes `content_sha256`. The catalog entry carries the current suite's
-probes of exactly its content as the droppable sibling block `quick_probe`
+probes of exactly what it runs as the droppable sibling block `quick_probe`
 (`PublishedQuickProbe`, built by `recipe_tooling.catalog_index.published_quick_probe`): `standard` is the all-defaults
 probe, the headline figures and the only ones lists, filters and sorting use; `variants`
 are the other measured choice sets, each labelled by its non-default choices. The release
