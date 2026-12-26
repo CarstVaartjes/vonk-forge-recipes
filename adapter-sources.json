@@ -914,7 +914,6 @@
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.recipes"
     ],
     "adapters/_shared/LICENSE.mia-tensorfold-recipe": [
-      "adapters/llm/mia-ornith-122b-tensorfold-single/licenses/LICENSE",
       "adapters/qwen/flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe"
     ],
