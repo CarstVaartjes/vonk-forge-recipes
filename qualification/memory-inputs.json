@@ -971,6 +971,20 @@
         "nvfp4_ds_mla": 2048
       },
       "value_dim": 0
+    },
+    "glm-5-4-int4-int8mix-a0afe7bf": {
+      "architecture": "GlmLoopForConditionalGeneration",
+      "configuration_sha256": "fc17909ca0182dbac44d1945c9e10c49ba8b62d0f7b2854b38156708c6c145de",
+      "key_dim": 512,
+      "kv_heads": 1,
+      "layers": 78,
+      "max_context_tokens": 1048576,
+      "source": "https://huggingface.co/Tech2wild/GLM-5.4-Int4-Int8Mix/resolve/a0afe7bf2c781b9e3e24c71e64c0567ef3a92432/config.json; nvfp4_ds_mla bytes per token and rank across all layers, including the MTP layer, the indexer cache and the second pass's 128-token window: the creator's 8,400,000,000-byte pool held 264,996 tokens (https://github.com/tonyd2wild/GLM-5.4-Int4-Int8Mix-4x-DGX-Spark/blob/04bb5b33f3b938543df8bd6b8ddaa27d54b23eb3/README.md), 31,698 rounded down. From the shapes alone: 79 layers x 352 (engine/overlays/vllm/v1/attention/ops/sm12x_nvfp4_mla.py) + 22 indexer caches x 132 = 30,712.",
+      "tensor_replicated": true,
+      "token_bytes_by_dtype": {
+        "nvfp4_ds_mla": 31698
+      },
+      "value_dim": 64
     }
   },
   "engram_files": {

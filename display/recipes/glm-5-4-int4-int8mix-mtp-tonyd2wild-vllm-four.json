@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "GLM 5.4, Z.ai's first flagship that runs part of its layers twice for every word, in tonyd2wild's own 4-bit and 8-bit compression (407 GB) on four Sparks that each hold a quarter of the model, served with vLLM. It answers text requests with thinking always on (effort low, high or max), tool calls and 16 requests at once; the vision part of the model is not loaded, as in the creator's launch. The recipe builds the creator's setup into the exact vLLM image he tested: eleven changed engine files, among them attention code for the Spark's chip and a 4-bit KV cache, and a small helper that sums results between the Sparks directly over the fast network link. The model's own draft layer guesses ahead for speed. The default is the creator's 262,144-token preset; the Context window option switches to his full 1,048,576-token preset, which reads long prompts more slowly. The creator's figures for the default: 21.7 to 25.9 tok/s for one request depending on the text, 86.5 tok/s in total with 16 requests, and about 570 tok/s for reading a 14,000-token prompt. The creator gives no lowest free memory, so the memory peak here is an estimate: about 97.5 GiB of weights on each Spark, the 8.4 GB KV cache and 8 GB for the engine. Licences, for information: the engine changes are Apache-2.0; the GLM-5.4 licence allows free use and asks companies that sell model access and earn over 1 billion US dollars a year to pass a Z.ai security review first.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-4-int4-int8mix-mtp-tonyd2wild-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "compressed-tensors",
+    "distributed",
+    "glm-5.4",
+    "int4",
+    "int8",
+    "mtp",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "tp4",
+    "vllm"
+  ],
+  "title": "GLM 5.4 Int4 Int8Mix MTP vLLM four Sparks"
+}

@@ -313,6 +313,8 @@ secrets/
 /adapters/glm/tonyd2wild-glm53-int4-int8mix-four/launch.sh
 /adapters/glm/tonyd2wild-glm53-int4-int8mix-four/peer_watch.py
 /adapters/glm/tonyd2wild-glm53-tp4-current/peer_watch.py
+/adapters/glm/tonyd2wild-glm54-int4-int8mix-four/cap-vllm-media.py
+/adapters/glm/tonyd2wild-glm54-int4-int8mix-four/peer_watch.py
 /adapters/glm/tonyd2wild-knapcio-tp2-dual/peer_watch.py
 /adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/LICENSE
 /adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/b12x/_lib/dense_gemm.py

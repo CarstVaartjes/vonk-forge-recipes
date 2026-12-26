@@ -44,7 +44,13 @@ def cache_need_for_context(
     replicated_bytes = (
         geometry.replicated_token_bytes * layers + geometry.layers - 1
     ) // geometry.layers
-    return needed + context * replicated_bytes
+    total = needed + context * replicated_bytes
+    # Decode context parallelism spreads the cached tokens over that many ranks.
+    spread = "decode-context-parallel-size"
+    if mn_args.argument_value(recipe, spread) is None:
+        return total
+    ranks = mn_args.positive_argument(recipe, spread)
+    return (total + ranks - 1) // ranks
 
 
 HALF_KV_DTYPES = ("auto", "bfloat16", "float16")

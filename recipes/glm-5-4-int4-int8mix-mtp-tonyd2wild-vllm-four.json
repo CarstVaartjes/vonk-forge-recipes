@@ -1,0 +1,457 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "81ec2fad27c37c86ad0cc6bec1ba667d84a249eb837cbdc22ea6066a323138a4",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/glm/tonyd2wild-glm54-int4-int8mix-four"
+      },
+      "dockerfile": "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-4-int4-int8mix-mtp-tonyd2wild-vllm-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "glm-5.4"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "d48ee70003a57e8ecdc232e08c2f385758eb1d1db4f37786f9780afc0722e681",
+        "kind": "model",
+        "publisher": "tech2wild",
+        "slug": "glm-5-4-int4-int8mix-a0afe7bf"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The creator's default preset speed_256k: a 262,144-token context, 2 guessed tokens a step and one KV copy on every Spark (264,996 tokens in the creator's run).",
+          "label": "262K, fastest (default)",
+          "value": "speed-256k"
+        },
+        {
+          "args": [
+            {
+              "name": "max-model-len",
+              "value": 1048576
+            },
+            {
+              "name": "decode-context-parallel-size",
+              "value": 4
+            },
+            {
+              "name": "dcp-comm-backend",
+              "value": "ag_rs"
+            },
+            {
+              "name": "no-dcp-q-replicate",
+              "value": true
+            },
+            {
+              "name": "speculative-config",
+              "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+            },
+            {
+              "name": "compilation-config",
+              "value": "{\"cudagraph_capture_sizes\":[1,2,3,4,8,12,16,24,32,48,64]}"
+            }
+          ],
+          "env": {
+            "VLLM_ROCE_1SHOT_DCP": "1"
+          },
+          "help": "The creator's preset dcp4_1m: the model's full 1,048,576-token context by spreading the KV cache over the four Sparks (1,059,987 tokens in the creator's run), 3 guessed tokens a step. The creator measured 17.7 to 25.6 tok/s for one request and slower prompt reading (about 326 tok/s at 54,000 tokens).",
+          "label": "Full 1M",
+          "value": "full-1m"
+        }
+      ],
+      "help": "Two of the creator's launch presets for these weights, with the same memory settings.",
+      "label": "Context window",
+      "name": "window"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Z.ai",
+      "tonyd2wild",
+      "CosmicRaisins",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/tonyd2wild/GLM-5.4-Int4-Int8Mix-4x-DGX-Spark/tree/04bb5b33f3b938543df8bd6b8ddaa27d54b23eb3"
+  },
+  "release": {
+    "released_at": "2026-12-26",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "glm-5.4"
+      },
+      {
+        "name": "language-model-only",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-custom-all-reduce",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "attention-backend",
+        "setting": null,
+        "value": "FLASHMLA_SPARSE"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "nvfp4_ds_mla"
+      },
+      {
+        "name": "block-size",
+        "setting": null,
+        "value": 64
+      },
+      {
+        "name": "sparse-indexer-topk-backend",
+        "setting": null,
+        "value": "per_row"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "glm47"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "glm47"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": null,
+        "value": 4096
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.91"
+      },
+      {
+        "name": "kv-cache-memory-bytes",
+        "setting": null,
+        "value": 8400000000
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":2}"
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,18,24,36,48]}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS",
+        "value": "1800"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "7200"
+      },
+      {
+        "name": "DG_JIT_CACHE_DIR",
+        "value": "/outputs/cache/deep_gemm"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_NVCC_THREADS",
+        "value": "1"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "2"
+      },
+      {
+        "name": "VLLM_USE_FLASHINFER_SAMPLER",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB",
+        "value": "256"
+      },
+      {
+        "name": "VLLM_MARLIN_USE_ATOMIC_ADD",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_SM12X_SPARSE_MLA_SPLITS",
+        "value": "8"
+      },
+      {
+        "name": "VLLM_SM12X_USE_FLASHINFER",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_SM12X_FI_MIN_TOKENS",
+        "value": "16"
+      },
+      {
+        "name": "VLLM_ROCE_1SHOT_ALLREDUCE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ROCE_1SHOT_DCP",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_ROCE_1SHOT_LIB",
+        "value": "/opt/flash-syslib/libroce_1shot_verbs.so"
+      },
+      {
+        "name": "VLLM_ALLREDUCE_USE_SYMM_MEM",
+        "value": "0"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "expandable_segments:True"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 406745033305,
+            "image_bytes": 25000000000,
+            "safety_margin_bytes": 30000000000,
+            "working_bytes": 70000000000
+          },
+          "memory": {
+            "peak_bytes": 121111302676,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 406745033305,
+            "image_bytes": 25000000000,
+            "safety_margin_bytes": 30000000000,
+            "working_bytes": 70000000000
+          },
+          "memory": {
+            "peak_bytes": 121111302676,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "glm-5.4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

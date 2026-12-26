@@ -633,6 +633,14 @@ GLM_DSA_CREATOR_POOLS = [
         317_279,
         id="glm-5.2-nvfp4-kv",
     ),
+    pytest.param(
+        "glm-5-4-int4-int8mix-mtp-tonyd2wild-vllm-four",
+        "nvfp4_ds_mla",
+        262_144,
+        8_400_000_000,
+        264_996,
+        id="glm-5.4-int4-nvfp4",
+    ),
 ]
 
 
@@ -689,6 +697,14 @@ def test_glm_dsa_pool_one_byte_below_the_need_is_still_refused(
         absolute_kv_warnings(recipe, catalog_models(), load_inputs()),
         "cannot hold one full-context request",
     )
+
+
+def test_decode_context_parallelism_spreads_the_pool_over_its_ranks() -> None:
+    recipe = recipe_for("glm-5-4-int4-int8mix-mtp-tonyd2wild-vllm-four")
+    one_copy = absolute_kv_need(recipe, catalog_models(), load_inputs())
+    full = recipe.with_option_choices({"window": "full-1m"})
+    # Four times the context over four ranks: the same bytes on each.
+    assert absolute_kv_need(full, catalog_models(), load_inputs()) == one_copy
 
 
 def test_a_launch_is_charged_only_the_checkpoint_mtp_layers_it_loads() -> None:
