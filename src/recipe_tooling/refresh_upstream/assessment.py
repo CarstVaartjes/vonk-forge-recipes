@@ -17,6 +17,7 @@ from recipe_tooling import (
     kindling_v2,
     tensorfold,
     tessera_wrapper,
+    upstream_licences,
 )
 from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import catalog_hf_model as catalog
@@ -127,16 +128,12 @@ class Assessor:
             except refresh_http.NotFound:
                 return None
 
+        recorded = upstream_licences.excluding_claude(self.catalog.root)
         for _, (repo, current, target) in sorted(repos.items()):
-            try:
-                pinned, moved, head = (
-                    creator_licence.read(get, repo, commit)
-                    for commit in (current, target, None)
-                )
-            except UpstreamUnanswered:
-                raise
-            except RuntimeError as error:  # never publish upstream text unchecked
-                raise UpstreamUnavailable(f"licence of {repo}: {error}") from error
+            pinned, moved, head = (
+                creator_licence.read(get, repo, commit, recorded=recorded)
+                for commit in (current, target, None)
+            )
             result.licences.append(refresh_model.Licence(repo, pinned, moved, head))
 
     def assess(self, recipe_id: str) -> refresh_model.Assessment:

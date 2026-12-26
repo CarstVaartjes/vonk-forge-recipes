@@ -17,6 +17,7 @@ import pytest
 from refresh_helpers import NEW, OLD, OWN, PATCH_HOME
 from repo_root import ROOT
 
+from recipe_tooling import creator_licence
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -156,6 +157,15 @@ class PerRecipeFaultTests(unittest.TestCase):
             code = refresh_cli.command_run(arguments)
         (summary,) = written
         return code, summary
+
+    def test_an_unreachable_barred_creator_is_not_quoted_in_the_summary(self) -> None:
+        licence = refresh_model.Licence("o/kit", *[creator_licence.UNREADABLE] * 3)
+        for licences, quoted in (([], True), ([licence], False)):
+            blocked = refresh_model.Assessment(
+                "a", unreachable=["creator-words"], licences=licences
+            )
+            _, summary = self.run_refresh({"a": blocked})
+            assert ("creator-words" in summary.unreachable[0]) is quoted
 
     def test_an_error_in_a_recipe_step_does_not_starve_the_next(self) -> None:
         published: list[str] = []

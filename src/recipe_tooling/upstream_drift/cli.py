@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TextIO
 
-from recipe_tooling import creator_licence
+from recipe_tooling import creator_licence, upstream_licences
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_drift.embedded import embedded_inventory
 from recipe_tooling.upstream_drift.inventory import discover_watches, load_manifest
@@ -190,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
             signal_errors=signals.signal_errors + moves.signal_errors,
         ),
         client,
+        upstream_licences.excluding_claude(root),
     )
     document = report(observations, checked_at, embedded, signals)
     rendered_json = json.dumps(document, indent=2, sort_keys=True) + "\n"

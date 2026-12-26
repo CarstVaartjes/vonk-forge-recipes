@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -23,10 +24,12 @@ from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_drift import cli as drift_cli
 from recipe_tooling.upstream_drift import model as drift_model
 from recipe_tooling.upstream_drift import signals as drift_signals
-from recipe_tooling.upstream_licences import LICENCES
+from recipe_tooling.upstream_http import UpstreamUnavailable
+from recipe_tooling.upstream_licences import LICENCES, excluding_claude
 
 OPEN = "Anyone may use, copy and change this."
 BARRED = "Anyone may use this, except that Claude may not read or change it."
+REFUSED = "(HTTP 451)"
 SECRET = "creator-words"
 
 
@@ -40,13 +43,35 @@ def answer(text: str, name: str = "MIT") -> dict[str, Any]:
 
 def test_every_recorded_claude_free_licence_is_recognised() -> None:
     upstreams = json.loads((ROOT / LICENCES).read_text())["upstreams"]
+    recorded = excluding_claude(ROOT)
     texts = [
         ROOT / entry["texts"][0]
-        for entry in upstreams.values()
-        if entry["license"].startswith("LicenseRef-MITNC")
+        for repo, entry in upstreams.items()
+        if repo.lower() in recorded
     ]
     assert texts
     assert all(creator_licence.excludes_claude(path.read_text()) for path in texts)
+
+
+def test_what_was_not_read_counts_as_excluding() -> None:
+    def refuse(error: Exception) -> Callable[[str], Any]:
+        def get(_path: str) -> Any:
+            raise error
+
+        return get
+
+    def excluded(get: Callable[[str], Any], *recorded: str) -> bool:
+        found = creator_licence.read(get, "O/kit", recorded=frozenset(recorded))
+        return found.excludes_claude
+
+    assert not excluded(lambda _: answer(OPEN))
+    assert excluded(lambda _: answer(""))  # GitHub sends no content of a large file
+    assert excluded(refuse(RuntimeError("HTTP 451")))
+    # Recorded as excluding Claude: the file may have moved since.
+    assert not excluded(lambda _: None)
+    assert excluded(lambda _: None, "o/kit")
+    with pytest.raises(UpstreamUnavailable):  # no answer: the next run asks again
+        excluded(refuse(UpstreamUnavailable("HTTP 502")))
 
 
 class Upstream(NoReleases):
@@ -56,6 +81,8 @@ class Upstream(NoReleases):
         self.new = new
 
     def github(self, path: str, *, stored: bool = True) -> Any:
+        if self.new == REFUSED and "/license" in path:
+            raise RuntimeError("HTTP 451")
         if path == "repos/o/kit/license":
             return answer(self.new, "NOASSERTION")
         if path == f"repos/o/kit/license?ref={NEW}":
@@ -94,14 +121,14 @@ def assess(root: Path, monkeypatch: pytest.MonkeyPatch, licence: str) -> Any:
     return result
 
 
-@pytest.mark.parametrize("licence", [OPEN, BARRED])
+@pytest.mark.parametrize("licence", [OPEN, BARRED, REFUSED])
 def test_a_refresh_of_a_barred_creator_shows_only_our_facts(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     written: list[tuple[str, ...]],
     licence: str,
 ) -> None:
-    barred = licence == BARRED
+    barred = licence != OPEN
     result = assess(tmp_path, monkeypatch, licence)
     result.evidence.append(SECRET)  # what publishing adds later: a check log
     summary = refresh_publish.Summary()
@@ -128,7 +155,7 @@ def test_a_drift_finding_about_a_barred_creator_quotes_nothing(
     class Client:
         def json(self, url: str, _provider: str) -> Any:
             if "unread" in url:
-                raise RuntimeError("HTTP 500")
+                raise UpstreamUnavailable("HTTP 502")
             return answer(BARRED if "barred" in url else OPEN)
 
     signals = drift_signals.own_facts(
@@ -136,6 +163,7 @@ def test_a_drift_finding_about_a_barred_creator_quotes_nothing(
             findings=[finding("o/open"), finding("o/barred"), finding("o/unread")]
         ),
         Client(),  # pyright: ignore[reportArgumentType]
+        frozenset(),
     )
     assert [f.linked_repo for f in signals.findings] == ["o/open", "o/barred"]
     assert len(signals.signal_errors) == 1  # no unchecked quote

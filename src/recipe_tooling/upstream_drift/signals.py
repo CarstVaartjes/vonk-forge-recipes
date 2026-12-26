@@ -302,10 +302,12 @@ def model_source_findings(
     return found
 
 
-def own_facts(signals: CreatorSignals, client: ProviderClient) -> CreatorSignals:
+def own_facts(
+    signals: CreatorSignals, client: ProviderClient, recorded: frozenset[str]
+) -> CreatorSignals:
     """``signals`` as anyone may read them: a finding about a repository whose licence
     excludes Claude keeps our own facts and drops what it quotes from upstream. One
-    whose licence cannot be read is an error this run, never an unchecked quote. A
+    whose licence gets no answer is an error this run, never an unchecked quote. A
     renamed or vanished Model source quotes nothing."""
 
     def get(path: str) -> object:
@@ -324,7 +326,11 @@ def own_facts(signals: CreatorSignals, client: ProviderClient) -> CreatorSignals
             {finding.source_repo or finding.linked_repo, finding.linked_repo}
         )
         try:
-            barred = [r for r in repos if creator_licence.read(get, r).excludes_claude]
+            barred = [
+                repo
+                for repo in repos
+                if creator_licence.read(get, repo, recorded=recorded).excludes_claude
+            ]
         except (RuntimeError, KeyError, TypeError, ValueError) as error:
             errors.append(
                 SignalError(
@@ -336,8 +342,9 @@ def own_facts(signals: CreatorSignals, client: ProviderClient) -> CreatorSignals
             finding.model_copy(
                 update={
                     "excludes_claude": True,
-                    "detail": f"the licence of {', '.join(barred)} excludes Claude: only "
-                    "the Gemini agent opens that repository",
+                    "detail": "what changed is withheld, because the licence of "
+                    f"{', '.join(barred)} excludes Claude or could not be read; only the "
+                    "Gemini agent opens that repository",
                     "changed_files": [],
                     "readme_added": [],
                 }

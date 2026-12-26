@@ -2468,7 +2468,8 @@ repository's newest revision or an image repository's newest tag.
   launch flags) names that script in a comment beside them. A used Makefile stays a reason
   whatever its diff (a help line included).
 - **A creator whose licence excludes Claude** (`creator_licence.py`: the licence file, at the pin, the
-  new commit or the default branch head, names Claude) is followed like any other, but its refresh
+  new commit or the default branch head, names Claude, is empty or is refused with HTTP 403 or 451; or
+  `upstream-licences.json` records it as `LicenseRef-MITNC-*`) is followed like any other, but its refresh
   issues and pull requests, and the drift audit's findings about it, hold only our own facts
   (recipe, old and new commit, licence) and carry the label `licence:excludes-claude`: only the
   Gemini agent opens that repository. Every refresh issue and pull request names each creator

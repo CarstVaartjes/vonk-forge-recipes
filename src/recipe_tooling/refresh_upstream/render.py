@@ -20,7 +20,8 @@ def own_facts(assessment: refresh_model.Assessment) -> refresh_model.Assessment:
         licence.repo for licence in assessment.licences if licence.excludes_claude
     )
     why = (
-        f"the licence of {repos} excludes Claude: only the Gemini agent opens that "
+        "the reason is withheld, because it may quote upstream text and the licence of "
+        f"{repos} excludes Claude or could not be read; only the Gemini agent opens that "
         "repository and works on this recipe"
     )
     return replace(

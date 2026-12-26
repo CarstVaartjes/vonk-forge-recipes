@@ -215,7 +215,8 @@ def command_run(arguments: argparse.Namespace) -> int:
                 continue
             if result.unreachable:
                 summary.unreachable.append(
-                    f"{result.recipe_id}: {'; '.join(result.unreachable)}"
+                    f"{result.recipe_id}: "
+                    + "; ".join(refresh_render.own_facts(result).unreachable)
                 )
                 refresh_publish.sync_issue(result, summary, paths, create=False)
                 continue
