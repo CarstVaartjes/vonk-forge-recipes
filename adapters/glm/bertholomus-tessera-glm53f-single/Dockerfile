@@ -1,5 +1,5 @@
 # bertholomus' GLM-5.3-Flash EXLR8 bit201 recipe for one DGX Spark (bertholomus/glm-5.3-flash-exlr8-tessera, Apache-2.0, the directory
-# https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera/tree/19792451f7d124f9a8c3c20fa7d56858bf6cdd42/dgx-spark-1x)
+# https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera/tree/2741c6dc5f60ebf4b5328dbea9992e82e3aea294/dgx-spark-1x)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's EXLR8 weights and the KFly v0.2 drafter.
 # The recipe needs tesserax 0.8.20 or newer (its min_tesserax); this pins tessera's published release image
 # ghcr.io/kindlingai/tessera, which the published-image follow moves. The creator names no image (its README installs
@@ -8,10 +8,10 @@
 # (byte-identical to adapters/_shared/d969ab4b-tessera-serve: a flat recipe.toml states its own KV pool and dtype, so
 # nothing is rendered), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:04fda268304f30fe7ce73a71afacbe6b597fd91498ccce6e27a9da258e87435f
+FROM ghcr.io/kindlingai/tessera@sha256:f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328
 
 LABEL org.opencontainers.image.source="https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera" \
-      org.opencontainers.image.revision="19792451f7d124f9a8c3c20fa7d56858bf6cdd42" \
+      org.opencontainers.image.revision="2741c6dc5f60ebf4b5328dbea9992e82e3aea294" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
