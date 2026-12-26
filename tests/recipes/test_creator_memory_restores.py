@@ -41,7 +41,6 @@ MIA_Q36 = "https://github.com/MiaAI-Lab/Qwen3.6-27B-NVFP4-DFlash-DGX-Spark/blob/
 TONY_JASL = "https://github.com/tonyd2wild/DS4-Jasl-Sparkrun-GB10-Fix/blob/050f1ba36d376f6a629894be795ebb79bc74501d"
 TONY_DS1M = "https://github.com/tonyd2wild/DeepSeek-V4-Flash-2x-Spark-1M/blob/7cc2c55c7b6428dcf49401dae63583c2e0141cdf"
 MIA_LEAN = "https://github.com/MiaAI-Lab/Leanstral-1.5-119B-A6B_2x_DGX_Sparks_vLLM/blob/94d729896226db3eaf7f584e79b7c1f0028bab1d"
-MIA_EXL3 = "https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks/blob/6f7d1590ad49a2b8995188e45d7b9db31e677452"
 R0B0_GLM = "https://github.com/r0b0tlab/glm53-flash-nvfp4-sm121/blob/222697317a4a165767ab8ef17b44cf969a5ece09"
 SERO = "https://github.com/0xSero/deepseek-spark/blob/97fd6f02e26870416d3c6b450d4fa3217d9db124/runtime/configs"
 TONY_QT200 = "https://github.com/tonyd2wild/GLM-5.2-QuantTrio-200K-4x-DGX-Spark--36tok-s/blob/162d7a766e4bc9de1809ff724339538380c43b0c"
@@ -232,16 +231,6 @@ CREATOR = {
         source=f"{MIA_LEAN}/start.sh#L21",
         arguments={"gpu-memory-utilization": "0.85"},
         absent=("kv-cache-memory-bytes",),
-    ),
-    "deepseek-v4-1-flash-exl3-mia-dual": Creator(
-        source=f"{MIA_EXL3}/.env.example#L146",
-        arguments={
-            "gpu-memory-utilization": "0.88",
-            "kv-cache-memory-bytes": "2684354560",
-        },
-        # Beside a pinned pool the utilization is only vLLM's startup check (#L143);
-        # the honest peak is the per-rank loading floor.
-        peak=115984824099,
     ),
     "deepseek-v4-flash-reap-162b-0xsero-vllm-single": Creator(
         source=f"{SERO}/k144-nospec-200k.env#L9",
