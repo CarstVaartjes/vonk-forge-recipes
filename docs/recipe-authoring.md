@@ -648,9 +648,9 @@ credential requirements and report provider access errors accurately.
 
 Reference exact validated Model documents by the `document_sha256` of their
 published JSON (written as `models[].model.content_sha256`), and their file IDs
-(`file_id`); do not duplicate their manifests. Mount the selected files for the
-required topology roles: a selector's `roles` are `topology.roles[].name`
-values, not the Model file's roles. Model mounts are always read-only.
+(`file_id`); do not duplicate their manifests. Every file names every role of the
+recipe in `roles`, because each Spark gets the whole model; the values are
+`topology.roles[].name`, not the Model file's roles. Model mounts are always read-only.
 
 A selection that mounts every file of its Model, in the Model's order, with one
 mount and one `roles` list, is authored as a rule instead of a list:
@@ -666,8 +666,8 @@ is authoring shorthand only: the build expands it against `models/<slug>.json`
 `files`, is the published Recipe whose digest is the `content_sha256`. Tools read a
 recipe through `read_recipe_document` (or `qualification/documents.py`), never raw,
 when they hash it, validate it or read `models[].files`; writers pass the result
-through `authored_recipe`. A subset, a different order, or per-file mounts or
-roles stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
+through `authored_recipe`. A subset, a different order or per-file mounts
+stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
 rule-shaped list; run `tools/recipes-cli compact-recipe-files` to rewrite it (the published
 document cannot change).
 
@@ -1812,8 +1812,8 @@ environment is every value of the kit's `tools/engine.env` (`HIBANA_COPY_DEPTH=1
 the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
 creator's measurement at the kit's first release: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the
-peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for
-kit 1.2.0, and the recipe keeps the higher figure until a hardware try measures the new one.
+peak is the node's memory, minus 12 GiB and 2 GiB); the kit's current README reports
+109 GiB, and the recipe keeps the higher figure.
 
 prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
 seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
