@@ -75,7 +75,7 @@
       "choices": [
         {
           "default": true,
-          "help": "Upstream default; upstream measured a 9,616,180-token pool at gpu-memory-utilization 0.80.",
+          "help": "Upstream default; upstream measured a 10,233,645-token pool at gpu-memory-utilization 0.84.",
           "label": "FP8 E4M3 (upstream default)",
           "value": "fp8"
         },
@@ -126,11 +126,11 @@
       "tonyd2wild (recipe, Apache-2.0)",
       "vLLM contributors (nightly image and PR #75696 muse_glimmer.py by ruanslv, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark/tree/412b038940ea9ae3d2690f935defed7ef4f7a200"
+    "source_reference": "https://github.com/tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark/tree/8716dadcf5fdba35ac9b812168a957b29f14e734"
   },
   "release": {
     "released_at": "2026-12-19",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -147,7 +147,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.80"
+        "value": "0.84"
       },
       {
         "name": "max-model-len",
@@ -187,7 +187,17 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"dflash\",\"model\":\"/models/NVFP4-assistant\",\"num_speculative_tokens\":15}"
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/NVFP4-assistant\",\"num_speculative_tokens\":15,\"enable_adaptive_verification\":true}"
+      },
+      {
+        "name": "kernel-config",
+        "setting": null,
+        "value": "{\"linear_backend_per_quant\":{\"nvfp4_w4a16\":\"humming\",\"nvfp4_w4a4\":\"humming\"}}"
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"cudagraph_capture_sizes\":[1,2,4,8,16,32,48,64,96,128,192,256,384,512],\"pass_config\":{\"fuse_norm_quant\":true}}"
       },
       {
         "name": "chat-template",
@@ -218,7 +228,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 32
+      "value": 64
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -253,7 +263,7 @@
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 110730585191,
+            "peak_bytes": 112114721259,
             "reserve_bytes": 8000000000
           }
         }

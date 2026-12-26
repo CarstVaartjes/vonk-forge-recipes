@@ -1,14 +1,36 @@
 {
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "tools/download.sh",
+        "pattern": "^hf download meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant --revision (?P<version>[0-9a-f]{40}) ",
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "tools/download.sh",
+        "pattern": "^hf download meta-models/Muse-Glimmer-1.5-30B-NVFP4 --revision (?P<version>[0-9a-f]{40}) ",
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-NVFP4"
+      }
+    }
+  },
   "ours": [
+    "cap-vllm-media.py",
     "vonk-muse-glimmer-1-5-chat-template.jinja"
   ],
   "renamed": {
     "LICENSE.upstream": "LICENSE",
     "NOTICE.upstream": "NOTICE",
-    "overlays/muse_glimmer.py": "overlay/vllm/muse_glimmer.py"
+    "overlays/adaptive_verification.py": "overlay/vllm/adaptive_verification.py",
+    "overlays/kv_cache_planning.py": "overlay/vllm/kv_cache_planning.py",
+    "overlays/muse_glimmer.py": "overlay/vllm/muse_glimmer.py",
+    "overlays/prompt_logprob.py": "overlay/vllm/prompt_logprob.py"
   },
   "source": {
-    "commit": "412b038940ea9ae3d2690f935defed7ef4f7a200",
+    "commit": "8716dadcf5fdba35ac9b812168a957b29f14e734",
     "repo": "tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark"
   }
 }
