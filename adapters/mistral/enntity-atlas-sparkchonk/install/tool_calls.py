@@ -5,17 +5,28 @@ import json
 import secrets
 import string
 
+import vision
 
-def messages_ok(messages):
+
+def messages_ok(messages, *, vision_enabled=True):
     if not isinstance(messages, list) or not messages:
         raise ValueError("Expected tool conversation")
+    count = total = 0
     for m in messages:
         if not isinstance(m, dict) or m.get("role") not in ("user", "assistant", "system", "tool"):
             raise ValueError("Invalid tool conversation")
-        if m["role"] == "assistant" and m.get("tool_calls") and m.get("content") is None:
+        content = m.get("content")
+        if m["role"] == "assistant" and m.get("tool_calls") and content is None:
             continue
-        if not isinstance(m.get("content"), str):
-            raise TypeError("Tool conversations require text content")
+        if isinstance(content, str):
+            continue
+        if isinstance(content, list) and content:
+            count, total = vision.validate_parts(
+                m["role"], content, vision_enabled, count=count, total=total
+            )
+            continue
+        raise TypeError("Tool conversations require text content")
+    return count
 
 
 def parse_one(tokenizer, ids):

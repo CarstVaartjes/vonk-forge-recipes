@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """A single Atlas owner multiplexes committed pieces onto loopback SSE connections."""
 
+import array
+import base64
 import codecs
 import json
 import queue
@@ -14,6 +16,41 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import completions
 import sessions
 import tool_calls
+
+
+def encode_wire(body, resident_hashes=None):
+    """Send long prompt token lists as little-endian u32 base64 and elide cached image patches."""
+    cached_b64 = body.get("_ids_b64")
+    if cached_b64 is not None:
+        wire = {k: v for k, v in body.items() if k not in ("ids", "_ids_b64", "_wire_line")}
+        wire["ids_b64"] = cached_b64
+    else:
+        ids = body.get("ids")
+        if isinstance(ids, (list, tuple)) and len(ids) >= 256:
+            arr = array.array("I", ids)
+            if sys.byteorder != "little":
+                arr.byteswap()
+            wire = {k: v for k, v in body.items() if k not in ("ids", "_ids_b64", "_wire_line")}
+            wire["ids_b64"] = base64.b64encode(arr.tobytes()).decode("ascii")
+        elif "_ids_b64" in body or "_wire_line" in body:
+            wire = {k: v for k, v in body.items() if k not in ("_ids_b64", "_wire_line")}
+        else:
+            wire = body
+    images = wire.get("images")
+    if images and resident_hashes:
+        slim = []
+        changed = False
+        for img in images:
+            h = img.get("hash")
+            if h and h in resident_hashes and ("patches_b64" in img or "patches" in img):
+                slim.append({"rows": img["rows"], "cols": img["cols"], "hash": h})
+                changed = True
+            else:
+                slim.append(img)
+        if changed:
+            wire = dict(wire) if wire is body else wire
+            wire["images"] = slim
+    return wire
 
 
 @dataclass
@@ -69,17 +106,34 @@ class Dispatch:
 
     def execute(self, group):
         r = self.runner
-        bodies = [j.body for j in group]
-        r.child.stdin.write(json.dumps(bodies if len(group) > 1 else bodies[0]) + "\n")
-        r.child.stdin.flush()
-        while True:
-            event = r.read()
-            if "chunk" not in event:
-                break
-            job = group[event["lane"]]
-            piece = event["chunk"]
-            job.tokens.extend(piece)
-            job.events.put(piece)
+        hashes = getattr(r, "_rust_vision_hashes", None)
+        if len(group) == 1 and "_wire_line" in group[0].body:
+            line = group[0].body["_wire_line"]
+        else:
+            bodies = [encode_wire(j.body, hashes) for j in group]
+            line = (
+                json.dumps(
+                    bodies if len(group) > 1 else bodies[0], separators=(",", ":")
+                )
+                + "\n"
+            )
+        try:
+            r.child.stdin.write(line)
+            r.child.stdin.flush()
+            while True:
+                event = r.read()
+                if "chunk" not in event:
+                    break
+                job = group[event["lane"]]
+                piece = event["chunk"]
+                job.tokens.extend(piece)
+                job.events.put(piece)
+        except Exception:
+            if hasattr(r, "reset_vision_cache"):
+                r.reset_vision_cache()
+            raise
+        if hasattr(r, "sync_vision_cache"):
+            r.sync_vision_cache(event)
         rows = event["batch"] if len(group) > 1 else [event]
         if len(rows) != len(group):
             raise RuntimeError("Atlas returned the wrong number of requests")
@@ -218,40 +272,58 @@ class Handler(BaseHTTPRequestHandler):
         try:
             try:
                 size = int(self.headers.get("Content-Length", 0))
-                if not 0 < size <= 16777216:
-                    raise ValueError("Expected a JSON request up to 16 MiB")
-                req = json.loads(self.rfile.read(size))
+                if not 0 < size <= (96 << 20):
+                    raise ValueError("Expected a JSON request up to 96 MiB")
+                raw_payload = self.rfile.read(size)
                 raw = self.path == "/v1/completions"
-                if (
-                    not raw
-                    and isinstance(req, dict)
-                    and any(
-                        isinstance(m, dict) and isinstance(m.get("content"), list)
-                        for m in (req.get("messages") or [])
-                    )
-                ):
-                    # Bound memory before decoding images. Each slot can hold four full
-                    # grids while the single Atlas process is busy with another request.
-                    if not self.server.image_slots.acquire(blocking=False):
-                        return self.send(503, {"error": "Server busy"})
-                    image_slot = True
-                if (
-                    not raw
-                    and self.path == "/v1/chat/completions"
-                    and "X-Session-Id" in self.headers
-                ):
+                cached_raw = getattr(r, "_last_raw_req", None) if raw else None
+                if cached_raw is not None and cached_raw[0] == raw_payload:
+                    req, body = cached_raw[1], dict(cached_raw[2])
+                else:
+                    req = json.loads(raw_payload)
                     if (
-                        not isinstance(req, dict)
-                        or "session_id" in req
-                        or "cache_salt" in req
+                        not raw
+                        and isinstance(req, dict)
+                        and any(
+                            isinstance(m, dict)
+                            and isinstance(m.get("content"), list)
+                            and any(
+                                isinstance(p, dict) and p.get("type") == "image_url"
+                                for p in m["content"]
+                            )
+                            for m in (req.get("messages") or [])
+                        )
                     ):
-                        raise ValueError("Use one session identifier")
-                    req["session_id"] = self.headers["X-Session-Id"]
-                body = r.prepare(req, tokenize=self.path == "/tokenize", raw=raw)
-                if self.path == "/tokenize":
-                    return self.send(
-                        200, {"count": len(body["ids"]), "tokens": body["ids"]}
-                    )
+                        # Bound memory before decoding images. Each slot can hold four full
+                        # grids while the single Atlas process is busy with another request.
+                        if not self.server.image_slots.acquire(blocking=False):
+                            return self.send(503, {"error": "Server busy"})
+                        image_slot = True
+                    if (
+                        not raw
+                        and self.path == "/v1/chat/completions"
+                        and "X-Session-Id" in self.headers
+                    ):
+                        if (
+                            not isinstance(req, dict)
+                            or "session_id" in req
+                            or "cache_salt" in req
+                            or "prompt_cache_key" in req
+                        ):
+                            raise ValueError("Use one session identifier")
+                        req["session_id"] = self.headers["X-Session-Id"]
+                    body = r.prepare(req, tokenize=self.path == "/tokenize", raw=raw)
+                    if self.path == "/tokenize":
+                        return self.send(
+                            200, {"count": len(body["ids"]), "tokens": body["ids"]}
+                        )
+                    if raw and not body.get("logprobs") and len(body.get("ids", ())) >= 256:
+                        if "_ids_b64" not in body:
+                            body["_ids_b64"] = completions._b64_ids(body["ids"])
+                        body["_wire_line"] = (
+                            json.dumps(encode_wire(body), separators=(",", ":")) + "\n"
+                        )
+                        r._last_raw_req = (raw_payload, req, dict(body))
                 job = Job(body)
                 self.server.dispatch.jobs.put_nowait(job)
             except queue.Full:

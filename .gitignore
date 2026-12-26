@@ -548,6 +548,7 @@ secrets/
 /adapters/minimax/tonyd2wild-m31-flash-tp4/peer_watch.py
 /adapters/minimax/vcruz-m31-flash-exl3-single/LICENSE
 /adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py
+/adapters/mistral/enntity-atlas-sparkchonk/scan-sm121.py
 /adapters/mistral/kindlingai-tessera-flash-four/licenses/LICENSE.recipes
 /adapters/mistral/kindlingai-tessera-flash-four/licenses/LICENSE.tessera
 /adapters/mistral/kindlingai-tessera-flash-four/tessera-serve
