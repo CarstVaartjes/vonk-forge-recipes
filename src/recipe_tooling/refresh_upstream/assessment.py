@@ -1298,15 +1298,10 @@ class Assessor:
     ) -> list[dict[str, Any]]:
         """The new snapshot's files the Model document is about.
 
-        ``model_files.curate`` against the catalogued revision's own files; when those
-        cannot be read, every file of the snapshot is judged.
+        ``model_files.curate`` against the catalogued revision's own files. When those
+        cannot be read the item is a review: nothing tells a sibling from a new file.
         """
-        try:
-            before = {f["path"] for f in self._inventory(item.repo, item.current)}
-        except UpstreamUnanswered:
-            raise  # not read this run: every file would look new
-        except (RuntimeError, SystemExit, KeyError, ValueError, OSError):
-            return new_files  # unknown history: judge every file
+        before = {f["path"] for f in self._inventory(item.repo, item.current)}
         return curate(old, before, new_files, declared=item.kit_pin is not None)
 
     @staticmethod

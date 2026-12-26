@@ -61,6 +61,7 @@ from recipe_tooling.qualification.recipe_source import (
     read_authored_document,
     selected_id,
 )
+from recipe_tooling.upstream_http import UpstreamUnanswered
 from vonk_forge_contracts import ModelDefinition, document_sha256, published_json
 
 ROOT = REPO_ROOT
@@ -403,7 +404,17 @@ def _rebind_model(
     if model_matches(old, pin.repo, old["source"]["revision"]):
         # another revision of the same repository: the old document's curation moves along
         hf = source.hf()
-        before = {f["path"] for f in hf.inventory(pin.repo, old["source"]["revision"])}
+        revision = old["source"]["revision"]
+        try:
+            before = {f["path"] for f in hf.inventory(pin.repo, revision)}
+        except UpstreamUnanswered:
+            raise
+        except RuntimeError as error:
+            raise KitError(
+                f"{pin.repo}@{revision}, the revision of {old['identity']['slug']}, "
+                f"cannot be read ({error}): catalogue the Model the kit runs and bind "
+                "the recipe to it by hand"
+            ) from error
         files = curate(
             old,
             before,

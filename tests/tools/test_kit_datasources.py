@@ -784,6 +784,17 @@ class HfCheckAndLockTests(unittest.TestCase):
         moved = authored_model(slug, world.root)
         assert [f["path"] for f in moved["files"]] == ["Q4.gguf"]
 
+    def test_lock_binds_nothing_when_the_models_own_revision_is_gone(self) -> None:
+        def gone(_repo: str, _revision: str) -> list[dict[str, Any]]:
+            raise RuntimeError("HTTP 404")
+
+        world = self.quant_world()
+        hub = kit_upstream.HuggingFace(hub_for(), inventory=gone)
+        with pytest.raises(kit_model.KitError):
+            kit_write.apply_lock(
+                world.root, "mia", world.recipe, upstream(FakeApi(CONFIGS), hub=hub)
+            )
+
     def test_lock_binds_the_model_with_the_recipes_files_not_the_first(self) -> None:
         siblings = []
         for name in ("a-other", "z-own"):
@@ -951,7 +962,15 @@ class KitModelAssessmentTests(unittest.TestCase):
             "html_url": "u",
         }
         assessor = assessor_for(catalog, api, kit_head)
-        assessor._inventory = lambda repo, revision: inventories[(repo, revision)]
+        # Every Model's own revision still lists its files.
+        listed = inventories | {
+            locked[name]: [
+                {**f, "installed_bytes": f["size_bytes"]} for f in models[of]["files"]
+            ]
+            for name, of in (("model", "primary"), ("drafter", "drafter"))
+            if name in locked
+        }
+        assessor._inventory = lambda repo, revision: listed[(repo, revision)]
         with patch.object(refresh_items, "pin_is_newer_by_date", return_value=False):
             return assessor.assess("mia"), world
 

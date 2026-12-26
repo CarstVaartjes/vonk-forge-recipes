@@ -127,11 +127,6 @@ class ModelTests(unittest.TestCase):
                 repository,
                 history=UpstreamBusy(),
             )
-        # Any other unreadable history stays "unknown": every file is judged.
-        _, kept = self.curated(
-            ("a.safetensors",), repository, repository, history=OSError("gone")
-        )
-        assert len(kept) == 2
 
     def test_a_partial_document_does_not_take_an_added_sibling_checkpoint(
         self,
@@ -811,6 +806,26 @@ class ModelReExportTests(unittest.TestCase):
         first = finding("a" * 40, "a", "e")
         assert finding("b" * 40, "b", "e") == first
         assert finding("b" * 40, "a", "f") != first
+
+    def test_a_partial_model_whose_own_revision_is_gone_is_a_review(self) -> None:
+        new = files("Q4.gguf", "Q8.gguf", "Q2.gguf", sha="e" * 64)
+        moved, _, _ = self.move(
+            None, old_paths=("Q4.gguf",), left_out=("Q8.gguf",), new_inventory=new
+        )
+
+        def inventory(_repo: str, revision: str):
+            if revision == OLD:
+                raise RuntimeError("HTTP 404")
+            return new
+
+        self.assessor._inventory = inventory
+        with patch(
+            "recipe_tooling.refresh_upstream.items.collect_items",
+            return_value=refresh_model.Assessment("recipe", items=moved.items),
+        ):
+            result = self.assessor.assess("recipe")
+        assert result.reasons
+        assert not result.edits
 
     def test_a_model_name_taken_by_other_files_is_a_review(self) -> None:
         result, _, edits = self.quant_moves(
