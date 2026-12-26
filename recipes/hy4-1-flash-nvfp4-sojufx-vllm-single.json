@@ -1,0 +1,306 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+        "repository": "docker.io/lmsysorg/sglang"
+      },
+      "context": {
+        "path": "adapters/hy4/sojufx-hy41-vllm-single"
+      },
+      "dockerfile": "adapters/hy4/sojufx-hy41-vllm-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "wheels.vllm.ai",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-sojufx-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "hy4.1-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "8271f92c4eed61c6a5e9a943147f87b058e2228fa9088570a33c601d537c8b86",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "hy4-1-flash-nvfp4-1e84bce5"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Converted to NVFP4 weights with BF16 activations while loading. The creator reports 29.2 tokens per second on code for one user with thinking on, and about 1.09M tokens of KV cache.",
+          "label": "4-bit weights (default)",
+          "value": "w4a16"
+        },
+        {
+          "env": {
+            "VLLM_HY4_TRUNK": "bf16"
+          },
+          "help": "The checkpoint's own precision, with less room for KV cache (about 0.3M tokens). The creator reports 19.3 tokens per second on code for one user with thinking on, measured with seven guesses per step.",
+          "label": "BF16, as in the checkpoint",
+          "value": "bf16"
+        }
+      ],
+      "help": "How the attention, gate and shared layers the checkpoint keeps in BF16 are loaded (TRUNK in the creator's start.sh). The creator's third value, fp8, is not offered: the creator has not tested it.",
+      "label": "Dense layers",
+      "name": "trunk"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "sojufx (the patch and the serving kit, Apache-2.0)",
+      "RadixArk (the NVFP4 checkpoint)",
+      "Tencent (Hy4.1 flash, Tencent Hy License)",
+      "Mistral AI (the vLLM fork the patch is made against)",
+      "vLLM and FlashInfer contributors"
+    ],
+    "source_reference": "https://github.com/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/tree/9ce86463434abe716017183b9f2deea2836c9d51"
+  },
+  "release": {
+    "released_at": "2026-12-26",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "hy4.1-flash"
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"disk_offload\":true}"
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "flashinfer_cutlass"
+      },
+      {
+        "name": "mm-encoder-attn-backend",
+        "setting": null,
+        "value": "TORCH_SDPA"
+      },
+      {
+        "name": "dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "chat-template",
+        "setting": null,
+        "value": "/opt/vonk/hy41-chat-template.jinja"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "hy_v4"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "hy_v4"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.86"
+      },
+      {
+        "name": "limit-mm-per-prompt",
+        "setting": null,
+        "value": "{\"image\":1,\"video\":0}"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dfly\",\"num_speculative_tokens\":3}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "expandable_segments:True"
+      },
+      {
+        "name": "VLLM_HY4_TRUNK",
+        "value": "w4a16"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 131072
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 2048
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 227015735816,
+            "image_bytes": 50000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 118570379080,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "hy4.1-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

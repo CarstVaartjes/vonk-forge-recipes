@@ -252,6 +252,7 @@ secrets/
 /adapters/glm/bertholomus-tessera-glm53f-single/tessera-serve
 /adapters/glm/bizuayeu-sage-tensorfold-dual/licenses/LICENSE.tensorfold
 /adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback
+/adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve
 /adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE
 /adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py
 /adapters/glm/enntity-atlas-sparkglm/peer_watch.py
@@ -332,11 +333,18 @@ secrets/
 /adapters/hunyuan/drowzeys-hy3-a4q-dual/peer_watch.py
 /adapters/hunyuan/hy-mt3-30b-a3b-vllm-single/launcher
 /adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py
+/adapters/hy4/aakaash9-tensorfold-four/scan-sm121.py
+/adapters/hy4/aakaash9-tensorfold-four/tensorfold-loopback
+/adapters/hy4/aakaash9-tensorfold-four/tensorfold-serve
+/adapters/hy4/atakann-hy41-vllm-dual/peer_watch.py
+/adapters/hy4/atakann-hy41-vllm-dual/vllm-wrapper.py
 /adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE
 /adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py
+/adapters/hy4/atakann-nvfp4-vllm-dual/vllm-wrapper.py
 /adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE
 /adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py
 /adapters/hy4/jakejharris-tensorfold-four/serve/patches/0001-hy4-port.patch
+/adapters/hy4/sojufx-hy41-vllm-single/scan-sm121.py
 /adapters/hy4/vcruz305-rexl3-hy41-single/rexl3-serve
 /adapters/hy4/vcruz305-rexl3-hy41-single/scan-sm121.py
 /adapters/hy4/zacksample-fp8-vllm-dual/LICENSE

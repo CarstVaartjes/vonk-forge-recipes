@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "RadixArk's NVFP4 quantization of Tencent's Hy4.1 flash, made with NVIDIA Model Optimizer: the routed experts are NVFP4 with calibrated activation scales, and everything else keeps Tencent's BF16 weights, including the vision encoder, the built-in five-layer DFly2.1 drafter and the four Engram lookup tables (about 118 GiB of the 211 GiB on disk). Tencent describes the model as a mixture of experts with 220 billion parameters in total and about 12 billion active per token, text and image input and a context of up to a million tokens. Information only.",
+  "family_title": "Hy4.1 flash",
+  "identity": {
+    "publisher": "radixark",
+    "slug": "hy4-1-flash-nvfp4-1e84bce5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "RadixArk",
+      "Tencent"
+    ],
+    "spdx": "LicenseRef-Tencent-Hy",
+    "url": "https://huggingface.co/tencent/Hy4.1-flash/blob/e08355106a4203e212bc512c809912a28d2509ff/LICENSE"
+  },
+  "lineage": {
+    "base_model": "tencent/Hy4.1-flash",
+    "family": "hy",
+    "generation": "Hy4.1",
+    "line": "hy4-flash",
+    "model": "hy4-1-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Hy4.1 flash NVFP4",
+  "tags": [
+    "tencent",
+    "hy4-1-flash"
+  ]
+}

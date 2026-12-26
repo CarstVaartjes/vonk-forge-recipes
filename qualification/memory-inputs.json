@@ -985,6 +985,36 @@
         "nvfp4_ds_mla": 31698
       },
       "value_dim": 64
+    },
+    "hy4-1-flash-nvfp4-1e84bce5": {
+      "architecture": "HYV4FlashForConditionalGeneration",
+      "configuration_sha256": "6cad4a67b0643a502e40c739256cb03be516b7ebddd650e2b0757c7b42abd932",
+      "key_dim": 576,
+      "kv_heads": 1,
+      "layers": 42,
+      "max_context_tokens": 1048576,
+      "replicated_token_bytes": 396,
+      "sliding_layers": 30,
+      "sliding_window": 512,
+      "source": "https://huggingface.co/RadixArk/Hy4.1-flash-NVFP4/resolve/1e84bce5843fd80cb48d9bc0c8cfe9bc1b543be9/config.json (sha256 6cad4a67b0643a502e40c739256cb03be516b7ebddd650e2b0757c7b42abd932). 42 layers: 12 deepseek_sparse_attention and 30 sliding_attention with sliding_window 512. vLLM layout, read at mistral/Mistral5-NemoChonk-Preview 16916ca8 (vllm/models/hy_v4_flash): one replicated latent record per layer and token, kv_lora_rank 512 + qk_rope_head_dim 64 = 576 elements (nvidia/attention.py); the 12 sparse layers add an index state of 132 bytes per 4 tokens, 396 bytes per token together (common/indexpool_cache.py). State per request: one 256-token block more in every layer and the index (256 x (42 x 1152 + 396) bytes) plus the index tail rings (12 x 16 x 131 x 4 bytes). The DFly2.1 drafter reads the target's cache (dfly_target_kv_layers) and holds none. Allocation estimate, not hardware proof.",
+      "state_bytes_per_request": 12588288,
+      "tensor_replicated": true,
+      "value_dim": 0
+    },
+    "hy4-1-flash-nvfp4-engram-fp8-d0d80495": {
+      "architecture": "HYV4FlashForConditionalGeneration",
+      "configuration_sha256": "bb22b0652463bce8640ecbde5ccfb1cd4d65f5fee2c6e768cf04d4571b773fec",
+      "key_dim": 576,
+      "kv_heads": 1,
+      "layers": 42,
+      "max_context_tokens": 1048576,
+      "replicated_token_bytes": 396,
+      "sliding_layers": 30,
+      "sliding_window": 512,
+      "source": "https://huggingface.co/atakans/Hy4.1-flash-NVFP4-Engram-FP8/resolve/d0d804950c214b287dae1505ee2bc8f235dbb08f/config.json (sha256 bb22b0652463bce8640ecbde5ccfb1cd4d65f5fee2c6e768cf04d4571b773fec). The same text configuration as hy4-1-flash-nvfp4-1e84bce5 except engram_fp8_embedding. 42 layers: 12 deepseek_sparse_attention and 30 sliding_attention with sliding_window 512. vLLM layout, read at mistral/Mistral5-NemoChonk-Preview 16916ca8 (vllm/models/hy_v4_flash): one replicated latent record per layer and token, kv_lora_rank 512 + qk_rope_head_dim 64 = 576 elements (nvidia/attention.py); the 12 sparse layers add an index state of 132 bytes per 4 tokens, 396 bytes per token together (common/indexpool_cache.py). State per request: one 256-token block more in every layer and the index (256 x (42 x 1152 + 396) bytes) plus the index tail rings (12 x 16 x 131 x 4 bytes). The DFly2.1 drafter reads the target's cache (dfly_target_kv_layers) and holds none. Allocation estimate, not hardware proof.",
+      "state_bytes_per_request": 12588288,
+      "tensor_replicated": true,
+      "value_dim": 0
     }
   },
   "engram_files": {
@@ -1010,6 +1040,14 @@
     "f329238de57e235fa222f04c4d11e8e95d5bcaef6f80fca288d6c153ee832c6c": "Hy4 flash exlr8 Engram tables (layers 1, 11, 21, 31), read from the model files with pread by tessera (kindlingai/Hy4-flash-exlr8-k2-k3-k4 @ af09847a; tessera engine/engine/src/ple.rs read_exact_at @ ad0019b3).",
     "d2f2b00b1913d0c508acee1c04051c648ce9dcf4e0328702fc5f0ed4d14dc7bf": "V4.1 Flash 1214 Engram tables: shards 47/48 of the 1214 native checkpoint (8108c1f4), byte-identical in sfxnz's EXL3 2.78 bpw pack (72eafca5), where the vLLM kit reads layers.*.engram.embed.* from disk; never memory usage.",
     "56f2a0e34e77d02ced3a9a25569283b1836dd0480faeb5c26811d9fdb70e9ead": "V4.1 Flash 1214 Engram tables: shards 47/48 of the 1214 native checkpoint (8108c1f4), byte-identical in sfxnz's EXL3 2.78 bpw pack (72eafca5), where the vLLM kit reads layers.*.engram.embed.* from disk; never memory usage.",
+    "b6d03dab94c06042dfd5a06389cb3465c91e545a2488b198b6c0f2a0a11a145a": "Hy4.1 flash BF16 Engram tables (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weights (RadixArk/Hy4.1-flash-NVFP4 @ 1e84bce5, shard headers); the vLLM kits read their rows from disk (engram-config disk_offload).",
+    "52cb7a7910fd1b2195404d08c51c091c2dfcf99828a92277684d0c7deb35936b": "Hy4.1 flash BF16 Engram tables (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weights (RadixArk/Hy4.1-flash-NVFP4 @ 1e84bce5, shard headers); the vLLM kits read their rows from disk (engram-config disk_offload).",
+    "41465ab1dcb2013f5cfd680391f80b64fc8c00912c36f2cfb382d1f9c62f1da0": "Hy4.1 flash BF16 Engram tables (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weights (RadixArk/Hy4.1-flash-NVFP4 @ 1e84bce5, shard headers); the vLLM kits read their rows from disk (engram-config disk_offload).",
+    "eaa46c6446f4074bdc1ad58e7740579706231c0923e0ca5f0ea243af16dcbd1b": "Hy4.1 flash BF16 Engram tables (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weights (RadixArk/Hy4.1-flash-NVFP4 @ 1e84bce5, shard headers); the vLLM kits read their rows from disk (engram-config disk_offload).",
+    "c4e294c2d63a3d47587446b39e4cfaf1402d7314851c2747dc9dd4f9755207c1": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
+    "34bc1de385de0e2303de97986eee70c455542693c3e1f0f2fcc0d8abaf47c45f": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
+    "d635f6ccaf5f4906df8e1b7f47615371f8bdc5a078510f983aab6f020fe5dc10": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
+    "978ceb966309262663f7c9d7035cea520e29936b00ffca678d5457844d16a8ba": "Hy4.1 flash FP8 Engram tables with BF16 row scales (layers 1, 11, 21, 31): shards 1, 4, 7 and 9 of 28 hold only the engram_layer.multi_head_embedding embedding weight and weight_scale_inv tensors (atakans/Hy4.1-flash-NVFP4-Engram-FP8 @ d0d80495, shard headers); tonyd2wild's vLLM patches read rows and scales from disk.",
     "a19b74023463858a0447c146747403cf4f21a351d07aa61835c4e689e4fc6d33": "Hy4.1 flash SAGE REXL3 FP8 Engram tables (layers 1, 11, 21, 31), read row by row with pread behind a 2 GiB host cache by rexl3-serve (vcruz305/Hy4.1-Flash-SAGE-REXL3-5.36bpw @ 921925b9, engram.safetensors.index.json; REXL3 docs/HY4_FLASH.md @ 6f3300ec).",
     "06a2ce9128f644877799501c18e687d7bc773f63fcd97b666ff7e200a4f60476": "Hy4.1 flash SAGE REXL3 FP8 Engram tables (layers 1, 11, 21, 31), read row by row with pread behind a 2 GiB host cache by rexl3-serve (vcruz305/Hy4.1-Flash-SAGE-REXL3-5.36bpw @ 921925b9, engram.safetensors.index.json; REXL3 docs/HY4_FLASH.md @ 6f3300ec)."
   },

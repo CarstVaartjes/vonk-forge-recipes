@@ -1,0 +1,44 @@
+Hy4.1-Flash-NVFP4-DGX-Spark
+Copyright 2026 Tech2wild
+
+This repository contains patches, scripts and a test harness for serving Hy4.1-flash (NVFP4) on one
+NVIDIA DGX Spark. It is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+vLLM
+  patches/apply.py and patches/vllm_changes.diff change 11 files of vLLM
+  (https://github.com/vllm-project/vllm), as shipped in the image
+  vllm/vllm-openai:hy41-flash-arm64-cu130 (build commit fb3ddf7fb5a34122772300a0d3d3c1cddb921491):
+    vllm/config/engram.py
+    vllm/models/hy_v4_flash/common/engram.py
+    vllm/models/hy_v4_flash/common/model.py
+    vllm/v1/worker/gpu/model_runner.py
+    vllm/models/hy_v4/dfly_config.py
+    vllm/models/hy_v4/common/dfly_speculator.py
+    vllm/models/hy_v4/nvidia/dfly.py
+    vllm/model_executor/layers/logits_processor.py
+    vllm/model_executor/layers/quantization/online/base.py
+    vllm/model_executor/layers/quantization/online/mxfp8.py
+    vllm/model_executor/layers/quantization/online/int4.py
+  Each of these files carries this header:
+    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+  Only short excerpts of them are included here, as search text and diff context. The full files are
+  copied from the user's own image when scripts/build_patch.sh runs. What we changed is listed in
+  patches/README.md.
+
+  patches/engram_disk.py is ours, but the way it finds a table's position inside the memory-mapped
+  safetensors file, and the FlashDiskTable idea, are adapted from vLLM pull request #70324 (closed, not
+  merged), https://github.com/vllm-project/vllm/pull/70324, whose file is marked
+    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
+  patches/rowread.c is ours, Apache-2.0.
+
+Model
+  This repository contains no model weights, no tokenizer and no chat template. Hy4.1-flash is released
+  by Tencent under the Tencent Hy License, Version 1.0, which governs any use of the weights, including
+  the NVFP4 version by RadixArk and the FP8 tables that scripts/convert_tables.sh makes.
+  See MODEL_LICENSE.md. The chat template is patched on the user's machine: one line of ours is put in
+  front of the user's own copy.
+
+Unofficial community work. Not affiliated with or endorsed by Tencent, RadixArk, NVIDIA or the vLLM project.

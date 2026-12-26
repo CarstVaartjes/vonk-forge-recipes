@@ -1728,6 +1728,19 @@ creator's eight slots. A prompt longer than the window also never ends. Peak mem
 slots), plus 64 MiB of score buffer for the longer window, minus 52,021,248 bytes for each slot fewer, plus the 8 GB runtime overhead: an
 estimate until the hardware try.
 
+The one-Spark Hy4.1 flash NVFP4 recipes (`adapters/hy4/{myllmbox,tonyd2wild,sojufx}-hy41-vllm-single`) serve RadixArk's checkpoint on vLLM with the
+Engram tables read from disk (`engram-config` `disk_offload`), so their table shards are listed in `engram_files`. The checkpoint's own chat template
+takes `reasoning_effort` `high` or `no_think` only and raises on any other value; tonyd2wild's and sojufx's templates map the other levels. The smoke
+cases `HY_A391_OFF`, `HY_TOOL` and `HY_V_RED` send `no_think` in `chat_template_kwargs`, which every one of them takes. tonyd2wild's kit converts the
+four table shards from BF16 to FP8 on the user's machine: the recipe binds RadixArk's Model without those four files and takes them from the Model
+`atakans/hy4-1-flash-nvfp4-engram-fp8-*` (binding `engram`, a component), both mounted at `/models`. sojufx's image shares its parts with
+the creator's Mistral 5 Nano one, and its reader compiles `engram_disk.c` with the image's gcc into `$TMPDIR` at every start. atakann's two-Spark
+recipe (`adapters/hy4/atakann-hy41-vllm-dual`) serves the whole `atakans` Model with the tables in memory.
+aakaash9's four-Spark recipe (`adapters/hy4/aakaash9-tensorfold-four`, `runtime.engine: tensorfold`) builds the source tree the kit's `build.sh`
+checks and leaves out what describes the creator's switchless ring (the relay, per-cable subnets, the NCCL patch), as our other recipes from ring
+kits do; it uses the launcher of `adapters/glm/bizuayeu-sage-tensorfold-dual`. That launcher names the ports in `TF_ROCE_HCA` only, where the kit
+sets `TF_TP_ROCE_HCA`, so the engine picks its own ports for the all-gather; the kit's `NCCL_CROSS_NIC=1` is not set either.
+
 vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
 `tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged
 pull request head; AGPL-3.0, so the image labels name the kit and engine sources) from its codeload archive, checked by sha256, with
@@ -1777,9 +1790,12 @@ vcruz305's Hy4.1 flash recipe (`runtime.engine: rexl3`, `adapters/hy4/vcruz305-r
 Glimmer image, from the kit's own `REXL3_COMMIT` (an unmerged pull request head). The model knows two efforts, `high` and `no_think`; the
 engine answers HTTP 400 to any other effort and to `enable_thinking`, so the API declares `reasoning_effort` as the switch and the smoke
 cases are `HY_A391_OFF` and `HY_TOOL` (`chat_template_kwargs` `reasoning_effort` `no_think` and nothing else). Two settings stay unset because the kit
-forbids them: `--prefill-chunk` (left out, the engine takes 8,192 rows; the flag's own limit is 4,096) and `--kv-dtype` (this family has its
-own compressed KV and refuses the flag). The engine has no vision tower for the model, so the API declares no images although the pack
-holds the tower's tensors. The kit's million-token setting needs one slot and is the option `window`.
+forbids them: `--prefill-chunk` (left out, the engine takes the first chunk that fits from its automatic ladder of 8,192, 4,096, 2,048, 1,024
+and 512 rows, and the creator's runs got the top, 8,192; the flag's own limit is 4,096) and `--kv-dtype` (this family has its own compressed KV
+and refuses the flag). The engine has no vision tower for the model, so the API declares no images although the pack
+holds the tower's tensors. The kit's million-token setting needs one slot and is the option `window`. The memory peaks are 130,663,231,488
+bytes minus the 2 GiB floor and the lowest free memory in the kit README's "Memory footprint": 3.5 GiB with four slots under load and 4.2 GiB
+with the million-token window.
 
 Blackwellboy's two Qwen4 BE recipes run the kits' pinned upstreams. `adapters/qwen/blackwellboy-be-hibana-single` builds unpatched Hibana at the
 kit's `HIBANA_COMMIT`. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache, so the image links those
