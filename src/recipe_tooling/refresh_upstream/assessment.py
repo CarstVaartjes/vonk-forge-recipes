@@ -24,6 +24,7 @@ from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
 from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.kit_pins.image_scan import find_in_kit
+from recipe_tooling.model_files import curate, is_metadata, payload_identical
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
     models_with_edits,
@@ -1119,66 +1120,75 @@ class Assessor:
         edits: dict[str, bytes | None],
     ) -> None:
         old = self.catalog.models[str(item.model_slug)]
-        fresh = self.catalog.catalogued(item.repo, item.target.sha)
         declared = item.kit_pin is not None
         mounted = (
             None if declared else refresh_classification.mounted_paths(recipe, old)
         )
-        new_files: list[dict[str, Any]] | None = None
-        if fresh is None:
-            try:
-                new_files = self._curated(
-                    old, item, self._inventory(item.repo, item.target.sha)
-                )
-            except catalog.AccessDenied:
-                if declared or not refresh_classification.gated_payload_identical(
-                    old,
-                    self._tree(item.repo, item.current),
-                    self._tree(item.repo, item.target.sha),
-                ):
-                    raise
-                item.noop = True
-                result.evidence.append(
-                    f"### {item.label}\n\nThe repository is gated: its tree shows every "
-                    "catalogued non-metadata file with the same git id and size at "
-                    f"`{item.target.sha[:12]}`, so the catalogued revision keeps serving "
-                    "identical weights; no move is proposed.\n"
-                )
-                return
-            if mounted is not None and refresh_classification.mounted_unchanged(
-                old, new_files, mounted
+        try:
+            inventory = self._inventory(item.repo, item.target.sha)
+            # What a reviewer judges, a file curation leaves out included: a head that
+            # changes only a README keeps the finding.
+            item.judged = {
+                f["path"]: f["sha256"]
+                for f in inventory
+                if not is_metadata(f["path"], f["roles"])
+            }
+            new_files = self._curated(old, item, inventory)
+        except catalog.AccessDenied:
+            if declared or not refresh_classification.gated_payload_identical(
+                old,
+                self._tree(item.repo, item.current),
+                self._tree(item.repo, item.target.sha),
             ):
-                self._mounted_noop(item, result)
-                return
-            if (
-                not declared
-                and not refresh_classification.payload_identical(old, new_files)
-                and self._keeps_checkpoint(
-                    item, recipe, new_recipe, old, new_files, result
-                )
-            ):
-                return
-            problems = refresh_classification.model_problems(
-                old, new_files, mounted, declared=declared
-            )
-            result.reasons.extend(f"{item.label}: {p}" for p in problems)
+                raise
+            item.noop = True
             result.evidence.append(
-                refresh_evidence.model_evidence(item, old, new_files)
+                f"### {item.label}\n\nThe repository is gated: its tree shows every "
+                "catalogued non-metadata file with the same git id and size at "
+                f"`{item.target.sha[:12]}`, so the catalogued revision keeps serving "
+                "identical weights; no move is proposed.\n"
             )
-            if problems:
-                return
-            if (
-                refresh_classification.payload_identical(old, new_files)
-                and not declared
-            ):
-                # Same bytes in every file that is not metadata (a README edit): a
-                # second catalogued revision would only duplicate the payload.
-                item.noop = True
-                result.evidence.append(
-                    "The newest revision differs only in metadata files; the catalogued "
-                    "revision keeps serving identical weights, so no move is proposed.\n"
-                )
-                return
+            return
+        if mounted is not None and refresh_classification.mounted_unchanged(
+            old, new_files, mounted
+        ):
+            self._mounted_noop(item, result)
+            return
+        identical = payload_identical(old, new_files)
+        if (
+            not declared
+            and not identical
+            and self._keeps_checkpoint(item, recipe, new_recipe, old, new_files, result)
+        ):
+            return
+        problems = refresh_classification.model_problems(
+            old, new_files, mounted, declared=declared
+        )
+        result.reasons.extend(f"{item.label}: {p}" for p in problems)
+        result.evidence.append(refresh_evidence.model_evidence(item, old, new_files))
+        if problems:
+            return
+        if identical and not declared:
+            # Same bytes in every file that is not metadata (a README edit): a
+            # second catalogued revision would only duplicate the payload.
+            item.noop = True
+            result.evidence.append(
+                "The newest revision differs only in metadata files; the catalogued "
+                "revision keeps serving identical weights, so no move is proposed.\n"
+            )
+            return
+        try:
+            fresh = kit_write.successor(
+                self.catalog.models.values(), old, item.repo, item.target.sha, new_files
+            )
+        except kit_lock.KitError as error:
+            result.reasons.append(f"{item.label}: {error}")
+            return
+        if fresh is not None:
+            result.evidence.append(
+                "The newest revision is already catalogued; reusing it.\n"
+            )
+        else:
             fresh = refresh_classification.refreshed_model(old, new_files, item.target)
             edits[f"models/{fresh['identity']['slug']}.json"] = (
                 refresh_pinning.canonical(fresh)
@@ -1190,36 +1200,6 @@ class Assessor:
                     fresh["identity"]["slug"],
                 )
             )
-        else:
-            if (
-                mounted is not None
-                and refresh_classification.mounted_unchanged(
-                    old, fresh["files"], mounted
-                )
-            ) or (
-                # The catalogued newest revision may hold a sibling checkpoint this
-                # Model does not take: judge it by the same curation.
-                not declared
-                and refresh_classification.payload_identical(
-                    old, self._curated(old, item, fresh["files"])
-                )
-            ):
-                self._mounted_noop(item, result)
-                return
-            if not declared and self._keeps_checkpoint(
-                item, recipe, new_recipe, old, fresh["files"], result
-            ):
-                return
-            result.evidence.append(
-                refresh_evidence.model_evidence(item, old, None)
-                + "\nThe newest revision is already catalogued; reusing it.\n"
-            )
-            problems = refresh_classification.model_problems(
-                old, fresh["files"], mounted, declared=declared
-            )
-            if problems:
-                result.reasons.extend(f"{item.label}: {p}" for p in problems)
-                return
         self._retarget_model(new_recipe, old, fresh, result)
         if declared:
             directory = (
@@ -1314,22 +1294,11 @@ class Assessor:
     ) -> list[dict[str, Any]]:
         """The new snapshot's files the Model document is about.
 
-        A document may catalogue only some files of its repository (one checkpoint of
-        several); a file it left out that the catalogued revision already had is neither
-        new nor part of the move. Files the repository added since are judged as new, except
-        that a non-kit-declared document whose catalogued payload is all still present
-        does not take an added weights file (a sibling checkpoint;
-        ``classification.curate``).
+        ``model_files.curate`` against the catalogued revision's own files. When those
+        cannot be read the item is a review: nothing tells a sibling from a new file.
         """
-        try:
-            before = {f["path"] for f in self._inventory(item.repo, item.current)}
-        except UpstreamUnanswered:
-            raise  # not read this run: every file would look new
-        except (RuntimeError, SystemExit, KeyError, ValueError, OSError):
-            return new_files  # unknown history: judge every file
-        return refresh_classification.curate(
-            old, before, new_files, declared=item.kit_pin is not None
-        )
+        before = {f["path"] for f in self._inventory(item.repo, item.current)}
+        return curate(old, before, new_files, declared=item.kit_pin is not None)
 
     @staticmethod
     def _mounted_noop(
