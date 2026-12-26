@@ -2307,7 +2307,11 @@ repository moves on its own. An image the adapter's kit declares (`kit.dependenc
 with the kit lock, and `policy/base-image-holds.json` keeps a creator's deliberate pin (tonyd2wild's
 eugr digest). `tools/recipes-cli check-image-provenance` holds only the claims about the
 image's repository (`provenance.source_reference`, the `org.opencontainers.image.revision`
-label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). A tag whose image records an older commit than the pin (a promoted release
+label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). An image
+the policy does not list (an engine's own, such as `ghcr.io/ggml-org/llama.cpp`) is not followed, but
+a Dockerfile label whose `image.source` is that engine, not the recipe's own source, must state the
+revision the image's OCI labels record of it: read it from the image, never from the tag's release. The refresh corrects such a label in every
+recipe it changes. A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer
 the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
 tag such as `main`, so recipes follow releases. A kit that needs a newer engine than the promoted tag
@@ -2368,7 +2372,9 @@ repository's newest revision or an image repository's newest tag.
   URL as `origin`, never committed; a failed mirror upload names the
   `tools/adapter-sources add` command to rerun) and the Dockerfile's commit, archive file name and digest for a
   `git-ref` base (any other `git-ref` dependency must be named by the Dockerfile or the Dockerfile
-  must `COPY kit-lock.json` and read the commit from it); the recipe's Model binding (and the disk envelope, and removal of the old
+  must `COPY kit-lock.json` and read the commit from it, and a Dockerfile whose `image.source` label
+  names the kit must likewise name the locked kit commit, or that of a dependency locked in the kit's
+  own repository); the recipe's Model binding (and the disk envelope, and removal of the old
   Model once no recipe uses it) for an `hf-revision`, which must be catalogued first with
   `tools/recipes-cli catalog-hf-model`; the Dockerfile's `FROM` digest and `base_image` for an
   `oci-image`. The Dockerfile header comment and licence labels are the author's to review.
@@ -2469,6 +2475,12 @@ repository's newest revision or an image repository's newest tag.
   trees (`items.completed`), so a review is about those files and a new head that leaves them
   alone does not reopen it. When a tree cannot be read whole, or holds submodules, the list
   stays incomplete, which is a review.
+- **Files an adapter names.** When only the files an adapter uses are judged (no clone, archive or kit;
+  a release download included), a changed creator file that our own code in the adapter names by its
+  repository path is one of them (`catalog_view.named_changes`), and its change is a review: a job
+  script that ports `scripts/draw.py` says so in its docstring. A script at the repository root counts
+  by its name, unless the adapter ships a file of that name. Comment lines, documents and copies of
+  creator files do not count, so a file that only a Dockerfile comment names is not judged.
 - **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
   is not a kit (an engine it builds or installs) is judged by every changed file too. A changed
   `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name, and a

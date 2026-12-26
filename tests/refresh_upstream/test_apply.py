@@ -211,8 +211,9 @@ class MergeGateTests(unittest.TestCase):
                 assert f"main changed {moved}" in summary.deferred[0]
 
     def test_arming_after_a_push_sees_the_pushed_files(self) -> None:
+        recipe = {"execution": {"build": {"context": {"path": "adapters/b"}}}}
         assessment = refresh_model.Assessment(
-            "recipe-b", edits={"recipes/b.json": b"new pin\n"}
+            "recipe-b", edits={"recipes/b.json": json.dumps(recipe).encode()}
         )
         summary = refresh_publish.Summary()
         summary.healthy = True
