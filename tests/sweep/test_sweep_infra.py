@@ -491,29 +491,21 @@ def test_download_reconnect_preserves_the_original_request(
     assert calls[0][-1] == before["request_key"]
 
 
-def test_an_older_state_file_with_unreadable_inputs_is_adopted_not_failed(
+def test_saved_state_with_missing_and_retired_keys_keeps_its_passes(
     tmp_path: Path,
 ) -> None:
     path = tmp_path / "state.json"
-    path.write_text(
-        json.dumps(
-            {
-                "schema": 1,
-                "qualification_inputs": {"vonk-forge/a": {"old": "shape"}},
-                "recipes": {
-                    "vonk-forge/a": {
-                        "status": "passed",
-                        "attempts": 1,
-                        "finished_at": 5,
-                    }
-                },
-            }
-        )
-    )
+    saved = {
+        "schema": 2,
+        "model_removals": {"digest": {}},
+        "recipes": {"vonk-forge/a": {"status": "passed", "attempts": 1}},
+    }
+    path.write_text(json.dumps(saved))
     state = State.load(path)
     assert state.status("vonk-forge/a") == "passed"
-    assert not state.adoptions
-    assert state.data["schema"] == 2
+    assert state.downloads == {}
+    state.save()
+    assert State.load(path).recipes == saved["recipes"]
 
 
 # ----------------------------------------------------------------------------

@@ -719,7 +719,7 @@ derives the files from the bases of `Sweep` (a new mixin is picked up by adding 
 whose method reads the name.
 
 A held Controller receipt suspends only the engine window, never the no-progress bound: once a held wait's
-forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the Controller's stall window) the
+forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the sweep's own bound) the
 lane ends through `_expire_wait` (deferral `sweep.wait_budget_exhausted`), the status alerts name the lineage,
 and a `ControllerWaitHold` keyed on (execution identity, Controller release) keeps the recipe out until one
 changes or the wait resumes. The bound reads the wait clock (`wait_started_at`) alone: only a rising forward mark
@@ -1033,7 +1033,10 @@ accepted operation retires it and requests again with a new key. A never-loaded 
 downloaded/untested sets; a pin failure is visible but cannot stop cached work.
 The Controller alone owns NAS space: a download it blocks for space is a queued
 `download_blocked` wait while LRU eviction frees unpinned model files; the sweep
-shows a typed NAS-space wait that pauses no other work. While untested sets fill
+shows a typed NAS-space wait that pauses no other work. A download that waits on
+NAS space, on access terms or on an operator (`needs-operator`, kept as the
+record's state) holds no download slot; its request stays, at most one per model
+set in the planning window, and each wait is logged once. While untested sets fill
 the pin profile, new model downloads wait (typed pin-capacity hold) so no
 untested set is evicted and downloaded again; sets waiting for offline lanes
 count too, but hold nothing unless a set the online lanes can test will drain
@@ -1109,7 +1112,7 @@ and a status alert names them for the life of the run
 (`spark_sweep/source_serving.py`,
 `tests/sweep/test_sweep_loading.py`).
 
-Use the typed `Disposition` and `RecipeVerdict` contracts; never guess a recipe
+Use the typed `Disposition` and `RecipeStatus` contracts; never guess a recipe
 fault from arbitrary error text:
 
 | Outcome | Meaning and response |

@@ -458,6 +458,8 @@ def _http_body(error: urllib.error.HTTPError, limit: int = 4096) -> str:
         return error.read(limit).decode("utf-8", "replace")
     except TRANSPORT_ERRORS:
         return ""
+    finally:
+        error.close()
 
 
 def _transport_failure(
