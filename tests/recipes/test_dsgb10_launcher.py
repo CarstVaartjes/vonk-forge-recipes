@@ -26,6 +26,11 @@ from vonk_forge_contracts import read_recipe
 
 ADAPTER = ROOT / "adapters/deepseek/bonellisystems-pico-four"
 RECIPE = ROOT / "recipes/deepseek-v4-1-flash-1017-bonellisystems-dsgb10-four.json"
+# A fork of the same kit that runs the same launcher with its own start.sh and looped reasoning.
+LOOP_ADAPTER = ROOT / "adapters/deepseek/1890peachypeachy-loop-pico-four"
+LOOP_RECIPE = (
+    ROOT / "recipes/deepseek-v4-1-flash-1017-loop-1890peachypeachy-dsgb10-four.json"
+)
 ADDRS = ["192.168.100.11", "192.168.100.12", "192.168.100.13", "192.168.100.14"]
 # Each fake appends its argv (one line) to $LOG and acts on its own variables.
 FAKE_CONVERT = """#!/bin/bash
@@ -114,9 +119,11 @@ def _moved(text: str, moves: dict[str, Path | str]) -> str:
     return text
 
 
-def _recipe_argv_and_env(choices: dict[str, str]) -> tuple[list[str], dict[str, str]]:
+def _recipe_argv_and_env(
+    source: Path, choices: dict[str, str]
+) -> tuple[list[str], dict[str, str]]:
     """The entrypoint's arguments and environment the recipe declares, with the named option choices applied."""
-    recipe = read_recipe(json.loads(RECIPE.read_text(encoding="utf-8")))
+    recipe = read_recipe(json.loads(source.read_text(encoding="utf-8")))
     resolved = recipe.with_option_choices(choices)
     settings = resolved.settings.model_dump()
     argv: list[str] = []
@@ -145,6 +152,10 @@ def _placement(rank: int) -> dict[str, str]:
 
 @pytest.fixture
 def launch(tmp_path: Path) -> Launch:
+    return _launch(tmp_path, ADAPTER, RECIPE)
+
+
+def _launch(tmp_path: Path, adapter: Path, recipe: Path) -> Launch:
     ckpt = tmp_path / "ckpt"
     (ckpt / "inference").mkdir(parents=True)
     (ckpt / "config.json").write_text("{}")
@@ -152,7 +163,7 @@ def launch(tmp_path: Path) -> Launch:
     pico = tmp_path / "pico"
     src = pico / "ds41f-4xgx10-switchless"
     (src / "tools/stack4").mkdir(parents=True)
-    shutil.copy2(ADAPTER / "start.sh", pico / "start.sh")
+    shutil.copy2(adapter / "start.sh", pico / "start.sh")
     (pico / "cfmlp_wave12.bin").write_text("gate")
     (src / "tools/stack4/cfmlp_cml.bin").write_text("gate")
     _fake(src / "engine/build/weights/dsw_convert", FAKE_CONVERT)
@@ -164,7 +175,7 @@ def launch(tmp_path: Path) -> Launch:
     gate = tmp_path / "start_gate.py"
     _fake(gate, FAKE_GATE)
     mount: dict[str, Path | str] = {"/models/target": ckpt}
-    rank_text = (ADAPTER / "dsgb10-rank").read_text()
+    rank_text = (adapter / "dsgb10-rank").read_text()
     _fake(src / "engine/server/service.sh", _moved(rank_text, mount))
     # A fake sysfs naming the device of tmp_path (the cache's) as a partition of an NVMe namespace.
     sysfs = tmp_path / "sys"
@@ -176,7 +187,7 @@ def launch(tmp_path: Path) -> Launch:
     (sysfs / f"dev/block/{os.major(device)}:{os.minor(device)}").symlink_to(
         disk / "nvme0n1p2"
     )
-    launch_text = (ADAPTER / "dsgb10-launch").read_text()
+    launch_text = (adapter / "dsgb10-launch").read_text()
     launcher = tmp_path / "dsgb10-launch"
     launcher.write_text(
         _moved(
@@ -196,7 +207,7 @@ def launch(tmp_path: Path) -> Launch:
 
     def command(rank: int, choices: dict[str, str] | None, env: dict[str, str] | None):
         log.write_text("")
-        argv, recipe_env = _recipe_argv_and_env(choices or {})
+        argv, recipe_env = _recipe_argv_and_env(recipe, choices or {})
         return ["bash", str(launcher), *argv], {
             "PATH": f"{bin_dir}:{os.environ['PATH']}",
             "HOME": str(tmp_path),
@@ -324,6 +335,23 @@ def test_each_option_reaches_the_engine(
     assert done.returncode == 0, done.stderr
     expected = flags.format(src=launch.pico / "ds41f-4xgx10-switchless")
     assert expected in _line(log, "dsgb10_rank")
+
+
+def test_the_loop_fork_serves_the_loop_unless_it_is_turned_off(tmp_path: Path) -> None:
+    launch = _launch(tmp_path, LOOP_ADAPTER, LOOP_RECIPE)
+    engines = []
+    for choices in ({}, {"loop": "off"}):
+        done, log = launch(1, choices)
+        assert done.returncode == 0, done.stderr
+        engines.append(_line(log, "dsgb10_rank"))
+    looped, plain = engines
+    assert "--max-ctx 1048576 --slots 32 --big-slots 4" in looped
+    assert "--setenv DSGB10_LOOP_BIN=/opt/pico/r5a_loop.bin" in looped
+    assert "--setenv DSGB10_LOOP_DEPTH=2" in looped
+    assert "DSGB10_LOOP" not in plain
+    for engine in engines:
+        assert "/tools/stack4/cfmlp_cml.bin" in engine, "the lossless profile"
+        assert "--setenv DSGB10_RING_TC=106" in engine
 
 
 def test_an_interrupted_preparation_is_redone(launch) -> None:
