@@ -71,11 +71,11 @@
       "Luke Alonso (the b12x kernel library in local-inference-lab/flashinfer, Apache-2.0)",
       "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)"
     ],
-    "source_reference": "https://github.com/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark/tree/3068e55addbd03c9b5c1ac5a31b42fd06e1ceef8"
+    "source_reference": "https://github.com/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark/tree/9870a78255084dc13cac6c574ed75d1cff51384d"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "1.2.0"
+    "released_at": "2026-12-24",
+    "version": "1.2.2"
   },
   "runtime": {
     "arguments": [
