@@ -6,7 +6,7 @@
     "tool-use"
   ],
   "description": "Aleph Alpha's own Q8_0 GGUF of Kolibri 1.1, a 75B MoE (3.4B active) with sparse attention, for German and English. Only the Q8_0 file is catalogued. The repository was later renamed Aleph-Alpha/Bienenelfe-1.1-GGUF; this pins the creator's revision.",
-  "family_title": "Kolibri",
+  "family_title": "Bienenelfe (formerly Kolibri)",
   "identity": {
     "publisher": "aleph-alpha",
     "slug": "kolibri-1-1-q8-0-gguf-90116812"
