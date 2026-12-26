@@ -33,6 +33,7 @@
   },
   "modalities": [
     "image",
+    "text",
     "video"
   ],
   "model_title": "Qwen3.8 Flash Next NVFP4",

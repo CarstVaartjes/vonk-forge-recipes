@@ -566,6 +566,14 @@ def _problems(
             found.append(f"{modality} input conflicts with --language-model-only")
         if engine == "vllm" and _mm_limits(recipe).get(modality) == 0:
             found.append(f"{modality} input conflicts with --limit-mm-per-prompt 0")
+    # llama-server reads other inputs through a projector, and only through one.
+    if engine == "llama-cpp":
+        accepts = any(
+            getattr(block.input_modalities, modality)
+            for modality in ("image", "video", "audio")
+        )
+        if accepts != _is_set(recipe, "mmproj"):
+            found.append("image, video or audio input and --mmproj must come together")
     if isinstance(block, DecisionApi):
         found.extend(_unsent_layouts(recipe, block))
     if not isinstance(block, ChatApi):

@@ -855,7 +855,6 @@ Actions write. A `gh` failure is logged and changes nothing else.
 6. Run `vonkctl key list` and check that no key is named `vonk-sweep-nas`. A create replaces a key of the same name, so it must not be the laptop sweep's key.
 7. Paused checks:
    - the log shows serve's login, then, within the hour, `minted the gateway client key` (the first cycle idles under `pause` until its poll bound, and the next process mints the key);
-   - the status page answers;
    - in the container terminal, `GH_TOKEN=$(cat /run/secrets/github-token) /cache/src/tools/sweep-recipes publish-evidence --state-dir /state` opens or updates the evidence PR and arms auto-merge. Terminal commands need that `GH_TOKEN` prefix.
 8. Hand-over. Two sweeps must never run at once.
    1. Send TERM to the laptop sweep's Python process (detach).
