@@ -72,8 +72,6 @@ def _recipe_argv(sparks: int) -> list[str]:
 
 
 def _placement(rank: int, sparks: int = 4) -> dict[str, str]:
-    if sparks == 1:
-        return {}
     return {
         "VONK_WORLD_SIZE": str(sparks),
         "VONK_RANK": str(rank),
@@ -320,11 +318,19 @@ def test_a_worker_whose_serve_fails_keeps_its_files_and_reuses_them(launch) -> N
 @pytest.mark.parametrize(
     "env",
     [
+        {"VONK_WORLD_SIZE": ""},
+        {"VONK_WORLD_SIZE": "1"},
         {"VONK_WORLD_SIZE": "6"},
         {"VONK_LOCAL_ADDR": "10.0.0.9"},
         {"NCCL_IB_HCA": "="},
     ],
-    ids=["not-one-two-or-four-sparks", "not-its-own-address", "no-rdma-device"],
+    ids=[
+        "no-spark-count",
+        "one-spark",
+        "six-sparks",
+        "not-its-own-address",
+        "no-rdma-device",
+    ],
 )
 def test_it_refuses_a_placement_it_cannot_run(launch, env: dict[str, str]) -> None:
     done, log = launch(1, env)
