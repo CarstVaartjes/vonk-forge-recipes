@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Xylolabs NVFP4 quantization of Tencent Hy4.1 flash (revision 93ff8098): routed experts in NVFP4 with NVIDIA ModelOpt, Engram tables in per-row FP8, BF16 attention, SigLIP2 vision encoder and built-in DFly2.1 drafter, 49 weight shards, 165 GB. Text and image input. Base model tencent/Hy4.1-flash. Information only.",
+  "family_title": "Hy4.1 flash",
+  "identity": {
+    "publisher": "xylolabs",
+    "slug": "hy4-1-flash-nvfp4-xylolabs-93ff8098"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Tencent",
+      "Xylolabs Inc."
+    ],
+    "spdx": "LicenseRef-Tencent-Hy",
+    "url": "https://huggingface.co/Xylolabs/Hy4.1-flash-NVFP4/blob/93ff809836d18aee9b86c11826dea8f8bc7a0006/LICENSE"
+  },
+  "lineage": {
+    "base_model": "tencent/Hy4.1-flash",
+    "family": "hy",
+    "generation": "Hy4.1",
+    "line": "hy4-flash",
+    "model": "hy4-1-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Hy4.1 flash NVFP4 (Xylolabs)",
+  "tags": [
+    "tencent",
+    "hy4-1-flash"
+  ]
+}
