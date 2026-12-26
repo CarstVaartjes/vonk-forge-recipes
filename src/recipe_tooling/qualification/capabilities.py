@@ -289,14 +289,14 @@ def mode_case_problems(
     endpoint = MODE_ENDPOINTS.get(mode)
     if endpoint is None:
         return [f"{slug}: the {mode} mode has no endpoint in MODE_ENDPOINTS"]
-    transport = "websocket" if mode == "realtime" else None
+    realtime = mode == "realtime"
     if any(
         templates[case]["path"] == endpoint
-        and templates[case].get("transport") == transport
+        and (not realtime or templates[case].get("transport") == "websocket")
         for case in smoke_cases
     ):
         return []
-    over = f" over a {transport}" if transport else ""
+    over = " over a websocket" if realtime else ""
     return [f"{slug}: a {mode} recipe needs a smoke case that calls {endpoint}{over}"]
 
 

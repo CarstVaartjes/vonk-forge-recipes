@@ -1502,7 +1502,12 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     models = [FakeModel("1" * 64), FakeModel("2" * 64), FakeModel("3" * 64)]
     sweep, fleet, _ = make_sweep(tmp_path, recipes, models, gateway=gateway)
     sweep.run()
-    assert sweep.state.recipes["vonk-forge/bad"]["status"] == "failed"
+    failed = sweep.state.recipes["vonk-forge/bad"]
+    assert failed["status"] == "failed"
+    assert failed["evidence"]
+    assert failed["evidence_bundle"]
+    failed["diagnostics"] = ["read of the failed attempt"]
+    sweep.state.save()
     # A fix lands: the refresh publishes new revisions of `bad` (fixed) and `good` (touched).
     fleet.recipes["vonk-forge/bad"].content = "d" * 64
     fleet.recipes["vonk-forge/bad"].fail_load = None
@@ -1516,6 +1521,9 @@ def test_a_changed_recipe_document_requeues_only_that_recipe(
     assert states["bad"] == ("pending", "failed-on-older-revision")
     assert states["good"] == ("pending", "passed-on-older-revision")
     assert states["same"] == ("passed", None)
+    # The old attempt's proof does not describe the new content.
+    proof = {"evidence", "evidence_bundle", "diagnostics"}
+    assert not proof & again.state.recipes["vonk-forge/bad"].keys()
     # Failures first, revalidation of old passes last.
     again.pending()
     assert again.run() == 0

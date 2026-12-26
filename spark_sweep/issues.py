@@ -51,10 +51,7 @@ def body_for(key: str, entry: Mapping[str, Any]) -> str:
             "",
             f"Not attempted separately: it shares a model with `{entry['inherited_from']}`, whose download failed.",
         ]
-    bundle = entry.get("evidence_bundle") or (
-        entry["evidence"] if isinstance(entry.get("evidence"), str) else None
-    )
-    if bundle:
+    if bundle := entry.get("evidence_bundle"):
         lines += [
             "",
             f"Diagnostics bundle (local, from `vonkctl fleet evidence`): `{bundle}`",

@@ -1032,8 +1032,6 @@ class Prefetcher:
             return False
         original_intent = record.get("accepted_intent")
         observed_intent = document["request"]
-        # Only the saved exact intent can authorize a retry; load adoption has
-        # already normalized old selector records without consulting the catalog.
         if (
             not isinstance(original_intent, Mapping)
             or observed_intent != original_intent

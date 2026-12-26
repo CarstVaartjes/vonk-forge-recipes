@@ -82,8 +82,3 @@ class SkipReasonKind(StrEnum):
 
 class ReleaseAuthority(StrEnum):
     DEPLOYED_CONTROLLER = "deployed-controller"
-
-
-class DownloadIntentKind(StrEnum):
-    SELECTOR = "selector"
-    RETRY = "retry"
