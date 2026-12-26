@@ -1748,6 +1748,14 @@ four slots and vision), and the display carries the notes' warning that free mem
 enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
 The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
 
+vcruz305's Hy4.1 flash recipe (`runtime.engine: rexl3`, `adapters/hy4/vcruz305-rexl3-hy41-single`, one Spark) is built like the Muse
+Glimmer image, from the kit's own `REXL3_COMMIT` (an unmerged pull request head). The model knows two efforts, `high` and `no_think`; the
+engine answers HTTP 400 to any other effort and to `enable_thinking`, so the API declares `reasoning_effort` as the switch and the smoke
+cases are `HY_A391_OFF` and `HY_TOOL` (`reasoning_effort` `no_think`, no template arguments). Two settings stay unset because the kit
+forbids them: `--prefill-chunk` (left out, the engine takes 8,192 rows; the flag's own limit is 4,096) and `--kv-dtype` (this family has its
+own compressed KV and refuses the flag). The engine has no vision tower for the model, so the API declares no images although the pack
+holds the tower's tensors. The kit's million-token setting needs one slot and is the option `window`.
+
 Blackwellboy's two Qwen4 BE recipes run the kits' pinned upstreams. `adapters/qwen/blackwellboy-be-hibana-single` builds unpatched Hibana at the
 kit's `HIBANA_COMMIT`. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache, so the image links those
 two cache slots to the model mounts, as the kit's `setup.sh` does: a new engine commit that pins other revisions needs the links moved with it (the

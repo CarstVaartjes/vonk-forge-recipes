@@ -332,6 +332,8 @@ secrets/
 /adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE
 /adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py
 /adapters/hy4/jakejharris-tensorfold-four/serve/patches/0001-hy4-port.patch
+/adapters/hy4/vcruz305-rexl3-hy41-single/rexl3-serve
+/adapters/hy4/vcruz305-rexl3-hy41-single/scan-sm121.py
 /adapters/hy4/zacksample-fp8-vllm-dual/LICENSE
 /adapters/hy4/zacksample-fp8-vllm-dual/peer_watch.py
 /adapters/image/atakann-minimax-h3-image-sglang/launcher

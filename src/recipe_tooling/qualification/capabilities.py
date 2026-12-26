@@ -71,6 +71,7 @@ TOOL_CASES = frozenset(
         "T_REPORT",
         "T_PRODUCT",
         "NEM_TOOL",
+        "HY_TOOL",
         "LOW_T_WEATHER",
         "MIS_T_REPORT",
         "MIS_LOW_T_REPORT",
