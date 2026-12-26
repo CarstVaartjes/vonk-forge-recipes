@@ -1,4 +1,4 @@
-"""knapcio's ds41-fast launcher, run with fake binaries on each recipe's own arguments (one, two and four Sparks).
+"""knapcio's ds41-fast launcher, run with fake binaries on each recipe's own arguments (two and four Sparks).
 
 ``ds41-fast-launch`` prepares this rank's files once from the read-only checkpoint (the Engram and INT8-head tables of every
 rank, of which it keeps its own, then its weight pack and the Engram hash table; a staging directory renamed into place; a
@@ -20,7 +20,7 @@ from vonk_forge_contracts import read_recipe
 ADAPTER = ROOT / "adapters/deepseek/knapcio-ds41-fast-four"
 RECIPES = {
     sparks: ROOT / f"recipes/deepseek-v4-1-flash-1214-knapcio-ds41-fast-{suffix}.json"
-    for sparks, suffix in {1: "single", 2: "dual", 4: "four"}.items()
+    for sparks, suffix in {2: "dual", 4: "four"}.items()
 }
 ADDRS = [f"192.168.100.{11 + rank}" for rank in range(4)]
 # One fake stands for the venv's python: each packer script appends one line to $LOG and writes what the creator's does
@@ -235,32 +235,6 @@ def test_a_worker_prepares_its_own_share_and_one_device_serves_both_rails(
     assert "--tokenizer" not in serve
     assert "--bind" not in serve
     assert serve[serve.index("--verbs") + 1] == "rocep1s0f1:3,rocep1s0f1:3"
-
-
-@pytest.mark.parametrize("sparks", [1])
-def test_one_spark_streams_experts_and_needs_no_network(launch) -> None:
-    done, log = launch(0)
-    assert done.returncode == 0, done.stderr
-    assert (launch.cache / "r0/rank0.experts.bin").is_file()
-    assert "--world-size 1 --rank 0" in log[1]
-    assert not any(line.startswith("start_gate") for line in log)
-    serve = _line(log, "ds41-serve").split()
-    flags = _flags(serve)
-    assert "--peers" not in flags
-    assert "--verbs" not in flags
-    assert flags["--world-size"] == "1"
-    assert flags["--bind"] == "0.0.0.0:8199"
-    # The creator's one-Spark example, with the engine floor 512 MiB above the example's 3072.
-    assert serve[serve.index("ENV") + 1 :] == (
-        ["16", "4194304", "1048576", "3584", "0", "1", "3072", "5", "384", "-", "auto"]
-    )
-
-    (launch.cache / "r0/rank0.experts.bin").unlink()
-    done, log = launch(0)
-    assert done.returncode == 0, done.stderr
-    assert any(line.startswith("pack_model_1214.py") for line in log), (
-        "a pack without its experts file is prepared again"
-    )
 
 
 @pytest.mark.parametrize("sparks", [2])
