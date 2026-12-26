@@ -2369,6 +2369,9 @@ repository's newest revision or an image repository's newest tag.
   - `git-ref`: a tag, branch or commit of a GitHub repository (`TF_VERSION=...`).
   - `hf-revision`: a revision of a Hugging Face model repository, for the model and for a
     drafter. `binds` names the recipe model (`models[].id`) it pins.
+    Declare every full revision the kit's launch files name for a mounted Model. The
+    declaration is part of the build context, so a proven recipe gets it with its next
+    image change.
   - `oci-image`: a tag (or digest) of a container image repository, locked as the digest of
     its `linux/arm64` manifest.
 - **Lock.** `tools/recipes-cli kit-pins lock <recipe>` derives `kit-lock.json` from the kit commit the
