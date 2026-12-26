@@ -12,6 +12,8 @@ fixture for the model is the switch that exposed the gap: MiaAI-Lab's GLM kit pi
 from __future__ import annotations
 
 import base64
+import collections
+import copy
 import hashlib
 import json
 import tempfile
@@ -20,7 +22,7 @@ import urllib.error
 import urllib.parse
 from email.message import Message
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 from unittest.mock import patch
 
 import pytest
@@ -48,6 +50,7 @@ from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import resolve as kit_resolve
 from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.kit_pins import write as kit_write
+from recipe_tooling.qualification.recipe_source import models_by_slug
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
@@ -739,6 +742,83 @@ class HfCheckAndLockTests(unittest.TestCase):
             assert shown.modalities == ["text"]
             assert not (world.root / "display/models" / f"{old_slug}.json").exists()
 
+    def lock_quant(self, world: World, new: dict[str, tuple[str, str]]) -> str:
+        """Lock a recipe of the Q4 quant only, whose repository moved to ``new``."""
+        old = {**self.QUANT, "Q8.gguf": ("weights", "b" * 64)}
+        listed = {(NEW, NEW_REV): inventory(old), (NEW, NEW_REV2): inventory(new)}
+        hub = kit_upstream.HuggingFace(
+            hub_for(), inventory=lambda repo, revision: listed[(repo, revision)]
+        )
+        kit_write.apply_lock(
+            world.root, "mia", world.recipe, upstream(FakeApi(CONFIGS), hub=hub)
+        )
+        recipe = authored_recipe("mia", world.root)
+        primary = next(m for m in recipe["models"] if m["id"] == "primary")
+        return primary["model"]["slug"]
+
+    QUANT: ClassVar = {"Q4.gguf": ("weights", "a" * 64)}
+
+    def quant_world(self, *extra: dict[str, Any]) -> World:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return World(
+            Path(tmp.name),
+            kit_commit=KIT_NEXT,
+            models={
+                "primary": model_document(NEW, NEW_REV, self.QUANT),
+                "drafter": model_document(DRAFT, DRAFT_REV, DRAFT_FILES),
+            },
+            locked={"model": (NEW, NEW_REV), "drafter": (DRAFT, DRAFT_REV)},
+            extra_models=extra,
+        )
+
+    MOVED: ClassVar = {
+        "Q4.gguf": ("weights", "c" * 64),
+        "Q8.gguf": ("weights", "d" * 64),
+        "NVFP4.gguf": ("weights", "e" * 64),
+    }
+
+    def test_lock_moves_a_quants_model_without_its_siblings(self) -> None:
+        world = self.quant_world()
+        slug = self.lock_quant(world, self.MOVED)
+        moved = authored_model(slug, world.root)
+        assert [f["path"] for f in moved["files"]] == ["Q4.gguf"]
+
+    def test_lock_binds_the_model_with_the_recipes_files_not_the_first(self) -> None:
+        siblings = []
+        for name in ("a-other", "z-own"):
+            path = "Q8.gguf" if name == "a-other" else "Q4.gguf"
+            sibling = model_document(NEW, NEW_REV2, {path: self.MOVED[path]})
+            sibling["identity"]["slug"] = name
+            siblings.append(sibling)
+        assert self.lock_quant(self.quant_world(*siblings), self.MOVED) == "z-own"
+
+    def test_lock_refuses_a_quant_the_new_revision_no_longer_names(self) -> None:
+        gone = {path: file for path, file in self.MOVED.items() if path != "Q4.gguf"}
+        with pytest.raises(kit_model.KitError):
+            self.lock_quant(self.quant_world(), gone)
+
+    def test_every_model_that_shares_its_revision_is_found_again(self) -> None:
+        """The real repository revisions with several Models: each finds its own."""
+        documents = list(models_by_slug(ROOT / "models").values())
+        shared = collections.defaultdict(list)
+        for document in documents:
+            source = document.get("source") or {}
+            shared[(source.get("repository"), source.get("revision"))].append(document)
+        for (repository, revision), group in shared.items():
+            if repository is None or len(group) < 2:
+                continue
+            repo = repository.removeprefix("https://huggingface.co/")
+            for document in group:
+                old = copy.deepcopy(document)
+                old["source"]["revision"] = "0" * 40
+                slug = document["identity"]["slug"]
+                old["identity"]["slug"] = slug.replace(revision[:8], "0" * 8)
+                assert (
+                    kit_write.successor(group, old, repo, revision, document["files"])
+                    is document
+                ), slug
+
     def test_the_file_ids_are_the_ones_the_catalog_tool_gives(self) -> None:
         tree = [
             {"type": "file", "path": path, "size": 3, "lfs": {"oid": "a" * 64}}
@@ -782,7 +862,16 @@ class HfCheckAndLockTests(unittest.TestCase):
             moved = dict(old_files, **{"README.md": ("metadata", "2" * 64)})
             new = model_document(NEW, NEW_REV2, moved)
             world.write_model(new)
-            world.lock()
+            listed = {
+                (NEW, NEW_REV): inventory(old_files),
+                (NEW, NEW_REV2): inventory(moved),
+            }
+            hub = kit_upstream.HuggingFace(
+                hub_for(), inventory=lambda repo, revision: listed[(repo, revision)]
+            )
+            kit_write.apply_lock(
+                world.root, "mia", world.recipe, upstream(FakeApi(CONFIGS), hub=hub)
+            )
             result = authored_recipe("mia", world.root)
             selected = next(m for m in result["models"] if m["id"] == "primary")
             assert selected["model"]["slug"] == new["identity"]["slug"]

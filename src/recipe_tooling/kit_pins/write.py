@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import Any
 
@@ -45,11 +45,18 @@ from recipe_tooling.kit_pins.model import (
 )
 from recipe_tooling.kit_pins.resolve import derive
 from recipe_tooling.kit_pins.upstream import Upstream
+from recipe_tooling.model_files import (
+    curate,
+    leaves_out_weights,
+    payload_identical,
+    unreplaced_weights,
+)
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import model_display
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
     id_prefix_of,
+    models_by_slug,
     models_in,
     read_authored_document,
     selected_id,
@@ -183,6 +190,15 @@ def _move_consumers(
     return changed
 
 
+def moved_slug(old: dict[str, Any], revision: str) -> str:
+    """The slug of the Model ``old`` at ``revision``."""
+    slug = str(old["identity"]["slug"])
+    if slug.endswith(revision[:8]):
+        return slug
+    stem = slug.removesuffix(old["source"]["revision"][:8]).removesuffix("-")
+    return f"{stem}-{revision[:8]}"
+
+
 def moved_model(
     old: dict[str, Any], inventory: list[dict[str, Any]], revision: str
 ) -> dict[str, Any]:
@@ -192,10 +208,9 @@ def moved_model(
     no longer has is dropped). Its licence, capabilities and modalities are display
     facts and travel with the Model's display file (``moved_model_display``). Every file
     of ``inventory`` the old document lacks is catalogued unless it is metadata (a README),
-    as the old document may have left such files out on purpose. Choosing which files
-    the Model is about is the caller's job: the refresh passes its curated snapshot
-    (``refresh_upstream.classification.curate``), the kit lock the full one (the kit names
-    the payload). The slug, version and variant follow the revision.
+    as the old document may have left such files out on purpose. ``inventory`` is the
+    curated snapshot (``model_files.curate``). The slug, version and variant follow the
+    revision.
     """
 
     by_path = {f["path"]: f for f in inventory}
@@ -205,11 +220,7 @@ def moved_model(
     old_revision = old["source"]["revision"]
     document["source"]["revision"] = revision
     identity = document["identity"]
-    slug = identity["slug"]
-    if slug.endswith(old_revision[:8]):
-        identity["slug"] = slug[: -len(old_revision[:8])] + revision[:8]
-    elif not slug.endswith(revision[:8]):
-        identity["slug"] = f"{slug}-{revision[:8]}"
+    identity["slug"] = moved_slug(old, revision)
     for key in ("version", "variant"):
         if isinstance(identity.get(key), str) and old_revision[:8] in identity[key]:
             identity[key] = identity[key].replace(old_revision[:8], revision[:8])
@@ -249,13 +260,39 @@ def moved_model_display(root: Path, old_slug: str, new_slug: str) -> bytes:
     ).encode()
 
 
-def catalogued_model(root: Path, repo: str, revision: str) -> dict[str, Any] | None:
-    """The Model document of a Hugging Face repository at a revision, when catalogued."""
-    for path in sorted((root / "models").glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
-        if model_matches(document, repo, revision):
-            return document
-    return None
+def successor(
+    models: Collection[dict[str, Any]],
+    old: dict[str, Any],
+    repo: str,
+    revision: str,
+    files: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """The catalogued Model that ``old`` becomes at ``revision``; None: catalogue it.
+
+    ``files`` are the files ``old`` is about there (``model_files.curate``). One
+    repository revision may have several Models (one per quant), so a Model is never
+    taken for its repository alone: it holds the same payload, and among equals it is
+    the one named after ``old``. Several others, or a Model of that name with another
+    payload, are for a person to choose from.
+    """
+    named = moved_slug(old, revision)
+    same = [
+        m
+        for m in models
+        if model_matches(m, repo, revision) and payload_identical(m, files)
+    ]
+    found = [m for m in same if m["identity"]["slug"] == named] or same
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        found = [m for m in models if m["identity"]["slug"] == named]
+    if not found:
+        return None
+    slugs = ", ".join(sorted(m["identity"]["slug"] for m in found))
+    raise KitError(
+        f"which Model follows {old['identity']['slug']} at {repo}@{revision[:12]} is "
+        f"unclear ({slugs}): bind the recipe to the one with its files by hand"
+    )
 
 
 def selection_id(model_id: str, example: dict[str, Any], file_id: str) -> str:
@@ -362,20 +399,43 @@ def _rebind_model(
     if model_matches(old, pin.repo, pin.immutable):
         return recipe, []
     changed: list[str] = []
-    new = catalogued_model(root, pin.repo, pin.immutable)
-    if new is None:
-        old_repo = str((old.get("source") or {}).get("repository", ""))
-        if old_repo.lower() != f"https://huggingface.co/{pin.repo}".lower():
+    models = models_by_slug(root / "models").values()
+    if model_matches(old, pin.repo, old["source"]["revision"]):
+        # another revision of the same repository: the old document's curation moves along
+        hf = source.hf()
+        before = {f["path"] for f in hf.inventory(pin.repo, old["source"]["revision"])}
+        files = curate(
+            old,
+            before,
+            hf.inventory(pin.repo, pin.immutable),
+            declared=not leaves_out_weights(old, before),
+        )
+        gone = unreplaced_weights(old, files)
+        if gone:
+            raise KitError(
+                f"{pin.repo}@{pin.immutable} no longer has {', '.join(gone[:5])} of "
+                f"{old['identity']['slug']}: catalogue the Model the kit runs and bind "
+                "the recipe to it by hand"
+            )
+        new = successor(models, old, pin.repo, pin.immutable, files)
+    else:
+        switched = [m for m in models if model_matches(m, pin.repo, pin.immutable)]
+        if not switched:
             raise KitError(
                 f"the kit locks {pin.repo}@{pin.immutable}, another repository than the "
                 f"recipe's Model: run tools/recipes-cli catalog-hf-model --repository {pin.repo} "
                 f"--revision {pin.immutable} (with its identity, licence and capability "
                 "flags), then lock again"
             )
-        # another revision of the same repository: the old document's curation moves along
-        new = moved_model(
-            old, source.hf().inventory(pin.repo, pin.immutable), pin.immutable
-        )
+        if len(switched) > 1:
+            slugs = ", ".join(sorted(m["identity"]["slug"] for m in switched))
+            raise KitError(
+                f"{pin.repo}@{pin.immutable} has several Models ({slugs}): bind the "
+                "recipe to the one the kit runs by hand"
+            )
+        files, new = [], switched[0]
+    if new is None:
+        new = moved_model(old, files, pin.immutable)
         path = root / "models" / f"{new['identity']['slug']}.json"
         path.write_text(
             json.dumps(new, indent=2, sort_keys=True, ensure_ascii=False) + "\n",

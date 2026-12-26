@@ -146,6 +146,15 @@ class ModelTests(unittest.TestCase):
             "new configuration file: `d.json`"
         ]
 
+    def test_a_sibling_is_not_taken_when_a_configuration_file_goes_away(self) -> None:
+        # Only the Model's own weights decide whether added weights are its re-export.
+        _, kept = self.curated(
+            ("a.safetensors", "config.json"),
+            ("a.safetensors", "config.json"),
+            ("a.safetensors", "b.safetensors"),
+        )
+        assert [f["path"] for f in kept] == ["a.safetensors"]
+
     def test_a_recipe_is_moved_only_by_files_it_mounts(self) -> None:
         # #530: the EXL3 recipe mounts config and two shards of the official
         # checkpoint; a new chat template and reference code concern other recipes.
@@ -741,6 +750,59 @@ class ModelReExportTests(unittest.TestCase):
         )
         assert result.reasons == []
         assert result.items[0].noop
+        assert not edits
+
+    def at_new(self, slug: str, *paths: str) -> dict[str, Any]:
+        """A Model already catalogued at the newest revision, with changed bytes."""
+        document = model_with(paths)
+        document["identity"]["slug"] = slug
+        document["source"] = {
+            "repository": "https://huggingface.co/o/r",
+            "revision": NEW,
+        }
+        for entry in document["files"]:
+            entry["sha256"] = "e" * 64
+            entry["id"] = file_id(entry["path"], "e" * 64)
+        return document
+
+    def quant_moves(self, *new_paths: str, catalogued: dict[str, Any] | None = None):
+        """A Model of the Q4 quant only, in a repository whose files all changed."""
+        return self.move(
+            None,
+            old_paths=("Q4.gguf",),
+            left_out=("Q8.gguf",),
+            new_inventory=files(*new_paths, sha="e" * 64),
+            catalogued=catalogued,
+        )
+
+    def test_a_recipe_never_moves_to_another_quants_model(self) -> None:
+        own = f"demo-{NEW[:8]}"
+        for catalogued, written in (
+            (self.at_new("another-quant", "Q8.gguf"), True),
+            (self.at_new(own, "Q4.gguf"), False),
+            (self.at_new("renamed", "Q4.gguf"), False),
+        ):
+            slug = catalogued["identity"]["slug"]
+            with self.subTest(catalogued=slug):
+                result, new_recipe, edits = self.quant_moves(
+                    "Q4.gguf", "Q8.gguf", catalogued=catalogued
+                )
+                assert result.reasons == []
+                bound = new_recipe["models"][0]["model"]["slug"]
+                assert bound == (own if written else slug)
+                assert (f"models/{own}.json" in edits) == written
+
+    def test_a_model_name_taken_by_other_files_is_a_review(self) -> None:
+        result, _, edits = self.quant_moves(
+            "Q4.gguf", "Q8.gguf", catalogued=self.at_new(f"demo-{NEW[:8]}", "Q8.gguf")
+        )
+        assert len(result.reasons) == 1
+        assert not edits
+
+    def test_a_renamed_quant_beside_others_is_a_review(self) -> None:
+        # Either added file could be the old Q4: nothing proves which one.
+        result, _, edits = self.quant_moves("Q4-v2.gguf", "Q8.gguf", "NVFP4.gguf")
+        assert len(result.reasons) == 1
         assert not edits
 
     def test_an_added_chat_template_still_moves_a_recipe_mounting_everything(
