@@ -17,9 +17,9 @@
       "text": true,
       "video": false
     },
-    "max_input_tokens": 65536,
+    "max_input_tokens": null,
     "max_output_tokens": {
-      "value": 65536
+      "setting": "context_tokens"
     },
     "mode": "chat",
     "reasoning": {
@@ -39,7 +39,10 @@
     "tools": {
       "kind": "supported",
       "parallel_calls": true,
-      "tool_choice": []
+      "tool_choice": [
+        "auto",
+        "required"
+      ]
     }
   },
   "identity": {

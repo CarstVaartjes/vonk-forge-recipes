@@ -28,7 +28,6 @@
         "key": "reasoning_effort",
         "kind": "levels",
         "levels": [
-          "none",
           "minimal",
           "low",
           "medium",
@@ -46,7 +45,11 @@
     "tools": {
       "kind": "supported",
       "parallel_calls": true,
-      "tool_choice": []
+      "tool_choice": [
+        "auto",
+        "required",
+        "named"
+      ]
     }
   },
   "identity": {

@@ -15,7 +15,7 @@
       "image": true,
       "pdf": false,
       "text": true,
-      "video": true
+      "video": false
     },
     "max_input_tokens": null,
     "max_output_tokens": {

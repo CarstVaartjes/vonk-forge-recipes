@@ -43,7 +43,11 @@
     "tools": {
       "kind": "supported",
       "parallel_calls": true,
-      "tool_choice": []
+      "tool_choice": [
+        "auto",
+        "required",
+        "named"
+      ]
     }
   },
   "identity": {
