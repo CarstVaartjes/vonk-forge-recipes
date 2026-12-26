@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "f1eaab4f5b209fa5de28355cbe543ef593eb77e74a5843f037b6dae57b32b060",
+        "digest": "26420ca2a1278ac97b0d9aad6e41f4ed5bbd92147e5b52d587f86977e529aab8",
         "repository": "ghcr.io/enntity/sparkscore"
       },
       "context": {
