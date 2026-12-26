@@ -47,7 +47,8 @@
           "target": "/models/target"
         },
         "roles": [
-          "entrypoint"
+          "entrypoint",
+          "worker"
         ]
       },
       "id": "primary",
