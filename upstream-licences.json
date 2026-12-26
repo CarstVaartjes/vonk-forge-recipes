@@ -98,6 +98,12 @@
         "adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE"
       ]
     },
+    "bertholomus/deepseek-v4.1-flash-tessera": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/bertholomus/deepseek-v4.1-flash-tessera/LICENSE"
+      ]
+    },
     "bertholomus/glm-5.3-exlr8-tessera": {
       "license": "Apache-2.0",
       "texts": [
