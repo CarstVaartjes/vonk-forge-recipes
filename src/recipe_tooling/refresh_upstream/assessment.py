@@ -549,7 +549,8 @@ class Assessor:
                     comparison, item.repo, item.current, item.target.sha
                 ),
                 texts,
-                refresh_catalog_view.copied_paths(context, item.repo),
+                context,
+                item.repo,
             )
             used = (used or {}) | named
             used_changes = sorted(used)

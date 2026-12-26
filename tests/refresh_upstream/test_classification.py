@@ -256,25 +256,36 @@ class NothingRunsTests(unittest.TestCase):
             self.addCleanup(active.stop)
         return assessor.assess("recipe")
 
-    def test_a_creator_file_the_adapter_names_but_does_not_ship_is_judged(self) -> None:
-        def reasons(*changed: str) -> list[str]:
-            source = f"https://github.com/example/recipe/tree/{OLD}"
-            document = single_recipe_catalog(source).recipes["recipe"]
-            with tempfile.TemporaryDirectory() as directory:
-                for name, text in {
-                    "job.py": '"""As scripts/draw.py and start.sh run it."""\n',
-                    "serve.sh": "exec job.py  # our own serve.sh\n",
-                }.items():
-                    (Path(directory) / name).write_text(text)
-                document["execution"] = {"build": {"context": {"path": directory}}}
-                return self.assess(
-                    comparison(files=changed), used={}, document=document
-                ).reasons
-
-        for named in ("scripts/draw.py", "start.sh"):
-            assert any(named in reason for reason in reasons("src/a.py", named))
-        # Not named, or only the name of our own files.
-        assert reasons("scripts/other.py", "serve.sh", "job.py") == []
+    def test_a_creator_file_our_code_names_but_does_not_ship_is_judged(self) -> None:
+        ours = {
+            "job.py": '"""As ./scripts/draw.py and start.sh run it."""\n',
+            "serve.sh": "# see tools/check.py\nexec job.py lib/a.py serve.sh\n",
+            "lib/a.py": "import os\n",
+        }
+        theirs = {"copied.py": '"""Run by tools/theirs.sh."""\n'}
+        manifest = {"ours": [*ours], "source": {"commit": OLD, "repo": "o/kit"}}
+        written = ours | theirs | {"NOTICE": "Portions of src/licensed.py\n"}
+        changed = comparison(
+            files=(
+                *("scripts/draw.py", "start.sh"),
+                # Named by nothing, or our own files; by a comment, a document, a copy.
+                *("scripts/other.py", "serve.sh", "job.py", "lib/a.py"),
+                *("tools/check.py", "src/licensed.py", "tools/theirs.sh"),
+            )
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / "lib").mkdir()
+            (directory / "vendored-upstream.json").write_text(json.dumps(manifest))
+            for name, text in written.items():
+                (directory / name).write_text(text)
+            named = refresh_catalog_view.named_changes(
+                changed,
+                refresh_catalog_view.adapter_texts(directory, {}),
+                directory,
+                "o/kit",
+            )
+        assert named.keys() == {"scripts/draw.py", "start.sh"}
 
     def test_a_version_is_stepped_only_when_no_upstream_publishes_numbers(self) -> None:
         # The new commit names no version: 1.0.1 would look like the creator's next one,
@@ -1100,8 +1111,8 @@ class ReleaseAssetTests(unittest.TestCase):
 
     def test_a_creator_script_named_beside_the_release_is_judged(self) -> None:
         changed = comparison(files=("src/engine.zig", "tools/serve.sh"))
-        named = {"serve": "# the flags of tools/serve.sh\n"}
-        result = self.assess(cmp=changed, files=named)
+        script = "die() { echo 'see tools/serve.sh'; }\n"
+        result = self.assess(cmp=changed, extra=script)
         assert any("`tools/serve.sh`" in reason for reason in result.reasons)
         assert self.assess(cmp=changed).mechanical
 

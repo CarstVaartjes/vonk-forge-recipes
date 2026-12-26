@@ -526,31 +526,42 @@ def unnamed_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
     return unrun
 
 
-FILE_NAME = re.compile(r"(?<![\w./@:-])\w[\w./-]*\w")
+FILE_NAME = re.compile(r"(?<![\w./@:-])(?:\./)?(\w[\w./-]*\w)")
 
 
 def named_changes(
-    comparison: refresh_model.Comparison, texts: dict[str, str], copied: set[str]
+    comparison: refresh_model.Comparison,
+    texts: dict[str, str],
+    directory: Path,
+    repo: str,
 ) -> dict[str, str]:
-    """The changed upstream files these texts name by their path, each with its blob at
-    the target ("" when gone).
+    """The changed files of ``repo`` that our own code in the adapter names by their path,
+    each with its blob at the target ("" when gone).
 
-    An adapter that ports or mirrors a creator file it does not ship says so by that
-    path. A script at the repository root has no directory to tell it by, so its bare name
-    counts unless the adapter ships a file of that name. ``copied`` paths are compared
-    byte for byte elsewhere, and the manifests that list them name nothing here.
+    An adapter that ports or mirrors a creator file it does not ship says so by that path,
+    in a docstring or a message. A comment line, a document and a copy of a creator's file
+    mention files for other reasons, and so do the manifests. A script at the repository
+    root has no directory to tell it by, so its bare name counts unless the adapter ships
+    a file of that name.
     """
+    copies = {file for files in copied_files(directory).values() for file in files} | {
+        vendored.MANIFEST,
+        vendored.KIT_LOCK,
+    }
     named = {
         name
         for source, text in texts.items()
-        if source not in {vendored.MANIFEST, vendored.KIT_LOCK}
-        for name in FILE_NAME.findall(text)
+        if source not in copies and not refresh_model.documentation(source)
+        for name in FILE_NAME.findall(COMMENT_LINE.sub("", text))
     }
+    copied = copied_paths(directory, repo)
     own = {PurePosixPath(source).name for source in texts}
     root_scripts = refresh_model.SCRIPT_SUFFIXES | {".py"}
 
     def counts(path: str) -> bool:
-        if path not in named or path in copied or not refresh_model.runs(path):
+        if path not in named or path in texts or path in copied:
+            return False
+        if not refresh_model.runs(path):
             return False
         suffix = PurePosixPath(path).suffix.lower()
         return "/" in path or (suffix in root_scripts and path not in own)
@@ -620,12 +631,26 @@ def adapter_files(directory: Path) -> set[str]:
     }
 
 
+def _manifest(directory: Path) -> VendoredManifest | None:
+    if not (directory / vendored.MANIFEST).is_file():
+        return None
+    return VendoredManifest.model_validate(adapter_manifest(directory))
+
+
+def copied_files(directory: Path) -> dict[str, list[str]]:
+    """Upstream repository -> the adapter's files that are copies of its files."""
+    manifest = _manifest(directory)
+    return {} if manifest is None else vendored.vendored_files(directory, manifest)
+
+
 def copied_paths(directory: Path, repo: str) -> set[str]:
     """The upstream paths of ``repo`` the adapter's manifest says it ships copies of."""
-    if not (directory / vendored.MANIFEST).is_file():
-        return set()
-    manifest = VendoredManifest.model_validate(adapter_manifest(directory))
-    return vendored.vendored_paths(directory, manifest, repo)
+    manifest = _manifest(directory)
+    return (
+        set()
+        if manifest is None
+        else vendored.vendored_paths(directory, manifest, repo)
+    )
 
 
 def mirrored_paths(directory: Path, repo: str, scope: tuple[str, ...]) -> set[str]:
