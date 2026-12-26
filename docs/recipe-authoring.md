@@ -2454,6 +2454,8 @@ A fixture whose creator data cannot be committed is generated deterministically 
 `tools/generate-qualification-cube-glb` writes the unit-cube GLB and
 `tools/generate-qualification-bvh-rig` the synthetic rig and clips of the AnyTop recipe
 (`tests/recipes/test_anytop_adapter.py` keeps the committed bytes equal to the generator's).
+A motion or 3D job adapter refuses to publish NaN or infinite output values: a GLB through
+`glb_validation.py`, a BVH or its arrays in the adapter itself.
 A job input slot for a file type the Controller's extension table does not know (`.bvh`) declares
 that one extension and exactly one media type (`text/plain`); the Controller then derives it.
 
