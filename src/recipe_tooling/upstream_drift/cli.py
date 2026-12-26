@@ -33,7 +33,10 @@ from recipe_tooling.upstream_drift.observe import (
     observe_embedded_heads,
     report,
 )
-from recipe_tooling.upstream_drift.signals import scan_creator_signals
+from recipe_tooling.upstream_drift.signals import (
+    model_source_findings,
+    scan_creator_signals,
+)
 from recipe_tooling.upstream_http import ledger_report
 
 ROOT = REPO_ROOT
@@ -176,7 +179,11 @@ def main(argv: list[str] | None = None) -> int:
             signal_errors=[SignalError(subject="kit-moves", detail=str(error)[:256])]
         )
     signals = CreatorSignals(
-        findings=signals.findings + moves.findings,
+        findings=[
+            *model_source_findings(observations, watches),
+            *signals.findings,
+            *moves.findings,
+        ],
         signal_errors=signals.signal_errors + moves.signal_errors,
     )
     document = report(observations, checked_at, embedded, signals)
@@ -237,11 +244,21 @@ def _gh(*arguments: str) -> str:
     ).stdout
 
 
-# What the agent decides on a kit-moved issue; the other kinds need no extra words.
+# What the agent decides on an issue of that kind; the other kinds need no extra words.
 GUIDANCE = {
     "renamed": (
-        "Point the Model source at the new repository name; its recipes re-pin the "
-        "Model's new digest.\n\n"
+        "The new name changes the Model's digest, which costs each listed recipe a "
+        "hardware retest. The Controller follows Hugging Face's redirect until "
+        "somebody takes the old name, so there a proven recipe takes the new name with "
+        "its next change; it refuses GitHub's, so there point the Model source at the "
+        "new name now.\n\n"
+    ),
+    "pin-gone": (
+        "With no recipe listed, remove the Model. A listed recipe no longer installs: "
+        "bind it to a Model of a revision the "
+        "repository still has and compare its files by sha256: with identical bytes "
+        "nothing else changes, with other bytes it is a refresh of the recipe; when "
+        "neither runs, remove the recipe.\n\n"
     ),
     "kit-moved": (
         "Decide per listed file: a new tier is a new recipe (a different engine is a "

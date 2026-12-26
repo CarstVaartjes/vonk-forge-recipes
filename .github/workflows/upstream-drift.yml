@@ -169,7 +169,7 @@ jobs:
               lines.append("")
           signals = report.get("creator_signals", {})
           findings = signals.get("findings", [])
-          lines.append(f"### Creator findings (superseded sources, new family repositories, kit moves): {len(findings)}")
+          lines.append(f"### Creator findings (superseded sources, new family repositories, kit moves, renamed repositories, gone pins): {len(findings)}")
           lines.append("")
           for f in findings:
               lines.append(

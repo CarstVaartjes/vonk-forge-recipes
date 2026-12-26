@@ -116,7 +116,8 @@ The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue pe
 creator finding for the recipe agent, never changing a recipe itself:
 `upstream-superseded` (a pinned repository's README names its successor),
 `upstream-new-repo` (a followed creator's repository created in the last 30 days names a carried family in the repository name, or in the description with a version or size closely after it),
-`upstream-renamed` (GitHub answers a Model's repository under a new name; the Controller does not follow the redirect, so point the Model source at it; recipe and kit references are never fetched, so a rename there files nothing; a Model repository Hugging Face renamed is a `missing` observation)
+`upstream-renamed` (GitHub or Hugging Face answers a Model's repository under a new name; the Controller refuses GitHub's redirect, so point the Model source at the new name; it follows Hugging Face's, so there a proven recipe takes the new name, which changes the Model's digest, with its next change; recipe and kit references are never fetched, so a rename there files nothing),
+`upstream-pin-gone` (the Hugging Face revision or GitHub release a Model pins no longer exists although its repository does, so a recipe that uses it no longer installs; a repository that answers 401 or 404 as a whole is a `missing` observation)
 and `upstream-kit-moved`. The drift tool never closes these issues: a recipe PR that resolves one writes `Closes #N` for it in its description. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a

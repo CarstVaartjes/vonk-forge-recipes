@@ -651,7 +651,11 @@ class ReleaseAssetWatchTests(unittest.TestCase):
         client.responses[f"{base}/264676230"] = drift_model.RemoteNotFound(
             "deleted release"
         )
-        assert drift_observe.observe(watch, client).status == "missing"  # pyright: ignore[reportArgumentType]
+        gone = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert (gone.status, gone.pin_gone) == ("missing", True)
+        del client.facts.facts["valeoai/NAF"]  # the whole repository, not the pin
+        away = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert (away.status, away.pin_gone) == ("missing", False)
 
 
 MIA_BANNER = """# 🚨 NEW, BETTER RECIPE AVAILABLE — EVERYONE SHOULD USE IT 🚨
@@ -971,46 +975,89 @@ class CreatorSignalTests(unittest.TestCase):
             "creator_signals"
         ] == signals.model_dump(mode="json")
 
-    def test_scan_reports_a_renamed_model_repository_only(self) -> None:
-        root = self._scan_root()
+    def test_a_model_source_that_moved_away_files_one_finding(self) -> None:
+        weights = "https://huggingface.co/api/models/example/weights"
+        gone = "https://huggingface.co/api/models/example/squashed"
+        old = drift_model.RemoteNotFound("404")
+        client = FakeClient(
+            {
+                weights: {"sha": PINNED, "id": "new/weights"},
+                gone: {"sha": OBSERVED},
+                f"{gone}/revision/{PINNED}": old,
+                f"{gone}/revision/{NEWHEAD}": old,
+                "https://huggingface.co/api/models/example/away": old,
+            },
+            {
+                "example/release": dataclasses.replace(
+                    head_facts("example/release", PINNED), repository="new/release"
+                )
+            },
+        )
 
-        def watch(entity: str, repository: str, **fields: Any) -> Any:
-            return drift_model.Watch(
-                entity=entity,
+        def watch(name: str, repository: str, **fields: Any) -> Any:
+            model = drift_model.Watch(
+                entity=f"model/example/{name}",
                 source_path="x.json",
-                provider="github",
-                repository=repository,
+                provider="huggingface",
+                repository=f"example/{repository}",
                 pinned_revision=PINNED,
-                pinned_version="1.0",
+                pinned_version=None,
                 policy="default-branch",
                 ref=None,
-                **fields,
+            )
+            return dataclasses.replace(model, **fields)
+
+        def recipe(name: str, *models: str) -> Any:
+            return watch(
+                name,
+                "release",  # a renamed kit repository files nothing
+                entity=f"recipe/example/{name}",
+                provider="github",
+                models=tuple(f"model/example/{model}" for model in models),
             )
 
         watches = [
-            watch("model/example/weights", "example/weights"),
-            watch(
-                "recipe/example/uses-weights",
-                "example/kit",
-                models=("model/example/weights",),
-            ),
-            watch("recipe/example/other", "example/kit"),
+            watch("weights-a", "weights"),
+            watch("weights-b", "weights"),
+            watch("release", "release", provider="github"),
+            watch("squashed", "squashed"),
+            watch("squashed-files", "squashed"),
+            watch("squashed-newer", "squashed", pinned_revision=NEWHEAD),
+            watch("away", "away"),  # may be private: no finding
+            recipe("one", "weights-a", "squashed-files"),
+            recipe("two", "weights-b", "release", "away"),
         ]
-        facts = {
-            repository: dataclasses.replace(
-                head_facts(repository, PINNED), repository=f"{repository}-new"
-            )
-            for repository in ("example/weights", "example/kit")
-        }
-        client = QuietClient({}, facts)
-        signals = drift_signals.scan_creator_signals(root, watches, client, NOW)  # pyright: ignore[reportArgumentType]
-        (found,) = signals.findings  # the renamed kit files nothing
-        assert (found.kind, found.label) == ("renamed", "upstream-renamed")
-        assert (found.source_repo, found.linked_repo) == (
-            "example/weights",
-            "example/weights-new",
-        )
-        assert found.recipe_slugs == ["uses-weights"]
+        observed = [drift_observe.observe(w, client) for w in watches]  # pyright: ignore[reportArgumentType]
+        found = drift_signals.model_source_findings(observed, watches)
+        assert [
+            (f.dedupe_key, f.linked_repo, f.linked_commit, f.recipe_slugs)
+            for f in found
+        ] == [
+            (
+                "renamed:example/weights:new/weights",
+                "new/weights",
+                None,
+                ["one", "two"],
+            ),
+            (
+                "renamed:example/release:new/release",
+                "new/release",
+                None,
+                ["two"],
+            ),
+            (
+                f"pin-gone:example/squashed:{PINNED}",
+                "example/squashed",
+                OBSERVED,
+                ["one"],
+            ),
+            (
+                f"pin-gone:example/squashed:{NEWHEAD}",
+                "example/squashed",
+                OBSERVED,
+                [],
+            ),
+        ]
 
     def test_bad_creator_display_is_a_signal_error_not_a_lost_scan(self) -> None:
         root = self._scan_root("xx")
