@@ -87,7 +87,7 @@ def missing_geometry_findings(
     inputs: MemoryInputs,
     key: str,
 ) -> list[EstimateFinding]:
-    """One finding per selected Model without geometry pinned to this launch.
+    """One finding per Model the launch runs without geometry pinned to this launch.
 
     Several estimate rules treat a missing geometry as a zero term and go on;
     this net makes every such gap visible, so the term is unknown, never silent.
@@ -97,6 +97,8 @@ def missing_geometry_findings(
         model = models.get(selection.model.content_sha256)
         if model is None:
             continue  # not in the catalog: nothing to pin geometry to
+        if not mn_args.selected_weight_bytes(selection, variant, models, inputs):
+            continue  # only supplies tables: it runs no cache
         try:
             mn_args.pinned_geometry(
                 variant, selection.model.slug, model, inputs.geometries
@@ -373,7 +375,7 @@ def bounded_kv_warnings(
         )
     budget = (mn_evidence.vllm_utilization_envelope(recipe) or 0) + sum(
         geometry.resident_expansion_bytes
-        for selection in recipe.models
+        for selection in mn_args.running_models(recipe, models, inputs)
         if (
             geometry := mn_args.applicable_geometry(
                 recipe,

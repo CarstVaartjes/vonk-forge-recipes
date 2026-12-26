@@ -191,6 +191,27 @@ def test_single_spark_calculator_excludes_engram_files() -> None:
     )
 
 
+def test_a_component_that_only_supplies_tables_has_no_cache() -> None:
+    models, inputs = catalog_models(), load_inputs()
+    recipe = recipe_for("glm-5-3-flash-exl3-mosaic-12l-0xsero-sglang-single")
+    primary = recipe.models[0]
+    file = next(
+        f
+        for f in models[primary.model.content_sha256].files
+        if "weights" in f.roles and f.id in {s.file_id for s in primary.files}
+    )
+    selected = next(s for s in primary.files if s.file_id == file.id)
+    second = primary.model_copy(update={"id": "second", "files": [selected]})
+    both = recipe.model_copy(update={"models": [primary, second]})
+    tables = inputs.model_copy(
+        update={"engram_files": {**inputs.engram_files, file.sha256: "test"}}
+    )
+    alone = calculate_need(recipe, models, tables)
+    assert calculate_need(both, models, tables) == alone
+    # The same component with that file in memory is a model that runs.
+    assert calculate_need(both, models, inputs).kv_bytes == 2 * alone.kv_bytes
+
+
 def test_proven_mia_engram_dual_fits_without_its_engram_shards() -> None:
     # Hardware-passed (aa385fa2) with a 120,370,379,081-byte peak.
     recipe = recipe_for(ENGRAM)

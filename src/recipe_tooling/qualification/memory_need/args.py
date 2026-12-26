@@ -22,6 +22,7 @@ from vonk_forge_contracts import (
     ModelDefinition,
     RecipeDefinition,
 )
+from vonk_forge_contracts.recipe import RecipeModelSelection
 
 
 def cache_bytes(value: object) -> int:
@@ -278,6 +279,35 @@ def resident_weight_bytes(
     if not loads_speculative_layers(recipe):
         held -= inputs.speculative_layer_bytes.get(sha256, 0)
     return held
+
+
+def selected_weight_bytes(
+    selection: RecipeModelSelection,
+    recipe: RecipeDefinition,
+    models: Mapping[str, ModelDefinition],
+    inputs: MemoryInputs,
+) -> int:
+    """Bytes of the selection's weights files the launch holds in memory."""
+    selected = {item.file_id for item in selection.files}
+    return sum(
+        resident_weight_bytes(item.size_bytes, item.sha256, recipe, inputs)
+        for item in models[selection.model.content_sha256].files
+        if item.id in selected and "weights" in item.roles
+    )
+
+
+def running_models(
+    recipe: RecipeDefinition,
+    models: Mapping[str, ModelDefinition],
+    inputs: MemoryInputs,
+) -> list[RecipeModelSelection]:
+    """The selections the engine runs: a component with no weights in memory (one that
+    only supplies Engram tables) has no cache and no state."""
+    return [
+        selection
+        for selection in recipe.models
+        if selected_weight_bytes(selection, recipe, models, inputs)
+    ]
 
 
 def applicable_geometry(
