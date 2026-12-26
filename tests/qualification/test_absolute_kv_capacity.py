@@ -699,12 +699,14 @@ def test_glm_dsa_pool_one_byte_below_the_need_is_still_refused(
     )
 
 
-def test_decode_context_parallelism_spreads_the_pool_over_its_ranks() -> None:
+def test_decode_context_parallelism_charges_whole_blocks_on_every_rank() -> None:
     recipe = recipe_for("glm-5-4-int4-int8mix-mtp-tonyd2wild-vllm-four")
-    one_copy = absolute_kv_need(recipe, catalog_models(), load_inputs())
-    full = recipe.with_option_choices({"window": "full-1m"})
-    # Four times the context over four ranks: the same bytes on each.
-    assert absolute_kv_need(full, catalog_models(), load_inputs()) == one_copy
+    spread = recipe.with_option_choices({"window": "full-1m"})
+    next(
+        arg for arg in spread.runtime.arguments if arg.name == "max-model-len"
+    ).value = 200_000
+    # Four ranks x 64 tokens a block: 782 blocks of 64 tokens on each, 31,698 bytes a token.
+    assert absolute_kv_need(spread, catalog_models(), load_inputs()) == 1_586_421_504
 
 
 def test_a_launch_is_charged_only_the_checkpoint_mtp_layers_it_loads() -> None:
