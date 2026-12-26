@@ -1387,6 +1387,11 @@ class Assessor:
             f["id"] for f in old["files"]
         }
         content = document_sha256(fresh)
+        # A revision a launcher is told, under whatever name, moves with its Model.
+        replaced = old["source"].get("revision")
+        for variable in new_recipe.get("runtime", {}).get("environment", []):
+            if replaced and variable["value"] == replaced:
+                variable["value"] = fresh["source"]["revision"]
         old_total = new_total = 0
         for reference in new_recipe["models"]:
             model = reference["model"]

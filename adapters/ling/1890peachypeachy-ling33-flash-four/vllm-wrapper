@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Bind Controller placement to 1890peachypeachy's four-Spark Ling 3.3 Flash ``vllm serve`` launch.
+
+The kit's launch-b12x-262k.sh runs vLLM's native multi-node launch (``--distributed-executor-backend mp``,
+``--nnodes 4``, ``--node-rank``, ``--headless`` on ranks 1 to 3, ``--master-addr`` and ``--master-port`` of the head,
+``VLLM_HOST_IP`` of the node's link address). The Controller renders the ranks; this wrapper checks the rendezvous,
+takes the addresses from the placement, has prepare_checkpoint.py build this Spark's hybrid checkpoint on the first
+start, serves that directory in place of the mounted Model and execs vLLM through the peer watchdog. Every engine
+option comes from the authored Recipe.
+"""
+
+import os
+import subprocess
+import sys
+from ipaddress import ip_address
+from pathlib import Path
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(HERE)  # peer_watch.py and prepare_checkpoint.py sit next to this launcher
+import peer_watch
+from prepare_checkpoint import FINAL, MERGED
+
+NODES = "4"
+EXPERTS = "/models/target"
+TRUNK = "/models/trunk"
+
+
+def _value(arguments, option):
+    if option not in arguments:
+        return None
+    index = arguments.index(option)
+    if index + 1 >= len(arguments):
+        raise SystemExit(f"{option} requires a value")
+    return arguments[index + 1]
+
+
+def main():
+    arguments = sys.argv[1:]
+    node_rank = _value(arguments, "--node-rank")
+    local_address = os.environ.get("VONK_LOCAL_ADDR", "")
+    master_address = os.environ.get("VONK_MASTER_ADDR", "")
+    master_port = os.environ.get("VONK_MASTER_PORT", "")
+    try:
+        if (
+            _value(arguments, "--distributed-executor-backend") != "mp"
+            or _value(arguments, "--nnodes") != NODES
+            or node_rank not in {"0", "1", "2", "3"}
+            or ("--headless" in arguments) != (node_rank != "0")
+            or not master_port.isascii()
+            or not master_port.isdigit()
+            or not 1024 <= int(master_port) <= 65535
+        ):
+            raise ValueError
+        ip_address(local_address)
+        ip_address(master_address)
+    except ValueError:
+        raise SystemExit("the four-Spark launch requires exact Controller rendezvous and ranks") from None
+    if arguments[:2] != ["serve", EXPERTS]:
+        raise SystemExit(f"the launch must serve {EXPERTS}")
+
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "ling33-nvfp4-fp8t"
+    subprocess.run(
+        [sys.executable, "-I", os.path.join(HERE, "prepare_checkpoint.py"), EXPERTS, TRUNK, str(cache)], check=True
+    )
+    arguments[1] = str(cache / FINAL / MERGED)
+
+    os.environ["VLLM_HOST_IP"] = local_address
+    os.environ["MASTER_ADDR"] = master_address
+    os.environ["MASTER_PORT"] = master_port
+    arguments.extend(("--master-addr", master_address, "--master-port", master_port))
+    peer_watch.exec_engine(sys.executable, [sys.executable, "-m", "vllm.entrypoints.cli.main", *arguments])
+
+
+if __name__ == "__main__":
+    main()

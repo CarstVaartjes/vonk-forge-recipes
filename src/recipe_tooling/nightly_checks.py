@@ -103,6 +103,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-writable-state-env": "judges added lines only",
     "check-recipe-topology": "compares a recipe with its base revision",
     "check-concurrency-binding": "judges a change against its base",
+    "check-model-revision-env": "judges a change against its base",
     "check-upstream-licences": "informative: a missing entry fails only for an added adapter",
     "check-image-provenance": "a claim heals when the recipe's image next moves",
     "check-image-smoke-case": "judges a change against its base; a refresh of an existing recipe passes",
