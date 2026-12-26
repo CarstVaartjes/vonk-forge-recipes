@@ -6,7 +6,7 @@ import hashlib
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 from typing import Any
 
 from recipe_tooling.paths import REPO_ROOT
@@ -338,7 +338,6 @@ class Item:
 class Assessment:
     recipe_id: str
     items: list[Item] = field(default_factory=list)
-    adapter: Path | None = None  # the recipe's adapter directory
     unreachable: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
     # Why a prepared move waits with its build-context group (shown in the issue, never a

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextlib
 import difflib
 import json
 import re
@@ -36,7 +35,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
-from recipe_tooling.upstream_http import UpstreamUnanswered
+from recipe_tooling.upstream_http import UpstreamUnanswered, UpstreamUnavailable
 from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
@@ -187,7 +186,9 @@ class Assessor:
             moves = [item for item in result.items if not item.unmark]
             if moves:  # dropping a provenance mark alone is no new release
                 version, date = refresh_classification.released(
-                    recipe, moves, self._published_versions(recipe, result.adapter)
+                    recipe,
+                    moves,
+                    upstream_is_numbered=self._upstream_is_numbered(recipe),
                 )
                 new_recipe["release"] = {"version": version, "released_at": date}
                 result.version = (version, date)
@@ -222,13 +223,10 @@ class Assessor:
             result.edits = edits
         return result
 
-    def _published_versions(
-        self, recipe: dict[str, Any], directory: Path | None
-    ) -> set[str]:
-        """The versions upstream publishes for what the recipe pins: the tags of its
-        source, adapter and image repositories, and the version its Dockerfile states."""
-        if directory is None:
-            return set()
+    def _upstream_is_numbered(self, recipe: dict[str, Any]) -> bool:
+        """Whether an upstream of the recipe publishes version numbers: as tags of its
+        source, adapter or image repository, or as the version its Dockerfile states."""
+        directory, _ = refresh_catalog_view.adapter(self.catalog.root, recipe)
         source = refresh_catalog_view.source_pin(recipe)
         pin = refresh_catalog_view.adapter_pin(self.catalog.root, recipe)
         image = kit_consumers.followed_image(self.catalog.root, directory)
@@ -239,16 +237,17 @@ class Assessor:
         }
         versions: set[str] = set()
         for repo in repos:
-            with contextlib.suppress(refresh_http.NotFound):
-                versions |= {
-                    name.removeprefix("v")
-                    for name, _ in self.http.repo_facts(repo).tags
-                }
+            try:
+                versions |= {name for name, _ in self.http.repo_facts(repo).tags}
+            except refresh_http.NotFound:
+                continue
+            except RuntimeError as error:  # answered in part, or not at all
+                raise UpstreamUnavailable(str(error)) from error
         for dockerfile in adapter_dockerfiles(directory):
             versions |= set(
                 IMAGE_VERSION_LABEL.findall(dockerfile.read_text(encoding="utf-8"))
             )
-        return versions
+        return any(refresh_model.VERSION_TAG.match(version) for version in versions)
 
     def _move_tessera_wrapper(
         self,

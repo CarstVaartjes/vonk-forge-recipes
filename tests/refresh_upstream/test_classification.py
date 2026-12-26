@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
+import pytest
 from refresh_helpers import (
     NEW,
     OLD,
@@ -36,6 +37,7 @@ from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
+from recipe_tooling.upstream_http import UpstreamUnanswered
 from vonk_forge_contracts import (
     QualificationIdentity,
     QualificationMeasuredRoleMemory,
@@ -253,10 +255,16 @@ class NothingRunsTests(unittest.TestCase):
             self.addCleanup(active.stop)
         return assessor.assess("recipe")
 
-    def test_only_the_recipes_own_version_is_stepped(self) -> None:
-        # The new commit names no version: 1.0.1 would look like the creator's next one.
+    def test_a_version_is_stepped_only_when_no_upstream_publishes_numbers(self) -> None:
+        # The new commit names no version: 1.0.1 would look like the creator's next one,
+        # also when the creator withdrew 1.0.0.
         moved = comparison(files=("src/model.py",))
-        for tags, version in (((), "1.0.1"), ((("v1.0.0", OLD),), "1.0.0")):
+        for tags, version in (
+            ((), "1.0.1"),
+            ((("kit-7", OLD),), "1.0.1"),
+            ((("v1.0.0", OLD),), "1.0.0"),
+            ((("v0.9.0", OLD),), "1.0.0"),
+        ):
             facts = head_facts("example/recipe", NEW, tags=tags)
             http = SimpleNamespace(repo_facts=lambda _repo, facts=facts: facts)
             result = self.assess(moved, http=http)
@@ -264,15 +272,25 @@ class NothingRunsTests(unittest.TestCase):
             assert result.version[0] == version
 
     def test_a_version_the_dockerfile_states_is_not_stepped(self) -> None:
-        catalog = single_recipe_catalog(f"https://github.com/example/recipe/tree/{OLD}")
-        assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
+        source = f"https://github.com/example/recipe/tree/{OLD}"
+        document = single_recipe_catalog(source).recipes["recipe"]
         with tempfile.TemporaryDirectory() as directory:
             label = 'LABEL org.opencontainers.image.version="engine v1.0.0"\n'
             (Path(directory) / "Dockerfile").write_text("FROM x\n" + label)
-            versions = assessor._published_versions(
-                catalog.recipes["recipe"], Path(directory)
+            document["execution"] = {"build": {"context": {"path": directory}}}
+            result = self.assess(comparison(files=("src/a.py",)), document=document)
+        assert result.version is not None
+        assert result.version[0] == "1.0.0"
+
+    def test_an_upstream_answered_in_part_is_not_checked_this_run(self) -> None:
+        def partial(_repo: str):
+            raise RuntimeError("GitHub GraphQL answered example/recipe in part")
+
+        with pytest.raises(UpstreamUnanswered):
+            self.assess(
+                comparison(files=("src/model.py",)),
+                http=SimpleNamespace(repo_facts=partial),
             )
-        assert versions == {"1.0.0"}
 
     def test_whole_repository_move_of_docs_and_benchmarks_is_current(self) -> None:
         result = self.assess(

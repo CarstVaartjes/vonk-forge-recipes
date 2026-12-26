@@ -2057,9 +2057,10 @@ ineffective): leave it out and say so in the version note.
 the upstream project publishes versions (GitHub releases or tags at the pinned
 commit, or a versioned changelog entry), use the upstream version as upstream
 spells it, without a leading `v`, and its release date. Otherwise keep the
-recipe's own semantic version and bump it with each change. Never step a version an
-upstream publishes: when what it names stays, or moves to a commit without a version, the
-recipe keeps it. The recipe
+recipe's own semantic version and bump it with each change. Beside an
+upstream that publishes numbers (a version tag, or the version the Dockerfile's
+`org.opencontainers.image.version` states) the refresh never steps one, as it would read as
+that upstream's next release: the recipe keeps its version until upstream names another. The recipe
 document carries no release history; the Git history and the pull request
 hold it.
 
@@ -2288,9 +2289,8 @@ line opens its own comment line; `FROM` and `LABEL` own the identity. A header
 without that line is kept and, like kit image pins, keeps the manual header review.
 A followed image sets the recipe's `release.version` and `released_at` to the upstream
 version (the highest plain version tag) at the build commit the image records, and that tag
-commit's date, as section 4 says; a commit no version tag names steps the recipe's own version, and
-keeps one that is an upstream's (a tag of a repository the recipe pins, or the version its Dockerfile's
-`org.opencontainers.image.version` states).
+commit's date, as section 4 says; for a commit no version tag names, section 4 also says whether the
+recipe's own version steps.
 A recipe whose image is unchanged keeps its label until something else moves the recipe
 (a wrong label alone opens no pull request: it would cost the recipe its proven status); that
 move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback;

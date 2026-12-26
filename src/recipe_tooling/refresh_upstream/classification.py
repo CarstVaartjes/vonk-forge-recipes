@@ -698,13 +698,13 @@ def refreshed_model(
 def released(
     recipe: dict[str, Any],
     items: list[refresh_model.Item],
-    published_versions: set[str] | frozenset[str] = frozenset(),
+    *,
+    upstream_is_numbered: bool = False,
 ) -> tuple[str, str]:
     """``(version, released_at)`` for a refreshed recipe (docs/recipe-authoring.md section 4).
 
-    Only the recipe's own number is stepped. A version in ``published_versions`` is an
-    upstream's: it stays until that upstream names another, as its next number may
-    become a real release.
+    A recipe's own number is stepped. Beside an upstream that publishes numbers it stays
+    until that upstream names another: a stepped one would read as its release.
     """
     current = recipe["release"]["version"]
     published = next(
@@ -721,7 +721,7 @@ def released(
         except ValueError:
             pass
     match = refresh_model.OWN_VERSION.match(current)
-    if match is None or current in published_versions:
+    if match is None or upstream_is_numbered:
         return current, max(date, recipe["release"]["released_at"])
     major, minor, patch = (int(part) for part in match.groups())
     return f"{major}.{minor}.{patch + 1}", max(date, recipe["release"]["released_at"])
