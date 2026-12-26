@@ -20,6 +20,7 @@ from pathlib import Path
 
 from recipe_tooling.added_lines import git_diff, parse_added, read_diff
 from recipe_tooling.checks.writable_state_env import built_dockerfiles
+from recipe_tooling.dockerfile import instructions
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -30,7 +31,7 @@ CUDA = re.compile(
 )
 COMPILES = re.compile(
     r"\b(?:zig|cargo) build\b|\bcmake --build\b"
-    r"|^\s*(?:RUN\s+|--\S+\s+|(?:then|do|else|time|env)\s+|[({]\s*|\w+=(?:\"[^\"]*\"|\S*)\s+)*"
+    r"|^\s*(?:--\S+\s+|(?:then|do|else|time|env)\s+|[({]\s*|\w+=(?:\"[^\"]*\"|\S*)\s+)*"
     r"(?:make|ninja)\s+-"
     r"|\bnvcc\s+-(?!-version)|CUDA_ARCH\w*=.*\bpip3?\s+(?:install|wheel)\b"
 )
@@ -40,8 +41,7 @@ SCANS = re.compile(r"scan-sm121|\bcuobjdump\b")
 def problems(dockerfile: str, added: Collection[int]) -> list[str]:
     lines = dockerfile.splitlines()
     new = [lines[number - 1] for number in added]
-    code = re.sub(r"(?m)^\s*#.*\n?", "", dockerfile)
-    code = re.sub(r"\\[ \t]*\n", " ", code)  # join continuations
+    code = instructions(dockerfile)
     found = []
     if any(MOVING_RUSTUP.search(x) for x in new if not x.lstrip().startswith("#")):
         found.append(
@@ -50,12 +50,14 @@ def problems(dockerfile: str, added: Collection[int]) -> list[str]:
         )
     steps = [
         step
-        for line in code.splitlines()
-        if line.startswith("RUN")
-        for step in re.split(r"&&|\|\||;", line)
+        for item in code
+        if item.keyword == "RUN"
+        for step in re.split(r"&&|\|\||;", item.argument)
         if "apt-get" not in step  # a package name is no build
     ]
-    compiles = CUDA.search(code) and any(COMPILES.search(step) for step in steps)
+    compiles = any(CUDA.search(item.argument) for item in code) and any(
+        COMPILES.search(step) for step in steps
+    )
     if compiles and not any(SCANS.search(step) for step in steps):
         found.append(
             "it compiles against CUDA: run adapters/_shared/scan-sm121.py on what it built"

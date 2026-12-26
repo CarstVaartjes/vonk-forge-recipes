@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from recipe_tooling import catalog_index, dockerfile
+from recipe_tooling.build_context import copied_context_sources
 
 TOOL = vars(catalog_index)
 
@@ -56,10 +59,24 @@ def test_a_shift_or_an_unended_heredoc_hides_no_later_instruction() -> None:
     assert [base.image for base in dockerfile.base_images(text)] == ["base"]
 
 
+def test_a_comment_inside_a_copy_does_not_hide_its_source(tmp_path: Path) -> None:
+    (tmp_path / "Dockerfile").write_text(
+        "FROM base\nCOPY \\\n  # the creator's launcher\n  serve.py /opt/serve.py\n"
+    )
+    assert copied_context_sources("ctx", "Dockerfile", "/opt/serve.py", tmp_path) == [
+        "ctx/serve.py"
+    ]
+
+
 @pytest.mark.parametrize(
     ("content", "message"),
     [
         (b"FROM registry.example/base:latest\n", "digest pinned"),
+        (b"FROM\tregistry.example/base:latest AS b\n", "digest pinned"),
+        (
+            b"FROM --unknown=x registry.example/base@sha256:" + b"a" * 64 + b"\n",
+            "syntax is invalid",
+        ),
         (b"FROM scratch\n", "no FROM image"),
         (b"FROM ${BASE}\n", "digest pinned"),
         (

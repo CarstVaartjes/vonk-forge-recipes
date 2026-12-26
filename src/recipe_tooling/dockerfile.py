@@ -13,6 +13,10 @@ from typing import NamedTuple
 HEREDOC = re.compile(
     r"""(?:^|\s)\d*<<(?P<dash>-?)(?P<quote>["']?)(?P<end>\w+)(?P=quote)"""
 )
+FROM = re.compile(
+    r"(?:--platform=(?P<platform>\S+)\s+)?(?P<image>(?!--)\S+)(?:\s+AS\s+(?P<alias>\S+))?",
+    re.IGNORECASE,
+)
 
 
 class Instruction(NamedTuple):
@@ -62,9 +66,10 @@ def instructions(text: str) -> list[Instruction]:
         parts.append(line[:-1].rstrip() if continues else line)
         if continues and index < len(lines):
             continue
-        keyword, _, argument = " ".join(filter(None, parts)).partition(" ")
+        words = " ".join(filter(None, parts)).split(maxsplit=1)
         parts = []
-        keyword, argument = keyword.upper(), argument.strip()
+        keyword, argument = (*words, "", "")[:2]
+        keyword = keyword.upper()
         found.append(Instruction(first, index, keyword, argument))
         if keyword in {"RUN", "COPY", "ADD"}:
             index = _body_end(lines, index, argument)
@@ -77,16 +82,10 @@ def base_images(text: str) -> list[From]:
     for item in instructions(text):
         if item.keyword != "FROM":
             continue
-        words = item.argument.split()
-        flags = [word for word in words if word.startswith("--")]
-        names = [word for word in words if not word.startswith("--")]
-        platform = next(
-            (f.partition("=")[2] for f in flags if f.startswith("--platform=")), None
-        )
-        alias = names[2] if len(names) == 3 and names[1].upper() == "AS" else None
-        if not names or (len(names) != 1 and alias is None):
+        match = FROM.fullmatch(item.argument)
+        if match is None:
             raise ValueError(f"FROM syntax is invalid: FROM {item.argument}")
-        found.append(From(item.line, names[0], platform, alias))
+        found.append(From(item.line, match["image"], match["platform"], match["alias"]))
     return found
 
 

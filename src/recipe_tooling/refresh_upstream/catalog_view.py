@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
-from recipe_tooling.dockerfile import base_images
+from recipe_tooling.dockerfile import base_images, instructions
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -394,19 +394,17 @@ def archive_installs(dockerfile: str, repo: str) -> bool:
         rf"|github\.com/{re.escape(repo)}/archive/)",
         re.IGNORECASE,
     )
-    text = COMMENT_LINE.sub("", dockerfile).replace("\\\n", " ")
     archives: set[str] = set()
     extracted: set[str] = set()
     workdir = "/"
-    for line in text.splitlines():
-        keyword, _, body = line.strip().partition(" ")
-        if keyword.upper() == "WORKDIR":
-            workdir = posixpath.join(workdir, body.strip())
+    for _, _, keyword, argument in instructions(dockerfile):
+        if keyword == "WORKDIR":
+            workdir = posixpath.join(workdir, argument)
             continue
-        if keyword.upper() != "RUN":
+        if keyword != "RUN":
             continue
         cwd, piped = workdir, False
-        for words, separator in shell_commands(body):
+        for words, separator in shell_commands(argument):
             fetched = any(url.match(word) for word in words)
             if fetched:
                 output = option_value(words, ("-o", "--output", "-O"))

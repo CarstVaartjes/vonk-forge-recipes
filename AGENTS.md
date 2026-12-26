@@ -218,7 +218,7 @@ A new rustup install in a Dockerfile fetches `rustup/archive/<version>/<target>/
 sha256, and an added or changed Dockerfile that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
 `tools/recipes-cli check-source-build` judges only a changed Dockerfile that a recipe builds.
 
-Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`). `FROM scratch` has no image and passes. Tools read a Dockerfile's instructions only through `recipe_tooling.dockerfile`, which knows continuations, comments and heredocs.
+Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`). `FROM scratch` has no image and passes. Tools read the base images and stages of an adapter's Dockerfile only through `recipe_tooling.dockerfile`, which knows continuations, comments and heredocs. Line patterns stay for edits in place and for a search that also covers scripts or requirements files.
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
