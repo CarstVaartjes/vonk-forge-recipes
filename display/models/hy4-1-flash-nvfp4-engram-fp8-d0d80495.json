@@ -22,6 +22,14 @@
     "spdx": "LicenseRef-Tencent-Hy",
     "url": "https://huggingface.co/atakans/Hy4.1-flash-NVFP4-Engram-FP8/blob/d0d804950c214b287dae1505ee2bc8f235dbb08f/LICENSE"
   },
+  "lineage": {
+    "base_model": "tencent/Hy4.1-flash",
+    "family": "hy",
+    "generation": "Hy4.1",
+    "line": "hy4-flash",
+    "model": "hy4-1-flash",
+    "variant_kind": "quantization"
+  },
   "modalities": [
     "text",
     "image"
