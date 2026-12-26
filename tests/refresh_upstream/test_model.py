@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
 import shutil
 import tempfile
@@ -35,6 +36,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
+from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import UpstreamBusy
 from vonk_forge_contracts import ModelDisplay
 
@@ -791,6 +793,24 @@ class ModelReExportTests(unittest.TestCase):
                 bound = new_recipe["models"][0]["model"]["slug"]
                 assert bound == (own if written else slug)
                 assert (f"models/{own}.json" in edits) == written
+
+    def test_a_review_of_a_model_is_about_its_files_not_the_revision(self) -> None:
+        def finding(head: str, readme: str, weights: str) -> str:
+            new = files("Q4-v2.gguf", "Q8.gguf", sha=weights * 64)
+            result, _, _ = self.move(
+                None,
+                old_paths=("Q4.gguf",),
+                left_out=("Q8.gguf",),
+                new_inventory=[*new, *files("README.md", sha=readme * 64)],
+            )
+            assert result.reasons
+            (item,) = result.items
+            item.target = dataclasses.replace(item.target, sha=head)
+            return refresh_render.finding(result)
+
+        first = finding("a" * 40, "a", "e")
+        assert finding("b" * 40, "b", "e") == first
+        assert finding("b" * 40, "a", "f") != first
 
     def test_a_model_name_taken_by_other_files_is_a_review(self) -> None:
         result, _, edits = self.quant_moves(

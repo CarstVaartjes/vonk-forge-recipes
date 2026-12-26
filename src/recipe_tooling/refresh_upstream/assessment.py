@@ -24,7 +24,7 @@ from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
 from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.kit_pins.image_scan import find_in_kit
-from recipe_tooling.model_files import curate, payload_identical
+from recipe_tooling.model_files import curate, is_metadata, payload_identical
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
     models_with_edits,
@@ -1129,9 +1129,8 @@ class Assessor:
             None if declared else refresh_classification.mounted_paths(recipe, old)
         )
         try:
-            new_files = self._curated(
-                old, item, self._inventory(item.repo, item.target.sha)
-            )
+            inventory = self._inventory(item.repo, item.target.sha)
+            new_files = self._curated(old, item, inventory)
         except catalog.AccessDenied:
             if declared or not refresh_classification.gated_payload_identical(
                 old,
@@ -1147,6 +1146,13 @@ class Assessor:
                 "identical weights; no move is proposed.\n"
             )
             return
+        # What a reviewer judges, a file curation leaves out included: a head that
+        # changes only a README keeps the finding.
+        item.judged = {
+            f["path"]: f["sha256"]
+            for f in inventory
+            if not is_metadata(f["path"], f["roles"])
+        }
         if mounted is not None and refresh_classification.mounted_unchanged(
             old, new_files, mounted
         ):
