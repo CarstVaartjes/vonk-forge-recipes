@@ -1,22 +1,22 @@
-# KindlingAI's Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) EXLR8 recipe for two DGX Sparks (kindlingai/recipes, MIT,
-# the directory https://github.com/kindlingai/recipes/tree/75de0ea3eebba34f39eb99951f1dcfa9bc2fe05c/mistral-5-nano) runs
-# tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on Mistral AI's
+# KindlingAI's Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) EXLR8 recipe for two DGX Sparks (kindlingai/recipes,
+# MIT, the directory
+# https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/mistral-5-nano) runs tesserax,
+# tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on Mistral AI's
 # NemoChonk-Nano-95B-A7B-Preview checkpoint plus KindlingAI's EXLR8 dense overlay (the [weights.extra] dense_overlay,
-# mounted at /models/dense_overlay), an INT4_G32 head, tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire
-# fp8), an 8,388,608-token FP8 KV pool per rank, built-in MTP-2 with direct reads, 16 slots of up to 1,048,576 tokens,
-# prefix reuse and guided decoding. The kit needs tesserax 0.8.10 or newer (its model.json; the creator measured on the
-# v0.8.10 release). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the
-# published-image follow moves. The kit names no image (its README installs tessera with install.sh) and patches
-# nothing. This layer adds the creator's model.json and overlays.json of the model, byte for byte, at the path the
-# placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path
-# (byte-identical to adapters/_shared/b4f8728a-tessera-serve: tesserax renders the selection the recipe pins, its
-# variant and components, into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root
-# user.
+# mounted at /models/dense_overlay), an INT4_G32 head, tensor-parallel over both Sparks (--moe tp --sums arx
+# --sum-wire fp8), an 8,388,608-token FP8 KV pool per rank, built-in MTP-2 with direct reads, 16 slots of up to
+# 1,048,576 tokens, prefix reuse and guided decoding. The kit needs tesserax 0.8.20 or newer (its model.json names it
+# for this variant). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image
+# follow moves. The kit names no image (its README installs tessera with install.sh) and patches nothing. This layer
+# adds the creator's model.json and overlays.json of the model, byte for byte, at the path the placement wrapper reads
+# (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to
+# adapters/_shared/ef2273c2-tessera-serve: tesserax renders the selection the recipe pins, its variant and components,
+# into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:9dfa671a02087fb9002050233a57dbf795075a6d0d7ce8c003a51453c6d3c602
+FROM ghcr.io/kindlingai/tessera@sha256:f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="75de0ea3eebba34f39eb99951f1dcfa9bc2fe05c" \
+      org.opencontainers.image.revision="f2b41746894e24a83335baab3534cdefaf765624" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -29,6 +29,13 @@ RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
+
+# The wrapper renders each selection the recipe launches with this image's tesserax and reads it back, as a start does (no
+# GPU: the cpu backend only answers the hardware probe). An engine that does not render a selection, or not in the form
+# the wrapper reads, fails this build; the serve flags are not tried.
+RUN export HOME=/tmp/check XDG_CACHE_HOME=/tmp/check TESSERA_BACKEND=cpu \
+    && VONK_WORLD_SIZE=2 /opt/vonk/bin/tessera-serve --recipe mistral-5-nano-exlr8-gb10x2 --variant exlr8-dense --check \
+    && rm -rf /tmp/check
 
 # tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
 # /outputs/cache, the platform's writable state. The model is used in place from the read-only /models mount.
