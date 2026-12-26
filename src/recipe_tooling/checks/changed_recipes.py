@@ -114,7 +114,7 @@ def validate(library: Path, bundle: Path) -> int:
     environment["UV_PYTHON"] = (bundle / ".python-version").read_text().strip()
     command = ["uv", "run", "--quiet", "--project", str(bundle / "control")]
     command += ["--frozen", "--no-dev", "--with-editable", str(ROOT / "contracts")]
-    command += [str(bundle / "scripts/recipes/validate-recipe-library")]
+    command += [str(bundle / "scripts" / "recipes" / "validate-recipe-library")]
     command += ["--library-root", str(library), "--platform-root", str(bundle)]
     return subprocess.run(
         command, env=environment, check=False, timeout=VALIDATE_SECONDS
