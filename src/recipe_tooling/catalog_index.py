@@ -306,7 +306,11 @@ def _recipe_closure(
 def _archive(files: list[tuple[str, bytes]]) -> bytes:
     stream = io.BytesIO()
     with (
-        gzip.GzipFile(fileobj=stream, mode="wb", mtime=0) as compressed,
+        # The level is fixed: Python 3.15 changed the default, and the package
+        # digest is made from these bytes.
+        gzip.GzipFile(
+            fileobj=stream, mode="wb", compresslevel=9, mtime=0
+        ) as compressed,
         tarfile.open(
             fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT
         ) as archive,
