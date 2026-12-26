@@ -54,17 +54,6 @@ class Catalog:
             if any(m["model"]["slug"] == slug for m in document["models"])
         ]
 
-    def catalogued(self, repo: str, revision: str) -> dict[str, Any] | None:
-        for document in self.models.values():
-            source = document.get("source") or {}
-            if (
-                source.get("revision") == revision
-                and source.get("repository", "").lower()
-                == f"https://huggingface.co/{repo}".lower()
-            ):
-                return document
-        return None
-
 
 @dataclass(frozen=True, slots=True)
 class AdapterPin:

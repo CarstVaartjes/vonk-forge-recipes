@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
 import shutil
 import tempfile
@@ -35,6 +36,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
+from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import UpstreamBusy
 from vonk_forge_contracts import ModelDisplay
 
@@ -125,11 +127,6 @@ class ModelTests(unittest.TestCase):
                 repository,
                 history=UpstreamBusy(),
             )
-        # Any other unreadable history stays "unknown": every file is judged.
-        _, kept = self.curated(
-            ("a.safetensors",), repository, repository, history=OSError("gone")
-        )
-        assert len(kept) == 2
 
     def test_a_partial_document_does_not_take_an_added_sibling_checkpoint(
         self,
@@ -145,6 +142,15 @@ class ModelTests(unittest.TestCase):
         assert refresh_classification.model_shape_problems(old, kept) == [
             "new configuration file: `d.json`"
         ]
+
+    def test_a_sibling_is_not_taken_when_a_configuration_file_goes_away(self) -> None:
+        # Only the Model's own weights decide whether added weights are its re-export.
+        _, kept = self.curated(
+            ("a.safetensors", "config.json"),
+            ("a.safetensors", "config.json"),
+            ("a.safetensors", "b.safetensors"),
+        )
+        assert [f["path"] for f in kept] == ["a.safetensors"]
 
     def test_a_recipe_is_moved_only_by_files_it_mounts(self) -> None:
         # #530: the EXL3 recipe mounts config and two shards of the official
@@ -741,6 +747,103 @@ class ModelReExportTests(unittest.TestCase):
         )
         assert result.reasons == []
         assert result.items[0].noop
+        assert not edits
+
+    def at_new(self, slug: str, *paths: str) -> dict[str, Any]:
+        """A Model already catalogued at the newest revision, with changed bytes."""
+        document = model_with(paths)
+        document["identity"]["slug"] = slug
+        document["source"] = {
+            "repository": "https://huggingface.co/o/r",
+            "revision": NEW,
+        }
+        for entry in document["files"]:
+            entry["sha256"] = "e" * 64
+            entry["id"] = file_id(entry["path"], "e" * 64)
+        return document
+
+    def quant_moves(self, *new_paths: str, catalogued: dict[str, Any] | None = None):
+        """A Model of the Q4 quant only, in a repository whose files all changed."""
+        return self.move(
+            None,
+            old_paths=("Q4.gguf",),
+            left_out=("Q8.gguf",),
+            new_inventory=files(*new_paths, sha="e" * 64),
+            catalogued=catalogued,
+        )
+
+    def test_a_recipe_never_moves_to_another_quants_model(self) -> None:
+        own = f"demo-{NEW[:8]}"
+        for catalogued, written in (
+            (self.at_new("another-quant", "Q8.gguf"), True),
+            (self.at_new(own, "Q4.gguf"), False),
+            (self.at_new("renamed", "Q4.gguf"), False),
+        ):
+            slug = catalogued["identity"]["slug"]
+            with self.subTest(catalogued=slug):
+                result, new_recipe, edits = self.quant_moves(
+                    "Q4.gguf", "Q8.gguf", catalogued=catalogued
+                )
+                assert result.reasons == []
+                bound = new_recipe["models"][0]["model"]["slug"]
+                assert bound == (own if written else slug)
+                assert (f"models/{own}.json" in edits) == written
+
+    def test_a_review_of_a_model_is_about_its_files_not_the_revision(self) -> None:
+        def finding(head: str, readme: str, weights: str) -> str:
+            new = files("Q4-v2.gguf", "Q8.gguf", sha=weights * 64)
+            result, _, _ = self.move(
+                None,
+                old_paths=("Q4.gguf",),
+                left_out=("Q8.gguf",),
+                new_inventory=[*new, *files("README.md", sha=readme * 64)],
+            )
+            assert result.reasons
+            (item,) = result.items
+            item.target = dataclasses.replace(item.target, sha=head)
+            return refresh_render.finding(result)
+
+        first = finding("a" * 40, "a", "e")
+        assert finding("b" * 40, "b", "e") == first
+        assert finding("b" * 40, "a", "f") != first
+
+    def test_a_partial_model_whose_own_revision_is_gone_is_a_review(self) -> None:
+        new = files("Q4.gguf", "Q8.gguf", "Q2.gguf", sha="e" * 64)
+        moved, _, _ = self.move(
+            None, old_paths=("Q4.gguf",), left_out=("Q8.gguf",), new_inventory=new
+        )
+
+        def inventory(_repo: str, revision: str):
+            if revision == OLD:
+                raise RuntimeError("HTTP 404")
+            return new
+
+        (item,) = moved.items
+        item.judged = None
+        with (
+            patch.object(self.assessor, "_inventory", inventory),
+            patch(
+                "recipe_tooling.refresh_upstream.items.collect_items",
+                return_value=refresh_model.Assessment("recipe", items=moved.items),
+            ),
+        ):
+            result = self.assessor.assess("recipe")
+        assert result.reasons
+        assert not result.edits
+        # Keyed on the files at the head, so a README commit does not reopen it.
+        assert item.judged == {f["path"]: f["sha256"] for f in new}
+
+    def test_a_model_name_taken_by_other_files_is_a_review(self) -> None:
+        result, _, edits = self.quant_moves(
+            "Q4.gguf", "Q8.gguf", catalogued=self.at_new(f"demo-{NEW[:8]}", "Q8.gguf")
+        )
+        assert len(result.reasons) == 1
+        assert not edits
+
+    def test_a_renamed_quant_beside_others_is_a_review(self) -> None:
+        # Either added file could be the old Q4: nothing proves which one.
+        result, _, edits = self.quant_moves("Q4-v2.gguf", "Q8.gguf", "NVFP4.gguf")
+        assert len(result.reasons) == 1
         assert not edits
 
     def test_an_added_chat_template_still_moves_a_recipe_mounting_everything(

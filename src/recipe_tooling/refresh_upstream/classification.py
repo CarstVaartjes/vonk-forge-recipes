@@ -17,6 +17,12 @@ from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import write as kit_write
 from recipe_tooling.kit_pins.archive import archive_url
+from recipe_tooling.model_files import (
+    curate,
+    is_metadata,
+    payload_identical,
+    unreplaced_weights,
+)
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
@@ -562,18 +568,6 @@ def checkpoint_values(
     return found
 
 
-def is_metadata(path: str, stored_roles: list[str]) -> bool:
-    """Whether a file is metadata: both its stored roles and ``roles_for`` say so.
-
-    The one rule for "both classifiers say metadata". A disagreement makes the file
-    payload, so it can neither hide a move nor fake one.
-    """
-    return (
-        set(stored_roles) == refresh_model.METADATA_ONLY
-        and set(roles_for(path)) == refresh_model.METADATA_ONLY
-    )
-
-
 def model_problems(
     old: dict[str, Any],
     new_files: list[dict[str, Any]],
@@ -585,8 +579,8 @@ def model_problems(
 
     A re-export of the same repository (re-sharded weights, an added ``HYBRID.json``,
     changed configuration) is the newest revision: a recipe that mounts every file mounts
-    the new set, one that mounts some moves unless a file it mounts by name is gone. A
-    kit-declared revision keeps the stricter shape rule: the kit names the payload.
+    the new set (a weights file gone with nothing in its place is a review), one that
+    mounts some moves unless a file it mounts by name is gone. A kit-declared revision keeps the stricter shape rule: the kit names the payload.
     """
     if declared:
         problems = model_shape_problems(old, new_files)
@@ -594,10 +588,12 @@ def model_problems(
             problems = [KIT_MODEL_FILES_CHANGED]
         return problems
     present = {f["path"] for f in new_files}
-    return [
-        f"file this recipe mounts is gone upstream: `{path}`"
-        for path in sorted((mounted or set()) - present)
-    ]
+    gone = (
+        unreplaced_weights(old, new_files)
+        if mounted is None
+        else sorted(mounted - present)
+    )
+    return [f"file this recipe mounts is gone upstream: `{path}`" for path in gone]
 
 
 def gated_payload_identical(
@@ -630,63 +626,6 @@ def gated_payload_identical(
     return payload_identical(
         {**old, "files": stored}, curate(old, set(before), new_files, declared=False)
     )
-
-
-def curate(
-    old: dict[str, Any],
-    before: set[str],
-    new_files: list[dict[str, Any]],
-    *,
-    declared: bool,
-) -> list[dict[str, Any]]:
-    """The new snapshot's files the Model document is about (see ``Assessor._curated``).
-
-    A file the document left out that the catalogued revision already had is not part
-    of it; a file the repository added since is, with one exception: while every
-    catalogued payload file is still present, an added weights file is a sibling
-    checkpoint (another quant or encoder), not part of the Model. A re-shard or rename
-    of the catalogued checkpoint removes a catalogued payload path and takes the added
-    files; a kit-declared Model takes them too (the kit names the payload, and
-    ``model_problems`` judges it).
-    """
-    known = {entry["path"] for entry in old["files"]}
-    present = {f["path"] for f in new_files}
-    siblings_left_out = not declared and all(
-        entry["path"] in present
-        for entry in old["files"]
-        if not is_metadata(entry["path"], entry["roles"])
-    )
-    return [
-        f
-        for f in new_files
-        if f["path"] in known
-        or (
-            f["path"] not in before
-            and not (siblings_left_out and "weights" in roles_for(f["path"]))
-        )
-    ]
-
-
-def payload_identical(old: dict[str, Any], new_files: list[dict[str, Any]]) -> bool:
-    """Whether every payload file is the same bytes at the same path.
-
-    A file is payload when either its stored role or ``roles_for`` says so, judged
-    identically on both sides by path: a disagreement between the two classifiers can
-    neither fake a move (README-only revisions) nor hide one (merges, .gguf, tokenizer
-    files stored as metadata). A path the document does not know uses its own roles.
-    """
-    stored = {f["path"]: f["roles"] for f in old["files"]}
-
-    def payload(path: str, own: list[str]) -> bool:
-        return not is_metadata(path, stored.get(path, own))
-
-    before = {
-        f["path"]: f["sha256"] for f in old["files"] if payload(f["path"], f["roles"])
-    }
-    after = {
-        f["path"]: f["sha256"] for f in new_files if payload(f["path"], f["roles"])
-    }
-    return before == after
 
 
 def refreshed_model(

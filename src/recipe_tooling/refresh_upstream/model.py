@@ -333,8 +333,8 @@ class Item:
     # it moves nothing and never has an image; it counts only when something else moves.
     version_only: bool = False
     # What the assessment judged, by content: upstream path -> blob at the target ("" when
-    # gone), set by the GitHub assessment ({} when nothing judged changed). None: never
-    # judged file by file, so the target itself is the content (a model, an image, a
+    # gone), set by the assessment ({} when nothing judged changed). None: never judged
+    # file by file, so the target itself is the content (a gated model, an image, a
     # comparison too large to list). The review issue's finding keys on it, never the head.
     judged: dict[str, str] | None = None
 
