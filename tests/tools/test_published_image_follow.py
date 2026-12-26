@@ -924,6 +924,34 @@ class GuardTests(unittest.TestCase):
         assert "source_reference" in problems[0]
         assert self.check({"recipes/recipe.json"}, eugr_registry(OLD)) == ([], [])
 
+    def test_a_label_about_an_engine_image_states_the_commit_it_records(self) -> None:
+        engine, own = "engine/server", "creator/kit"
+
+        def check(labelled: str, records: str) -> list[str]:
+            fake = FakeRegistry(
+                {
+                    "org.opencontainers.image.source": f"https://github.com/{records}",
+                    "org.opencontainers.image.revision": BUILT,
+                },
+                None,
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                recipe = write_recipe(root, labelled, fake.digest)
+                recipe["provenance"]["source_reference"] = (
+                    f"https://github.com/{own}/tree/{OLD}"
+                )
+                (root / "recipes/recipe.json").write_text(json.dumps(recipe))
+                (root / "policy/published-images.json").write_text('{"images": {}}')
+                problems, _ = guard.check(
+                    root, {"recipes/recipe.json"}, kit_upstream.Registry(fake)
+                )
+                return problems
+
+        assert BUILT in check(engine, engine)[0]
+        assert check(own, own) == []  # about the creator's files, not the image
+        assert check(engine, "other/image") == []  # the image records another source
+
     def test_unchanged_recipes_are_not_checked_and_unreadable_images_are_noted(
         self,
     ) -> None:

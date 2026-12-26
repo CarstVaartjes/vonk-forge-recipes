@@ -448,6 +448,23 @@ class LockCheckTests(unittest.TestCase):
             problems = self.check(Path(tmp), KIT_NEW)
         assert any("hand-authored 'source' pin" in p for p in problems), problems
 
+    def test_a_label_naming_the_kit_names_its_locked_commit(self) -> None:
+        def label(revision: str, *before: str) -> str:
+            source = f'org.opencontainers.image.source="https://github.com/{KIT}"'
+            line = f'LABEL {source} org.opencontainers.image.revision="{revision}"'
+            return "\n".join([*before, line])
+
+        for text, passes in (
+            (label(KIT_NEW), True),
+            (label("${KIT}", f"ARG KIT={KIT_NEW}"), True),
+            (label(KIT_OLD), False),
+            (label(KIT_OLD).replace(KIT, "someone/else"), True),
+        ):
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "Dockerfile").write_text(f"FROM x\n{text}\n")
+                found = kit_consumers.kit_label(Path(tmp), KIT, KIT_NEW)
+            assert (found == []) is passes, text
+
     def test_consumers_must_follow_the_lock(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             write_adapter(

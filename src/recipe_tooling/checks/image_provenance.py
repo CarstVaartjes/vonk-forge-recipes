@@ -18,6 +18,9 @@ digest is the identity; the commit is provenance), but never silently: the recip
 must drop the mark once GitHub serves the commit. Whether GitHub serves it is read from
 the API (404 or 422 is absent); an answer that cannot be had is noted, not failed.
 
+An image no policy entry names (an engine's own, a creator's) is held to the same rule
+through the Dockerfile's labels alone (``label_problems``).
+
 Only recipes changed against ``--base`` (the published recipe document or a file of its
 build context; an authoring-only rewrite is no change) are checked: the refresher rewrites a recipe from its image's provenance whenever the
 image moves, so older claims heal on that move rather than in an unrelated change.
@@ -28,7 +31,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -38,6 +40,7 @@ from typing import Any
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.added_lines import ChangeError, merge_base
+from recipe_tooling.build_context import adapter_dockerfiles
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
@@ -46,11 +49,6 @@ from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.recipe_source import published_unchanged
 
 ROOT = REPO_ROOT
-
-LABEL_REVISION = re.compile(r'org\.opencontainers\.image\.revision="([^"]+)"')
-LABEL_SOURCE = re.compile(
-    r'org\.opencontainers\.image\.source="https://github\.com/([^"/]+/[^"/]+?)(?:\.git)?/?"'
-)
 
 
 def claims(
@@ -67,8 +65,8 @@ def claims(
     if kit is not None and kit[0].lower() == source.lower():
         found["provenance.source_reference"] = kit[1]
     text = (adapter / "Dockerfile").read_text(encoding="utf-8")
-    label = LABEL_REVISION.search(text)
-    labelled = LABEL_SOURCE.search(text)
+    label = kit_consumers.LABEL_REVISION.search(text)
+    labelled = kit_consumers.LABEL_SOURCE.search(text)
     if label is not None and (
         labelled is None or labelled.group(1).lower() == source.lower()
     ):
@@ -84,6 +82,46 @@ def claims(
         ):
             found[f"{manifest.relative_to(root)} source.commit"] = pinned["commit"]
     return found
+
+
+def label_problems(
+    name: str, recipe: dict[str, Any], dockerfile: Path, registry: Any, notes: list[str]
+) -> list[str]:
+    """Whether a source label about the image ``dockerfile`` builds ``FROM`` states the
+    commit that image records.
+
+    A label that names the recipe's own source is about the creator's files, not the
+    image. An image whose own source label is another repository, or that records no
+    commit, says nothing about this label.
+    """
+    text = dockerfile.read_text(encoding="utf-8")
+    label = kit_consumers.LABEL_REVISION.search(text)
+    source = kit_consumers.LABEL_SOURCE.search(text)
+    kit = kit_lock.kit_of(recipe)
+    if (
+        label is None
+        or "$" in label.group(1)  # an ARG: a build of a named commit, not the image's
+        or source is None
+        or (kit is not None and kit[0].lower() == source.group(1).lower())
+    ):
+        return []
+    problems: list[str] = []
+    for match in kit_consumers.FROM_LINE.finditer(text):
+        repository, _, digest = kit_consumers.split_image(match["image"])
+        if digest is None:
+            continue
+        try:
+            recorded = registry.labelled_revision(repository, digest, source.group(1))
+        except (RuntimeError, OSError) as error:  # KitError, UpstreamBusy, timeouts
+            notes.append(f"{name}: {repository}@{digest} not checked this run: {error}")
+            continue
+        if recorded is not None and recorded != label.group(1):
+            problems.append(
+                f"{name} runs {repository}@{digest}, built from {source.group(1)} "
+                f"`{recorded}`, but {dockerfile.name}'s revision label states "
+                f"`{label.group(1)[:12]}`; state the recorded commit"
+            )
+    return problems
 
 
 def check(
@@ -106,6 +144,10 @@ def check(
         adapter = root / context
         followed = kit_consumers.followed_image(root, adapter)
         if followed is None:
+            for dockerfile in adapter_dockerfiles(adapter):
+                problems += label_problems(
+                    path.name, recipe, dockerfile, registry, notes
+                )
             continue
         repository, _, digest, source = followed
         stated = claims(root, recipe, adapter, source)

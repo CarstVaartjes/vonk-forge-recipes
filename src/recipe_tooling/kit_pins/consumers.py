@@ -27,6 +27,31 @@ FROM_LINE = re.compile(
     re.MULTILINE | re.IGNORECASE,
 )
 
+LABEL_REVISION = re.compile(r'org\.opencontainers\.image\.revision="([^"]+)"')
+LABEL_SOURCE = re.compile(
+    r'org\.opencontainers\.image\.source="https://github\.com/([^"/]+/[^"/]+?)(?:\.git)?/?"'
+)
+
+
+def kit_label(adapter: Path, repo: str, commit: str) -> list[str]:
+    """Why a Dockerfile whose source label names the kit does not name the kit's commit
+    (written in the label or in the ``ARG`` it uses, or read from the copied lock)."""
+    problems: list[str] = []
+    for dockerfile in adapter_dockerfiles(adapter):
+        text = dockerfile.read_text(encoding="utf-8")
+        source = LABEL_SOURCE.search(text)
+        if (
+            source is not None
+            and source.group(1).lower() == repo.lower()
+            and commit not in text
+            and not COPY_LOCK.search(text)
+        ):
+            problems.append(
+                f"{dockerfile.name}'s source label names the kit {repo}, but the file does "
+                f"not name the locked kit commit {commit}"
+            )
+    return problems
+
 
 def base_consumers(adapter: Path, pin: Pin) -> list[str]:
     """What the files that consume the base pin say; empty when they follow it."""
@@ -62,7 +87,7 @@ def base_consumers(adapter: Path, pin: Pin) -> list[str]:
                 )
             if f"vendor/{named[0].name}" not in text:
                 problems.append(f"Dockerfile does not COPY vendor/{named[0].name}")
-    revision = re.search(r'org\.opencontainers\.image\.revision="([^"]+)"', text)
+    revision = LABEL_REVISION.search(text)
     if revision is not None and revision.group(1) != pin.immutable:
         problems.append(
             f"Dockerfile's image revision label is {revision.group(1)}, not the locked "

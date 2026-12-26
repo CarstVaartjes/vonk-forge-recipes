@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from recipe_tooling import vendored_upstream
-from recipe_tooling.kit_pins.consumers import consumers
+from recipe_tooling.kit_pins.consumers import consumers, kit_label
 from recipe_tooling.kit_pins.declarations import declarations, read_declared
 from recipe_tooling.kit_pins.image_scan import (
     EXCEPTIONS,
@@ -219,6 +219,7 @@ def check_recipe(
             f"{label}: {LOCK} is stale: the recipe pins kit {kit[0]}@{kit[1][:12]}, "
             f"{lock_difference(lock, expected)}; run tools/recipes-cli kit-pins lock {recipe_id}"
         )
+    problems.extend(f"{label}: {p}" for p in kit_label(adapter, *kit))
     by_name = {d.name: d for d in wanted}
     for pin in pins:
         problems.extend(
