@@ -263,7 +263,9 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   `required` into a grammar when it recognises the template's tool-call format (a
   parser in `common/parsers/` or its automatic one); list `named` only when the
   pinned server reads a `tool_choice` object (an older one logs a warning and
-  falls back to `auto`).
+  falls back to `auto`) and the parser the template routes to restricts its tools
+  to the named one (it loops with `common_chat_foreach_tool`; one that loops over
+  every tool only forces some call).
 - An input a recipe tag names (`vision`, `image-input`, `video`, ...) is accepted by
   the default launch or by an option choice.
 - `decision` (the `/v1/systemone` recipes): `max_input_tokens` and
