@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -128,10 +129,8 @@ def image_label_claim(directory: Path | None, pin: AdapterPin | None) -> bool:
     pinned = any(
         digest and name in image.lower()
         for image, _, digest in (
-            kit_consumers.split_image(match["image"])
-            for match in kit_consumers.FROM_LINE.finditer(
-                dockerfile.read_text(encoding="utf-8")
-            )
+            kit_consumers.split_image(base.image)
+            for base in base_images(dockerfile.read_text(encoding="utf-8"))
         )
     )
     return pinned and adapter_usage(directory, pin.repo, pin.commit) == (set(), False)
