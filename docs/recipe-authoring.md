@@ -1410,6 +1410,11 @@ ranks it waits for changes, so a stuck peer stops its output and the platform's 
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
 
+1890peachypeachy's looped-reasoning recipe (`adapters/deepseek/1890peachypeachy-loop-pico-four`) is a fork of an earlier commit of
+bonellisystems' kit with the same supervisor, converter and packer, so it shares that recipe's `dsgb10-launch`
+(`adapters/_shared/pico-dsgb10-launch`) and `dsgb10-rank`. Its image also fetches the loop adapter's GitHub release by sha256 and packs it with the
+creator's script; `start.sh`'s `PICO_EXTRA` in the recipe environment turns it on.
+
 MiaAI-Lab's 1214 recipe (`runtime.engine: dsgb10`, `adapters/deepseek/mia-1214-dsgb10-four`,
 `tests/recipes/test_dsgb10_mia_launcher.py`) is the same engine and image shape on the kit's default checkpoint
 (`DERISKED=0`, declared from `scripts/config.sh` as an `hf-revision` bound to the Model). The kit's `start.sh` is an SSH
@@ -1566,6 +1571,11 @@ symlink (`/models` is a read-only mount on another device), in a staging directo
 kit's image is a local tag, so the Dockerfile builds its runtime from what `docs/HILLCLIMB.md` names, both `git-ref`
 dependencies of the kit: vLLM's own wheel of that commit over the nearest nightly image, and SparkNet with the vLLM plugin of
 the creator's Ling 3.2 Flash kit. A refresh that moves either commit also moves its digest `ARG` by hand.
+
+The same creator's Ling 3.2 Flash recipe (`adapters/ling/1890peachypeachy-ling32-flash-four`) is built on tonyd2wild's kit, so
+both adapters share the patch step and the launcher (`adapters/_shared/ling32-flash-*`). It adds SparkNet v0.6.0 and the
+creator's plugin to tonyd2wild's image; the kit's `launch-v13-reasoning.sh` mounts a patched `protocol.py` the kit does not
+carry, so the recipe runs `launch-v12-sparknet.sh`.
 
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,

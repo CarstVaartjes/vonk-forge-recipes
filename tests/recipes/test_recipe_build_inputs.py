@@ -59,6 +59,22 @@ def test_a_shift_or_an_unended_heredoc_hides_no_later_instruction() -> None:
     assert [base.image for base in dockerfile.base_images(text)] == ["base"]
 
 
+@pytest.mark.parametrize(
+    "lines",
+    [
+        "RUN true \\\f\nFROM hidden",
+        "RUN true \\\r\r\nFROM hidden",
+        "RUN true \\\n\x1c# not a comment\nFROM hidden",
+        "\f# a comment \\\nFROM hidden",
+        "FR\\\nOM hidden",
+    ],
+)
+def test_no_line_shape_hides_a_base_image(lines: str) -> None:
+    """Podman's parser sees the second ``FROM`` in each of these files."""
+    text = f"FROM base\n{lines}\n"
+    assert [base.image for base in dockerfile.base_images(text)] == ["base", "hidden"]
+
+
 def test_a_comment_inside_a_copy_does_not_hide_its_source(tmp_path: Path) -> None:
     (tmp_path / "Dockerfile").write_text(
         "FROM base\nCOPY \\\n  # the creator's launcher\n  serve.py /opt/serve.py\n"

@@ -1,0 +1,468 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "970ed99c193651b8507e4caa21baa1af6ef5fa05e74eaaa52ececfa263d9d53e",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/ling/1890peachypeachy-ling32-flash-four"
+      },
+      "dockerfile": "adapters/ling/1890peachypeachy-ling32-flash-four/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "ports.ubuntu.com",
+          "developer.download.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-2-flash-nvfp4-1890peachypeachy-vllm-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "ling-3.2-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "33a9a8ca76deb2373315c86b31f5626ed88c6efa7e91183970a5b76a38068476",
+        "kind": "model",
+        "publisher": "tech2wild",
+        "slug": "ling-3-2-flash-nvfp4-cbea2ab5"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "inclusionAI (model, MIT)",
+      "Tech2wild (NVFP4 quantization, MIT)",
+      "1890peachypeachy (tuned recipe and SparkNet plugin, MIT)",
+      "tonyd2wild (base recipe, MIT; vLLM patches, Apache-2.0)",
+      "christopherowen (SparkNet, Apache-2.0)",
+      "vLLM contributors (vllm/vllm-openai nightly image, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned/tree/acdac024f29293dfac5fea0af3273ef56d40b02c"
+  },
+  "release": {
+    "released_at": "2026-12-26",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "ling-3.2-flash"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.84"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "ling3"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "ling3"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":2}"
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-mamba-shared-prefix-checkpoint",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"pass_config\":{\"fuse_mla_dual_rms_norm\":true,\"fuse_rope_kvcache_cat_mla\":true,\"fuse_attn_quant\":true}}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "FP8FIX_TORCH_GROWTH_GIB",
+        "value": "10"
+      },
+      {
+        "name": "VLLM_DEEP_GEMM_WARMUP",
+        "value": "skip"
+      },
+      {
+        "name": "VLLM_MOE_USE_DEEP_GEMM",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_DISABLED_KERNELS",
+        "value": "DeepGemmFp8BlockScaledMMKernel,CutlassFp8BlockScaledMMKernel,FlashInferFp8DeepGEMMDynamicBlockScaledKernel"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "TORCH_NCCL_ASYNC_ERROR_HANDLING",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_USE_RUST_FRONTEND",
+        "value": "0"
+      },
+      {
+        "name": "LING32_SPARKNET",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_CACHE_DIR",
+        "value": "/opt/sparknet/roce"
+      },
+      {
+        "name": "SPARKNET_ROCE_TOPOLOGY",
+        "value": "direct"
+      },
+      {
+        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
+        "value": "106"
+      },
+      {
+        "name": "SPARKNET_ROCE_PROXY_CPU",
+        "value": "fast"
+      },
+      {
+        "name": "SPARKNET_ROCE_TIMEOUT_MS",
+        "value": "30000"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
+        "value": "524288"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
+        "value": "262144"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",
+        "value": "262144"
+      },
+      {
+        "name": "NCCL_IB_TC",
+        "value": "106"
+      },
+      {
+        "name": "NCCL_IB_SL",
+        "value": "3"
+      },
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_PREFIX_LEN",
+        "value": "24"
+      },
+      {
+        "name": "NCCL_ALGO",
+        "value": "Ring"
+      },
+      {
+        "name": "NCCL_PROTO",
+        "value": "^LL128"
+      },
+      {
+        "name": "NCCL_BUFFSIZE",
+        "value": "4194304"
+      },
+      {
+        "name": "NCCL_P2P_NET_CHUNKSIZE",
+        "value": "524288"
+      },
+      {
+        "name": "NCCL_NCHANNELS_PER_NET_PEER",
+        "value": "2"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 4096
+    }
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 331499709212,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 16000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 120157114450,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 331499709212,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 16000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 120157114450,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "ling-3.2-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "ling-3.2-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

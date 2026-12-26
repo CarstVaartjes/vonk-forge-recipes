@@ -28,9 +28,16 @@
         "adapters/glm/0xsero-exl3-plain-sglang-single/LICENSE"
       ]
     },
+    "1890peachypeachy/DeepSeek-V4.1-Flash-Loop-Pico-4x-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "adapters/deepseek/1890peachypeachy-loop-pico-four/LICENSE"
+      ]
+    },
     "1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned": {
       "license": "MIT",
       "texts": [
+        "adapters/ling/1890peachypeachy-ling32-flash-four/LICENSE",
         "adapters/ling/1890peachypeachy-ling33-flash-four/licenses/LICENSE.ling-3.2-kit"
       ]
     },

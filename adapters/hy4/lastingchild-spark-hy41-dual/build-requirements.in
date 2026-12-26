@@ -1,0 +1,10 @@
+# PEP 517 build backends for --no-build-isolation wheel builds on Linux aarch64 (CPython 3.12):
+# - tilelang: scikit-build-core, cython>=3.1.0, patchelf>=0.17.2 (z3-solver is already in the base image)
+# - tile_kernels: setuptools, wheel, setuptools-scm>=8
+# - dgx-spark-networking: setuptools>=77
+cython>=3.1.0
+patchelf>=0.17.2
+scikit-build-core
+setuptools>=77
+setuptools-scm>=8
+wheel

@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "1890peachypeachy's tuned Ling 3.2 Flash kit on four Sparks, built on tonyd2wild's recipe and tuned for coding agents: inclusionAI's 560B mixture-of-experts model (25B active, vision encoder) in Tech2wild's NVFP4 quantization (NVFP4 routed experts, the rest block FP8), with vLLM at tensor parallel 4 across four Sparks. It runs the setup the creator recommends (launch-v12-sparknet.sh): the native 262,144-token context with a BF16 KV cache, two MTP draft tokens, prefix caching with shared checkpoints of the model's recurrent state, asynchronous scheduling, fused attention kernels, up to 16 sequences and 4,096 batched tokens. Small collectives between the Sparks go over SparkNet v0.6.0, christopherowen's one-shot RoCE transport, through the creator's vLLM plugin; larger ones use NCCL. The four Sparks need a 200G RoCE switch. It takes text, images and video, with the ling3 reasoning and tool-call parsers; thinking is on by default and can be turned off per request (enable_thinking). The creator reports 47.6 tok/s for one stream (the mean of four prompt types), 101.0 tok/s total with 4 streams, 141.2 tok/s with 8 and 184.1 tok/s with 16, a cold prompt speed of 1,759 tok/s on an 18,800-token prompt, 0.54 s to the first token when that prompt is reused, and a KV pool of 1.49M tokens. For one-million-token contexts, tonyd2wild's own recipe has a 1M setup. Memory: the kit gives no lowest MemAvailable, so each Spark declares the pool-less multi-Spark envelope of its 0.84 budget (0.84 of the Spark's memory plus the 10.4 GB margin), an estimate rather than a measurement; the Sparks should be otherwise idle. Licences (information only): model, quantization, kit and plugin MIT; the vLLM patches, vLLM and SparkNet Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-2-flash-nvfp4-1890peachypeachy-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "distributed",
+    "four",
+    "ling",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "tp4",
+    "vllm"
+  ],
+  "title": "Ling 3.2 Flash NVFP4 MTP tuned vLLM four Sparks (1890peachypeachy)"
+}

@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "Dockerfile",
+        "pattern": "^ARG BASE_IMAGE=docker\\.io/vllm/vllm-openai@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/vllm/vllm-openai"
+      }
+    }
+  },
+  "ours": [
+    "build-requirements.in",
+    "build-requirements.lock",
+    "cap-vllm-media.py",
+    "peer_watch.py",
+    "scan-sm121.py",
+    "scripts/",
+    "vllm-wrapper.py"
+  ],
+  "source": {
+    "commit": "7dba77b3dd9f5dba95e454cd6335c7719c35642a",
+    "repo": "lastingchild/spark-hy41"
+  }
+}
