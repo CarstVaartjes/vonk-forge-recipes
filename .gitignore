@@ -39,6 +39,13 @@ secrets/
 /adapters/audio/tangoflux-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/deepseek/0xsero-exl3-vllm-dual/LICENSE
 /adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py
+/adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-launch
+/adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-rank
+/adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-serve
+/adapters/deepseek/1890peachypeachy-loop-pico-four/peer_watch.py
+/adapters/deepseek/1890peachypeachy-loop-pico-four/requirements.lock
+/adapters/deepseek/1890peachypeachy-loop-pico-four/scan-sm121.py
+/adapters/deepseek/1890peachypeachy-loop-pico-four/start_gate.py
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/tensorfold-serve
 /adapters/deepseek/bertholomus-tessera-ds41f-1214-four/licenses/LICENSE.recipes
@@ -49,6 +56,7 @@ secrets/
 /adapters/deepseek/blackwellboy-oceans14-aldrise-four/peer_watch.py
 /adapters/deepseek/blackwellboy-oceans14-aldrise-four/scan-sm121.py
 /adapters/deepseek/blackwellboy-oceans14-aldrise-four/start_gate.py
+/adapters/deepseek/bonellisystems-pico-four/dsgb10-launch
 /adapters/deepseek/bonellisystems-pico-four/dsgb10-rank
 /adapters/deepseek/bonellisystems-pico-four/dsgb10-serve
 /adapters/deepseek/bonellisystems-pico-four/peer_watch.py
@@ -456,6 +464,7 @@ secrets/
 /adapters/inkling/vcruz305-exl3-tabby-single/LICENSE
 /adapters/inkling/vcruz305-exl3-tabby-single/patch-tabby-admin.py
 /adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/licenses/LICENSE.tessera
+/adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/requirements.lock
 /adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/licenses/LICENSE.recipes
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/licenses/LICENSE.tessera

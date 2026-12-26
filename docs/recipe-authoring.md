@@ -1409,6 +1409,11 @@ ranks it waits for changes, so a stuck peer stops its output and the platform's 
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
 
+1890peachypeachy's looped-reasoning recipe (`adapters/deepseek/1890peachypeachy-loop-pico-four`) is a fork of an earlier commit of
+bonellisystems' kit with the same supervisor, converter and packer, so it shares that recipe's `dsgb10-launch`
+(`adapters/_shared/pico-dsgb10-launch`) and `dsgb10-rank`. Its image also fetches the loop adapter's GitHub release by sha256 and packs it with the
+creator's script; `start.sh`'s `PICO_EXTRA` in the recipe environment turns it on.
+
 MiaAI-Lab's 1214 recipe (`runtime.engine: dsgb10`, `adapters/deepseek/mia-1214-dsgb10-four`,
 `tests/recipes/test_dsgb10_mia_launcher.py`) is the same engine and image shape on the kit's default checkpoint
 (`DERISKED=0`, declared from `scripts/config.sh` as an `hf-revision` bound to the Model). The kit's `start.sh` is an SSH

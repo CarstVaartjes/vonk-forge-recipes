@@ -1235,11 +1235,13 @@
       "adapters/llm/kindlingai-tessera-clef2-single/decision_response.py"
     ],
     "adapters/_shared/dsgb10-rank": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-rank",
       "adapters/deepseek/bonellisystems-pico-four/dsgb10-rank",
       "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-rank",
       "adapters/deepseek/tu95-sparking-four/dsgb10-rank"
     ],
     "adapters/_shared/dsgb10-serve": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-serve",
       "adapters/deepseek/bonellisystems-pico-four/dsgb10-serve",
       "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-serve",
       "adapters/deepseek/sybil-solutions-pico-four/dsgb10-serve",
@@ -1422,6 +1424,7 @@
     ],
     "adapters/_shared/peer_watch.py": [
       "adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py",
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/peer_watch.py",
       "adapters/deepseek/blackwellboy-oceans14-aldrise-four/peer_watch.py",
       "adapters/deepseek/bonellisystems-pico-four/peer_watch.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/peer_watch.py",
@@ -1536,9 +1539,18 @@
       "adapters/qwen/myllmbox-qwen4-vllm-dual/peer_watch.py",
       "adapters/stepfun/mia-vllm-dual/peer_watch.py"
     ],
+    "adapters/_shared/pico-dsgb10-launch": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-launch",
+      "adapters/deepseek/bonellisystems-pico-four/dsgb10-launch"
+    ],
+    "adapters/_shared/safetensors-cpu-torch-requirements.lock": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/requirements.lock",
+      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/requirements.lock"
+    ],
     "adapters/_shared/scan-sm121.py": [
       "adapters/amazon/mia-ergo-tensorfold-four/scan-sm121.py",
       "adapters/audio/ace-music-v1-flash-vllm/scan-sm121.py",
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/scan-sm121.py",
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/blackwellboy-janght-dual/scan-sm121.py",
       "adapters/deepseek/blackwellboy-oceans14-aldrise-four/scan-sm121.py",
@@ -1626,6 +1638,7 @@
     ],
     "adapters/_shared/start_gate.py": [
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/start_gate.py",
       "adapters/deepseek/blackwellboy-oceans14-aldrise-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
       "adapters/deepseek/knapcio-ds41-fast-four/start_gate.py",
