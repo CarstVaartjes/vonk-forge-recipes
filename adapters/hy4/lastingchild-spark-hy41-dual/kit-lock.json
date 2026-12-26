@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1",
+      "kind": "digest",
+      "ref": "sha256:bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1",
+      "repo": "docker.io/vllm/vllm-openai"
+    }
+  },
+  "kit": {
+    "commit": "7dba77b3dd9f5dba95e454cd6335c7719c35642a",
+    "repo": "lastingchild/spark-hy41"
+  }
+}

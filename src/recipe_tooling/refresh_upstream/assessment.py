@@ -7,11 +7,19 @@ import json
 import re
 import threading
 from collections.abc import Callable
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from recipe_tooling import adapter_mirror, kindling_v2, tensorfold, tessera_wrapper
+from recipe_tooling import (
+    adapter_mirror,
+    creator_licence,
+    kindling_v2,
+    tensorfold,
+    tessera_wrapper,
+    upstream_licences,
+)
 from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import catalog_hf_model as catalog
 from recipe_tooling import model_revision_holds as model_holds
@@ -88,6 +96,49 @@ class Assessor:
             with self.target_lock:
                 self.targets[key] = found
         return found
+
+    @cached_property
+    def excluding(self) -> frozenset[str]:
+        return upstream_licences.excluding_claude(self.catalog.root)
+
+    def read_licences(self, result: refresh_model.Assessment) -> None:
+        """The licence of every GitHub repository the recipe comes from, at the pin and at
+        the commit the assessment names; what the head says now counts too, because an
+        agent that takes the issue opens the head."""
+        if not (result.drifted or result.unreachable):
+            return
+        recipe = self.catalog.recipes[result.recipe_id]
+        taken = [
+            (item.repo, item.current, item.target.sha)
+            for item in result.items
+            if item.provider == "github"
+        ]
+        source = refresh_catalog_view.source_pin(recipe)
+        if source is not None and source[0] == "github":
+            taken.append((source[1], source[2], source[2]))
+        pin = refresh_catalog_view.adapter_pin(self.catalog.root, recipe)
+        if pin is not None:
+            manifest = VendoredManifest.model_validate(
+                refresh_catalog_view.adapter_manifest(pin.directory)
+            )
+            taken.append((pin.repo, pin.commit, pin.commit))
+            taken.extend((e.repo, e.commit, e.commit) for e in manifest.also)
+        repos: dict[str, tuple[str, str, str]] = {}
+        for repo, current, target in taken:  # what moves comes first
+            repos.setdefault(repo.lower(), (repo, current, target))
+
+        def get(path: str) -> Any:
+            try:
+                return self.http.github(path)
+            except refresh_http.NotFound:
+                return None
+
+        for _, (repo, current, target) in sorted(repos.items()):
+            pinned, moved, head = (
+                creator_licence.read(get, repo, commit, recorded=self.excluding)
+                for commit in (current, target, None)
+            )
+            result.licences.append(refresh_model.Licence(repo, pinned, moved, head))
 
     def assess(self, recipe_id: str) -> refresh_model.Assessment:
         result = refresh_items.collect_items(
@@ -499,6 +550,8 @@ class Assessor:
             and not refresh_catalog_view.active_mods(pin.directory)
             and refresh_catalog_view.release_asset_only(pin.directory, item.repo)
         )
+        # What the adapter and recipe say, read once for the questions below.
+        texts = refresh_catalog_view.adapter_texts(context, recipe)
         if is_kit:
             # The adapter is built from this repository's patches and scripts, so a
             # change to what runs is a reason even though no file is named by URL.
@@ -541,8 +594,17 @@ class Assessor:
                 judged = refresh_items.completed(
                     comparison, item.repo, item.current, item.target.sha
                 )
-        # What the adapter and recipe say, read once for both questions below.
-        texts = refresh_catalog_view.adapter_texts(context, recipe)
+        if used_changes is not None:
+            named = refresh_catalog_view.named_changes(
+                refresh_items.completed(
+                    comparison, item.repo, item.current, item.target.sha
+                ),
+                texts,
+                context,
+                item.repo,
+            )
+            used = (used or {}) | named
+            used_changes = sorted(used)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
             if refresh_catalog_view.installs_library(texts, item.repo)

@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
+from recipe_tooling import creator_licence
 from recipe_tooling.qualification.documents import creators
 from recipe_tooling.upstream_drift.model import (
     GITHUB_REPO_LINK,
@@ -299,6 +300,59 @@ def model_source_findings(
             )
         )
     return found
+
+
+def own_facts(
+    signals: CreatorSignals, client: ProviderClient, recorded: frozenset[str]
+) -> CreatorSignals:
+    """``signals`` as anyone may read them: a finding about a repository whose licence
+    excludes Claude keeps our own facts and drops what it quotes from upstream. One
+    whose licence gets no answer is an error this run, never an unchecked quote. A
+    renamed or vanished Model source quotes nothing."""
+
+    def get(path: str) -> object:
+        try:
+            return client.json(f"https://api.github.com/{path}", "github")
+        except RemoteNotFound:
+            return None
+
+    findings: list[CreatorFinding] = []
+    errors = list(signals.signal_errors)
+    for finding in signals.findings:
+        if finding.kind not in {"supersession", "new-repo", "kit-moved"}:
+            findings.append(finding)
+            continue
+        repos = sorted(
+            {finding.source_repo or finding.linked_repo, finding.linked_repo}
+        )
+        try:
+            barred = [
+                repo
+                for repo in repos
+                if creator_licence.read(get, repo, recorded=recorded).excludes_claude
+            ]
+        except (RuntimeError, KeyError, TypeError, ValueError) as error:
+            errors.append(
+                SignalError(
+                    subject=finding.dedupe_key, detail=f"licence: {error}"[:256]
+                )
+            )
+            continue
+        findings.append(
+            finding.model_copy(
+                update={
+                    "excludes_claude": True,
+                    "detail": "what changed is withheld, because the licence of "
+                    f"{', '.join(barred)} excludes Claude or could not be read; only the "
+                    "Gemini agent opens that repository",
+                    "changed_files": [],
+                    "readme_added": [],
+                }
+            )
+            if barred
+            else finding
+        )
+    return CreatorSignals(findings=findings, signal_errors=errors)
 
 
 def scan_creator_signals(

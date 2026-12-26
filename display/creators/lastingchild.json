@@ -3,9 +3,10 @@
     "sources": [
       "https://github.com/lastingchild",
       "https://github.com/lastingchild/spark-ernie55",
+      "https://github.com/lastingchild/spark-hy41",
       "https://github.com/lastingchild/spark-m5nano"
     ],
-    "summary": "lastingchild is a GitHub account. Its spark-ernie55 repository is a standalone vLLM and TileLang runtime for ERNIE 5.5 Flash Preview, with sparknet RoCE collectives and a patched NCCL, running tensor-parallel across two NVIDIA DGX Sparks; its spark-m5nano repository builds on that runtime to serve Mistral 5 Nano the same way. Both repositories license their first-party code under the MIT + NO CLAUDE License (LicenseRef-MITNC-1.0), while keeping packaging, upstream overlays and patches under their upstream licences."
+    "summary": "lastingchild is a GitHub account. Its spark-ernie55 repository is a standalone vLLM and TileLang runtime for ERNIE 5.5 Flash Preview, with sparknet RoCE collectives and a patched NCCL, running tensor-parallel across two NVIDIA DGX Sparks; its spark-m5nano repository builds on that runtime to serve Mistral 5 Nano the same way, and its spark-hy41 repository applies the same approach on top of the vLLM Hy4.1-flash image for Tencent Hy4.1 flash. The spark-ernie55 and spark-m5nano repositories license their first-party code under the MIT + NO CLAUDE License (LicenseRef-MITNC-1.0), while keeping packaging, upstream overlays and patches under their upstream licences; spark-hy41 carries no repository LICENSE file, with Apache-2.0 SPDX headers only on its CUDA/Python overlay, tools and hook script, and no stated licence on its Dockerfile, shell scripts, requirements lists, other patches and documentation."
   },
   "homepage": "https://github.com/lastingchild",
   "kind": "creator-display",

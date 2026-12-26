@@ -28,6 +28,7 @@ from recipe_tooling.vendored_upstream import adapter_dirs, upstream_files
 
 LICENCES = "upstream-licences.json"
 UNLICENSED = "unlicensed-upstream"
+CLAUDE_FREE = "LicenseRef-MITNC"  # MITNC-1.0, "MIT + NO CLAUDE"
 
 
 class _Entry(BaseModel):
@@ -55,6 +56,19 @@ class UnlicensedUpstream(_Entry):
 
 class UpstreamLicences(_Entry):
     upstreams: dict[StrictStr, UnlicensedUpstream | LicensedUpstream]
+
+
+def excluding_claude(root: Path) -> frozenset[str]:
+    """The repositories (lower case) whose recorded licence excludes Claude."""
+    path = root / LICENCES
+    if not path.is_file():
+        return frozenset()
+    recorded = UpstreamLicences.model_validate_json(path.read_text(encoding="utf-8"))
+    return frozenset(
+        repo.lower()
+        for repo, entry in recorded.upstreams.items()
+        if entry.license.startswith(CLAUDE_FREE)
+    )
 
 
 def vendoring_upstreams(root: Path) -> dict[str, list[str]]:

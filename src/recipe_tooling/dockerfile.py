@@ -1,8 +1,9 @@
 """The one reader of Dockerfile instructions.
 
-It reads a file the way BuildKit does: a line that ends in a backslash continues, comment
-and empty lines inside a continuation are dropped, and a heredoc body is data. A Python
-``from x import y`` inside a ``RUN`` is therefore never a ``FROM``.
+It splits and joins lines exactly as the parser of the Spark builder (Podman) does: a line
+that ends in a backslash continues, comment and empty lines inside a continuation are
+dropped, and a heredoc body is data. A Python ``from x import y`` inside a ``RUN`` is
+therefore never a ``FROM``. The platform's ``vonk_control.source_policy`` has the same rules.
 """
 
 from __future__ import annotations
@@ -10,6 +11,12 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
+CONTINUATION = re.compile(r"\\[ \t]*\Z")
+#: The white space that may stand before a comment (Go's ``unicode.IsSpace``); ``str.strip()``
+#: also drops U+001C to U+001F.
+BLANKS = "".join(
+    c for c in map(chr, range(0x3001)) if c.isspace() and not "\x1c" <= c <= "\x1f"
+)
 HEREDOC = re.compile(
     r"""(?:^|\s)\d*<<(?P<dash>-?)(?P<quote>["']?)(?P<end>\w+)(?P=quote)"""
 )
@@ -23,7 +30,7 @@ class Instruction(NamedTuple):
     line: int  # the first and the last source line, from 1; a heredoc body is not included
     last: int
     keyword: str  # upper case
-    argument: str  # continuations joined with one space
+    argument: str  # continuations joined, as Podman does
 
 
 class From(NamedTuple):
@@ -39,8 +46,8 @@ def _body_end(lines: list[str], start: int, argument: str) -> int:
     at = start
     for match in HEREDOC.finditer(argument):
         for index in range(at, len(lines)):
-            line = lines[index].lstrip("\t") if match["dash"] else lines[index]
-            if line == match["end"]:
+            line = lines[index].rstrip("\r")
+            if (line.lstrip("\t") if match["dash"] else line) == match["end"]:
                 at = index + 1
                 break
         else:
@@ -49,27 +56,30 @@ def _body_end(lines: list[str], start: int, argument: str) -> int:
 
 
 def instructions(text: str) -> list[Instruction]:
-    lines = text.splitlines()
+    lines = [
+        line.removesuffix("\r")
+        for line in text.removeprefix("\ufeff").removesuffix("\n").split("\n")
+    ]
     found: list[Instruction] = []
-    parts: list[str] = []
-    first = index = 0
+    index = 0
     while index < len(lines):
-        line = lines[index].strip()
-        index += 1
-        if line.startswith("#") or not line:
-            if index < len(lines) or not parts:
-                continue
-            line = ""  # the file ends inside a continuation
-        if not parts:
-            first = index
-        continues = line.endswith("\\")
-        parts.append(line[:-1].rstrip() if continues else line)
-        if continues and index < len(lines):
+        first = index + 1
+        logical = ""
+        continues = False
+        while index < len(lines):
+            line = lines[index]
+            index += 1
+            content = line.lstrip(BLANKS)
+            if content and not content.startswith("#"):
+                logical += CONTINUATION.sub("", line)
+                continues = CONTINUATION.search(line) is not None
+            if not continues:
+                break
+        words = re.split(r"[\t\v\f\r ]+", logical.strip(BLANKS), maxsplit=1)
+        if not words[0]:
             continue
-        words = " ".join(filter(None, parts)).split(maxsplit=1)
-        parts = []
-        keyword, argument = (*words, "", "")[:2]
-        keyword = keyword.upper()
+        keyword, argument = (*words, "")[:2]
+        keyword, argument = keyword.upper(), argument.rstrip()
         found.append(Instruction(first, index, keyword, argument))
         if keyword in {"RUN", "COPY", "ADD"}:
             index = _body_end(lines, index, argument)
