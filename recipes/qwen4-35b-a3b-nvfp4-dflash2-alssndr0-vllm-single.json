@@ -68,6 +68,25 @@
         "publisher": "radixark",
         "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
       }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "spark-",
+        "include": "*",
+        "mount": {
+          "target": "/models/spark-weights"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "spark-weights",
+      "model": {
+        "content_sha256": "cfd9d5b4c47e2fe987d5d7e1e89df45fb94f522049db10f9aa0de13123deac80",
+        "kind": "model",
+        "publisher": "alssndr0",
+        "slug": "qwen4-35b-a3b-spark-weights-1-alssndr0"
+      }
     }
   ],
   "provenance": {
@@ -78,11 +97,11 @@
       "RadixArk",
       "myllmbox"
     ],
-    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/tree/5f0f0868539e3a3be7ab7cc9ef34d2469ffcd01d"
+    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/tree/44dfead5961608b434cd9916aa183d81d35cdf1a"
   },
   "release": {
-    "released_at": "2026-12-20",
-    "version": "1.0.2"
+    "released_at": "2026-12-22",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -264,6 +283,14 @@
         "value": "1.15"
       },
       {
+        "name": "VP_DRAFT_PAIR",
+        "value": "0.85"
+      },
+      {
+        "name": "VP_DRAFT_TOP_P",
+        "value": "0.92"
+      },
+      {
         "name": "MBX_DEPTH_SYNCFREE",
         "value": "1"
       },
@@ -312,16 +339,40 @@
         "value": "1"
       },
       {
+        "name": "VP_WEIGHTS",
+        "value": "/models/spark-weights"
+      },
+      {
+        "name": "VP_HEAD_K",
+        "value": "256"
+      },
+      {
+        "name": "VP_HEAD_LOW_K",
+        "value": "512"
+      },
+      {
+        "name": "VP_COMPACT",
+        "value": "1"
+      },
+      {
+        "name": "VP_DRAFT_BITS",
+        "value": "5"
+      },
+      {
+        "name": "VP_STATE_STREAM",
+        "value": "1"
+      },
+      {
+        "name": "VP_GROUP_META",
+        "value": "1"
+      },
+      {
         "name": "VP_W8_HC",
         "value": "1"
       },
       {
         "name": "VP_W8_HC_MAXM",
         "value": "128"
-      },
-      {
-        "name": "VP_DRAFT_HOT",
-        "value": "/draftvocab/hot49152_mix.pt"
       },
       {
         "name": "VP_PFC",
@@ -334,14 +385,6 @@
       {
         "name": "MBX_SMOOTH_FILE",
         "value": "/recipe/files/mbx-smooth.json"
-      },
-      {
-        "name": "VP_W8_DRAFT",
-        "value": "\\.(fc|mlp\\.(gate_up_proj|down_proj)|self_attn\\.(qkv_proj|o_proj))$"
-      },
-      {
-        "name": "VP_W8_DRAFT_MAXM",
-        "value": "128"
       },
       {
         "name": "VP_HCMIX",
@@ -381,7 +424,7 @@
       },
       {
         "name": "VP_PF",
-        "value": "det,dpack,gnz,silu,hcf,qsa4,cv,w8pf,hcft,cv4,ske,qsalo,humd,wf,hg2,hg2t"
+        "value": "det,gnz,hcf,hcft,wf,qsa4,qsalo"
       },
       {
         "name": "VP_PF_LIVE",
@@ -404,10 +447,6 @@
         "value": "8"
       },
       {
-        "name": "VP_PF_SILU_SO",
-        "value": "/pfk/pf-silu/pf_marlin.so"
-      },
-      {
         "name": "VP_PF_QSA_DIR",
         "value": "/recipe/files/kernels/pf-qsa"
       },
@@ -420,32 +459,8 @@
         "value": "/pfk/pf-qsa/libpfqsa_g4.so"
       },
       {
-        "name": "VP_W8_PF",
-        "value": "1"
-      },
-      {
-        "name": "VP_PF_HCF2_MINM",
-        "value": "512"
-      },
-      {
-        "name": "VP_PF_CV4_T",
-        "value": "2048"
-      },
-      {
-        "name": "VP_PF_SKE_SO",
-        "value": "/pfk/pf-silu2/pf_marlin2.so"
-      },
-      {
-        "name": "VP_PF_HG2",
-        "value": "{\"raster_group_m\": 16}"
-      },
-      {
-        "name": "VP_PF_HG2_MINR",
-        "value": "32768"
-      },
-      {
-        "name": "VP_PF_HG2T",
-        "value": "[[11008, 32000, {\"raster_group_m\": 4, \"num_ctas_per_sm\": 2, \"num_stages\": 2}], [32000, 98304, {\"raster_group_m\": 8, \"num_ctas_per_sm\": 2, \"num_stages\": 2}], [98304, 1073741824, {\"raster_group_m\": 16}]]"
+        "name": "VP_PF_HCF_MINM",
+        "value": "1024"
       },
       {
         "name": "VP_PF_QSA_LO",
@@ -482,6 +497,10 @@
       {
         "name": "VP_XB",
         "value": "1"
+      },
+      {
+        "name": "VP_DRAFT_HOT",
+        "value": "/draftvocab/hot49152_mix.pt"
       },
       {
         "name": "HF_HUB_OFFLINE",
@@ -528,13 +547,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 47710850540,
+            "artifact_bytes": 66207854964,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 110730585191,
+            "peak_bytes": 111449083904,
             "reserve_bytes": 8000000000
           }
         }
