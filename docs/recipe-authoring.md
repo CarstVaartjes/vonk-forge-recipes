@@ -2475,6 +2475,12 @@ repository's newest revision or an image repository's newest tag.
   trees (`items.completed`), so a review is about those files and a new head that leaves them
   alone does not reopen it. When a tree cannot be read whole, or holds submodules, the list
   stays incomplete, which is a review.
+- **Files an adapter names.** When only the files an adapter uses are judged (no clone, archive or kit;
+  a release download included), a changed creator file that our own code in the adapter names by its
+  repository path is one of them (`catalog_view.named_changes`), and its change is a review: a job
+  script that ports `scripts/draw.py` says so in its docstring. A script at the repository root counts
+  by its name, unless the adapter ships a file of that name. Comment lines, documents and copies of
+  creator files do not count, so a file that only a Dockerfile comment names is not judged.
 - **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
   is not a kit (an engine it builds or installs) is judged by every changed file too. A changed
   `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name, and a

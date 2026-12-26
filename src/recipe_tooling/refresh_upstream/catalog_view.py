@@ -526,6 +526,56 @@ def unnamed_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
     return unrun
 
 
+FILE_NAME = re.compile(r"(?<![\w./@:-])(?:\./)?(\w[\w./-]*\w)")
+
+
+def named_changes(
+    comparison: refresh_model.Comparison,
+    texts: dict[str, str],
+    directory: Path,
+    repo: str,
+) -> dict[str, str]:
+    """The changed files of ``repo`` that our own code in the adapter names by their path,
+    each with its blob at the target ("" when gone).
+
+    An adapter that ports or mirrors a creator file it does not ship says so by that path,
+    in a docstring or a message. A comment line, a document and a copy of a creator's file
+    mention files for other reasons, and so do the manifests. A script at the repository
+    root has no directory to tell it by, so its bare name counts unless the adapter ships
+    a file of that name.
+    """
+    copies = {file for files in copied_files(directory).values() for file in files} | {
+        vendored.MANIFEST,
+        vendored.KIT_LOCK,
+    }
+    named = {
+        name
+        for source, text in texts.items()
+        if source not in copies and not refresh_model.documentation(source)
+        for name in FILE_NAME.findall(COMMENT_LINE.sub("", text))
+    }
+    copied = copied_paths(directory, repo)
+    own = {PurePosixPath(source).name for source in texts}
+    root_scripts = refresh_model.SCRIPT_SUFFIXES | {".py"}
+
+    def counts(path: str) -> bool:
+        if path not in named or path in texts or path in copied:
+            return False
+        if not refresh_model.runs(path):
+            return False
+        suffix = PurePosixPath(path).suffix.lower()
+        return "/" in path or (suffix in root_scripts and path not in own)
+
+    changed: dict[str, str] = {}
+    for f in comparison.files:
+        if counts(f["filename"]):
+            gone = f.get("status") == "removed"
+            changed[f["filename"]] = "" if gone else f.get("sha", "")
+        if counts(f.get("previous_filename", "")):
+            changed[f["previous_filename"]] = ""
+    return changed
+
+
 def release_asset_only(directory: Path | None, repo: str) -> bool:
     """Whether the adapter uses ``repo`` only through its published release downloads.
 
@@ -581,6 +631,28 @@ def adapter_files(directory: Path) -> set[str]:
     }
 
 
+def _manifest(directory: Path) -> VendoredManifest | None:
+    if not (directory / vendored.MANIFEST).is_file():
+        return None
+    return VendoredManifest.model_validate(adapter_manifest(directory))
+
+
+def copied_files(directory: Path) -> dict[str, list[str]]:
+    """Upstream repository -> the adapter's files that are copies of its files."""
+    manifest = _manifest(directory)
+    return {} if manifest is None else vendored.vendored_files(directory, manifest)
+
+
+def copied_paths(directory: Path, repo: str) -> set[str]:
+    """The upstream paths of ``repo`` the adapter's manifest says it ships copies of."""
+    manifest = _manifest(directory)
+    return (
+        set()
+        if manifest is None
+        else vendored.vendored_paths(directory, manifest, repo)
+    )
+
+
 def mirrored_paths(directory: Path, repo: str, scope: tuple[str, ...]) -> set[str]:
     """The upstream paths of a kit whose copy ships in the adapter.
 
@@ -589,9 +661,7 @@ def mirrored_paths(directory: Path, repo: str, scope: tuple[str, ...]) -> set[st
     """
     own = adapter_files(directory)
     below = {f"{cited}/{path}" for cited in scope for path in own}
-    if (directory / vendored.MANIFEST).is_file():
-        manifest = VendoredManifest.model_validate(adapter_manifest(directory))
-        below |= vendored.vendored_paths(directory, manifest, repo)
+    below |= copied_paths(directory, repo)
     return own | {path for path in below if not refresh_model.documentation(path)}
 
 
