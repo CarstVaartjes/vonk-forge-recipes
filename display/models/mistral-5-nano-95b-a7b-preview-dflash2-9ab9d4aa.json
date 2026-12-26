@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "speculative-decoding"
+  ],
+  "description": "tlwu's DFlash-2 speculative draft for Mistral 5 Nano Preview (NemoChonk 95B-A7B). It is a helper for speculative decoding, not a model to chat with.",
+  "family_title": "Mistral",
+  "identity": {
+    "publisher": "tlwu",
+    "slug": "mistral-5-nano-95b-a7b-preview-dflash2-9ab9d4aa"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "tlwu",
+      "Mistral AI"
+    ],
+    "spdx": "LicenseRef-Mistral-5-Ecosystem-Open-Weight-License",
+    "url": "https://huggingface.co/tlwu/NemoChonk-Nano-95B-A7B-DFlash2"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Mistral 5 Nano Preview DFlash-2 draft",
+  "tags": [
+    "mistralai",
+    "mistral"
+  ]
+}

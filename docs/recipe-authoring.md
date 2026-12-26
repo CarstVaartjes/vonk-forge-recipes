@@ -1647,7 +1647,7 @@ image (its `start.sh` builds the runner on the host), so its image is built from
 front end (`install/run.py`, `serving.py`, `sessions.py`, `completions.py`, `tool_calls.py`, `vision.py`) vendored byte for byte, its `requirements.txt` closure hash-locked at the kit commit's time.
 Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and revisions (NOTICE: Corresponding Source).
 `atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
-with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
+with the Model at `/models/target` and its DFlash2 draft (`--drafter`) at `/models/drafter`, and serves the creator's handler on the Controller's `--host` in place of the loopback
 bind of `serving.serve()`; a front end that binds anything else refuses, and the build runs `atlas-serve --check`.
 SparkLing (`adapters/ling/enntity-atlas-sparkling` for Ling 3.2 Air, `adapters/ling/enntity-atlas-sparkling-sante` for
 LingSante 3.1 Air VL, `tests/recipes/test_sparkling_atlas_serve.py`) is the creator's published image again. The shared

@@ -113,7 +113,10 @@ def test_the_creator_front_end_serves_the_recipe_launch_on_the_platform_bind(
     )
     assert launched[launched.index("--lanes") + 1] == argv[argv.index("--lanes") + 1]
     assert launched[launched.index("--mode") + 1] == "spark"
-    assert launched[launched.index("--weights") + 1] == "/models"
+    models = json.loads((ROOT / "recipes" / f"{SLUG}.json").read_text())["models"]
+    mounts = {m["id"]: m["file_selection"]["mount"]["target"] for m in models}
+    assert launched[launched.index("--weights") + 1] == mounts["primary"]
+    assert launched[launched.index("--drafter") + 1] == mounts["drafter"]
 
 
 def test_a_front_end_that_no_longer_binds_loopback_refuses(

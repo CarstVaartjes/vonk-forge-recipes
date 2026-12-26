@@ -7,7 +7,8 @@ unchanged, with the creator's own command-line flags, and changes only what the 
 
   arguments  --mode M (run.py --mode), --max-seq-len N (run.py --context: the recipe's context_tokens),
              --lanes L (run.py --lanes: the recipe's concurrency), --host H and --port P (the Controller's bind).
-             Anything else refuses. The checkpoint is the read-only mount /models; the runner is the image's build.
+             Anything else refuses. The checkpoint and its DFlash2 draft
+             are the read-only mounts /models/target and /models/drafter; the runner is the image's build.
   bind       serving.serve() binds HTTPServer(("127.0.0.1", port)), a loopback-only server on the
              creator's host; in a container the platform reaches the endpoint at its --host, so that one address
              is replaced. A front end that binds anything else refuses, so a creator change fails, not drifts.
@@ -21,11 +22,13 @@ import inspect
 import os
 import runpy
 import sys
+import tempfile
 import types
 
 INSTALL = "/opt/sparkchonk/install"
 BINARY = "/opt/sparkchonk/bin/nemochonk"
-WEIGHTS = "/models"
+WEIGHTS = "/models/target"
+DRAFTER = "/models/drafter"
 CREATOR_BIND = 'with HTTPServer(("127.0.0.1", runner.args.port)'
 
 
@@ -43,7 +46,7 @@ def arguments(argv: list[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def creator_argv(args: argparse.Namespace) -> list[str]:
+def creator_argv(args: argparse.Namespace, drafter: str = DRAFTER) -> list[str]:
     """run.py's command line for the recipe's launch (its own flags; prefill and the rest keep its defaults)."""
     return [
         os.path.join(INSTALL, "run.py"),
@@ -51,6 +54,8 @@ def creator_argv(args: argparse.Namespace) -> list[str]:
         BINARY,
         "--weights",
         WEIGHTS,
+        "--drafter",
+        drafter,
         "--mode",
         args.mode,
         "--context",
@@ -111,7 +116,10 @@ def check() -> None:
     run = runpy.run_path(os.path.join(INSTALL, "run.py"), run_name="sparkchonk_check")
     with contextlib.ExitStack() as stack:
         stack.callback(setattr, sys, "argv", sys.argv)
-        sys.argv = creator_argv(arguments(launch))
+        # arguments() refuses a drafter directory without weights; the image has none.
+        drafter = stack.enter_context(tempfile.TemporaryDirectory())
+        open(os.path.join(drafter, "model.safetensors"), "w").close()
+        sys.argv = creator_argv(arguments(launch), drafter)
         run["arguments"]()
 
 

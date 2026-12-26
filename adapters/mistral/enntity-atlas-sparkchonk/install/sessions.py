@@ -36,10 +36,8 @@ def configure(env, args):
 
 
 def eligible(body):
-    return (
-        not body.get("images")
-        and not body.get("logprobs")
-        and ((body.get("mtp") and body.get("screen")) or bool(body.get("sample")))
+    return not body.get("logprobs") and (
+        (body.get("mtp") and body.get("screen")) or bool(body.get("sample"))
     )
 
 
@@ -76,14 +74,24 @@ def run(dispatch):
                     break
                 sequence += 1
                 pending[sequence] = job
+                scope = job.body.pop("scope", None)
+                from serving import encode_wire
+
                 new.append(
                     {
                         "tag": sequence,
-                        "scope": job.body.pop("scope", None),
-                        "req": job.body,
+                        "scope": scope,
+                        "req": encode_wire(
+                            job.body, getattr(r, "_rust_vision_hashes", None)
+                        ),
                     }
                 )
-                if idle and r.args.lanes > 1 and dispatch.window > 0:
+                if (
+                    idle
+                    and r.args.lanes > 1
+                    and dispatch.window > 0
+                    and job.body.get("max_tokens", 256) > 1
+                ):
                     now = time.monotonic()
                     if coalesce is None:
                         coalesce = now + min(dispatch.window, 0.003)
@@ -104,6 +112,8 @@ def run(dispatch):
                 piece = event["chunk"]
                 job.tokens.extend(piece)
                 job.events.put(piece)
+            if hasattr(r, "sync_vision_cache"):
+                r.sync_vision_cache(event)
             r.info.update(
                 kv_mapped_tokens=event["kv_mapped_tokens"], queued=event["queued"]
             )
@@ -115,6 +125,8 @@ def run(dispatch):
                 job.events.put(row)
                 del pending[item["tag"]]
         except Exception as exc:  # noqa: BLE001 - report owner failures to every blocked caller
+            if hasattr(r, "reset_vision_cache"):
+                r.reset_vision_cache()
             for job in pending.values():
                 job.events.put(exc)
             pending.clear()

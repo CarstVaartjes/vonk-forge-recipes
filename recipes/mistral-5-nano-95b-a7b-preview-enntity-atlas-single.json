@@ -47,7 +47,7 @@
         "id_prefix": "",
         "include": "*",
         "mount": {
-          "target": "/models"
+          "target": "/models/target"
         },
         "roles": [
           "entrypoint"
@@ -60,19 +60,39 @@
         "publisher": "mistralai",
         "slug": "mistral-5-nano-95b-a7b-preview-734979ee"
       }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "4f5a838b0b106d094f1624efcf501b7e08122b63f95593c679f511bc86c4a1e8",
+        "kind": "model",
+        "publisher": "tlwu",
+        "slug": "mistral-5-nano-95b-a7b-preview-dflash2-9ab9d4aa"
+      }
     }
   ],
   "provenance": {
     "attribution": [
       "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
       "Enntity (SparkChonk kit and the Atlas fork, AGPL-3.0-only)",
-      "Atlas-Inf (the Atlas engine, AGPL-3.0-only)"
+      "Atlas-Inf (the Atlas engine, AGPL-3.0-only)",
+      "tlwu (DFlash-2 draft, Mistral 5 Ecosystem Open-Weight License)"
     ],
-    "source_reference": "https://github.com/Enntity/sparkchonk/tree/1805bce46f15a46df0238631e1f2b8bff2a8f06e"
+    "source_reference": "https://github.com/Enntity/sparkchonk/tree/b02b1c1996332ad7747dcd572c83961927ebd31d"
   },
   "release": {
-    "released_at": "2026-12-21",
-    "version": "0.4.1"
+    "released_at": "2026-12-25",
+    "version": "0.8.1"
   },
   "runtime": {
     "arguments": [
@@ -135,7 +155,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 63329304190,
+            "artifact_bytes": 64448999797,
             "image_bytes": 6000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 5000000000
