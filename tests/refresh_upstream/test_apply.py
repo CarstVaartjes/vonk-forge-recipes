@@ -256,6 +256,27 @@ class MergeGateTests(unittest.TestCase):
         assert not [c for c in calls if c[:2] == ("pr", "merge")]
         assert "#419" in summary.deferred[0]
 
+    def test_a_failure_while_main_is_broken_does_not_blame_the_recipe(self) -> None:
+        for healthy in (True, False):
+            assessment = refresh_model.Assessment("a", edits={"a.txt": b"new pin\n"})
+            summary = refresh_publish.Summary(healthy=healthy)
+            with (
+                tempfile.TemporaryDirectory() as temporary,
+                patch(
+                    "recipe_tooling.refresh_upstream.github.gh_json", return_value=[]
+                ),
+                patch("recipe_tooling.refresh_upstream.github.git", return_value=""),
+                patch(
+                    "recipe_tooling.refresh_upstream.apply.verify", return_value="BOOM"
+                ),
+            ):
+                number = refresh_publish.publish_mechanical(
+                    Path(temporary), assessment, summary
+                )
+            assert number is None
+            assert bool(assessment.reasons) is healthy
+            assert bool(summary.deferred) is not healthy
+
     def test_open_pulls_are_listed_once_per_run(self) -> None:
         summary = refresh_publish.Summary()
         summary.healthy = True

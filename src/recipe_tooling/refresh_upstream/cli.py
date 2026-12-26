@@ -288,7 +288,8 @@ def command_run(arguments: argparse.Namespace) -> int:
                             refresh_publish.supersede_member_prs(
                                 members, combined.recipe_id, number, summary
                             )
-                        else:
+                        # Without a reason while main is broken, it is only deferred.
+                        elif combined.reasons or summary.healthy is not False:
                             refresh_publish.explain_members(
                                 members,
                                 assessed,

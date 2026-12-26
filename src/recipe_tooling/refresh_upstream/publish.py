@@ -73,6 +73,13 @@ def main_publication_healthy() -> bool:
     return publication_healthy(runs)
 
 
+def main_is_healthy(summary: Summary) -> bool:
+    """``main_publication_healthy``, asked once per run."""
+    if summary.healthy is None:
+        summary.healthy = main_publication_healthy()
+    return summary.healthy
+
+
 def file_overlaps(
     number: int, pull_requests: list[dict[str, Any]], armed: Iterable[int] = ()
 ) -> list[int]:
@@ -116,9 +123,7 @@ def arm_mechanical_pr(number: int, recipe_id: str, summary: Summary) -> bool:
     """
     if number in summary.armed:
         return True
-    if summary.healthy is None:
-        summary.healthy = main_publication_healthy()
-    if not summary.healthy:
+    if not main_is_healthy(summary):
         summary.deferred.append(
             f"{recipe_id}: prepared PR #{number}; the latest publish.yml run on main did not succeed"
         )
@@ -425,9 +430,15 @@ def _publish(
         return number
     failure = refresh_apply.verify(root)
     if failure is not None:
-        assessment.reasons.append(
-            f"checks failed after applying the refresh: {failure}"
-        )
+        if main_is_healthy(summary):
+            assessment.reasons.append(
+                f"checks failed after applying the refresh: {failure}"
+            )
+        else:  # main may fail the same checks: no reason to blame the recipe
+            summary.deferred.append(
+                f"{recipe_id}: checks failed after applying the refresh, and the latest "
+                "publish.yml run on main did not succeed; the next run tries again"
+            )
         refresh_github.git("reset", "--hard", "origin/main", cwd=root)
         refresh_github.git("clean", "-fdq", cwd=root)
         return None
