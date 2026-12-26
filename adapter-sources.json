@@ -946,6 +946,9 @@
       "adapters/nvidia/qwen3-8b-fp8-nvidia-sglang-single/sglang-serve",
       "adapters/nvidia/qwen3-8b-nvfp4-nvidia-sglang-single/sglang-serve"
     ],
+    "adapters/_shared/a14dfb1c-cap-vllm-media.py": [
+      "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/cap-vllm-media.py"
+    ],
     "adapters/_shared/a6557ec2-LICENSE.upstream": [
       "adapters/deepseek/r0b0tlab-sglang-v41-four/LICENSE",
       "adapters/deepseek/r0b0tlab-vllm-v026-dual/LICENSE",
@@ -1349,6 +1352,7 @@
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm53-tp4-current/peer_watch.py",
+      "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/peer_watch.py",
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/peer_watch.py",
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/peer_watch.py",
       "adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py",
