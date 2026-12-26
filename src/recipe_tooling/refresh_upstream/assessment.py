@@ -1126,6 +1126,13 @@ class Assessor:
         )
         try:
             inventory = self._inventory(item.repo, item.target.sha)
+            # What a reviewer judges, a file curation leaves out included: a head that
+            # changes only a README keeps the finding.
+            item.judged = {
+                f["path"]: f["sha256"]
+                for f in inventory
+                if not is_metadata(f["path"], f["roles"])
+            }
             new_files = self._curated(old, item, inventory)
         except catalog.AccessDenied:
             if declared or not refresh_classification.gated_payload_identical(
@@ -1142,13 +1149,6 @@ class Assessor:
                 "identical weights; no move is proposed.\n"
             )
             return
-        # What a reviewer judges, a file curation leaves out included: a head that
-        # changes only a README keeps the finding.
-        item.judged = {
-            f["path"]: f["sha256"]
-            for f in inventory
-            if not is_metadata(f["path"], f["roles"])
-        }
         if mounted is not None and refresh_classification.mounted_unchanged(
             old, new_files, mounted
         ):

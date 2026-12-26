@@ -409,7 +409,7 @@ def _rebind_model(
             before = {f["path"] for f in hf.inventory(pin.repo, revision)}
         except UpstreamUnanswered:
             raise
-        except RuntimeError as error:
+        except (RuntimeError, OSError) as error:  # an HTTPError is an OSError
             raise KitError(
                 f"{pin.repo}@{revision}, the revision of {old['identity']['slug']}, "
                 f"cannot be read ({error}): catalogue the Model the kit runs and bind "

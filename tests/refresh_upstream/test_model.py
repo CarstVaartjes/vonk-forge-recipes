@@ -818,6 +818,8 @@ class ModelReExportTests(unittest.TestCase):
                 raise RuntimeError("HTTP 404")
             return new
 
+        (item,) = moved.items
+        item.judged = None
         with (
             patch.object(self.assessor, "_inventory", inventory),
             patch(
@@ -828,6 +830,8 @@ class ModelReExportTests(unittest.TestCase):
             result = self.assessor.assess("recipe")
         assert result.reasons
         assert not result.edits
+        # Keyed on the files at the head, so a README commit does not reopen it.
+        assert item.judged == {f["path"]: f["sha256"] for f in new}
 
     def test_a_model_name_taken_by_other_files_is_a_review(self) -> None:
         result, _, edits = self.quant_moves(

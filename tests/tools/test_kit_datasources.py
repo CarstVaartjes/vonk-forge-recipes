@@ -786,7 +786,7 @@ class HfCheckAndLockTests(unittest.TestCase):
 
     def test_lock_binds_nothing_when_the_models_own_revision_is_gone(self) -> None:
         def gone(_repo: str, _revision: str) -> list[dict[str, Any]]:
-            raise RuntimeError("HTTP 404")
+            raise urllib.error.HTTPError("u", 404, "Not Found", Message(), None)
 
         world = self.quant_world()
         hub = kit_upstream.HuggingFace(hub_for(), inventory=gone)
