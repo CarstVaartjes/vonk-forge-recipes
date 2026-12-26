@@ -16,13 +16,14 @@
 #              checkpoint never change). A stop (TERM) during it ends it at once. pack_model_1214.py writes no
 #              pack_manifest.json for one rank (only its --all-ranks pass does) and the engine reads none, so none is made;
 #              tokenizer.json is read from the checkpoint.
-#   placement  the Spark count from VONK_WORLD_SIZE and the rank from VONK_RANK. --peers is every VONK_PEER_ADDRS entry (rank
-#              order) at VONK_MASTER_PORT: rank 0 listens on its own entry and each rank binds its RoCE handshake listeners to its own. --verbs is the platform's RDMA
-#              devices and GID index (read, never set): the first two NCCL_IB_HCA entries (the two devices of the fabric port;
-#              the first again when it names one), each without the "=" prefix and ":port" suffix, as
-#              dev0:NCCL_IB_GID_INDEX,dev1:NCCL_IB_GID_INDEX (the creator's format; the engine uses the first index for both).
-#              Rank 0 gets --tokenizer and --bind HOST:PORT with --allow-remote-bind (the creator binds loopback and reaches it
-#              through SSH; here the Controller binds the port), the other ranks get --worker.
+#   placement  the Spark count from VONK_WORLD_SIZE and the rank from VONK_RANK. --peers is every VONK_PEER_ADDRS entry
+#              (rank order) at VONK_MASTER_PORT: rank 0 listens on its own entry and each rank binds its RoCE handshake
+#              listeners to its own. --verbs is the platform's RDMA devices and GID index (read, never set): the first two
+#              NCCL_IB_HCA entries (the two devices of the fabric port; the first again when it names one), each without the
+#              "=" prefix and ":port" suffix, as dev0:NCCL_IB_GID_INDEX,dev1:NCCL_IB_GID_INDEX (the creator's format; the
+#              engine uses the first index for both). Rank 0 gets --tokenizer and --bind HOST:PORT with --allow-remote-bind
+#              (the creator binds loopback and reaches it through SSH; here the Controller binds the port), the other ranks
+#              get --worker.
 #   environment the creator's: the settings cluster_start.sh adds on every Spark count, and the DS41_ENV of the example of this
 #              Spark count. DS41_MIN_FREE_MIB is the engine's free-memory floor (cluster_start.sh gives it 512 MiB more than the
 #              3072 of the example on two Sparks). DS41_PREBOOT_COMPACT is left out (it needs sudo), and so is the
