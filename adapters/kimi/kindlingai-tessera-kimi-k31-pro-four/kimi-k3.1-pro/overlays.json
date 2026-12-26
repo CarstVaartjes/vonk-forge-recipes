@@ -2,13 +2,13 @@
   "$schema": "../schema/model.v2.json",
   "kind": "overlays",
   "model_id": "kimi-k3.1-pro",
-  "note": "Hardware overlays for Kimi-K3.1-Pro on 4x DGX Spark (sm_121) TP=4, measured on tesserax v0.8.2.",
+  "note": "Hardware overlays for Kimi-K3.1-Pro on 4x and 6x DGX Spark (sm_121) TP clusters.",
   "overlays": {
     "cuda": {
       "note": "CUDA backend root.",
       "overlays": {
         "sm_121": {
-          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): 4x TP=4 over 200G RoCEv2 with moe tp2 and ARX sums.",
+          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): 4x TP=4 and 6x TP=6 over 200G RoCEv2 with ARX sums.",
           "scoped": [
             {
               "for": {
@@ -24,13 +24,101 @@
               "size": {
                 "device_bytes": 103978123648
               }
+            },
+            {
+              "for": {
+                "nodes": 6,
+                "variant": "k1p5"
+              },
+              "lower": {
+                "compute": "bf16",
+                "shape": [
+                  [
+                    "ranks:own_rows",
+                    0
+                  ],
+                  [
+                    "picked_trellis:pre_min_rows",
+                    2048
+                  ],
+                  [
+                    "picked_trellis_decode:fc1_split_k",
+                    4
+                  ],
+                  [
+                    "arx_sum:direct_stage",
+                    1
+                  ],
+                  [
+                    "spec:ttt_lr",
+                    200
+                  ],
+                  [
+                    "spec:ttt_every",
+                    4
+                  ],
+                  [
+                    "spec:suffix_min",
+                    2
+                  ]
+                ]
+              },
+              "note": "Per-rank base 103,501,766,864 B: the v1 6x Spark per-rank memory (109,491,691,728 B) less 458,752 INT4 KV tokens at 13,057 B/tok, with tuned GB10 TP=6 lowering.",
+              "serve": {
+                "attic": true,
+                "moe": "tp",
+                "read_threads": 2,
+                "reads": "direct",
+                "sum_wire": "fp8",
+                "sums": "arx"
+              },
+              "size": {
+                "device_bytes": 103501766864
+              }
+            },
+            {
+              "for": {
+                "nodes": 6,
+                "variant": "k1"
+              },
+              "note": "6x DGX Spark TP=6 per-rank base memory for k1 (calibrated from measured 4x k1).",
+              "serve": {
+                "moe": "tp2",
+                "reads": "direct",
+                "sums": "arx"
+              },
+              "size": {
+                "device_bytes": 72000000000
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 4,
+                "variant": "k1"
+              },
+              "note": "kindlingai/recipes@9e8ce8c used 4 sessions on 196,608 tokens. Lowered to a 128K step.",
+              "serve": {
+                "kv_cache_tokens": 131072,
+                "kv_dtype": "int4",
+                "max_model_len": 131072,
+                "slots": 1
+              }
+            },
+            {
+              "default_variant": "k1p5",
+              "for": {
+                "memory_gb": 128,
+                "nodes": 6
+              },
+              "note": "Six Sparks hold the higher-precision weights."
             }
           ],
           "source": "hand",
-          "status": "experimental"
+          "status": "stable"
         }
       }
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }
