@@ -17,17 +17,17 @@ def _write(path: Path, text: str) -> None:
 
 
 def test_a_rank_serves_the_paired_view_again_after_a_restart(tmp_path: Path) -> None:
-    models = tmp_path / "models"
-    _write(models / "target/config.json", "target")
-    _write(models / "target/dense/exlr8-vocab.safetensors", "target")
-    _write(models / "target/dense/exlr8-dense-000.safetensors", "target")
-    _write(models / "target/manifests/exlr8-manifest-bit280.json", "target")
-    _write(models / "draft/dense/exlr8-vocab.safetensors", "draft")
-    _write(models / "draft/drafter/config.json", "draft")
-    _write(models / "draft/manifests/exlr8-manifest-bit280-spine-aware.json", "draft")
+    mounts = tmp_path / "mounts"
+    _write(mounts / "target/config.json", "target")
+    _write(mounts / "target/dense/exlr8-vocab.safetensors", "target")
+    _write(mounts / "target/dense/exlr8-dense-000.safetensors", "target")
+    _write(mounts / "target/manifests/exlr8-manifest-bit280.json", "target")
+    _write(mounts / "draft/dense/exlr8-vocab.safetensors", "draft")
+    _write(mounts / "draft/drafter/config.json", "draft")
+    _write(mounts / "draft/manifests/exlr8-manifest-bit280-spine-aware.json", "draft")
     wrapper = tmp_path / "tessera-serve"
     wrapper.write_text(
-        WRAPPER.read_text().replace("models=/models", f"models={models}")
+        WRAPPER.read_text().replace("mounts=/models", f"mounts={mounts}")
     )
     fake = tmp_path / "bin/tesserax"
     _write(fake, '#!/bin/sh\nprintf "%s\\n" "$@"\n')

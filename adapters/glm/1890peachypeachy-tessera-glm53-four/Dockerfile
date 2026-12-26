@@ -18,10 +18,8 @@ RUN test -x /usr/local/bin/tesserax \
     && if ! getent passwd 10001 >/dev/null; then \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 
-# HOME and the compiled kernels are under /outputs/cache, the platform's writable state.
-ENV HOME=/outputs/cache/home \
-    XDG_CACHE_HOME=/outputs/cache \
-    TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels
+# The compiled kernels are kept in the platform's writable state.
+ENV TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels
 WORKDIR /opt/vonk
 USER 10001:10001
 ENTRYPOINT []

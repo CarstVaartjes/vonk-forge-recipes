@@ -9,9 +9,9 @@
 #               names of NCCL_IB_HCA (tessera finds each device's GID itself).
 set -euo pipefail
 
-models=/models
-target=$models/target
-draft=$models/draft
+mounts=/models
+target=$mounts/target
+draft=$mounts/draft
 
 rank=${VONK_RANK:?tessera-serve: VONK_RANK is not set}
 : "${VONK_PEER_ADDRS:?tessera-serve: VONK_PEER_ADDRS is not set}"
@@ -41,7 +41,7 @@ ln -s "$draft/drafter" "$view/drafter"
 exec tesserax --model "$view" serve "$@" \
   --manifest bit280-spine-aware --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8 \
   --max-batch-rows 8192 --reuse-prefix --sampling-defaults model \
-  --draft auto --vision-path "$models/vision_path" --spec-adaptive --mtp auto \
+  --draft auto --vision-path "$mounts/vision_path" --spec-adaptive --mtp auto \
   --reads direct --read-threads 16 \
   --shape fast_mla_attend:fp8_q=1 --shape fast_mla_attend_64:fp8_q=1,rows=64..16384 \
   --shape trellis_turned:mx8_f16=1,rows=64..16384 --shape trellis_mma:mx8_f16=1,rows=64..16384 \
