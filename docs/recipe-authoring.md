@@ -1598,16 +1598,13 @@ The engine also runs on a ring of direct cables, but the creator tested only a s
 The peak is an estimate from the creator's lowest free memory. The engine ignores `tool_choice` and `response_format`
 and reads no images, so the API lists `auto` only, no structured output and text input.
 
-drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
-`tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
-installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
-kit's `BASE` with the kit's patches (0001-0003 or 0001-0004), one adapter each because each binds its own Model
-revision. One shared wrapper (`adapters/_shared/ergo-tensorfold-serve`) maps the placement onto the kits' `rank_env`
+drowzeys' Amazon Ergo four-Spark recipe (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-tfq-tensorfold-four`,
+`tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) runs the kit's `tf-ergo-cuda` rank engine: the TFQ-3.00 image
+installs the creator's prebuilt release bundle by its SHA-256. The wrapper (`adapters/_shared/ergo-tensorfold-serve`)
+maps the placement onto the kit's `rank_env`
 (`TF_TP_PORT` one above `VONK_MASTER_PORT`, whose port and the seven above it the engine takes; `TF_TP_ROCE_HCA` the
-first `NCCL_IB_HCA` device; the rendezvous-derived rank key), writes `fetch_draft.py`'s draft folder under `$TMPDIR`,
-and for exlr8 cuts this rank's `moe_LNN.x8s` slices once into `$XDG_CACHE_HOME` with the image's own `x8slice`, a layer
-at a time, keeping its own slice (synced, then renamed into place; K2 first cuts `fetch_k4shared.py`'s shared-expert
-files from the mounted K4 files). TFQ needs no preparation: the engine reads a rank's rows of the whole expert files.
+first `NCCL_IB_HCA` device; the rendezvous-derived rank key) and writes `fetch_draft.py`'s draft folder under `$TMPDIR`.
+The engine reads a rank's rows of the whole expert files, so nothing is prepared first.
 Every rank then waits at `start_gate.py` on `VONK_MASTER_PORT` (the engine's connect timeout is 300 s), and rank 0
 starts the kit's front end once its engine logs that it serves, ending both when either ends.
 
