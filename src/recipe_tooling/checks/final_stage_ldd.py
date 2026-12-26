@@ -17,17 +17,16 @@ import re
 from pathlib import Path
 
 from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.dockerfile import base_images, final_stage
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
 
-FROM = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)", re.MULTILINE)
 PLAIN_CUDA = re.compile(r"nvidia/cuda:[^@\s]*-(?:runtime|base)-")
 BINARY_COPY = re.compile(
-    r"^COPY\s+(?:--\S+\s+)*--from=\S+\s+(?:--\S+\s+)*\S+\s+\S*/bin/\S+\s*$",
-    re.MULTILINE,
+    r"^COPY\s+(?:--\S+\s+)*--from=\S+\s+(?:--\S+\s+)*\S+\s+\S*/bin/\S+\s*$"
 )
-LDD_CHECK = re.compile(r"^RUN\s+!\s*ldd\s.*not found", re.MULTILINE)
+LDD_CHECK = re.compile(r"^RUN\s+!\s*ldd\s.*not found")
 
 
 def scan(text: str, added: set[int]) -> bool:
@@ -38,15 +37,14 @@ def scan(text: str, added: set[int]) -> bool:
     """
     if not added:
         return False
-    text = re.sub(r"\\[ \t]*\n", " ", text)  # join continuations
-    starts = list(FROM.finditer(text))
-    if len(starts) < 2:
+    bases = base_images(text)
+    if len(bases) < 2:
         return False
-    final = text[starts[-1].start() :]
+    final = [f"{item.keyword} {item.argument}" for item in final_stage(text)]
     return bool(
-        PLAIN_CUDA.search(starts[-1].group(1))
-        and BINARY_COPY.search(final)
-        and not LDD_CHECK.search(final)
+        PLAIN_CUDA.search(bases[-1].image)
+        and any(map(BINARY_COPY.search, final))
+        and not any(map(LDD_CHECK.search, final))
     )
 
 

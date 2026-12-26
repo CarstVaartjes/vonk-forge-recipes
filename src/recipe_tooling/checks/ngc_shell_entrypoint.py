@@ -23,12 +23,12 @@ from pathlib import Path
 
 from recipe_tooling.added_lines import parse_added, read_diff
 from recipe_tooling.build_context import copied_context_sources
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import recipe
 
 ROOT = REPO_ROOT
 
-FROM = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)", re.MULTILINE)
 NGC = re.compile(
     r"^nvcr\.io/nvidia/(?:vllm|pytorch|tensorrt-llm)(?:/[\w.-]+)*(?:[:@]|$)"
 )
@@ -53,9 +53,11 @@ def decides(root: Path, changed: dict[str, set[int]], build: str, source: str) -
     """Whether the change decides how ``source``, installed by Dockerfile ``build``, starts."""
     if 1 in changed.get(source, ()):
         return True
-    lines = (root / build).read_text(encoding="utf-8").splitlines()
-    added = [lines[number - 1] for number in changed.get(build, ())]
-    return any(FROM.match(line) or Path(source).name in line for line in added)
+    text = (root / build).read_text(encoding="utf-8")
+    lines, added = text.splitlines(), changed.get(build, set())
+    return any(base.line in added for base in base_images(text)) or any(
+        Path(source).name in lines[number - 1] for number in added
+    )
 
 
 def check(root: Path, diff: str) -> list[str]:
@@ -66,8 +68,8 @@ def check(root: Path, diff: str) -> list[str]:
     for path in sorted((root / "recipes").glob("*.json")):
         definition = recipe(path.stem, root)
         build = definition.execution.build
-        bases = FROM.findall((root / build.dockerfile).read_text(encoding="utf-8"))
-        if not bases or not NGC.match(bases[-1]):
+        bases = base_images((root / build.dockerfile).read_text(encoding="utf-8"))
+        if not bases or not NGC.match(bases[-1].image):
             continue
         sources = copied_context_sources(
             build.context.path,

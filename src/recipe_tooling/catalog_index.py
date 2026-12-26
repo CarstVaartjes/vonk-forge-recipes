@@ -17,6 +17,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.future_vector import build_future_vector
 from recipe_tooling.library_checks import (
     creator_by_owner,
@@ -109,9 +110,6 @@ SCHEMA_SOURCE = (
     ROOT / "contracts" / "src" / "vonk_forge_contracts" / "schema" / INDEX_SCHEMA_ASSET
 )
 EXAMPLES_SOURCE = ROOT / "contracts" / "src" / "vonk_forge_contracts" / "examples"
-FROM_LINE = re.compile(
-    r"^FROM(?:\s+--platform=(\S+))?\s+(\S+)(?:\s+AS\s+(\S+))?\s*$", re.IGNORECASE
-)
 
 
 def canonical(document: object) -> bytes:
@@ -333,17 +331,15 @@ def _dockerfile_build_inputs(content: bytes, *, label: str) -> list[dict[str, st
         raise SystemExit(f"Dockerfile is not UTF-8: {label}") from error
     inputs: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
+    try:
+        bases = base_images(text)
+    except ValueError as error:
+        raise SystemExit(f"Dockerfile {error}: {label}") from error
+    for base in bases:
+        reference = base.image
+        if reference == "scratch":  # an empty stage, no image to fetch
             continue
-        if not line.upper().startswith("FROM"):
-            continue
-        match = FROM_LINE.fullmatch(line)
-        if match is None:
-            raise SystemExit(f"Dockerfile FROM syntax is invalid: {label}: {line}")
-        platform, reference, _alias = match.groups()
-        platform = platform or "linux/arm64"
+        platform = base.platform or "linux/arm64"
         if platform not in {"linux/arm64", "linux/arm64/v8"}:
             raise SystemExit(
                 f"Dockerfile FROM platform is not ARM64: {label}: {platform}"
