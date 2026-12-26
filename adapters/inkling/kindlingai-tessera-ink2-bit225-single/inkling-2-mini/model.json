@@ -37,15 +37,16 @@
   },
   "model": {
     "available": true,
+    "capabilities": [
+      "vision"
+    ],
     "default_model_name": "inkling-2-mini",
     "gated": false,
     "id": "inkling-2-mini",
     "max_slots": 16,
     "min_context": 131072,
     "native_max_model_len": 1048576,
-    "owner": 3,
     "params": "26.4B-A3.4B",
-    "sort": 40,
     "summary": "26B-A3.4B multimodal mixture-of-experts model with fast speculative decoding.",
     "target_context": 262144,
     "title": "Inkling-2-Mini",
@@ -64,7 +65,7 @@
         "device_bytes": 19280743812,
         "disk_bytes": 30651462242
       },
-      "status": "experimental",
+      "status": "stable",
       "weights": {
         "hf": "kindlingai/inkling-2-mini-exlr8-k2-k3-k4@8f6cef158b591e7dbad8e11a8e325eb76ffcd033"
       }
@@ -78,7 +79,7 @@
         "device_bytes": 16223077764,
         "disk_bytes": 19053510567
       },
-      "status": "experimental",
+      "status": "stable",
       "weights": {
         "hf": "kindlingai/inkling-2-mini-exlr8-bit225@98e823b483cd0edaf7ed964300615d1625388f9b"
       }
