@@ -1,0 +1,30 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "DEPLOY_AGENT.md",
+        "pattern": "^RELEASE_TAG=\"(?P<version>v[0-9]+\\.[0-9]+\\.[0-9]+)\"$",
+        "repo": "tu95/sparking"
+      }
+    }
+  },
+  "ours": [
+    "dsgb10-launch",
+    "dsgb10-rank",
+    "dsgb10-serve",
+    "peer_watch.py",
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py",
+    "start_gate.py"
+  ],
+  "reason": {
+    "dsgb10-launch": "the creator's DEPLOY_AGENT.md converts, copies and starts the four ranks from rank 0 over SSH; this per-rank launcher prepares the rank's own files, writes the fleet file from the platform's placement and runs the creator's serve-tp4-ring-cu135.sh, which composes the engine's and the front end's arguments",
+    "dsgb10-rank": "the creator's engine/server/service.sh is an SSH supervisor on rank 0 that starts ranks 1-3 itself; on the platform each Spark runs its own rank, so the image puts this per-rank launcher at that path, where the creator's script runs it"
+  },
+  "source": {
+    "commit": "212d8f4ad0abf702a71fca9a5cc678c505b4bd9d",
+    "repo": "tu95/sparking"
+  }
+}

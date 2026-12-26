@@ -68,121 +68,24 @@ def run(
     return result
 
 
-def verify_steps() -> list[tuple[str, list[str]]]:
-    """The data checks of ``validate.yml`` (tests assert none is missing here)."""
-    return [
-        (
-            "model references",
-            [sys.executable, "tools/recipes-cli", "check-recipe-model-references"],
-        ),
-        (
-            "model families",
-            [sys.executable, "tools/recipes-cli", "check-model-families"],
-        ),
-        (
-            "build context sources",
-            [sys.executable, "tools/recipes-cli", "check-build-context-sources"],
-        ),
-        (
-            "vendored upstream files",
-            [sys.executable, "tools/recipes-cli", "check-vendored-upstream"],
-        ),
-        (
-            "kit-declared pins",
-            [sys.executable, "tools/recipes-cli", "kit-pins", "check"],
-        ),
-        (
-            "model construction",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-model-construction-device",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "model revision env",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-model-revision-env",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "writable state paths",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-writable-state-env",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "document reads",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-document-reads",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "media download cap",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-media-url-cap",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "source builds",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-source-build",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "estimate gates",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-estimate-gates",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "full test suite",
-            [
-                sys.executable,
-                "-m",
-                "pytest",
-                "-q",
-                "-x",
-                "-m",
-                "not lane",
-                "-p",
-                "no:cacheprovider",
-            ],
-        ),
-    ]
+#: What a prepared refresh must pass before it is pushed: the check phase its pull request
+#: runs, against the main it is prepared on, then the suite.
+VERIFY_STEPS = (
+    (
+        "check phase",
+        ("tools/recipes-cli", "check", "--base", "origin/main", "--fail-fast"),
+    ),
+    (
+        "full test suite",
+        ("-m", "pytest", "-q", "-x", "-m", "not lane", "-p", "no:cacheprovider"),
+    ),
+)
 
 
 def verify(root: Path) -> str | None:
     """Run the producer checks; returns a failure description."""
-    steps = verify_steps()
-    for name, command in steps:
-        result = run(command, cwd=root, check=False)
+    for name, arguments in VERIFY_STEPS:
+        result = run([sys.executable, *arguments], cwd=root, check=False)
         if result.returncode != 0:
             return f"{name} failed:\n{(result.stdout + result.stderr)[-2500:]}"
     return None

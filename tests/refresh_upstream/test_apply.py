@@ -17,7 +17,6 @@ from unittest.mock import patch
 from refresh_helpers import OWN, failing
 from repo_root import ROOT
 
-from recipe_tooling import cli
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import github as refresh
 from recipe_tooling.refresh_upstream import model as refresh_model
@@ -533,48 +532,6 @@ class SelfHealingTests(unittest.TestCase):
             )
             == "passed"
         )
-
-    def test_verify_runs_every_data_check_of_validate_yml(self) -> None:
-        ci = {check.command for check in cli.PHASE}
-        # needing a base ref or judging a PR diff, not data the refresh edits
-        skipped = {
-            "check-recipe-topology",
-            "check-concurrency-binding",  # judges a PR diff; the refresh PR runs it in CI
-            "check-image-provenance",
-            "check-changed-recipes",  # judges a change; the refresh PR's CI judges the library
-            "check-image-smoke-case",  # judges a changed recipe; the refresh PR runs it in CI
-            "check-recipe-memory-need",  # warnings only; the refresh raises peaks itself
-            "check-upstream-licences",  # informative; fails only for an added adapter
-            "check-evidence-retention",  # judges changed evidence files, not refresh data
-            "check-test-git",
-            "check-trap-kill-variable",  # judges added test lines, not refresh data
-            "check-final-stage-ldd",
-            "check-dockerfile-paths",  # judges added tooling code, not refresh data
-            "check-serial-reads",
-            "check-nccl-ib-hca",
-            "check-nccl-selector-copy",
-            "check-ngc-shell-entrypoint",
-            "check-wire-only",
-            "check-closed-sets",  # structural pass over contracts/src, not refresh data
-            "check-identity-compare",
-            "check-display-licences",
-            "check-display-pins",  # judges added display text; a refresh never edits display/recipes
-            "check-added-file-size",  # checks a PR diff, not refresh data
-            "check-pickle-loads",  # checks a PR diff, not refresh data
-            # judges a change's new engines, source accounts and Families; a refresh
-            # moves pins in place and adds none of them
-            "check-display-about",
-            "check-recipe-source-reference",  # a refresh moves a pinned sha in place
-            # whole-library checks the refresh has never run (its full-suite step runs
-            # their tests); before the phase moved into one command these ran outside
-            # the bare-python3 steps this test read
-            "check-recipe-api",
-            "check-model-modalities",
-            "compact-recipe-files",
-        }
-        covered = {part for _, cmd in refresh_apply.verify_steps() for part in cmd}
-        assert sorted(ci - skipped - covered) == []
-        assert "check" in dict(refresh_apply.verify_steps())["kit-declared pins"]
 
     def republish(
         self, rollup, *, pin: bytes = b"new pin\n", main_change: str | None = None
