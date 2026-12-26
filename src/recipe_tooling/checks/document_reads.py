@@ -113,18 +113,18 @@ def names_document_path(node: ast.AST, tainted: set[str]) -> bool:
         and n.func.attr == "get"
         and n.args
     }
-    # Text after a formatted value (f"{root}/recipes/") is no absolute path.
-    formatted = {
-        id(part)
-        for n in ast.walk(node)
-        if isinstance(n, ast.JoinedStr)
-        for part in n.values[1:]
-    }
+    # Text after another value (f"{root}/recipes/", root + "/recipes/") is no absolute path.
+    continued: set[int] = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.JoinedStr):
+            continued |= {id(part) for part in n.values[1:]}
+        elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            continued |= {id(part) for part in ast.walk(n.right)}
     for child in ast.walk(node):
         if isinstance(child, ast.Constant) and isinstance(child.value, str):
             if id(child) in keys and child.value in SEGMENTS:
                 continue
-            absolute = child.value.startswith("/") and id(child) not in formatted
+            absolute = child.value.startswith("/") and id(child) not in continued
             if child.value in SEGMENTS or (
                 not absolute and DOCUMENT_PATH.search(child.value)
             ):

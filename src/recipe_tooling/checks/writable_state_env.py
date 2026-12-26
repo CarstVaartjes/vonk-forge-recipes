@@ -6,9 +6,10 @@ at container start (its ``runtime.env``, mirrored in
 ``tests/fixtures/compiled_workload_v2.json``, the one owner of that list), so
 their values are not checked. Any other ``*_PATH``/``*_DIR``/``*_ROOT``/``*CACHE*``
 variable that an adapter Dockerfile sets in its final stage is the adapter's
-own state: it must point under /tmp or /outputs. ``HOME`` and ``XDG_CACHE_HOME`` are
-refused outright: the platform replaces them, so the line only misleads. MiMo's ``STATE_PATH=/state``
-died on ``/state/launch.json.tmp`` before SGLang started.
+own state: it must point under /tmp or /outputs. MiMo's ``STATE_PATH=/state``
+died on ``/state/launch.json.tmp`` before SGLang started. ``HOME`` and
+``XDG_CACHE_HOME`` are refused outright: the platform replaces them, so the line
+only misleads.
 
 Only ENV lines added since the merge base with ``--base`` (working tree
 included) in the Dockerfile a recipe builds (``execution.build.dockerfile``)
@@ -128,8 +129,9 @@ def findings(
             tokens = [f"{tokens[0]}={' '.join(tokens[1:])}"]
         for token in tokens:
             name, _, value = token.partition("=")
+            sets = re.compile(rf"\b{re.escape(name)}[= ]")
             where = next(
-                (n for n in range(first, last + 1) if name in lines[n - 1]), first
+                (n for n in range(first, last + 1) if sets.search(lines[n - 1])), first
             )
             if where in added and name in REPLACED & platform:
                 yield (

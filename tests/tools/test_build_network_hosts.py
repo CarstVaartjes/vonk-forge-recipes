@@ -83,7 +83,7 @@ def commands(text: str) -> list[tuple[str, bool]]:
         if re.match(rf"(?:{DOCKERFILE_KEYWORDS})\s", line, re.IGNORECASE):
             continue
         step = re.sub(r"^RUN\s+(?:--\S+\s+)*", "", line)
-        if step != line and step.startswith("["):  # exec form
+        if step != line and step.startswith('["'):  # exec form
             step = " ".join(json.loads(step))
         lines.append(step)
     parts = re.split(r"(&&|\|\||;|\||\n)", "\n".join(lines))
@@ -445,6 +445,9 @@ class BuildNetworkHostMetadataTests(unittest.TestCase):
             frozenset({"github.com"})
             == fetches("git clone https://github.com/a/b")[0].hosts
         )
+
+    def test_a_file_test_is_no_exec_form(self) -> None:
+        assert len(fetches("RUN [ -f /x ] && curl -O https://x/y")) == 1
 
     def test_a_fetch_is_found_in_every_form_of_a_command(self) -> None:
         for text in (

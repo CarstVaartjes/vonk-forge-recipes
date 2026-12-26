@@ -208,9 +208,9 @@ context) in its final stage: on the engine text it knows, it caps a web-link med
 leaves any other text as it is. The refresh adds the step to the Dockerfiles it edits; `tools/recipes-cli check-media-url-cap`
 judges added or changed Dockerfiles ([authoring guide, media downloads](docs/recipe-authoring.md#media-downloads)).
 
-An added or changed Dockerfile that installs Rust fetches `rustup/archive/<version>/<target>/rustup-init` and checks its published
-sha256, and one that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
-`tools/recipes-cli check-source-build` judges such a Dockerfile whole; an image takes these steps at its next change, never before.
+A new rustup install in a Dockerfile fetches `rustup/archive/<version>/<target>/rustup-init` and checks its published
+sha256, and an added or changed Dockerfile that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
+`tools/recipes-cli check-source-build` judges only a changed Dockerfile that a recipe builds.
 
 Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
 

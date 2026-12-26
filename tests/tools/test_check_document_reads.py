@@ -39,6 +39,13 @@ import json
 def f(root, slug):
     return json.load(open(f"{root}/recipes/{slug}.json"))
 """
+RAW_JOINED = """
+import json
+def f(root, slug):
+    a = json.load(open(root + "/recipes/x.json"))
+    b = json.load(open(str(root) + "/models/" + slug))
+    return a, b, json.load(open(root + f"/display/{slug}.json"))
+"""
 CONTRACT = """
 import json
 from vonk_forge_contracts import read_recipe
@@ -121,6 +128,11 @@ def test_added_display_read_fails(tmp_path: Path) -> None:
 
 def test_a_formatted_document_path_fails(tmp_path: Path) -> None:
     assert _check(tmp_path, {"tools/new.py": RAW_FORMATTED})
+
+
+def test_a_concatenated_document_path_fails(tmp_path: Path) -> None:
+    problems = _check(tmp_path, {"tools/new.py": RAW_JOINED})
+    assert {p.split(":")[1] for p in problems} == {"4", "5", "6"}
 
 
 def test_a_path_valued_key_is_a_document_read(tmp_path: Path) -> None:
