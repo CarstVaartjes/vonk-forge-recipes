@@ -287,6 +287,8 @@ validate.yml and publish.yml; its fan-in job keeps the required check name
   `tools/recipes-cli check-platform-contracts --platform-features` on its `platform-features.json`.
   Only the dev leg gates on both; the stable leg reports (see below) and fails only on a
   contracts major.
+- `check-model-revision-env` fails a change that leaves a `*_REVISION` environment variable other than the revision of a selected Model
+  (new recipe, changed value or changed Model selection).
 - `check-recipe-source-reference` (in `tools/recipes-cli check`, so also the pre-commit hook) judges a changed recipe's
   `provenance.source_reference`: it must pin a commit the drift watcher can follow (`upstream_drift.inventory.recipe_source_pin`).
 
