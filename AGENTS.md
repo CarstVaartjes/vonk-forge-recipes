@@ -73,11 +73,12 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
   guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
   `tests/recipes/test_peer_watch.py` fails a launcher with no copy of the shared one beside it.
-- A multi-host TensorFold launcher at release 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank);
-  `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py::test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key` guards it.
-- A TensorFold launcher at release 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
-  a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key; `tests/recipes/test_tensorfold_loopback.py` guards it, and the
-  refresh makes a release move without either a review reason (authoring guide, TensorFold).
+- A multi-host TensorFold launcher at 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank).
+- A TensorFold launcher at 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
+  a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key. The one exception is a recipe whose creator's patch lets
+  the engine serve an open listener: it sets `TENSORFOLD_ALLOW_OPEN_LAN=1` in `runtime.environment`, and the build carries that patch.
+- `recipe_tooling.tensorfold` owns both rules; `kit-pins check` applies them to a release or commit pin, and the refresh names what a move
+  lacks (authoring guide, TensorFold).
 - Use contract models and enums for structures, states, reasons and codes we
   control. External wire extensions are distinct from locally owned structures.
   Platform wire consumers use the Pydantic → JSON Schema → typify Rust chain
