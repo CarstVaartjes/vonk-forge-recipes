@@ -52,14 +52,6 @@ FAKE_RANK = """#!/bin/bash
 echo "$(basename "$0") $*" >> "$LOG"
 [ "$1" != 0 ] || { echo "[ds41-serve] ready on $2 (max context 1048576)"; sleep 5; }
 """
-FAKE_FRONT = """import os, sys, time
-ready = sys.argv[sys.argv.index("--ready-file") + 1]
-while not os.path.exists(ready):
-    time.sleep(0.05)
-with open(os.environ["LOG"], "a") as log:
-    log.write("ds41_server " + " ".join(sys.argv[1:]) + " ready=" + open(ready).read().strip()
-              + " seqs=" + os.environ["GLM53_SERVE_MAX_SEQS"] + "\\n")
-"""
 FAKE_STOP = """#!/bin/bash
 echo "$(basename "$0") $*" >> "$LOG"
 """
@@ -157,7 +149,6 @@ def launch(tmp_path: Path) -> Launch:
     _fake(home / "engine-rs/serve/start-qwen.sh", FAKE_START_QWEN)
     for name in ("stop-ds41.sh", "stop-glm.sh", "stop-qwen.sh"):
         _fake(home / "engine-rs/serve" / name, FAKE_STOP)
-    _fake(home / "engine-rs/serve/ds41_server.py", FAKE_FRONT)
     gate = tmp_path / "start_gate.py"
     _fake(gate, FAKE_GATE)
     mounts = tmp_path / "mnt"
@@ -269,9 +260,10 @@ def test_rank_0_writes_the_ready_file_from_the_engine_and_stops_when_the_front_e
     (launch.cache / "ds41-engram-hash.json").write_text("{}")
     done, log = launch(DS41_TRIPLE, 0)
     assert done.returncode == 1
-    front = next(line for line in log if line.startswith("ds41_server"))
+    front = next(line for line in log if line.startswith("spark-engine ds41-http"))
     assert "--port 8888" in front
-    assert front.endswith("ready=1048576 seqs=8")
+    assert front.endswith("ready=1048576")
+    assert launch.spark_env()["SPARK_TP_WORLD"] == "3"
     assert log[-1].strip() == "stop-ds41.sh"
 
 
