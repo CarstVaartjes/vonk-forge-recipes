@@ -1,0 +1,49 @@
+#!/bin/bash
+# One rank of 1890peachypeachy's GLM-5.3 launch. The recipe's arguments (--host, --port, --max-model-len, --kv-cache-tokens,
+# --slots, --served-model-name) go to tesserax as they are; the rest is the creator's current best line (README.md).
+#
+#   view        scripts/mk_overlay.sh: a directory of links that shows the weights with the KFly drafter laid over them (its
+#               paired vocabulary replaces the target's, its manifest is added, drafter/ is what --draft auto finds). The
+#               links point into the read-only /models mounts and are made again at every start.
+#   placement   --rank is VONK_RANK, --peers every VONK_PEER_ADDRS entry (rank order) at VONK_MASTER_PORT, --verbs the device
+#               names of NCCL_IB_HCA (tessera finds each device's GID itself).
+set -euo pipefail
+
+mounts=/models
+target=$mounts/target
+draft=$mounts/draft
+
+rank=${VONK_RANK:?tessera-serve: VONK_RANK is not set}
+: "${VONK_PEER_ADDRS:?tessera-serve: VONK_PEER_ADDRS is not set}"
+: "${VONK_MASTER_PORT:?tessera-serve: VONK_MASTER_PORT is not set}"
+hca=${NCCL_IB_HCA:?tessera-serve: NCCL_IB_HCA is not set; the arx sums need its RDMA devices}
+peers= verbs=
+IFS=, read -r -a addrs <<< "$VONK_PEER_ADDRS"
+for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$VONK_MASTER_PORT; done
+IFS=, read -r -a devices <<< "${hca#=}"
+for device in "${devices[@]}"; do verbs+=${verbs:+,}${device%%:*}; done
+
+cache=${XDG_CACHE_HOME:-/outputs/cache}/tessera
+kernels=${TESSERA_KERNEL_CACHE:-$cache/kernels}
+view=$cache/glm-5.3-kfly
+rm -rf "$view"
+mkdir -p "$view/dense" "$view/manifests" "$kernels"
+for entry in "$target"/*; do
+  case "${entry##*/}" in
+    dense | manifests) ln -s "$entry"/* "$view/${entry##*/}/" ;;
+    *) ln -s "$entry" "$view/" ;;
+  esac
+done
+ln -sf "$draft"/dense/* "$view/dense/"
+ln -sf "$draft"/manifests/* "$view/manifests/"
+ln -s "$draft/drafter" "$view/drafter"
+
+exec tesserax --model "$view" serve "$@" \
+  --manifest bit280-spine-aware --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8 \
+  --max-batch-rows 8192 --reuse-prefix --sampling-defaults model \
+  --draft auto --vision-path "$mounts/vision_path" --spec-adaptive --mtp auto \
+  --reads direct --read-threads 16 \
+  --shape fast_mla_attend:fp8_q=1 --shape fast_mla_attend_64:fp8_q=1,rows=64..16384 \
+  --shape trellis_turned:mx8_f16=1,rows=64..16384 --shape trellis_mma:mx8_f16=1,rows=64..16384 \
+  --shape picked_trellis_moe_prefill:mx8_f16=1 \
+  --kernel-cache "$kernels" --rank "$rank" --peers "$peers" --verbs "$verbs"
