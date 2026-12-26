@@ -143,7 +143,7 @@ follows a kit at its head through a top-level file and another stays at an older
 the files the newer pin added are not listed again, while in a kit of many models another model's
 new tier is, and so is any change after every pin and a change to a file the older
 pin's adapter uses. What never runs is one rule shared with the refresh
-(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
+(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture, website (`site`) and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
 except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`, `cpu-*`,
@@ -2202,7 +2202,11 @@ with that reason, so the issue does not keep an old one.
 The vendored-file check the refresher runs at the new commit names that commit in its
 messages (`check_adapter(..., at=)`), not the manifest's old pin.
 A changed `pyproject.toml` whose diff is only `version = ...` lines is no launch or
-configuration change. A protocol-wheel consumer's Dockerfile and manifest are authored files:
+configuration change, and nor is an `upstreams.lock.json` that differs only in its
+`references` watch list, which nothing builds or launches. An open pull request that
+touches a recipe's files defers its refresh, except a draft. A closed refresh pull
+request defers its exact target only when an owner or reviewer closed it: the detector
+drops the target marker from the body before its own close. A protocol-wheel consumer's Dockerfile and manifest are authored files:
 the refresher edits them like any other, and `tools/recipes-cli materialize-protocol-wheel --check` judges
 only the wheel filename and the values its labels pin.
 Every refresh PR body carries a `## Principles` section that states only what the
@@ -2211,7 +2215,7 @@ peaks raised when they were, and the sweep re-check only when a recipe document 
 
 Respect `policy/base-image-holds.json`: a held base and Dockerfile must agree until the
 hold is updated/removed with working evidence; an optional `source` (`<owner>/<repo>`) also
-declines that GitHub repository's newer releases (`tools/recipes-cli check-base-image-holds`,
+declines that GitHub repository's newer releases, and a newer version of a held image is no review whatever it records (`tools/recipes-cli check-base-image-holds`,
 `tests/tools/test_base_image_holds.py`); each hold is a typed contract (`BaseImageHold`), and its
 `source` must be a GitHub repository the held recipe follows (its source reference or adapter pin).
 `policy/model-revision-holds.json` declines one Model

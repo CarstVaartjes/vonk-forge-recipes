@@ -665,13 +665,17 @@ class VendoredCreatorMoveTests(unittest.TestCase):
                 assert "adapters/x/recipes/r.yaml" not in result.edits
 
     def test_running_the_file_is_not_editing_it(self) -> None:
-        result = self.assess(
-            self.NOTE + OLD_YAML,
-            dockerfile="RUN cd /app && bash ./recipes/r.yaml 2>/dev/null\n",
-        )
-        reasons = " ".join(result.reasons)
-        assert "changed" in reasons
-        assert "not vendored verbatim" not in reasons
+        for command in (
+            "cd /app && bash ./recipes/r.yaml 2>/dev/null",
+            "cp /app/recipes/r.yaml /srv/patch/x.patch",  # a path is no command
+        ):
+            with self.subTest(command=command):
+                result = self.assess(
+                    self.NOTE + OLD_YAML, dockerfile=f"RUN {command}\n"
+                )
+                reasons = " ".join(result.reasons)
+                assert "changed" in reasons
+                assert "not vendored verbatim" not in reasons
 
 
 class CompareTruncationTests(unittest.TestCase):

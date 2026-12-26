@@ -161,6 +161,7 @@ class NothingRunsTests(unittest.TestCase):
             "models/q/rtx-spark/windows/llama.cpp/recipe.yaml",
             "scripts/port.sh",
             "qwen4-35b-a3b/vectors.json",
+            "site/love.json",
         ):
             with self.subTest(name=name):
                 assert not refresh_model.runs(name)

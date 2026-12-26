@@ -523,6 +523,17 @@ class Assessor:
             else refresh_model.runs_all
         )
 
+        # A changed lock that builds and launches the same is no reason at all.
+        unbuilt: frozenset[str] = (
+            frozenset({refresh_items.UPSTREAMS_LOCK})
+            if refresh_items.UPSTREAMS_LOCK
+            in refresh_classification.changed_paths(judged)
+            and refresh_items.only_references_moved(
+                self.http, item.repo, item.current, item.target.sha
+            )
+            else frozenset()
+        )
+
         # What a reviewer judges, by content (the review issue's finding): the used
         # files, else the judged comparison's files, and every stale vendored copy. A
         # release-only move is judged by its release (the target).
@@ -550,7 +561,9 @@ class Assessor:
             content = {
                 path: blob
                 for path, blob in content.items()
-                if path in blocking or path in patched or path.endswith("/")
+                if (path in blocking and path not in unbuilt)
+                or path in patched
+                or path.endswith("/")
             }
         item.judged = None if content is None else content | vendored_blobs
 
@@ -563,9 +576,9 @@ class Assessor:
                 patched=patched,
                 vendor_problems=problems,
                 used_changes=used_changes,
-                mirrored=mirrored - quiet,
+                mirrored=mirrored - quiet - unbuilt,
                 harmless=library,
-                unrun=lambda name: waived(name) or name in quiet,
+                unrun=lambda name: waived(name) or name in quiet or name in unbuilt,
             )
 
         # The waiver decides only whether the move is a no-op: a move that does
@@ -584,9 +597,9 @@ class Assessor:
                     used_changes is None
                     and refresh_model.nothing_runs(
                         judged,
-                        mirrored - same,
+                        mirrored - same - unbuilt,
                         library,
-                        lambda name: unrun(name) or name in same,
+                        lambda name: unrun(name) or name in same or name in unbuilt,
                     )
                 )
             )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from dataclasses import replace
@@ -9,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import kindling_v2, vendored_kit_recipe
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
@@ -17,6 +19,7 @@ from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import resolve as kit_resolve
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
+from recipe_tooling.refresh_upstream import classification as refresh_classification
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
@@ -348,6 +351,7 @@ def follow_image(
     source: Any,
     marked: str | None = None,
     kind: str = "source",
+    hold: base_holds.BaseImageHold | None = None,
 ) -> None:
     """The pin of a recipe that runs a published image.
 
@@ -376,6 +380,14 @@ def follow_image(
     stated = current is not None  # else the pin is the pinned image's own record
     try:
         digest = source.oci().resolve(repository, tag)
+        if digest != pinned and base_holds.moves_held_image(hold, repository):
+            # A held image is not followed, so what the newer one records is no review.
+            result.declined.append(f"{kind} github:{repo}")
+            result.evidence.append(
+                f"### Published image {repository}:{tag}\n\n- `{digest}` is not "
+                f"followed: {base_holds.describe(hold)}\n"  # pyright: ignore[reportArgumentType]
+            )
+            return
         found = (
             None
             if digest == pinned
@@ -816,6 +828,7 @@ def collect_items(
                     ).get("unverified")
                 ),
                 "source" if is_source else "adapter",
+                base_holds.holds(catalog_.root).get(recipe_id),
             )
         except (
             RuntimeError
@@ -952,6 +965,31 @@ def tree_entry(
             return None
         sha, kind = entry["sha"], entry.get("type")
     return sha
+
+
+# A kit's lock of what it builds from; its ``references`` is a watch list of other
+# projects that nothing builds or launches.
+UPSTREAMS_LOCK = "upstreams.lock.json"
+
+
+def only_references_moved(
+    http: refresh_http.Http, repo: str, old: str, new: str
+) -> bool:
+    """Whether the kit's lock differs between ``old`` and ``new`` in ``references`` only."""
+    documents = []
+    for commit in (old, new):
+        sha = tree_entry(http, repo, commit, UPSTREAMS_LOCK)
+        if sha is None:
+            return False
+        try:
+            document = json.loads(refresh_classification.upstream_blob(http, repo, sha))
+        except ValueError:  # not JSON: judged like any changed file
+            return False
+        if not isinstance(document, dict):
+            return False
+        document.pop("references", None)
+        documents.append(document)
+    return documents[0] == documents[1]
 
 
 def moves_nothing_that_runs(
