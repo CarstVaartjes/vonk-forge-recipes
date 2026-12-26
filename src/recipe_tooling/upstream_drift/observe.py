@@ -115,7 +115,7 @@ def repo_facts(client: ProviderClient, repository: str) -> RepoFacts:
 
 
 class RenamedRepository(RemoteNotFound):
-    """GitHub resolved the declared name to another one (renamed or transferred)."""
+    """The provider answers the declared name under another one (renamed or transferred)."""
 
     def __init__(self, declared: str, current: str) -> None:
         super().__init__(f"{declared} is now {current}")
@@ -255,12 +255,23 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
                 revision, observed_at = resolved, None
             else:
                 repository = quote(watch.repository, safe="/")
-                suffix = f"/revision/{quote(watch.ref, safe='')}" if watch.ref else ""
+                # The commit the resolver saw, not a head that moved since.
+                asked = resolved or watch.ref
+                suffix = f"/revision/{quote(asked, safe='')}" if asked else ""
                 document = client.json(
                     f"https://huggingface.co/api/models/{repository}{suffix}",
                     "huggingface",
                 )
                 revision = _required_string(document, "sha", "model")
+                # A renamed Model repository reaches this read: the resolver names no
+                # commit for the old name, and the Controller refuses its redirect.
+                name = document.get("id") if isinstance(document, dict) else None
+                if (
+                    isinstance(name, str)
+                    and name.lower() != watch.repository.lower()
+                    and watch.entity.startswith("model/")
+                ):
+                    raise RenamedRepository(watch.repository, name)
                 modified = (
                     document.get("lastModified") if isinstance(document, dict) else None
                 )
@@ -270,7 +281,11 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             raise RuntimeError("provider returned a non-Git revision")
         status = "current" if revision == watch.pinned_revision else "advanced"
         detail = None
-        if status == "advanced" and not _pinned_exists(client, watch):
+        if (
+            status == "advanced"
+            and watch.release_source is None  # its pin was asked above
+            and not _pinned_exists(client, watch)
+        ):
             status = "missing"
             detail = "pinned revision is no longer resolvable"
         return Observation(
