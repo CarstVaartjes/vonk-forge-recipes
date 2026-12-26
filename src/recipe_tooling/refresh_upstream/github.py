@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling import creator_licence
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import model as refresh_model
 
@@ -50,6 +51,11 @@ def ensure_labels() -> None:
             refresh_model.PUBLISHED_IMAGES_ISSUE.label,
             "b60205",
             "A published image has shared libraries its user cannot read (published-images-check.yml)",
+        ),
+        (
+            creator_licence.EXCLUDES_CLAUDE_LABEL,
+            creator_licence.EXCLUDES_CLAUDE_COLOR,
+            creator_licence.EXCLUDES_CLAUDE_DESCRIPTION,
         ),
     ):
         gh(

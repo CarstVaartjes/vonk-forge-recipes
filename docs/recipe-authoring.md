@@ -2260,6 +2260,9 @@ copy. The refresh never leaves a declared
 hand change (engine work) with its own hardware proof.
 Before it pushes, the refresh runs what its pull request will run: `tools/recipes-cli check` against main
 (`--fail-fast`: the review issue then ends with the failing check's output) and the full suite.
+While the latest `publish.yml` run on main did not succeed, a failure there, or of the
+checks of the recipe's open refresh pull request, fails the refresher run and names the check instead
+of filing an issue against the recipe, because main itself may fail it.
 A proven recipe moves too: the refresh rewrites its entry in
 `tests/fixtures/proven-recipe-bytes.json` and the sweep re-checks it. A refresh
 branch only moves forward (never force-pushed); a PR whose checks failed on an
@@ -2493,6 +2496,13 @@ repository's newest revision or an image repository's newest tag.
   other, so nothing is waived. An adapter that mirrors a creator script's values (install pins,
   launch flags) names that script in a comment beside them. A used Makefile stays a reason
   whatever its diff (a help line included).
+- **A creator whose licence excludes Claude** (`creator_licence.py`: the licence file, at the pin, the
+  new commit or the default branch head, names Claude, is empty or is refused with HTTP 403 or 451; or
+  `upstream-licences.json` records it as `LicenseRef-MITNC-*`) is followed like any other, but its refresh
+  issues and pull requests, and the drift audit's findings about it, hold only our own facts
+  (recipe, old and new commit, licence) and carry the label `licence:excludes-claude`: only the
+  Gemini agent opens that repository. Every refresh issue and pull request names each creator
+  repository's licence at the new commit and says when it changed. A licence never blocks a refresh.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued

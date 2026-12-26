@@ -504,6 +504,7 @@ def test_a_group_that_does_not_land_reports_to_every_member_and_keeps_its_pr(
                 patch.object(DRIFT[name], name, return_value={"coverage": {}})
             )
         stack.enter_context(patch.object(refresh_cli, "prefetch_facts"))
+        stack.enter_context(patch.object(refresh_assessment.Assessor, "read_licences"))
         stack.enter_context(
             patch.object(
                 refresh_assessment.Assessor,
