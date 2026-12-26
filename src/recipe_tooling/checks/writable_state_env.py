@@ -11,9 +11,9 @@ died on ``/state/launch.json.tmp`` before SGLang started. ``HOME`` and
 ``XDG_CACHE_HOME`` are refused outright: the platform replaces them, so the line
 only misleads.
 
-Only ENV lines added since the merge base with ``--base`` (working tree
-included) in the Dockerfile a recipe builds (``execution.build.dockerfile``)
-are checked; unbuilt reference files and existing lines are left alone.
+Only ENV lines added by the diff given with ``--diff FILE|-`` in the Dockerfile a
+recipe builds (``execution.build.dockerfile``) are checked; unbuilt reference files
+and existing lines are left alone.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
-from recipe_tooling.added_lines import ChangeError, git_diff, parse_added
+from recipe_tooling.added_lines import parse_added, read_diff
 from recipe_tooling.dockerfile import final_stage
 from recipe_tooling.paths import REPO_ROOT
 
@@ -68,12 +68,6 @@ def built_dockerfiles(root: Path) -> set[str]:
     }
 
 
-def added_lines(root: Path, base: str, names: set[str]) -> dict[str, set[int]]:
-    diff = git_diff(root, base)
-    parsed = parse_added(diff, names.__contains__)
-    return {name: lines for name, lines in parsed.items() if name in names}
-
-
 def findings(
     path: str, text: str, added: set[int], platform: frozenset[str]
 ) -> Iterator[str]:
@@ -110,11 +104,13 @@ def findings(
                 yield f"{path}:{where}: {name}={value} is on the read-only image; {ADVICE}"
 
 
-def violations(root: Path, base: str) -> list[str]:
+def violations(root: Path, diff: str) -> list[str]:
     names = built_dockerfiles(root)
     platform = platform_names(root)
     found: list[str] = []
-    for path, added in sorted(added_lines(root, base, names).items()):
+    for path, added in sorted(parse_added(diff, names.__contains__).items()):
+        if path not in names:
+            continue
         text = (root / path).read_text(encoding="utf-8")
         found.extend(findings(path, text, added, platform))
     return found
@@ -122,13 +118,13 @@ def violations(root: Path, base: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", default="origin/main")
+    parser.add_argument(
+        "--diff",
+        required=True,
+        help="unified -U0 diff to judge: a file, or - for stdin",
+    )
     arguments = parser.parse_args(argv)
-    try:
-        found = violations(ROOT, arguments.base)
-    except ChangeError as error:
-        print(f"cannot compare with {arguments.base}: {error}", file=sys.stderr)
-        return 2
+    found = violations(ROOT, read_diff(arguments.diff))
     for message in found:
         print(message, file=sys.stderr)
     return 1 if found else 0

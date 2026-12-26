@@ -4,6 +4,7 @@ import json
 
 import pytest
 from catalog_documents import catalog_models
+from documents import recipe as document_recipe
 from pydantic import ValidationError
 from repo_root import ROOT
 
@@ -221,7 +222,7 @@ def test_glm_kda_state_is_the_upstream_per_rank_layout() -> None:
     assert recurrent_layer_bytes(recipe, geometry.recurrent) == 2_342_912
 
 
-ADAY777 = "qwen3-8-27b-ara-abliterated-nvfp4-mtp-df03f976"
+ADAY777 = document_recipe("qwen3-8-27b-aday777-abliterated-drowzeys-vllm-single")
 
 
 @pytest.mark.parametrize(
@@ -251,7 +252,7 @@ ADAY777 = "qwen3-8-27b-ara-abliterated-nvfp4-mtp-df03f976"
 def test_recurrent_geometry_fields_are_exclusive(
     update: dict[str, object], message: str
 ) -> None:
-    document = INPUTS.geometries[ADAY777].model_dump()
+    document = INPUTS.geometries[ADAY777.models[0].model.slug].model_dump()
     for key, value in update.items():
         if isinstance(value, dict):
             document[key] |= value
