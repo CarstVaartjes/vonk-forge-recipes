@@ -981,6 +981,24 @@
       "state_bytes_per_request": 12588288,
       "tensor_replicated": true,
       "value_dim": 0
+    },
+    "hy4-1-flash-nvfp4-xylolabs-93ff8098": {
+      "architecture": "HYV4FlashForConditionalGeneration",
+      "configuration_sha256": "e8eca39658bd77dfc12ad60a6a6b329d2403c3c37ebec26eb2e6b4837563ee0b",
+      "key_dim": 576,
+      "kv_heads": 1,
+      "layers": 42,
+      "max_context_tokens": 1048576,
+      "replicated_token_bytes": 396,
+      "sliding_layers": 30,
+      "sliding_window": 512,
+      "source": "https://huggingface.co/Xylolabs/Hy4.1-flash-NVFP4/resolve/93ff809836d18aee9b86c11826dea8f8bc7a0006/config.json (sha256 e8eca39658bd77dfc12ad60a6a6b329d2403c3c37ebec26eb2e6b4837563ee0b). Same text geometry as hy4-1-flash-nvfp4-1e84bce5 (engram_fp8_embedding true; quantization_config in hf_quant_config.json): 42 layers (12 deepseek_sparse_attention, 30 sliding_attention with sliding_window 512), kv_lora_rank 512 + qk_rope_head_dim 64 = 576 elements replicated per rank, plus 12 ratio-4 compressed IndexPool layers at 132 bytes per 4 tokens (396 bytes/token). For fp8_ds_mla: 12 sparse MLA layers x 656 bytes/token (512 FP8 + 16 FP32 scales + 128 BF16 RoPE) = 7,872 bytes/token (+ 396 bytes/token index = 8,268 bytes/token). State per request covers the 30 bounded sliding-window layers at 512 tokens in fp8_ds_mla (30 x 512 x 656 = 10,076,160 bytes) plus the BF16 upper bound for one 256-token block across all 42 layers and index (256 x (42 x 1152 + 396) = 12,487,680 bytes) and index tail rings (12 x 16 x 131 x 4 = 100,608 bytes) = 22,664,448 bytes. DFly2.1 shares the target cache (dfly_target_kv_layers) and holds none. Allocation estimate, not hardware proof.",
+      "state_bytes_per_request": 22664448,
+      "tensor_replicated": true,
+      "token_bytes_by_dtype": {
+        "fp8_ds_mla": 7872
+      },
+      "value_dim": 0
     }
   },
   "engram_files": {
