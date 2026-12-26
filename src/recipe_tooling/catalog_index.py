@@ -11,7 +11,7 @@ import re
 import sys
 import tarfile
 import tempfile
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -32,7 +32,10 @@ from recipe_tooling.qualification.api_checks import (
     served_capabilities,
 )
 from recipe_tooling.qualification.case_assertions import require_valid_case_assertions
-from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.definitions_loader import (
+    load_definitions,
+    require_definitions_per_topology,
+)
 from recipe_tooling.qualification.documents import (
     creators,
     engines,
@@ -604,7 +607,8 @@ def validate_recipe_archive(
 
         if not any(matches_base(item) for item in inputs):
             raise SystemExit(
-                "recipe package base image is absent from Dockerfile build inputs"
+                f"{expected_recipe.identity.slug}: recipe package base image is absent "
+                "from Dockerfile build inputs"
             )
         for check in expected_recipe.validation.serving.checks:
             missing = sorted(
@@ -702,7 +706,10 @@ def build(
     source_commit: str,
     source_date_epoch: int,
     prebuilt_images: dict[str, dict[str, str]] | None = None,
+    slugs: Collection[str] | None = None,
 ) -> dict[str, Any]:
+    """The index of the whole library, or of the recipes in ``slugs`` (a local check of a
+    change; the whole library's displays, APIs and Families are validated either way)."""
     package_dir.mkdir(parents=True, exist_ok=True)
     entities = _catalog_entity_documents()
 
@@ -745,6 +752,8 @@ def build(
         document["identity"]["slug"]: document for document in entities.values()
     }
     for path in recipe_paths:
+        if slugs is not None and path.stem not in slugs:
+            continue
         document = read_recipe_document(path, models_by_slug.get)
 
         try:
@@ -915,6 +924,17 @@ def qualification_index(catalog: dict[str, Any]) -> dict[str, object]:
     definitions = load_definitions(QUALIFICATION_ROOT)
     require_valid_service_aliases(definitions)
     require_valid_case_assertions(definitions)
+    require_definitions_per_topology(
+        definitions,
+        {
+            f"{identity['publisher']}/{identity['slug']}": topology["node_count"]
+            for entry in catalog.get("recipes", [])
+            for identity, topology in [
+                (entry["document"]["identity"], entry["document"]["topology"])
+            ]
+        },
+        {path.name for path in (ROOT / "recipes").glob("*.json")},
+    )
     available = {
         f"{entry['document']['identity']['publisher']}/{entry['document']['identity']['slug']}": entry[
             "content_sha256"
@@ -943,7 +963,11 @@ def rendered_vector(document: dict[str, Any]) -> bytes:
 
 
 def write_outputs(
-    directory: Path, *, source_commit: str, source_date_epoch: int
+    directory: Path,
+    *,
+    source_commit: str,
+    source_date_epoch: int,
+    slugs: Collection[str] | None = None,
 ) -> dict[str, Any]:
     """Write the catalog build outputs under ``directory`` in checkout layout.
 
@@ -957,6 +981,7 @@ def write_outputs(
         package_dir=package_dir,
         source_commit=source_commit,
         source_date_epoch=source_date_epoch,
+        slugs=slugs,
     )
     expected = {
         PurePosixPath(str(row["package"]["path"])).name for row in document["recipes"]

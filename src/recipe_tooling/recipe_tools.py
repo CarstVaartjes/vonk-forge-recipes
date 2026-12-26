@@ -48,6 +48,7 @@ POINTER = "recipe-tools.json"
 CHANNELS = ("dev", "stable")
 # Until the first stable release carries a bundle, its pointer is absent.
 ABSENT_SKIPS = frozenset({"stable"})
+ATTESTATION_SECONDS = 120
 
 _SHA1 = re.compile(r"^[0-9a-f]{40}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -195,6 +196,7 @@ def channel_fetch(channel: str, base_url: str = BASE_URL) -> Fetch:
 def attestation_verify(path: Path, pointer: Pointer) -> None:
     """``gh attestation verify``: signed by forge's release workflow at the pointer's commit."""
 
+    # A gh that does not answer fails the run, inside the job's own limit.
     subprocess.run(
         [
             "gh",
@@ -211,6 +213,7 @@ def attestation_verify(path: Path, pointer: Pointer) -> None:
             pointer.ref,
         ],
         check=True,
+        timeout=ATTESTATION_SECONDS,
     )
 
 

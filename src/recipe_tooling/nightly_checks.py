@@ -105,6 +105,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-concurrency-binding": "judges a change against its base",
     "check-model-revision-env": "judges a change against its base",
     "check-upstream-licences": "informative: a missing entry fails only for an added adapter",
+    "check-changed-recipes": "judges changed recipes; CI judges the whole library",
     "check-image-provenance": "a claim heals when the recipe's image next moves",
     "check-image-smoke-case": "judges a change against its base; a refresh of an existing recipe passes",
     "check-platform-contracts": "whole library on every validation, per channel bundle",

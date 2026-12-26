@@ -2473,7 +2473,7 @@ qualification definitions in `qualification/recipes/<slug>.json`. The latter has
 `service_recipes` (HTTP) section; either section may be omitted. It is assembled
 with shared fixtures and templates from `qualification/shared.json` by
 `recipe_tooling.qualification.definitions_loader.load_definitions`. Duplicate ids fail. Add one
-file for a new recipe; do not edit a generated plan, authority or catalog count.
+file for a new recipe on one or two Sparks, and none for a larger one (the catalog build refuses both); do not edit a generated plan, authority or catalog count.
 Declare aliases matching `ENDPOINT_ALIAS_PATTERN` (lowercase profile identifiers);
 `recipe_tooling.qualification.service_aliases` and `tests/qualification/test_qualification_service_aliases.py`
 validate them. A colliding active alias receives the sweep's stable suffix;
@@ -2622,6 +2622,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | --- | --- |
 | `tests/tools/test_contracts.py`, `tests/tools/test_contract_examples.py` | Strict root/field/relationship validation, bounded paths/argv, source/file identities. Correct data to the current definitions; regenerate examples/schemas after a contract change. |
 | `tools/recipes-cli check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
+| `tools/recipes-cli check-changed-recipes` (local runs), `tests/tools/test_check_changed_recipes.py` | The recipes a change touches pass the catalog build and the dev platform's own validator, as CI requires of the whole library. The message is that code's: correct the recipe, its Dockerfile or its qualification file; an engine or topology the platform lacks lands in vonk-forge first. |
 | `tools/recipes-cli compact-recipe-files --check`, `tests/tools/test_recipe_source.py` | A Model file list that a `file_selection` rule reproduces exactly is authored as the rule; expansion is the published document. Run `tools/recipes-cli compact-recipe-files`. |
 | `tools/recipes-cli check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
 | `tools/recipes-cli check-display-about`, `tests/tools/test_check_display_about.py` | An added or changed recipe whose `runtime.engine` has no `display/engines/<engine>.json`, whose source account no `display/creators/*.json` claims in `owners`, a source account two creators claim, or an added or changed Family without `about`. Write the missing explanation from primary sources (see the Model section on explaining choices); add the account to the existing creator when it is the same person or organisation. |

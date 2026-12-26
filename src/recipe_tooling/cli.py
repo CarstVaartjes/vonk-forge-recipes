@@ -4,7 +4,8 @@
 former ``tools/<command>`` script took (``recipes-cli check-pickle-loads --diff -``).
 ``recipes-cli check`` runs every check of the validate.yml check phase in one
 process, in that order, and reports each one's verdict; one failing check never
-stops the others.
+stops the others. A local run also judges the changed recipes with the catalog build
+and the dev platform's validator, which CI runs over the whole library in other jobs.
 
 ``check`` is the edge for its inputs: git runs here, once. ``--base REV`` (default
 ``origin/main``) judges the change against REV: the added-lines diff and the
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 import tempfile
 import traceback
@@ -46,6 +48,7 @@ from recipe_tooling import (
 from recipe_tooling.checks import (
     added_file_size,
     build_context_sources,
+    changed_recipes,
     closed_sets,
     compact_recipe_files,
     concurrency_binding,
@@ -98,6 +101,7 @@ COMMANDS: dict[str, Main] = {
     "check-added-file-size": added_file_size.main,
     "check-base-image-holds": base_image_holds.main,
     "check-build-context-sources": build_context_sources.main,
+    "check-changed-recipes": changed_recipes.main,
     "check-closed-sets": closed_sets.main,
     "check-concurrency-binding": concurrency_binding.main,
     "check-display-about": display_about.main,
@@ -160,6 +164,9 @@ class PhaseCheck:
 
     command: str
     argv: tuple[str, ...] = ()
+    #: Another CI job judges the whole library with the same code, so only a local run
+    #: has this check. It is slow, so it runs in its own process beside the others.
+    local: bool = False
 
     @property
     def scope(self) -> Scope:
@@ -171,7 +178,7 @@ class PhaseCheck:
         return Scope.TREE
 
 
-#: The validate.yml check phase, in its order.
+#: The validate.yml check phase, in its order, and the check only a local run has.
 PHASE: tuple[PhaseCheck, ...] = (
     PhaseCheck("check-recipe-topology", ("--base", "{base}")),
     PhaseCheck("check-recipe-memory-need", ("--base", "{base}")),
@@ -211,6 +218,7 @@ PHASE: tuple[PhaseCheck, ...] = (
     PhaseCheck("check-display-pins", ("--diff", "{diff}")),
     PhaseCheck("check-estimate-gates", ("--diff", "{diff}")),
     PhaseCheck("check-image-smoke-case", ("--base", "{base}")),
+    PhaseCheck("check-changed-recipes", ("--base", "{base}"), local=True),
 )
 
 
@@ -259,8 +267,14 @@ def _phase_arguments(argv: Sequence[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def selected(names: Sequence[str], *, cached: bool) -> list[PhaseCheck]:
-    eligible = [c for c in PHASE if not cached or c.scope is Scope.CHANGE]
+def selected(
+    names: Sequence[str], *, cached: bool, actions: bool = False
+) -> list[PhaseCheck]:
+    eligible = [
+        c
+        for c in PHASE
+        if (not cached or c.scope is Scope.CHANGE) and not (actions and c.local)
+    ]
     # A named check that would not run is refused: it must never pass unrun.
     refused = sorted(set(names) - {c.command for c in eligible})
     if refused:
@@ -277,14 +291,35 @@ def run_phase(
     """Each check's command and exit code, run in order.
 
     Serially on purpose: the checks share this process's stdout and stderr, and each
-    one's output must stay inside its own ``::group::``.
+    one's output must stay inside its own ``::group::``. A ``local`` check runs in its own
+    process meanwhile and prints in its turn.
     """
+    beside = {
+        check.command: subprocess.Popen(
+            [
+                sys.executable,
+                str(REPO_ROOT / "tools" / "recipes-cli"),
+                check.command,
+                *(part.format(**inputs) for part in check.argv),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        for check in checks
+        if check.local
+    }
     verdicts: list[tuple[str, int]] = []
     for check in checks:
         print(f"::group::{check.command}" if actions else f"== {check.command}")
         sys.stdout.flush()
-        argv = [part.format(**inputs) for part in check.argv]
-        code = exit_code(COMMANDS[check.command], argv)
+        if check.local:
+            process = beside[check.command]
+            print(process.communicate()[0], end="")
+            code = process.returncode
+        else:
+            argv = [part.format(**inputs) for part in check.argv]
+            code = exit_code(COMMANDS[check.command], argv)
         sys.stdout.flush()
         sys.stderr.flush()
         if actions:
@@ -295,7 +330,8 @@ def run_phase(
 
 def phase(argv: Sequence[str]) -> int:
     arguments = _phase_arguments(argv)
-    checks = selected(arguments.names, cached=arguments.cached)
+    actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    checks = selected(arguments.names, cached=arguments.cached, actions=actions)
     base = None if arguments.cached else arguments.base
     with tempfile.TemporaryDirectory(prefix="recipes-cli-check-") as scratch:
         diff, paths = arguments.diff, arguments.paths_from
@@ -310,9 +346,7 @@ def phase(argv: Sequence[str]) -> int:
                 added_lines.changed_paths(REPO_ROOT, base), encoding="utf-8"
             )
         inputs = {"base": base or "", "diff": diff or "", "paths": paths or ""}
-        verdicts = run_phase(
-            checks, inputs, actions=os.environ.get("GITHUB_ACTIONS") == "true"
-        )
+        verdicts = run_phase(checks, inputs, actions=actions)
     failed = [f"{name} (exit {code})" for name, code in verdicts if code != 0]
     print(
         f"recipes-cli check: {len(verdicts) - len(failed)} of {len(verdicts)} pass"
