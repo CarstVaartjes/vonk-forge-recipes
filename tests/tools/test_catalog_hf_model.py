@@ -305,7 +305,7 @@ class CatalogHfModelSafetyTests(unittest.TestCase):
             "qwen3-8-27b-vllm-single",
         ):
             display = model_display(recipe(slug).models[0].model.slug)
-            capabilities = {capability.value for capability in display.capabilities}
+            capabilities = {str(capability) for capability in display.capabilities}
             assert capabilities >= {"text-generation", "image-understanding"}, slug
 
 
