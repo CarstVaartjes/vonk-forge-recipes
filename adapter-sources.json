@@ -1323,8 +1323,6 @@
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve"
     ],
     "adapters/_shared/ergo-tensorfold-serve": [
-      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/tensorfold-serve",
-      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/tensorfold-serve",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/tensorfold-serve"
     ],
     "adapters/_shared/f1648b20-vllm-wrapper.py": [
@@ -1479,8 +1477,6 @@
       "adapters/stepfun/mia-vllm-dual/peer_watch.py"
     ],
     "adapters/_shared/scan-sm121.py": [
-      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/scan-sm121.py",
-      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/scan-sm121.py",
       "adapters/amazon/mia-ergo-tensorfold-four/scan-sm121.py",
       "adapters/audio/ace-music-v1-flash-vllm/scan-sm121.py",
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
@@ -1564,8 +1560,6 @@
       "adapters/ling/enntity-atlas-sparkling/atlas-serve"
     ],
     "adapters/_shared/start_gate.py": [
-      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/start_gate.py",
-      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/start_gate.py",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
       "adapters/deepseek/blackwellboy-oceans14-aldrise-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
