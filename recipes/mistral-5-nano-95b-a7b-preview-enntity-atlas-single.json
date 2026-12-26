@@ -18,7 +18,6 @@
           "ports.ubuntu.com",
           "pypi.org",
           "security.ubuntu.com",
-          "sh.rustup.rs",
           "static.crates.io",
           "static.rust-lang.org"
         ]

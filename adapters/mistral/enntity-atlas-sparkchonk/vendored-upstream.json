@@ -25,7 +25,8 @@
   },
   "ours": [
     "atlas-serve",
-    "requirements.lock"
+    "requirements.lock",
+    "scan-sm121.py"
   ],
   "source": {
     "commit": "b02b1c1996332ad7747dcd572c83961927ebd31d",
