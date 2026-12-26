@@ -17,6 +17,7 @@ from documents import json_document, shipped_recipes
 from refresh_helpers import (
     NEW,
     OLD,
+    NoReleases,
     classify,
     comparison,
     display_of,
@@ -35,6 +36,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
+from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import UpstreamBusy
 from vonk_forge_contracts import ModelDisplay
 
@@ -794,7 +796,8 @@ class KitScopeTests(unittest.TestCase):
         dockerfile: str = "",
         kit: dict[str, Any] | None = None,
         archived: bool = False,
-        truncated: bool = False,
+        commits: dict[str, dict[str, str]] | None = None,
+        head: str = NEW,
         trees: dict[str, dict[str, str]] | None = None,
         vendored: tuple[str, ...] = (),
         adapter_sources: dict[str, Any] | None = None,
@@ -852,12 +855,16 @@ class KitScopeTests(unittest.TestCase):
             }
 
         # kit_source is never asked: see the patch below
-        http = SimpleNamespace(kit_source=object(), github=github)
+        http = SimpleNamespace(
+            kit_source=object(),
+            github=github,
+            repo_facts=NoReleases().repo_facts,
+        )
         assessor = refresh_assessment.Assessor(catalog, http, None, {})  # pyright: ignore[reportArgumentType]
         assessor.target = lambda _provider, _repo: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
             "github",
             "example/recipes",
-            NEW,
+            head,
             "2026-10-13",
             None,
             None,
@@ -867,7 +874,7 @@ class KitScopeTests(unittest.TestCase):
         with (
             patch(
                 "recipe_tooling.refresh_upstream.items.compare_commits",
-                return_value=comparison(files=files, truncated=truncated),
+                return_value=comparison(files=files, truncated=commits is not None),
             ),
             # the kit's own dependencies are not under test here
             patch("recipe_tooling.refresh_upstream.items.check_kit_dependencies"),
@@ -879,7 +886,10 @@ class KitScopeTests(unittest.TestCase):
             patch.object(
                 refresh_assessment.vendored,
                 "fetch_tree",
-                return_value=refresh_assessment.vendored.Tree({}, True),
+                # ``commits``: path -> blob of each; GitHub's list of the changes is cut
+                side_effect=lambda _repo, commit: refresh_assessment.vendored.Tree(
+                    (commits or {}).get(commit, {}), True
+                ),
             ),
         ):
             return assessor.assess("recipe")
@@ -935,69 +945,62 @@ class KitScopeTests(unittest.TestCase):
         )
         assert not result.drifted, result.reasons
 
-    def test_a_truncated_comparison_is_complete_when_the_cited_directory_is_unchanged(
-        self,
-    ) -> None:
-        # GitHub lists at most 300 changed files; the scope's git tree decides.
-        def assess(scope_at_new: str):
+    def test_a_cut_file_list_is_judged_by_the_two_trees(self) -> None:
+        def assess(old: dict[str, str], new: dict[str, str]):
             return self.assess(
                 ("models/other/serve.yaml",),
                 notice=self.cite("/models/vllm-sr"),
-                truncated=True,
-                trees={
-                    OLD: {"models": "m-old"},
-                    NEW: {"models": "m-new"},
-                    "m-old": {"vllm-sr": "same"},
-                    "m-new": {"vllm-sr": scope_at_new},
+                commits={
+                    OLD: {f"models/vllm-sr/{name}": blob for name, blob in old.items()},
+                    NEW: {f"models/vllm-sr/{name}": blob for name, blob in new.items()},
                 },
             )
 
-        assert not assess("same").drifted
-        changed = assess("other")
-        assert changed.drifted
-        assert not changed.mechanical
+        for name in ("README.md", "docs/card.png"):
+            assert not assess({name: "a"}, {name: "b"}).drifted
+        for name in ("recipe.toml", "compose.yaml", "CHANGELOG.yaml"):
+            for new in ({name: "b"}, {}):
+                result = assess({name: "a"}, new)
+                assert result.reasons
+                assert f"`models/vllm-sr/{name}`" in " ".join(result.reasons)
 
-    def test_a_truncated_comparison_ignores_changes_to_files_nothing_runs(self) -> None:
-        def assess(changed: str):
-            # the tier differs between the commits only in the one named file
-            return self.assess(
-                ("models/other/serve.yaml",),
-                notice=self.cite("/models/vllm-sr"),
-                truncated=True,
-                trees={
-                    OLD: {"models": "m-old"},
-                    NEW: {"models": "m-new"},
-                    "m-old": {"vllm-sr": "t-old"},
-                    "m-new": {"vllm-sr": "t-new"},
-                    "t-old": {"docs": "d-old", changed: "a"},
-                    "t-new": {"docs": "d-new", changed: "b"},
-                    "d-old": {"card.png": "a"},
-                    "d-new": {"card.png": "b"},
-                },
-            )
-
-        assert not assess("README.md").drifted
-        assert assess("recipe.toml").drifted
-        assert assess("compose.yaml").drifted
-        assert assess("CHANGELOG.yaml").drifted  # blocking by name, as untruncated
-
-    def test_a_truncated_comparison_with_a_deleted_running_file_needs_review(
-        self,
-    ) -> None:
+    def test_a_cut_list_that_cannot_be_completed_needs_review(self) -> None:
+        # A tree listing holds no submodule commit, so a moved one would be missed.
+        modules = {".gitmodules": "a"}
         result = self.assess(
-            ("models/other/serve.yaml",),
-            notice=self.cite("/models/vllm-sr"),
-            truncated=True,
-            trees={
-                OLD: {"models": "m-old"},
-                NEW: {"models": "m-new"},
-                "m-old": {"vllm-sr": "t-old"},
-                "m-new": {"vllm-sr": "t-new"},
-                "t-old": {"compose.yaml": "a", "README.md": "r"},
-                "t-new": {"README.md": "r"},
-            },
+            (), notice=self.cite(), commits={OLD: modules, NEW: modules}
         )
-        assert result.drifted
+        assert result.reasons
+
+    def test_a_new_head_with_the_same_judged_files_keeps_the_finding(self) -> None:
+        def finding(head: str, compose: str) -> str:
+            result = self.assess(
+                (),
+                dockerfile="RUN git clone https://github.com/example/recipes /opt/r\n",
+                kit={"whole": False, "dependencies": {}},
+                commits={
+                    OLD: {"compose.yaml": "a"},
+                    head: {"compose.yaml": compose, "README.md": head},
+                },
+                head=head,
+            )
+            assert result.reasons
+            return refresh_render.finding(result)
+
+        assert finding("b" * 40, "b") == finding("c" * 40, "b")
+        assert finding("b" * 40, "b") != finding("c" * 40, "c")
+
+    def test_a_copied_file_below_the_cited_directory_is_judged(self) -> None:
+        # By its name nothing runs it, but the adapter ships a copy.
+        def assess(*copies: str):
+            return self.assess(
+                ("models/vllm-sr/tests/probe.py", "models/vllm-sr/NOTICE"),
+                notice=self.cite("/models/vllm-sr"),
+                vendored=copies,
+            )
+
+        assert not assess().drifted
+        assert assess("tests/probe.py").reasons
 
     def test_changes_inside_the_cited_subdirectory_need_review(self) -> None:
         result = self.assess(

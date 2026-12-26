@@ -304,6 +304,24 @@ def vendored_files(adapter: Path, manifest: VendoredManifest) -> dict[str, list[
     return found
 
 
+def vendored_paths(adapter: Path, manifest: VendoredManifest, repo: str) -> set[str]:
+    """The upstream paths of ``repo`` that the adapter's files are copies of.
+
+    An ``also`` file keeps its path; a source file maps through the manifest's renames
+    (the mapping ``check-vendored-upstream`` verifies the bytes with).
+    """
+    paths: set[str] = set()
+    for source, files in vendored_files(adapter, manifest).items():
+        if source.lower() != repo.lower():
+            continue
+        for rel in files:
+            if any(rel.startswith(tuple(e.files)) for e in manifest.also):
+                paths.add(rel)
+            else:
+                paths.update(candidates(rel, manifest.renamed, manifest.renamed_dirs))
+    return paths
+
+
 def placed_unchanged(root: Path, base_entries: dict[str, tuple[str, str]]) -> set[str]:
     """Placed paths that hold ``base``'s bytes and mode: storage moved, nothing changed.
 

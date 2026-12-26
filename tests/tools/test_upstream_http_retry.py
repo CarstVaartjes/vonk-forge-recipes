@@ -21,8 +21,10 @@ from recipe_tooling.upstream_http import (
     LEDGER,
     NO_ANSWER,
     NOT_SENT_BUSY,
+    Failure,
     UpstreamBusy,
     UpstreamUnavailable,
+    classify,
     fetch,
     forget_busy,
     ledger_report,
@@ -155,6 +157,22 @@ def test_a_github_403_rate_limit_is_busy_and_the_run_stops_asking(headers, body)
         run()  # the host is remembered as busy: no second request
     assert len(calls) == 1
     assert not waits
+
+
+def test_a_past_reset_is_not_an_immediate_retry():
+    past = {"x-ratelimit-remaining": "0", "x-ratelimit-reset": "1"}
+    calls, waits, run = _github([_github_answer(429, past), None])
+    assert run() == "ok"
+    assert len(calls) == 2
+    assert waits
+    assert waits[0] > 0
+
+
+def test_another_hosts_refusal_is_definitive_whatever_it_says():
+    refusal = HTTPError(
+        "https://registry.example/x", 403, "", Message(), BytesIO(b"no rate limit")
+    )
+    assert classify(refusal)[0] is Failure.DEFINITIVE
 
 
 def test_a_short_github_rate_limit_is_waited_out():

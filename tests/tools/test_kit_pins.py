@@ -23,7 +23,7 @@ import pytest
 from documents import json_document
 from repo_root import ROOT
 
-from recipe_tooling import adapter_mirror, vendored_upstream
+from recipe_tooling import adapter_mirror, github_facts, vendored_upstream
 from recipe_tooling.adapter_sources import AdapterSourceError
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import check as kit_check
@@ -85,6 +85,10 @@ class FakeApi:
         self.branches: dict[str, str] = {}
         self.calls: list[str] = []
         self.compare: dict[tuple[str, str], dict[str, Any]] = {}
+
+    def repo_facts(self, repo: str) -> github_facts.RepoFacts:
+        head = github_facts.Commit(KIT_OLD, "2026-10-01T00:00:00Z")
+        return github_facts.RepoFacts(repo, False, "main", head, None, ())
 
     def __call__(self, path: str) -> Any:
         self.calls.append(path)

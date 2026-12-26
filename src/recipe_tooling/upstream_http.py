@@ -320,7 +320,8 @@ def _advised(headers: Any, now: float) -> float | None:
         if headers.get("x-ratelimit-remaining") != "0" or not reset:
             return None
         try:
-            return max(0.0, float(reset) - now)
+            # A reset already past (clock skew) advises nothing: the usual backoff.
+            return wait if (wait := float(reset) - now) > 0 else None
         except ValueError:
             return None
     try:
@@ -370,6 +371,8 @@ def _github_rate_limit(error: HTTPError) -> tuple[bool, HTTPError]:
         headers.get("Retry-After") or headers.get("x-ratelimit-remaining") == "0"
     ):
         return True, error
+    if urlsplit(error.url or "").hostname != "api.github.com":
+        return False, error  # another host's refusal, whatever its text says
     try:
         body = error.read(MAX_ERROR_BODY)
     except (OSError, ValueError):  # no body, or already closed

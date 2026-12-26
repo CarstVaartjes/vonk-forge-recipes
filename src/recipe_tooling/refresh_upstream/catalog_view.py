@@ -224,18 +224,9 @@ def in_scope(path: str, scope: tuple[str, ...]) -> bool:
 
 
 def scoped(
-    comparison: refresh_model.Comparison,
-    scope: tuple[str, ...],
-    unchanged: Callable[[str], bool],
+    comparison: refresh_model.Comparison, scope: tuple[str, ...]
 ) -> refresh_model.Comparison:
-    """The comparison restricted to the kit's subdirectories.
-
-    GitHub's file list stops at 300 files (``truncated``); the files of a subdirectory
-    may be among those it left out. ``unchanged(directory)`` reads from git trees whether
-    a directory differs between the commits only in files nothing runs: when every scope
-    directory does not, nothing that matters changed and the scoped comparison is complete.
-    Otherwise it stays truncated.
-    """
+    """The comparison restricted to the kit's subdirectories."""
     if not scope:
         return comparison
     files = [
@@ -244,39 +235,25 @@ def scoped(
         if in_scope(f["filename"], scope)
         or in_scope(f.get("previous_filename", ""), scope)
     ]
-    truncated = comparison.truncated and not all(unchanged(s) for s in scope)
-    return replace(comparison, files=files, truncated=truncated)
+    return replace(comparison, files=files)
 
 
 def judged_content(
-    comparison: refresh_model.Comparison,
-    scope: tuple[str, ...],
-    mirrored: set[str] | frozenset[str],
-    tree: Callable[[str], str | None],
+    comparison: refresh_model.Comparison, mirrored: set[str] | frozenset[str]
 ) -> dict[str, str] | None:
     """What a judged (scoped) comparison holds, by content: changed path -> blob at the
-    target ("" when removed).
+    target ("" when removed); None when not every changed file is known.
 
-    Docs and what never runs are left out, unless the adapter mirrors them. A list
-    GitHub cut, could not make (a rewritten history) or gave without a blob id is no
-    content: the scope directories' trees at the target (``tree``) are, and with no
-    scope the target itself (None).
+    Docs and what never runs are left out, unless the adapter mirrors them.
     """
-    judged = [
-        f
+    judged = {
+        f["filename"]: "" if f.get("status") == "removed" else f.get("sha")
         for f in comparison.files
         if refresh_model.runs(f["filename"]) or f["filename"] in mirrored
-    ]
-    if not (
-        comparison.truncated
-        or comparison.rewritten
-        or any(f.get("status") != "removed" and not f.get("sha") for f in judged)
-    ):
-        return {
-            f["filename"]: "" if f.get("status") == "removed" else str(f["sha"])
-            for f in judged
-        }
-    return {f"{s}/": tree(s) or "" for s in scope} if scope else None
+    }
+    if comparison.truncated or None in judged.values():
+        return None
+    return {path: str(blob) for path, blob in judged.items()}
 
 
 MOD_PATH = re.compile(r"(?<![\w-])(mods/[\w.-]+)")
@@ -610,6 +587,20 @@ def adapter_files(directory: Path) -> set[str]:
         for path in directory.rglob("*")
         if path.is_file() and path.relative_to(directory).as_posix() not in own
     }
+
+
+def mirrored_paths(directory: Path, repo: str, scope: tuple[str, ...]) -> set[str]:
+    """The upstream paths of a kit whose copy ships in the adapter.
+
+    A copy keeps its path, sits at its path below the cited directory, or is named by
+    the manifest's renames. A copied text file that only documents is not judged there.
+    """
+    own = adapter_files(directory)
+    below = {f"{cited}/{path}" for cited in scope for path in own}
+    if (directory / vendored.MANIFEST).is_file():
+        manifest = VendoredManifest.model_validate(adapter_manifest(directory))
+        below |= vendored.vendored_paths(directory, manifest, repo)
+    return own | {path for path in below if not refresh_model.documentation(path)}
 
 
 RANK_KEY_MARKERS = ("TF_RANK_SECRET_FILE", "--rank-secret")

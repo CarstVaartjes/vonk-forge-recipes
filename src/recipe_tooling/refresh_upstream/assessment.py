@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import difflib
 import json
 import re
@@ -38,6 +39,11 @@ from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_http import UpstreamUnanswered
 from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
 from vonk_forge_contracts import RecipeDefinition, document_sha256
+
+IMAGE_VERSION_LABEL = re.compile(
+    # A label may name the project first: ``"vllm-omni 0.34.0"``.
+    r"org\.opencontainers\.image\.version[=\s]+\"?(?:[^\"\s]+ )*v?([^\"\s\\]+)"
+)
 
 # ---------------------------------------------------------------------------
 # Assessment: decide, and prepare the edits for a mechanical refresh
@@ -180,7 +186,9 @@ class Assessor:
         if result.prepared:
             moves = [item for item in result.items if not item.unmark]
             if moves:  # dropping a provenance mark alone is no new release
-                version, date = refresh_classification.released(recipe, moves)
+                version, date = refresh_classification.released(
+                    recipe, moves, self._published_versions(recipe)
+                )
                 new_recipe["release"] = {"version": version, "released_at": date}
                 result.version = (version, date)
                 self._move_tessera_wrapper(new_recipe, moves, result, edits)
@@ -213,6 +221,31 @@ class Assessor:
                 )
             result.edits = edits
         return result
+
+    def _published_versions(self, recipe: dict[str, Any]) -> set[str]:
+        """The versions upstream publishes for what the recipe pins: the tags of its
+        source, adapter and image repositories, and the version its Dockerfile states."""
+        directory = self.catalog.root / recipe["execution"]["build"]["context"]["path"]
+        source = refresh_catalog_view.source_pin(recipe)
+        pin = refresh_catalog_view.adapter_pin(self.catalog.root, recipe)
+        image = kit_consumers.followed_image(self.catalog.root, directory)
+        repos = {
+            *([source[1]] if source is not None and source[0] == "github" else []),
+            *([pin.repo] if pin is not None else []),
+            *([image.source] if image is not None else []),
+        }
+        versions: set[str] = set()
+        for repo in repos:
+            with contextlib.suppress(refresh_http.NotFound):
+                versions |= {
+                    name.removeprefix("v")
+                    for name, _ in self.http.repo_facts(repo).tags
+                }
+        for dockerfile in adapter_dockerfiles(directory):
+            versions |= set(
+                IMAGE_VERSION_LABEL.findall(dockerfile.read_text(encoding="utf-8"))
+            )
+        return versions
 
     def _move_tessera_wrapper(
         self,
@@ -467,13 +500,12 @@ class Assessor:
             # The adapter is built from this repository's patches and scripts, so a
             # change to what runs is a reason even though no file is named by URL.
             used_changes = None
-            mirrored = refresh_catalog_view.adapter_files(context)
+            mirrored = refresh_catalog_view.mirrored_paths(context, item.repo, scope)
             judged = refresh_catalog_view.scoped(
-                comparison,
-                scope,
-                refresh_items.moves_nothing_that_runs(
-                    self.http, item.repo, item.current, item.target.sha, mirrored
+                refresh_items.completed(
+                    comparison, item.repo, item.current, item.target.sha
                 ),
+                scope,
             )
             result.evidence.append(
                 f"- {item.label}: the adapter is built from this kit"
@@ -506,6 +538,10 @@ class Assessor:
         else:
             used = self._used_changes(item, recipe, pin, patched, result)
             used_changes = None if used is None else sorted(used)
+            if used is None:
+                judged = refresh_items.completed(
+                    comparison, item.repo, item.current, item.target.sha
+                )
         # What the adapter and recipe say, read once for both questions below.
         texts = refresh_catalog_view.adapter_texts(context, recipe)
         library = (
@@ -543,14 +579,7 @@ class Assessor:
         elif used is not None:
             content = used
         else:
-            content = refresh_catalog_view.judged_content(
-                judged,
-                scope if is_kit else (),
-                mirrored,
-                lambda directory: refresh_items.tree_entry(
-                    self.http, item.repo, item.target.sha, directory
-                ),
-            )
+            content = refresh_catalog_view.judged_content(judged, mirrored)
         if content is not None and used_changes is None:
             # Only what needs review is in the finding: a changed runtime file that
             # blocks nothing (a source file) must not reopen a closed review. A
@@ -561,9 +590,7 @@ class Assessor:
             content = {
                 path: blob
                 for path, blob in content.items()
-                if (path in blocking and path not in unbuilt)
-                or path in patched
-                or path.endswith("/")
+                if (path in blocking and path not in unbuilt) or path in patched
             }
         item.judged = None if content is None else content | vendored_blobs
 

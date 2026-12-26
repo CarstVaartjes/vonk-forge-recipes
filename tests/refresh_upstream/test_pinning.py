@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -14,6 +16,7 @@ from urllib.error import HTTPError
 import pytest
 from refresh_helpers import NEW, OLD, classify, comparison, head_facts, model_with
 
+from recipe_tooling import github_facts
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
 from recipe_tooling.refresh_upstream import http as refresh_http
@@ -188,7 +191,9 @@ class BranchHead:
 
 
 class NeverDowngradeTests(unittest.TestCase):
-    def collect(self, status: str, http: object = None, *then: str):
+    def collect(
+        self, status: str, http: object = None, *then: str, version: str = "1.0.0"
+    ):
         catalog = refresh_catalog_view.Catalog(
             Path(tempfile.gettempdir()),
             recipes={
@@ -198,7 +203,7 @@ class NeverDowngradeTests(unittest.TestCase):
                         "attribution": ["Example"],
                         "source_reference": f"https://github.com/example/recipe/tree/{OLD}",
                     },
-                    "release": {"version": "1.0.0", "released_at": "2026-01-01"},
+                    "release": {"version": version, "released_at": "2026-01-01"},
                     "models": [],
                     "execution": {"build": {"context": {"path": "missing"}}},
                 }
@@ -230,6 +235,25 @@ class NeverDowngradeTests(unittest.TestCase):
         at_head = self.collect("behind", BranchHead(OLD))
         assert not at_head.drifted
         assert not at_head.reasons
+
+    def test_a_recipe_at_a_series_tag_follows_the_next_tag_not_the_head(self) -> None:
+        # The newest is the tag with the newest commit: 0104 follows 1221 at new year.
+        def collect(*tags: tuple[str, str, str]):
+            facts = replace(
+                head_facts("example/recipe", "a" * 40),
+                tags=tuple(
+                    (name, github_facts.Commit(sha, date)) for name, sha, date in tags
+                ),
+            )
+            http = SimpleNamespace(repo_facts=lambda _repo: facts)
+            status = "ahead" if len(tags) > 2 else "behind"
+            return self.collect("behind", http, status, version="kit-1221").items
+
+        old = ("kit-1214", "c" * 40, "2026-12-14T00:00:00Z")
+        ours = ("kit-1221", "d" * 40, "2026-12-21T00:00:00Z")
+        assert not collect(old, ours)
+        (item,) = collect(old, ours, ("kit-0104", "e" * 40, "2027-01-04T00:00:00Z"))
+        assert (item.target.sha, item.target.version) == ("e" * 40, "kit-0104")
 
     def test_pin_after_a_release_branch_cut_follows_the_head(self) -> None:
         # A release cut from a release branch, our pin on main after it: diverged and
