@@ -4286,7 +4286,7 @@
       {
         "name": "kv-cache-tokens",
         "setting": null,
-        "value": 196608
+        "value": 131072
       },
       {
         "name": "served-model-name",
@@ -4306,7 +4306,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 4
+      "value": 1
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -4338,9 +4338,9 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "load_peak_bytes": 137030520505,
+            "load_peak_bytes": 136174816953,
             "minimum_swap_bytes": 11811160064,
-            "peak_bytes": 128376161403,
+            "peak_bytes": 127520457851,
             "reserve_bytes": 8000000000
           }
         }
@@ -4357,9 +4357,9 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "load_peak_bytes": 137030520505,
+            "load_peak_bytes": 136174816953,
             "minimum_swap_bytes": 11811160064,
-            "peak_bytes": 128376161403,
+            "peak_bytes": 127520457851,
             "reserve_bytes": 8000000000
           }
         }
