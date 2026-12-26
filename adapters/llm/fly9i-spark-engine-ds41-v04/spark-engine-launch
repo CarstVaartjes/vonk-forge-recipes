@@ -93,7 +93,7 @@ run_stoppable() {
   trap 'kill $(jobs -p) 2>/dev/null || true; wait 2>/dev/null || true; exit 130' INT
   # shellcheck source=/dev/null
   (export SPARK_PYTHON=$PY; source "$SPARK_HOME/scripts/env.sh"; exec "$@") &
-  wait
+  wait $!
   trap - TERM INT
 }
 
