@@ -23,7 +23,7 @@ import pytest
 from documents import json_document
 from repo_root import ROOT
 
-from recipe_tooling import adapter_mirror, vendored_upstream
+from recipe_tooling import adapter_mirror, tensorfold, vendored_upstream
 from recipe_tooling.adapter_sources import AdapterSourceError
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import check as kit_check
@@ -912,6 +912,18 @@ class AssessmentTests(unittest.TestCase):
             for r in result.reasons
         ), result.reasons
         assert not any("v0.6.2" in r or "0.6.1" in r for r in result.reasons)
+
+    def test_a_moved_engine_names_what_its_version_requires_of_the_launcher(
+        self,
+    ) -> None:
+        with (
+            patch.object(tensorfold, "version_at", return_value="1.3.8") as version_at,
+            patch.object(tensorfold, "missing", return_value=["a key"]) as missing,
+        ):
+            result = self.assess(KIT_OLD, KIT_NEW, base=("v0.5.0", BASE_050))
+        assert "a key" in result.reasons
+        assert version_at.call_args.args[1:] == (BASE, BASE_060)
+        assert missing.call_args.args[0] == "1.3.8"
 
     def test_a_docs_and_tools_only_kit_move_is_mechanical_and_moves_every_citation(
         self,

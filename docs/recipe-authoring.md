@@ -1835,10 +1835,14 @@ KV floor gate, `.env` ledger) are the platform's and are left out.
 
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.
-A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port
-and write it to `$TMPDIR/tensorfold-rank.key`; the link is fabric-only, so this is a pairing token, not a credential
-(`adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve`, `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`,
-which also checks every adapter whose Dockerfile pins a TensorFold release (`TF_VERSION`) at 1.3.8 or later).
+The shared `adapters/_shared/tensorfold-rank-key ADDRESS PORT COMMAND...` derives it from the rendezvous address and port, writes
+it to `$TMPDIR/tensorfold-rank.key`, exports `TF_RANK_SECRET_FILE` and runs the command; the link is fabric-only, so this is a
+pairing token, not a credential. A launcher with its own copy of that derivation writes the same bytes and takes the helper up
+when its image next changes for another reason: a changed launcher is a new image and a hardware re-test.
+
+`tools/recipes-cli kit-pins check` applies this rule and the next one to the version each recipe runs (`recipe_tooling.tensorfold`,
+their one owner): a release named in the Dockerfile, or the `build.zig.zon` of the engine commit that `kit-lock.json` or the
+Dockerfile pins. A commit GitHub does not serve is a notice.
 
 TensorFold 1.4.5 and later refuse to serve a non-loopback `--host` without an API key (a keyless `--unix-socket` is
 allowed), and on a loopback or Unix-socket bind answer only a request whose `Host` is loopback or named by
@@ -1852,9 +1856,9 @@ readiness probe is a refused connection, and a line per probe would count as loa
 the supervisor writes one line only when socat ends first. Ranks above 0 serve no HTTP and only take `--host 127.0.0.1`. Every caller
 reaches the engine as a loopback peer, so the routes it keeps for a local caller when it has no key (request cancel,
 prompt-cache flush, deleting saved state) accept them; the display text says so (`adapters/llm/ashhart-tensorfold-single`, `adapters/glm/bizuayeu-sage-tensorfold-dual`,
-`tests/recipes/test_tensorfold_loopback.py`, which fails a TensorFold adapter on such a release whose launcher neither
-uses it nor passes a key). `tools/recipes-cli refresh-upstream` makes a release move to such a release a review reason
-while the launcher does neither (`catalog_view.passes_loopback_bind`).
+`tests/recipes/test_tensorfold_loopback.py`). A creator's patch may instead let the engine serve an open listener without a key:
+that recipe sets `TENSORFOLD_ALLOW_OPEN_LAN=1` in `runtime.environment`, which the check accepts only while a patch in the build
+context adds the variable, since the stock engine has none (`adapters/llm/mia-muse-glimmer-1-5-tensorfold-single`).
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output
@@ -2184,15 +2188,12 @@ another one than the recipe's, holds nothing, so a value derived from the checkp
 declaration. A file counts as metadata only when both its stored roles and `roles_for` say so
 (`classification.is_metadata`, the one rule for payload comparison and curation). Shared build
 contexts refresh together. While every catalogued non-metadata file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`classification.curate`; an already-catalogued newest revision that differs from the Model only by a sibling is no move either). A re-shard or rename of the catalogued checkpoint removes a catalogued file and takes the added files; a kit-declared Model takes them for review. Human repairs may intentionally diverge with evidence. A Model a vendored creator `recipe.toml` pins (a tessera recipe: `[weights] hf`, `[weights.extra]`, a passed profile's weights, its `[profile.<name>.weights.extra]` drafters adding to the base extras; `recipe_tooling.vendored_kit_recipe`, the one reader the refresh and `test_tessera_serve_wrapper` share) follows the kit: the kit's pin is the newest it may take, so a head the kit does not pin is no drift in the refresh. A person's kit-refresh PR carries the Model to the new pin, enforced by the creator-pin guard (`test_each_recipe_mounts_the_models_its_creator_recipe_pins`), not by the refresher.
-TensorFold 1.3.8 and later refuse a multi-host group without a shared rank key. The refresh
-tool covers it so: a `TF_VERSION` release pin is caught by the launcher guard test
-(`tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`) failing the pre-publish test run; a
-kit's engine or base commit and fork pins are always a review; a kit image republish of a
-multi-node `tensorfold` recipe whose adapter launcher does not pass a rank key
-(`catalog_view.passes_rank_key`, the one predicate the guard also uses) is a review.
-Residual: a cherry-picked requirement under another commit is not detected, and an engine
-commit written directly into a Dockerfile, a codeload tarball or a vendored tarball is not
-moved by the refresh and has no guard; the hardware sweep is the backstop.
+What a TensorFold version requires of the launcher (a rank key from 1.3.8, a loopback bind or key from 1.4.5;
+`recipe_tooling.tensorfold`) is a review reason of the refresh when a release or a kit's engine commit moves to a version whose
+requirement the launcher lacks. A kit image republish says no version, so a multi-node recipe whose launcher passes no rank key is
+always a review. The pre-publish `kit-pins check` covers every other release or commit pin.
+Residual: a requirement cherry-picked under an older version, and an engine inside a creator's image, bundle or vendored
+archive that no lock names, or cloned at a build argument's commit, are not detected; the hardware sweep is the backstop.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.

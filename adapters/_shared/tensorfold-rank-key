@@ -1,0 +1,14 @@
+#!/bin/sh
+# Run one rank of a multi-host TensorFold engine with the key every rank must hold: tensorfold-rank-key ADDRESS PORT COMMAND...
+#
+# TensorFold 1.3.8 and later refuse ranks on more than one host without a shared key (TF_RANK_SECRET_FILE: a regular 0600
+# file, the same bytes on every rank). Each rank derives it from the rendezvous ADDRESS and PORT, which are the same on
+# every rank: a pairing token over the fabric-only link, not a credential.
+set -eu
+TF_RANK_SECRET_FILE=$TMPDIR/tensorfold-rank.key
+token=$(printf 'vonk-forge tensorfold rank key %s:%s' "$1" "$2" | sha256sum)
+rm -f "$TF_RANK_SECRET_FILE" # an earlier start's file may carry another mode
+(umask 077 && printf '%s' "${token%% *}" > "$TF_RANK_SECRET_FILE")
+export TF_RANK_SECRET_FILE
+shift 2
+exec "$@"

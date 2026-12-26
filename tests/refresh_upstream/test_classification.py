@@ -21,7 +21,7 @@ from refresh_helpers import (
 from repo_root import ROOT
 from test_admission_maximum_cap import record
 
-from recipe_tooling import vendored_kit_recipe, vendored_upstream
+from recipe_tooling import tensorfold, vendored_kit_recipe, vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.memory_need import evidence as memory_evidence
@@ -1058,17 +1058,10 @@ class ReleaseAssetTests(unittest.TestCase):
         assert "v${TF_VERSION}/tensorfold-${TF_VERSION}-linux" in moved
         assert self.OLD_SHA256 not in moved
 
-    def test_a_release_that_refuses_an_open_bind_moves_only_behind_loopback(
-        self,
-    ) -> None:
-        # The target (1.2.4) stands for the first release that serves an unkeyed listener only on loopback.
-        with patch.object(refresh_catalog_view, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
-            open_bind = self.assess()
-            behind = self.assess(
-                extra='exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native "$@"\n',
-            )
-        assert not open_bind.mechanical
-        assert behind.mechanical, behind.reasons
+    def test_a_release_whose_requirement_the_launcher_lacks_is_a_review(self) -> None:
+        with patch.object(tensorfold, "missing", return_value=["a key"]) as missing:
+            assert not self.assess().mechanical
+        assert missing.call_args.args[0] == "1.2.4"
 
     DIVERGED = comparison(
         status="diverged",
