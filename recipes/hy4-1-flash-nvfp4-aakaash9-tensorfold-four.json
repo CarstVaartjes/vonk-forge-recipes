@@ -2,8 +2,8 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6",
-        "repository": "nvcr.io/nvidia/cuda"
+        "digest": "6e43a6b02e5f16e4a715953be8b29c40acbe84aed11a61357ef0fc899967fbd9",
+        "repository": "docker.io/nvidia/cuda"
       },
       "context": {
         "path": "adapters/hy4/aakaash9-tensorfold-four"

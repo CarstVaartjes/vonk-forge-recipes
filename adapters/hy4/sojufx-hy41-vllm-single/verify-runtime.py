@@ -15,7 +15,7 @@ EXPECTED = {
 }
 # patches/hy41-spark.diff: one line or name the patch adds, per file the launch runs
 PATCHED = {
-    "config/engram.py": "disk_offload",
+    "config/engram.py": 'for option in ("dp_shared_memory", "embedding_across_dp"):',
     "model_executor/layers/quantization/modelopt.py": "from .online.trunk import trunk_method",
     "model_executor/layers/quantization/online/trunk.py": "VLLM_HY4_TRUNK",
     "models/hy_v4_flash/common/engram.py": "self.disk_offload = storage.disk_offload",

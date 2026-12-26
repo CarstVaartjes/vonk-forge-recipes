@@ -34,18 +34,19 @@ RUN zig build -Dgpu=spark -Dcpu=cortex_a725 -Dnvcc=/usr/local/cuda/bin/nvcc -j6 
  && install -D -m 0755 zig-out/native/bin/tensorfold-native /opt/tensorfold/bin/tensorfold-native \
  && mkdir -p /opt/tensorfold/licenses \
  && cp -r LICENSE NOTICE LICENSES THIRD_PARTY_NOTICES.md /opt/tensorfold/licenses/
-# Build-time sm_121 kernel scan (scan-sm121.py, docs/recipe-authoring.md) of the server, which embeds every kernel image it uses.
+# Build-time sm_121 kernel scan (scan-sm121.py, docs/recipe-authoring.md) of the server. This build has no `fatbins` step that would
+# install the embedded kernel images for a --require scan; it checks itself that each one holds exactly the Spark's profile.
 COPY scan-sm121.py /opt/scan-sm121.py
-RUN python3 /opt/scan-sm121.py --require /opt/tensorfold/bin/tensorfold-native
+RUN python3 /opt/scan-sm121.py /opt/tensorfold/bin/tensorfold-native
 
-FROM nvcr.io/nvidia/cuda:13.0.2-runtime-ubuntu24.04@sha256:bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6
+FROM docker.io/nvidia/cuda:13.0.0-base-ubuntu24.04@sha256:6e43a6b02e5f16e4a715953be8b29c40acbe84aed11a61357ef0fc899967fbd9
 LABEL org.opencontainers.image.source="https://github.com/aakaash9/Hy4.1-Flash-NVFP4-4x-DGX-Spark" \
       org.opencontainers.image.revision="9e8982250ae977bd912fb1496c3b9f0a0dc51e91" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libnccl2=2.30.7-1+cuda13.3 libibverbs1 ibverbs-providers python3 socat \
+ && apt-get install -y --no-install-recommends libcublas-13-0=13.1.1.3-1 libnccl2=2.30.7-1+cuda13.3 libibverbs1 ibverbs-providers python3 socat \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /opt/tensorfold/ /opt/tensorfold/
 RUN ! ldd /opt/tensorfold/bin/tensorfold-native | grep "not found" | grep -v -e libcuda.so -e libnvidia
