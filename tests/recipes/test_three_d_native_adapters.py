@@ -41,10 +41,10 @@ CASES = {
     "triposg-pytorch-single": {
         "context": "adapters/three-d/triposg",
         "model": "models/triposg.json",
-        "source_revision": "fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c",
-        "source_archive_url": "https://github.com/VAST-AI-Research/TripoSG/archive/fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c.tar.gz",
+        "source_revision": "a2fce33522cebc080247ad35ab811aeeedc19581",
+        "source_archive_url": "https://github.com/VAST-AI-Research/TripoSG/archive/a2fce33522cebc080247ad35ab811aeeedc19581.tar.gz",
         "source_archive": "triposg.tar.gz",
-        "source_archive_sha256": "3d06f11eb795bcabea7863e670e9cea02f96bfc6ec3e6db20e015e5710653682",
+        "source_archive_sha256": "c95f3e0da80a759f0bc72da983535b51f6e0056be7b0e6373486b22beb0e16d7",
         "base_image": "nvcr.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37",
     },
     "hunyuan3d-omni-pytorch-single": {
