@@ -22,8 +22,11 @@
       }
     }
   },
+  "ours": [
+    "cap-vllm-media.py"
+  ],
   "source": {
-    "commit": "5f0f0868539e3a3be7ab7cc9ef34d2469ffcd01d",
+    "commit": "44dfead5961608b434cd9916aa183d81d35cdf1a",
     "repo": "Alssndr0/qwen4-35b-a3b-spark-vllm"
   }
 }

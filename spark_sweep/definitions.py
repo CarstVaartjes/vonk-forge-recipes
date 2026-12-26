@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -41,6 +42,7 @@ class Definitions:
         self.root = root
         self._fixtures: dict[str, Fixture] = {}
         self._recipe_apis: dict[str, RecipeApi] = {}
+        self._smoke_digests: dict[str, str] = {}
 
     @classmethod
     def load(cls, root: Path = QUALIFICATION_ROOT) -> Definitions:
@@ -120,6 +122,34 @@ class Definitions:
                 rendered["id"] = case_id
                 cases.append(rendered)
         return cases
+
+    def smoke_digest(self, key: str) -> str:
+        """The digest of what the recipe's smoke sends and checks.
+
+        A job recipe: its job and that job's fixtures. Any other: its rendered smoke cases
+        and its API facts. Held per recipe: the definitions do not change in a process.
+        """
+        if key not in self._smoke_digests:
+            job = self.artifact(key)
+            tested: list[Any]
+            if job is not None:
+                fixtures = self.document["fixtures"]
+                tested = [
+                    # The sweep runs the job itself, never its further ``cases``.
+                    {name: value for name, value in job.items() if name != "cases"},
+                    [fixtures[item["fixture"]] for item in job.get("inputs") or []],
+                ]
+            else:
+                api = self.recipe_api(key.partition("/")[2])
+                tested = [
+                    self.service_cases(key, "$ALIAS", "$VOICE"),
+                    # As written: a new contract default is no change of the facts.
+                    api and api.model_dump(mode="json", exclude_unset=True),
+                ]
+            self._smoke_digests[key] = hashlib.sha256(
+                json.dumps(tested, sort_keys=True).encode()
+            ).hexdigest()
+        return self._smoke_digests[key]
 
     def _substitute(self, value: Any, alias: str, voice: str | None = None) -> Any:
         if value == "$ALIAS":
