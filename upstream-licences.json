@@ -189,6 +189,12 @@
         "licenses/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark/NOTICE"
       ]
     },
+    "bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark": {
+      "license": "LicenseRef-MITNC-1.0",
+      "texts": [
+        "licenses/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/LICENSE"
+      ]
+    },
     "christopherowen/spark-ds41f": {
       "license": "Apache-2.0",
       "texts": [
