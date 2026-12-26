@@ -631,7 +631,6 @@
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
-      "adapters/llm/kindlingai-tessera-hy4-flash-single/tessera-serve",
       "adapters/mistral/kindlingai-tessera-flash-four/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
@@ -1019,7 +1018,6 @@
     ],
     "adapters/_shared/b4f8728a-tessera-serve": [
       "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
-      "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve"
     ],
@@ -1244,6 +1242,8 @@
       "adapters/fishaudio/kindlingai-tessera-drama3-single/tessera-serve",
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/tessera-serve",
       "adapters/llm/kindlingai-tessera-clef2-single/tessera-serve",
+      "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
+      "adapters/llm/kindlingai-tessera-hy4-flash-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-2b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
       "adapters/yolo/kindlingai-tessera-yolo26-single/tessera-serve",
