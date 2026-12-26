@@ -3,28 +3,18 @@
 from __future__ import annotations
 
 import base64
-import copy
-import hashlib
 import json
-import os
-import stat
-import subprocess
 from email.message import Message
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
 
 import pytest
-from repo_root import ROOT
+from documents import tensorfold_document
 
 from recipe_tooling import tensorfold
 from recipe_tooling.kit_pins.upstream import GitHub
-from recipe_tooling.qualification.documents import recipe_document
 
-RECIPES = {
-    1: "deepseek-v4-1-flash-1214-mia-tensorfold-single",
-    2: "deepseek-v4-1-flash-1214-mia-tensorfold-dual",
-}
 ENGINE = "ashhart/TensorFold"
 COMMIT = "7" * 40
 LOCK = json.dumps(
@@ -72,8 +62,7 @@ def problems(
     for name, text in ({"Dockerfile": "FROM base\n"} | files).items():
         (context / name).parent.mkdir(parents=True, exist_ok=True)
         (context / name).write_text(text)
-    recipe = copy.deepcopy(recipe_document(RECIPES[nodes]))
-    recipe["execution"]["build"]["context"]["path"] = "adapters/tf"
+    recipe = tensorfold_document(nodes, slug="tf", context="adapters/tf")
     if open_lan:
         recipe["runtime"]["environment"] = [{"name": tensorfold.OPEN_LAN, "value": "1"}]
     notices: list[str] = []
@@ -93,7 +82,7 @@ def test_a_commit_pinned_engine_needs_what_its_version_requires(
 
 
 def test_a_launcher_that_does_what_the_version_requires_passes(tmp_path: Path) -> None:
-    keyed = {"serve": 'exec tensorfold-rank-key "$a" "$p" tensorfold-loopback e "$@"\n'}
+    keyed = {"serve": 'TF_RANK_SECRET_FILE=$key exec tensorfold-loopback e "$@"\n'}
     assert problems(tmp_path, IN_KIT_LOCK | keyed, version="1.4.7", nodes=2)[0] == []
 
 
@@ -116,32 +105,3 @@ def test_a_provider_that_does_not_answer_is_a_notice(tmp_path: Path) -> None:
     found, notices = problems(tmp_path, IN_KIT_LOCK, outage=True)
     assert found == []
     assert len(notices) == 1
-
-
-def test_the_shared_helper_gives_every_rank_the_same_private_key(
-    tmp_path: Path,
-) -> None:
-    key = tmp_path / "tensorfold-rank.key"
-    key.write_text("left by an earlier start")
-    key.chmod(0o644)
-    result = subprocess.run(
-        [
-            ROOT / "adapters/_shared" / tensorfold.RANK_KEY_HELPER,
-            "192.0.2.7",
-            "29500",
-            "sh",
-            "-c",
-            'printf "%s|%s" "$TF_RANK_SECRET_FILE" "$1"',
-            "engine",
-            "an argument",
-        ],
-        env={**os.environ, "TMPDIR": str(tmp_path)},
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert result.stdout == f"{key}|an argument"
-    assert stat.S_IMODE(key.stat().st_mode) == 0o600
-    # The bytes the launchers with their own copy write, so ranks may take it up one by one.
-    pairing = b"vonk-forge tensorfold rank key 192.0.2.7:29500"
-    assert key.read_text() == hashlib.sha256(pairing).hexdigest()

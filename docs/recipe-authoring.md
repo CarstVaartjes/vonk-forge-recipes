@@ -1835,10 +1835,9 @@ KV floor gate, `.env` ledger) are the platform's and are left out.
 
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.
-The shared `adapters/_shared/tensorfold-rank-key ADDRESS PORT COMMAND...` derives it from the rendezvous address and port, writes
-it to `$TMPDIR/tensorfold-rank.key`, exports `TF_RANK_SECRET_FILE` and runs the command; the link is fabric-only, so this is a
-pairing token, not a credential. A launcher with its own copy of that derivation writes the same bytes and takes the helper up
-when its image next changes for another reason: a changed launcher is a new image and a hardware re-test.
+A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port
+and write it to `$TMPDIR/tensorfold-rank.key`; the link is fabric-only, so this is a pairing token, not a credential
+(`adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve`).
 
 `tools/recipes-cli kit-pins check` applies this rule and the next one to the version each recipe runs (`recipe_tooling.tensorfold`,
 their one owner): a release named in the Dockerfile, or the `build.zig.zon` of the engine commit that `kit-lock.json` or the
@@ -2193,7 +2192,8 @@ What a TensorFold version requires of the launcher (a rank key from 1.3.8, a loo
 requirement the launcher lacks. A kit image republish says no version, so a multi-node recipe whose launcher passes no rank key is
 always a review. The pre-publish `kit-pins check` covers every other release or commit pin.
 Residual: a requirement cherry-picked under an older version, and an engine inside a creator's image, bundle or vendored
-archive that no lock names, or cloned at a build argument's commit, are not detected; the hardware sweep is the backstop.
+archive that no lock names, cloned at a build argument's commit, or in a fork not named TensorFold
+(`neko-legends/tensorfold-4x-sparks`), are not detected; the hardware sweep is the backstop.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.

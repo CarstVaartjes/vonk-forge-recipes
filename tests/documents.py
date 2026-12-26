@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from functools import cache
 from pathlib import Path
@@ -32,6 +33,7 @@ __all__ = [
     "recipe_document",
     "repository_bytes",
     "shipped_recipes",
+    "tensorfold_document",
 ]
 
 
@@ -43,6 +45,17 @@ def json_document(raw: str | bytes) -> Any:
 def model_document(slug: str, root: Path = ROOT) -> dict[str, Any]:
     """The authored Model document as written, like ``recipe_document``."""
     return json.loads((root / "models" / f"{slug}.json").read_text(encoding="utf-8"))
+
+
+def tensorfold_document(nodes: int, *, slug: str, context: str) -> dict[str, Any]:
+    """A real TensorFold recipe on ``nodes`` (1 or 2) Sparks as ``slug``, built from ``context``."""
+    size = {1: "single", 2: "dual"}[nodes]
+    document = copy.deepcopy(
+        recipe_document(f"deepseek-v4-1-flash-1214-mia-tensorfold-{size}")
+    )
+    document["identity"]["slug"] = slug
+    document["execution"]["build"]["context"]["path"] = context
+    return document
 
 
 def repository_bytes(path: str | Path, root: Path = ROOT) -> bytes:

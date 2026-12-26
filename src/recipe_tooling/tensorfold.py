@@ -34,9 +34,8 @@ ENGINE = "tensorfold"
 RANK_KEY_SINCE = (1, 3, 8)
 LOOPBACK_ONLY_SINCE = (1, 4, 5)
 
-RANK_KEY_HELPER = "tensorfold-rank-key"
 LOOPBACK_HELPER = "tensorfold-loopback"
-RANK_KEY_MARKERS = (RANK_KEY_HELPER, "TF_RANK_SECRET_FILE", "--rank-secret")
+RANK_KEY_MARKERS = ("TF_RANK_SECRET_FILE", "--rank-secret")
 LOOPBACK_MARKERS = (LOOPBACK_HELPER, "TENSORFOLD_API_KEY", "--api-key")
 #: A creator's own patch may let the engine serve an open listener without a key.
 OPEN_LAN = "TENSORFOLD_ALLOW_OPEN_LAN"
@@ -59,8 +58,8 @@ def is_engine(repo: str) -> bool:
 
 def _launcher_names(context: Path, markers: tuple[str, ...]) -> bool:
     """Whether a launcher names a marker: a top-level file of the build context, not the
-    manifest, a Dockerfile or a shared helper (which name them whether or not one runs)."""
-    skipped = {MANIFEST, RANK_KEY_HELPER, LOOPBACK_HELPER}
+    manifest, a Dockerfile or the shared helper (which name them whether or not it runs)."""
+    skipped = {MANIFEST, LOOPBACK_HELPER}
     return any(
         marker in path.read_text(errors="ignore")
         for path in context.iterdir()
@@ -106,7 +105,7 @@ def missing(version: str | None, context: Path, document: dict[str, Any]) -> lis
     ):
         found.append(
             f"TensorFold {version} refuses ranks on more than one host without a shared "
-            f"key, and the launcher passes none: run the engine through {RANK_KEY_HELPER}"
+            f"key, and the launcher passes none: export TF_RANK_SECRET_FILE"
         )
     if (
         number >= LOOPBACK_ONLY_SINCE

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from documents import tensorfold_document
 from refresh_helpers import (
     NEW,
     OLD,
@@ -941,6 +942,7 @@ class ReleaseAssetTests(unittest.TestCase):
         files: dict[str, str] | None = None,
         owned: bool = True,
         dockerfile: str | None = None,
+        document: dict[str, Any] | None = None,
     ):
         test = self
         releases = {
@@ -982,15 +984,20 @@ class ReleaseAssetTests(unittest.TestCase):
         catalog = refresh_catalog_view.Catalog(
             root,
             recipes={
-                "recipe": {
-                    "identity": {"slug": "recipe"},
+                "recipe": (
+                    document
+                    or {
+                        "identity": {"slug": "recipe"},
+                        "models": [],
+                        "execution": {"build": {"context": {"path": "adapters/tf"}}},
+                    }
+                )
+                | {
                     "provenance": {
                         "attribution": ["Ash Hart (TensorFold)"],
                         "source_reference": f"https://github.com/{self.REPO}/tree/{OLD}",
                     },
                     "release": {"version": "1.2.3", "released_at": "2026-11-05"},
-                    "models": [],
-                    "execution": {"build": {"context": {"path": "adapters/tf"}}},
                 }
             },
         )
@@ -1058,10 +1065,19 @@ class ReleaseAssetTests(unittest.TestCase):
         assert "v${TF_VERSION}/tensorfold-${TF_VERSION}-linux" in moved
         assert self.OLD_SHA256 not in moved
 
-    def test_a_release_whose_requirement_the_launcher_lacks_is_a_review(self) -> None:
-        with patch.object(tensorfold, "missing", return_value=["a key"]) as missing:
-            assert not self.assess().mechanical
-        assert missing.call_args.args[0] == "1.2.4"
+    def test_a_release_that_refuses_an_open_bind_moves_only_behind_loopback(
+        self,
+    ) -> None:
+        recipe = tensorfold_document(1, slug="recipe", context="adapters/tf")
+        # The target (1.2.4) stands for the first release that serves an unkeyed listener only on loopback.
+        with patch.object(tensorfold, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
+            open_bind = self.assess(document=recipe)
+            behind = self.assess(
+                document=recipe,
+                extra='exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native "$@"\n',
+            )
+        assert not open_bind.mechanical
+        assert behind.mechanical, behind.reasons
 
     DIVERGED = comparison(
         status="diverged",

@@ -73,8 +73,7 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
   guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
   `tests/recipes/test_peer_watch.py` fails a launcher with no copy of the shared one beside it.
-- A multi-host TensorFold launcher at 1.3.8 or later hands every rank the same key: a new or changed launcher runs the engine through
-  `adapters/_shared/tensorfold-rank-key`; one with its own copy takes the helper up when its image next changes for another reason.
+- A multi-host TensorFold launcher at 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank).
 - A TensorFold launcher at 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
   a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key. The one exception is a recipe whose creator's patch lets
   the engine serve an open listener: it sets `TENSORFOLD_ALLOW_OPEN_LAN=1` in `runtime.environment`, and the build carries that patch.
