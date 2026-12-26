@@ -19,6 +19,7 @@ from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import MANIFEST as ADAPTER_SOURCES
 from recipe_tooling.adapter_sources import AdapterSources
 from recipe_tooling.build_context import adapter_dockerfiles
+from recipe_tooling.checks.model_revision_env import MODEL_REVISION_ENV
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
@@ -1374,6 +1375,13 @@ class Assessor:
             f["id"] for f in old["files"]
         }
         content = document_sha256(fresh)
+        # The revision a launcher is told moves with the Model it names.
+        for variable in new_recipe.get("runtime", {}).get("environment", []):
+            if (
+                variable["name"] == MODEL_REVISION_ENV
+                and variable["value"] == old["source"]["revision"]
+            ):
+                variable["value"] = fresh["source"]["revision"]
         old_total = new_total = 0
         for reference in new_recipe["models"]:
             model = reference["model"]

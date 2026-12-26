@@ -1186,7 +1186,16 @@ class EnvelopeTests(unittest.TestCase):
         fresh["files"][0]["sha256"] = "d" * 64
         fresh["files"][0]["size_bytes"] = new_size
         fresh["files"][0]["id"] = file_id("model.safetensors", "d" * 64)
+        fresh["source"]["revision"] = NEW
         recipe = {
+            "runtime": {
+                "environment": [
+                    {
+                        "name": "VONK_MODEL_REVISION",
+                        "value": old["source"]["revision"],
+                    }
+                ]
+            },
             "models": [
                 {
                     "id": "primary",
@@ -1211,6 +1220,7 @@ class EnvelopeTests(unittest.TestCase):
             {"recipes": []},
         )
         assessor._retarget_model(recipe, old, fresh, result)
+        self.environment = recipe["runtime"]["environment"]
         self.selected = recipe["models"][0]["files"][0]
         return recipe["topology"]["roles"][0]["resources"]["disk"], result
 
@@ -1281,6 +1291,10 @@ class EnvelopeTests(unittest.TestCase):
         assert self.selected["id"].startswith(prefix + new_id[:5])
         _disk, _result = self.retarget(10_000_000, 10_000_000, 10_000_000)
         assert self.selected["id"] == "sel-" + new_id
+
+    def test_the_passed_model_revision_moves_with_its_model(self) -> None:
+        self.retarget(10_000_000, 10_000_000, 10_000_000)
+        assert self.environment[0]["value"] == NEW
 
     def test_small_size_change_shifts_a_derived_envelope(self) -> None:
         disk, result = self.retarget(10_000_000, 10_000_000, 9_999_600)
