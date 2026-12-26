@@ -40,6 +40,20 @@ def test_every_check_runs_and_each_failure_fails_the_phase(
     assert [name for name, code in outcomes if code != 0] == ["raises", "fails"]
 
 
+def test_a_local_check_runs_beside_the_others_and_its_failure_counts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks = (cli.PhaseCheck("no-such-command", local=True), cli.PhaseCheck("passes"))
+    monkeypatch.setattr(cli, "PHASE", checks)
+    monkeypatch.setattr(cli, "COMMANDS", {"passes": lambda _: 0})
+    assert dict(cli.run_phase(checks, {}, actions=False)) == {
+        "no-such-command": 2,
+        "passes": 0,
+    }
+    # CI judges the whole library in other jobs.
+    assert cli.selected([], cached=False, actions=True) == [checks[1]]
+
+
 @pytest.mark.parametrize(
     "argv", [["--cached", "check-recipe-topology"], ["no-such-check"]]
 )

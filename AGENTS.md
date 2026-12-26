@@ -663,7 +663,13 @@ base with REV (`added_lines.change_diff`, the one owner of that range): staged, 
 files count (ignored ones do not), so a run before the commit judges what CI will judge. `--cached` judges the staged
 change with the checks that judge only the change (the pre-commit hook); `--diff FILE` and
 `--paths-from FILE` take those inputs as given; names restrict the run (`tools/recipes-cli check
-check-test-git check-pickle-loads`). A new check is a module in `checks/`, a `COMMANDS` entry, and
+check-test-git check-pickle-loads`). A local run also has `check-changed-recipes`: the catalog build and the dev
+channel's own `validate-recipe-library` (the signed recipe-tools bundle, kept in `~/.cache/vonk-forge-recipes/recipe-tools`),
+over a library of only the changed recipes, beside the other checks. So a local run refuses what CI's catalog and
+platform jobs refuse: a base image that is not the Dockerfile's, a platform-owned environment name, an entrypoint that
+is not the engine's launcher, an engine or topology the platform lacks, missing or refused qualification definitions. It needs
+`gh` logged in for a new bundle's attestation, and fails when it cannot get one. The test suite, the image builds and a change to the
+contracts or the catalog builder are judged only in CI. A new check is a module in `checks/`, a `COMMANDS` entry, and
 a `PHASE` entry when validate.yml runs it.
 `check-trap-kill-variable` refuses an added line, in a test or an adapter shell launcher (`adapters/**`: no extension
 or `*.sh`), whose `trap` kills one `"$var"` (a TERM between `cmd &` and `var=$!` orphans the child; use
