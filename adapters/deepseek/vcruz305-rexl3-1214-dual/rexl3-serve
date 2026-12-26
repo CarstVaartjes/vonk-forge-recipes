@@ -1,0 +1,10 @@
+#!/bin/sh
+# Raises the open-file limit as the kit's scripts/serve.sh does, then runs rexl3-serve as this Spark's rank of the two-rank group.
+# --tp-peer is rank 0's address on both ranks: rank 0 listens on it and rank 1 connects to it (the kit's README gives rank 0 the other
+# Spark's address, on which it cannot listen). The engine refuses a group whose NCCL_* variables differ between the ranks, except the
+# ones named in REXL3_TP_NCCL_PER_NODE; the platform sets these three from each Spark's own devices.
+set -eu
+ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
+export REXL3_TP_NCCL_PER_NODE=NCCL_IB_HCA,NCCL_IB_GID_INDEX,NCCL_SOCKET_IFNAME
+exec /opt/vonk/libexec/rexl3-serve "$@" \
+  --tp-ranks "$VONK_WORLD_SIZE" --tp-rank "$VONK_RANK" --tp-peer "$VONK_MASTER_ADDR:$VONK_MASTER_PORT"

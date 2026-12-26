@@ -1813,7 +1813,14 @@ setting needs one slot and is not offered). The creator's kit publishes no lowes
 as the lowest free memory of the lighter single-slot, no-vision profile at a full window, so it is the host's memory less that figure and 2 GiB (a lower bound for
 four slots and vision), and the display carries the notes' warning that free memory can fall below 1 GiB. The API declares structured output: the engine
 enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
-The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
+His two-Spark kit (`2x-dgx-spark`, the 2.84 bpw pack, an `hf-revision` of the kit) has its own adapter, `adapters/deepseek/vcruz305-rexl3-1214-dual`:
+the same release binary plus `libnccl2` (the version the engine's own two-Spark profile locks; the kit installs none) and the ibverbs libraries, which the
+engine opens by name at run time. Its `rexl3-serve` adds `--tp-ranks`, `--tp-rank` and `--tp-peer` from the platform's placement to the recipe's arguments;
+`--tp-peer` is rank 0's address on both ranks (`VONK_MASTER_ADDR:VONK_MASTER_PORT`), because rank 0 listens on it, although the kit's README gives rank 0 the other
+Spark's. `REXL3_TP_NCCL_PER_NODE` names the three `NCCL_*` variables the platform sets per Spark, which the engine would otherwise compare and refuse when they
+differ. The engine ends both ranks when the group is lost, so no peer watchdog is added. The routed experts are split and all other weights are on both
+Sparks, so a rank holds more than half of the pack's GPU weights (the pack's card divides them evenly). The creator publishes no lowest `MemAvailable`; the
+peak starts from the engine's own two-Spark reading of a smaller pack (one slot, no vision) and adds the extra weights, the image encoder and the 4,096-row prefill workspace.
 
 vcruz305's Hy4.1 flash recipe (`runtime.engine: rexl3`, `adapters/hy4/vcruz305-rexl3-hy41-single`, one Spark) is built like the Muse
 Glimmer image, from the kit's own `REXL3_COMMIT` (an unmerged pull request head). The model knows two efforts, `high` and `no_think`; the

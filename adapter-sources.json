@@ -1570,6 +1570,7 @@
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/tu95-sparking-four/scan-sm121.py",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py",
+      "adapters/deepseek/vcruz305-rexl3-1214-dual/scan-sm121.py",
       "adapters/deepseek/vcruz305-rexl3-1214-single/scan-sm121.py",
       "adapters/ernie/lastingchild-spark-ernie55-dual/scan-sm121.py",
       "adapters/flint/atakann-llamacpp-single/scan-sm121.py",
