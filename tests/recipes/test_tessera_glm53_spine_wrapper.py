@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 
 from repo_root import ROOT
@@ -50,7 +51,7 @@ def test_a_rank_serves_the_paired_view_again_after_a_restart(tmp_path: Path) -> 
             check=True,
         ).stdout.splitlines()
 
-    value = dict(zip(words, words[1:], strict=False))
+    value = dict(pairwise(words))
     view = Path(value["--model"])
     assert {
         str(path.relative_to(view)): path.read_text()
