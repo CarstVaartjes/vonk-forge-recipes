@@ -119,6 +119,11 @@ class RenamedRepository(RemoteNotFound):
 
     def __init__(self, declared: str, current: str) -> None:
         super().__init__(f"{declared} is now {current}")
+        self.current = current
+
+
+class PinGone(RemoteNotFound):
+    """The repository no longer has the pinned release or its assets."""
 
 
 def renamed_to(facts: RepoFacts, declared: str) -> str | None:
@@ -215,7 +220,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
         observed_version: str | None = None
         if watch.release_source is not None:
             if not _pinned_exists(client, watch):
-                raise RemoteNotFound("pinned release or selected assets are missing")
+                raise PinGone("pinned release or selected assets are missing")
             latest = watch_facts(client, watch).latest_release
             if latest is None:
                 raise RemoteNotFound("the repository has no latest release")
@@ -264,7 +269,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
                 )
                 revision = _required_string(document, "sha", "model")
                 # A renamed Model repository reaches this read: the resolver names no
-                # commit for the old name, and the Controller refuses its redirect.
+                # commit for the old name.
                 name = document.get("id") if isinstance(document, dict) else None
                 if (
                     isinstance(name, str)
@@ -296,6 +301,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             upstream_url=upstream_url,
             status=status,
             detail=detail,
+            pin_gone=status == "missing",
         )
     except RemoteNotFound as error:
         return Observation(
@@ -307,9 +313,13 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             status="missing",
             detail=(
                 str(error)
-                if isinstance(error, RenamedRepository)
+                if isinstance(error, RenamedRepository | PinGone)
                 else "upstream repository, release, or revision was not found"
             ),
+            renamed_to=(
+                error.current if isinstance(error, RenamedRepository) else None
+            ),
+            pin_gone=isinstance(error, PinGone),
         )
     except RuntimeError as error:
         # A rate-limited or unreachable provider is "not checked this run", not a fault.

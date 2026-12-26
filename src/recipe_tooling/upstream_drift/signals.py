@@ -25,6 +25,7 @@ from recipe_tooling.upstream_drift.model import (
     VERSION_OR_SIZE,
     CreatorFinding,
     CreatorSignals,
+    Observation,
     RemoteNotFound,
     SignalError,
     Watch,
@@ -32,13 +33,12 @@ from recipe_tooling.upstream_drift.model import (
 from recipe_tooling.upstream_drift.observe import (
     ProviderClient,
     _required_string,
-    renamed_to,
     repo_facts,
 )
 
 
 def _finding(
-    kind: Literal["supersession", "new-repo", "renamed"],
+    kind: Literal["supersession", "new-repo"],
     source: str,
     linked: str,
     **fields: Any,
@@ -256,16 +256,56 @@ def _creator_owners(root: Path) -> list[str]:
     return sorted(owners.values(), key=str.lower)
 
 
+def model_source_findings(
+    observations: list[Observation], watches: list[Watch]
+) -> list[CreatorFinding]:
+    """One finding per Model repository that has another name now, and per pinned
+    revision that is gone: the Controller fetches a Model by both. Recipe and kit
+    references are never fetched, so they file nothing."""
+    moved: dict[tuple[str, str | None], list[Observation]] = {}
+    for seen in observations:
+        if seen.entity.startswith("model/") and (seen.renamed_to or seen.pin_gone):
+            pin = seen.pinned_revision if seen.pin_gone else None
+            moved.setdefault((seen.repository.lower(), pin), []).append(seen)
+    found: list[CreatorFinding] = []
+    for (_, pin), group in moved.items():
+        first = group[0]
+        models = {seen.entity for seen in group}
+        if pin:
+            kind, label, told = "pin-gone", "upstream-pin-gone", "no longer has"
+        else:
+            kind, label, told = "renamed", "upstream-renamed", "is now"
+        linked = first.renamed_to or first.repository
+        gone_or_new = pin or linked
+        found.append(
+            CreatorFinding(
+                kind=kind,
+                label=label,
+                dedupe_key=f"{kind}:{first.repository}:{gone_or_new}".lower(),
+                source_repo=first.repository,
+                source_commit=pin,
+                linked_repo=linked,
+                linked_commit=first.observed_revision,
+                recipe_slugs=sorted(
+                    w.entity.rsplit("/", 1)[1]
+                    for w in watches
+                    if w.entity.startswith("recipe/") and models.intersection(w.models)
+                ),
+                matched_family=None,
+                detail=(
+                    f"{first.repository} {told} {gone_or_new} "
+                    f"({', '.join(sorted(models))})"
+                ),
+            )
+        )
+    return found
+
+
 def scan_creator_signals(
     root: Path, watches: list[Watch], client: ProviderClient, now: datetime
 ) -> CreatorSignals:
     """Report creator findings; a failure is recorded per item and never hides the rest."""
     repositories = sorted({w.repository for w in watches if w.provider == "github"})
-    # Only Models are fetched by the Controller; recipe and kit references never are.
-    model_entities: dict[str, set[str]] = {}
-    for watch in watches:
-        if watch.provider == "github" and watch.entity.startswith("model/"):
-            model_entities.setdefault(watch.repository.lower(), set()).add(watch.entity)
     pinned = {repository.lower() for repository in repositories}
     family_models: dict[str, set[str]] = {}
     for watch in watches:
@@ -292,42 +332,20 @@ def scan_creator_signals(
             if w.entity.startswith("recipe/")
             and w.repository.lower() == repository.lower()
         )
-        items: list[CreatorFinding | SignalError] = []
-        models = model_entities.get(repository.lower(), set())
         try:
-            current = renamed_to(repo_facts(client, repository), repository)
-            if current is not None and models:
-                items.append(
-                    _finding(
-                        "renamed",
-                        repository,
-                        current,
-                        source_repo=repository,
-                        source_commit=None,
-                        linked_commit=None,
-                        recipe_slugs=sorted(
-                            w.entity.rsplit("/", 1)[1]
-                            for w in watches
-                            if w.entity.startswith("recipe/")
-                            and models.intersection(w.models)
-                        ),
-                        matched_family=None,
-                        detail=f"{repository} is now {current} ({', '.join(sorted(models))})",
-                    )
-                )
             found = _readme_notice(client, repository)
         except (RemoteNotFound, RuntimeError, KeyError, TypeError) as error:
-            return [*items, SignalError(subject=repository, detail=str(error)[:256])]
-        if found is not None:
-            items.append(
-                found.model_copy(
-                    update={
-                        "recipe_slugs": slugs,
-                        "linked_commit": head(found.linked_repo),
-                    }
-                )
+            return [SignalError(subject=repository, detail=str(error)[:256])]
+        if found is None:
+            return []
+        return [
+            found.model_copy(
+                update={
+                    "recipe_slugs": slugs,
+                    "linked_commit": head(found.linked_repo),
+                }
             )
-        return items
+        ]
 
     def recent(owner: str) -> list[CreatorFinding | SignalError] | SignalError:
         try:
