@@ -619,10 +619,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "2034bf6e2c45100cad57b5027c6cbe6eba697d78e48de47981fc003ec649d28e",
+        "content_sha256": "05357d20de7303f5a9a641b718052f7496a9c6ef6ac5bcc10c48fc06364c3c38",
         "kind": "model",
         "publisher": "local-inference-lab",
-        "slug": "qwen3-8-flash-next-nvfp4-lil-6c01ac37"
+        "slug": "qwen3-8-flash-next-nvfp4-lil-c7905098"
       }
     }
   ],
