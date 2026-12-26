@@ -1294,6 +1294,13 @@
         "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/NOTICE"
       ]
     },
+    "tu95/sparking": {
+      "license": "MIT",
+      "texts": [
+        "licenses/tu95/sparking/LICENSE",
+        "licenses/tu95/sparking/NOTICE"
+      ]
+    },
     "tonyd2wild/Hy4.1-Flash-NVFP4-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [

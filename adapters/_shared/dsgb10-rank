@@ -77,15 +77,17 @@ if [ "${VISION:-0}" = 1 ]; then
     --idle-unload-s "${VISION_IDLE_UNLOAD_S:?dsgb10-rank: VISION_IDLE_UNLOAD_S is not set}")
 fi
 
-# The encoder answers its ping frame only after its warm-up (CUDA context, weights, one image); its port is open before.
+# Both kits' encoders answer a frame only once their weights are on the GPU, one after its warm-up (its port is open before), the
+# other opens its port after loading (VISION_PRELOAD=1). The second has no ping and refuses it, so any complete reply frame will do.
 vision_ready() {
   python3 - "$VISION_PORT" 2>/dev/null << 'PY'
-import socket, struct, sys
+import json, socket, struct, sys
 with socket.create_connection(("127.0.0.1", int(sys.argv[1])), timeout=2) as s:
     ping = b'{"ping":true}'
     s.sendall(struct.pack("<I", len(ping)) + ping)
     s.shutdown(socket.SHUT_WR)
-    sys.exit(b'"ok":true' not in s.makefile("rb").read())
+    reply = s.makefile("rb").read()
+    json.loads(reply[4 : 4 + struct.unpack("<I", reply[:4])[0]])
 PY
 }
 

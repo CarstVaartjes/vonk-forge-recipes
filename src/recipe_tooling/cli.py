@@ -267,6 +267,9 @@ def _phase_arguments(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument(
         "--paths-from", help="the changed paths, one per line (a file); default: git"
     )
+    parser.add_argument(
+        "--fail-fast", action="store_true", help="stop after the first failing check"
+    )
     return parser.parse_args(argv)
 
 
@@ -289,13 +292,18 @@ def selected(
 
 
 def run_phase(
-    checks: Sequence[PhaseCheck], inputs: dict[str, str], *, actions: bool
+    checks: Sequence[PhaseCheck],
+    inputs: dict[str, str],
+    *,
+    actions: bool,
+    fail_fast: bool = False,
 ) -> list[tuple[str, int]]:
     """Each check's command and exit code, run in order.
 
     Serially on purpose: the checks share this process's stdout and stderr, and each
     one's output must stay inside its own ``::group::``. A ``local`` check runs in its own
-    process meanwhile and prints in its turn.
+    process meanwhile and prints in its turn. ``fail_fast`` stops after the first that
+    fails, so its output ends the run's.
     """
     beside = {
         check.command: subprocess.Popen(
@@ -328,6 +336,10 @@ def run_phase(
         if actions:
             print("::endgroup::")
         verdicts.append((check.command, code))
+        if code != 0 and fail_fast:
+            for process in beside.values():
+                process.kill()
+            break
     return verdicts
 
 
@@ -349,7 +361,9 @@ def phase(argv: Sequence[str]) -> int:
                 added_lines.changed_paths(REPO_ROOT, base), encoding="utf-8"
             )
         inputs = {"base": base or "", "diff": diff or "", "paths": paths or ""}
-        verdicts = run_phase(checks, inputs, actions=actions)
+        verdicts = run_phase(
+            checks, inputs, actions=actions, fail_fast=arguments.fail_fast
+        )
     failed = [f"{name} (exit {code})" for name, code in verdicts if code != 0]
     print(
         f"recipes-cli check: {len(verdicts) - len(failed)} of {len(verdicts)} pass"
