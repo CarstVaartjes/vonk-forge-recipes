@@ -1430,6 +1430,7 @@
       "adapters/glm/vcruz-sage-rexl3-vllm-single/scan-sm121.py",
       "adapters/glm/vcruz-sage-sglang-single/scan-sm121.py",
       "adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py",
+      "adapters/hy4/sojufx-hy41-vllm-single/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/mia-small-tensorfold/scan-sm121.py",

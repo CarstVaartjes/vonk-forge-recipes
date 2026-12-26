@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1",
+      "kind": "digest",
+      "ref": "sha256:bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "1e84bce5843fd80cb48d9bc0c8cfe9bc1b543be9",
+      "repo": "RadixArk/Hy4.1-flash-NVFP4",
+      "revision": "1e84bce5843fd80cb48d9bc0c8cfe9bc1b543be9"
+    }
+  },
+  "kit": {
+    "commit": "89be4d88b389702b7e3312596796cf8454f6a063",
+    "repo": "tonyd2wild/Hy4.1-Flash-NVFP4-DGX-Spark"
+  }
+}

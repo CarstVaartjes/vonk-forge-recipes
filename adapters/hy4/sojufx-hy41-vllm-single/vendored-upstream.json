@@ -1,0 +1,31 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "build.sh",
+        "pattern": "^FORK_COMMIT=(?P<version>[0-9a-f]{40})$",
+        "repo": "mistral/Mistral5-NemoChonk-Preview"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "docker/Dockerfile",
+        "pattern": "^ARG BASE_IMAGE=lmsysorg/sglang@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/lmsysorg/sglang"
+      },
+      "precompiled": {
+        "datasource": "git-ref",
+        "file": "docker/Dockerfile",
+        "pattern": "^ARG WHEEL_COMMIT=(?P<version>[0-9a-f]{40})$",
+        "repo": "vllm-project/vllm"
+      }
+    }
+  },
+  "ours": [
+    "cap-vllm-media.py",
+    "prebuild-moe.py",
+    "scan-sm121.py",
+    "verify-runtime.py",
+    "vllm"
+  ]
+}

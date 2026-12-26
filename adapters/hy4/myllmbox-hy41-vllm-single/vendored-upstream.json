@@ -1,0 +1,20 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipe.yaml",
+        "pattern": "^  image: (?P<repo>[^:@\\s]+):(?P<version>v[0-9][\\w.]*)\\s*$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "cap-vllm-media.py"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "cda93f34a964261ae3da3153d8816b1516298c19",
+    "repo": "myllmbox/Hy4.1-flash-NVFP4-recipe"
+  }
+}

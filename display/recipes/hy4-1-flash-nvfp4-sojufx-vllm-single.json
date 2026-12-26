@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "Tencent's Hy4.1 flash (a mixture-of-experts model with 220 billion parameters in total, 64 billion of them in Engram lookup tables, and about 12 billion active per token) on one DGX Spark, as sojufx's kit runs it: RadixArk's NVFP4 checkpoint on a vLLM build made from public parts with the creator's patch (Hy4.1 support, a reader that fetches Engram rows from the disk, load-time compression and the drafter's setup). The image follows the creator's build: the public SGLang arm64 image the creator names (for its CUDA 13.0 toolkit and Python environment), PyTorch 2.14 for CUDA 13.2, vLLM's precompiled aarch64 wheel (sha256-checked), Mistral's vLLM fork at the commit the patch is made against, and FlashInfer 0.7.6 patched by the creator's script with its fused mixture-of-experts module compiled for this GPU at build time. The checkpoint is about 211 GiB on disk; the 118 GiB of Engram tables stay there and are read while the model runs, so it needs fast local storage, and about 87 GiB of weights sit in memory. Settings as the creator ships them: 131,072 tokens per request (the creator tested nothing longer; the model's own window is 1,048,576), four requests at a time, 2,048-token prefill chunks, gpu-memory-utilization 0.86, one image per request, and the model's built-in DFly2.1 drafter with three guesses per step. Option trunk picks how the checkpoint's BF16 dense layers are loaded: 4-bit (the default) or as they are. Reasoning is on by default at effort high; the model's only other setting is no_think, chosen with chat_template_kwargs reasoning_effort; enable_thinking false and a request's own reasoning_effort none or minimal also turn it off, because the creator's chat template reads them. The creator reports, on one Spark with thinking off: 39.4 tokens per second on code and 21.8 on prose for one user and 51.3 in total for four, and room for about 1.09 million tokens of KV cache; and says that answer quality with the 4-bit layers is not measured beyond basic checks of maths, code, images and tool calls, that answers can differ between runs at temperature 0, and that the build script was not run from start to finish for this model. Memory is an estimate until the hardware try: the creator publishes no free-memory reading, so the declared peak is the 0.86 utilization budget of the Spark's memory plus the usual vLLM margin. Differences from the creator's setup: one image run as a non-root user on a read-only root, so the prebuilt module is placed where FlashInfer looks for packaged modules, and the fork comes from its codeload archive. Licences, for information: the weights Tencent Hy License; vLLM Apache-2.0; the creator's patch and scripts, the fork and FlashInfer Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-sojufx-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dfly",
+    "engram",
+    "hy4-1-flash",
+    "image-understanding",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "sojufx",
+    "spark",
+    "tencent",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Hy4.1 flash NVFP4 vLLM single Spark (sojufx)"
+}

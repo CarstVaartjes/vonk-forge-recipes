@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "Tencent's Hy4.1 flash (a mixture-of-experts model with 220 billion parameters in total, 64 billion of them in Engram lookup tables, and about 12 billion active per token) on one DGX Spark, as myllmbox's kit runs it: RadixArk's NVFP4 checkpoint served by the creator's own public vLLM image (v1.1, linux/arm64 by digest). The image is vLLM's public Hy4.1 flash image plus the creator's patches for this Spark (reading the Engram tables from disk, faster dense layers, draft-depth and kernel tuning), which are compiled in and not published. We add the Vonk launcher, the runtime user, cache paths and the library's media download step. The checkpoint is about 211 GiB on disk; the 118 GiB of Engram tables stay there and are read while the model runs, so it needs fast local storage, and about 93 GiB of weights sit in memory. Settings as the creator ships them: 400,000 tokens per request (the model's own window is 1,048,576; the creator sets 400,000 to fit the 6 GiB KV pool), two requests at a time (the creator's graphs are captured for one and two), 2,048-token prefill chunks, prefix caching, the creator's dense-layer acceleration, and the model's built-in DFly2.1 drafter with a draft depth that moves between 1 and 7 tokens. Reasoning is on by default at effort high; the model's only other setting is no_think, chosen with chat_template_kwargs reasoning_effort; any other effort is refused by the checkpoint's chat template. Text and image input; the creator lists the vision encoder but publishes no image test. The creator's container runs without a seccomp profile, which the kit says its table reader needs; the platform keeps Docker's default profile and allows io_uring on top. The platform owns host memory handling, so pinning to the ten fast cores and the optional host setting vm.compaction_proactiveness=0 (needs root) are not carried. The creator reports, on one Spark: 21 tokens per second on code and 16 on prose for one stream, 32 and 26 in total for two; 21 tokens per second while thinking and 52 in the answer on a long thinking request; 1,487 tokens per second of prefill on a 256k-token prompt; and a KV pool of 638,451 tokens. Memory is an estimate until the hardware try: the creator publishes no free-memory reading, so the declared peak is the checkpoint without its Engram tables, the 6 GiB KV pool and 8 GB of engine overhead. Licences, for information: the weights Tencent Hy License; vLLM Apache-2.0; the creator's repository carries no licence.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-myllmbox-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dfly",
+    "engram",
+    "hy4-1-flash",
+    "image-understanding",
+    "myllmbox",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tencent",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Hy4.1 flash NVFP4 vLLM single Spark (myllmbox)"
+}

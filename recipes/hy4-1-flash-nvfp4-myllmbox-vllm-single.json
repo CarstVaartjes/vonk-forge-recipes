@@ -1,0 +1,328 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "578fb70d19dc760c9f8ac402b7881f2f5960f5e46115f95e0b2d81d3c804dff1",
+        "repository": "docker.io/myllmbox/hy41-flash-nvfp4-vllm"
+      },
+      "context": {
+        "path": "adapters/hy4/myllmbox-hy41-vllm-single"
+      },
+      "dockerfile": "adapters/hy4/myllmbox-hy41-vllm-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-myllmbox-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "hy4.1-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "8271f92c4eed61c6a5e9a943147f87b058e2228fa9088570a33c601d537c8b86",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "hy4-1-flash-nvfp4-1e84bce5"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "myllmbox (the serving kit and image)",
+      "RadixArk (the NVFP4 checkpoint)",
+      "Tencent (Hy4.1 flash, Tencent Hy License)",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/myllmbox/Hy4.1-flash-NVFP4-recipe/tree/cda93f34a964261ae3da3153d8816b1516298c19"
+  },
+  "release": {
+    "released_at": "2026-12-26",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "hy4.1-flash"
+      },
+      {
+        "name": "quantization",
+        "setting": null,
+        "value": "modelopt_fp4"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"num_speculative_tokens\":7,\"method\":\"dfly\"}"
+      },
+      {
+        "name": "attention-backend",
+        "setting": null,
+        "value": "FLASHINFER_MLA_SPARSE_SM120"
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "b12x"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "hy_v4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "hy_v4"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "generation-config",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.90"
+      },
+      {
+        "name": "kv-cache-memory-bytes",
+        "setting": null,
+        "value": 6442450944
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"decode_cudagraph_capture_request_sizes\":[1,2],\"max_decode_cudagraph_capture_requests\":2,\"prefill_cudagraph_capture_token_sizes\":[8,16,128,512,1024,2048]}"
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"disk_offload\": true}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "PYTHONUNBUFFERED",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "65536"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "MBX_DENSE_QUANT",
+        "value": "on"
+      },
+      {
+        "name": "MBX_DEPTH_MODE",
+        "value": "dynamic"
+      },
+      {
+        "name": "MBX_DEPTH_SYNCFREE",
+        "value": "1"
+      },
+      {
+        "name": "MBX_DEPTH_MIN",
+        "value": "1"
+      },
+      {
+        "name": "MBX_DEPTH_START",
+        "value": "7"
+      },
+      {
+        "name": "MBX_DEPTH_WINDOW",
+        "value": "48"
+      },
+      {
+        "name": "MBX_DEPTH_PROMOTE",
+        "value": "35,20"
+      },
+      {
+        "name": "MBX_DEPTH_DEMOTE",
+        "value": "8,4"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 2
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 400000
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 2048
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 227015735816,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 114736954280,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "hy4.1-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

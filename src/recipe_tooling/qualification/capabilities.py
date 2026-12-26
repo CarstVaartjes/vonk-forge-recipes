@@ -71,12 +71,13 @@ TOOL_CASES = frozenset(
         "T_REPORT",
         "T_PRODUCT",
         "NEM_TOOL",
+        "HY_TOOL",
         "LOW_T_WEATHER",
         "MIS_T_REPORT",
         "MIS_LOW_T_REPORT",
     }
 )
-VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED", "MIS_LOW_V_RED"})
+VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED", "MIS_LOW_V_RED", "HY_V_RED"})
 STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391", "MIS_LOW_A391")
 UNPARSED_ARITHMETIC = {"A391": "A391_UNPARSED", "A323": "A323_UNPARSED"}
 

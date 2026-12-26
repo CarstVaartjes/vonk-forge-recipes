@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/hy4-1-flash-nvfp4-sojufx-vllm-single",
+  "service_recipes": {
+    "alias": "hy4.1-flash",
+    "higher_tiers": {
+      "recovery": [
+        "Controller-only warm-cache recovery"
+      ],
+      "stress": [
+        "Bounded long-context and concurrency canaries and single-image input"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "HY_A391_OFF",
+      "T_REPORT",
+      "HY_V_RED"
+    ]
+  }
+}

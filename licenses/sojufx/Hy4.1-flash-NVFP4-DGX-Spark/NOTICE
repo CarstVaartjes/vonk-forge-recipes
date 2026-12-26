@@ -1,0 +1,13 @@
+Hy4.1-flash-NVFP4-DGX-Spark
+Copyright 2026 sojufx. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository does not contain model weights. Hy4.1-flash is by Tencent; the NVFP4 checkpoint is by RadixArk
+(https://huggingface.co/RadixArk/Hy4.1-flash-NVFP4). The weights, including the layers quantized at load time, and the
+chat template (chat_template.jinja, which I modified to map more reasoning-effort names) remain under Tencent's Hy license.
+
+patches/hy41-spark.diff modifies vLLM (https://github.com/vllm-project/vllm), Apache-2.0, at the state of
+https://github.com/mistral/Mistral5-NemoChonk-Preview commit 16916ca8d880553d3fa46e40715654c1b6d2f2c3, Apache-2.0.
+It contains the Hy4.1 support from vLLM pull request 77374 plus my changes: the Engram disk reader, the load-time
+4-bit dense layers, the drafter setup for NVFP4 targets and the reasoning-parser fix.
+
+This project is not affiliated with Tencent, RadixArk, NVIDIA, Mistral AI, the vLLM project or FlashInfer.
