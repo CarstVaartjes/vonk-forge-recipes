@@ -76,25 +76,6 @@
       },
       "value_dim": 0
     },
-    "deepseek-v4-1-flash-exl3-2-9bpw-64ba41b6": {
-      "architecture": "DeepseekV41ForCausalLM",
-      "configuration_sha256": "8b2cb821118c407a148bc86a5a280f4cf4c633c82b5273c529e60afc2c702eca",
-      "key_dim": 512,
-      "kv_heads": 1,
-      "layers": 40,
-      "max_context_tokens": 1048576,
-      "source": "https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-EXL3-2.9bpw/resolve/64ba41b6c916a587db06eae2e19b7845f7be6e6b/config.json; four kv_source_layer_ids and eight index_source_layer_ids: shared compressed KV/index cache. Bound 2048 bytes/token for FP8, 4096 for BF16; bounded SWA and replay state rounded to 64 MiB/request. Allocation estimate, not hardware proof.",
-      "state_bytes_per_request": 67108864,
-      "tensor_replicated": true,
-      "token_bytes_by_dtype": {
-        "auto": 4096,
-        "fp8": 2048,
-        "fp8_ds_mla": 2048,
-        "fp8_e4m3": 2048,
-        "nvfp4_ds_mla": 2048
-      },
-      "value_dim": 0
-    },
     "deepseek-v4-1-flash-exl3-2bpw-mcg-viterbi-982b7045": {
       "architecture": "DeepseekV41ForCausalLM",
       "configuration_sha256": "6469adab394edead3eec148323e7471582d08acdf60a438bf0c9e815b69f36c5",
@@ -1065,9 +1046,6 @@
     ],
     "vonk-forge/deepseek-v4-1-flash-exl3-0xsero-vllm-dual": [
       "9eb4a36c1d6b8d24c64039e6de30579543e97e8830a5ce908f7de4ad3c65595f"
-    ],
-    "vonk-forge/deepseek-v4-1-flash-exl3-mia-dual": [
-      "aa385fa2e65683a422beb0e7604fa4b2bf68f9ec36dec66ea321d42d73fa52c4"
     ],
     "vonk-forge/deepseek-v4-1-flash-exl3-sfxnz-vllm-dual": [
       "f9503d0d40ffbe21ae1d73d8685e0ed690e36efde48e2c3866e3b2e4f4546f0f"
