@@ -818,10 +818,12 @@ class ModelReExportTests(unittest.TestCase):
                 raise RuntimeError("HTTP 404")
             return new
 
-        self.assessor._inventory = inventory
-        with patch(
-            "recipe_tooling.refresh_upstream.items.collect_items",
-            return_value=refresh_model.Assessment("recipe", items=moved.items),
+        with (
+            patch.object(self.assessor, "_inventory", inventory),
+            patch(
+                "recipe_tooling.refresh_upstream.items.collect_items",
+                return_value=refresh_model.Assessment("recipe", items=moved.items),
+            ),
         ):
             result = self.assessor.assess("recipe")
         assert result.reasons
