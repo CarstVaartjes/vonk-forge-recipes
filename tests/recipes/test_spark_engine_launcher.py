@@ -36,6 +36,7 @@ fi
 echo "spark-engine $*" >> "$LOG"
 case "$1" in
   ds41-shard) mkdir -p "$3" ;;
+  ds41-shard-mtp) if [ -n "${MTP_DIES:-}" ]; then echo '{}' > "$3/mtp.partial"; exit 9; fi ;;
   ds41-shard-pack) [ -z "${PACK_DIES:-}" ] || exit 9; echo '{}' > "$2/model.safetensors.index.json" ;;
 esac
 """
@@ -250,6 +251,17 @@ def test_a_failed_preparation_starts_nothing_and_is_redone(launch) -> None:
     assert "ds41-shard-experts-mx" not in " ".join(log), (
         "TP3 keeps every expert in memory"
     )
+
+
+def test_an_earlier_preparation_failure_with_partial_file_fails_the_start(
+    launch,
+) -> None:
+    done, log = launch(DS41_TRIPLE, 2, {"MTP_DIES": "1"})
+    assert done.returncode == 9
+    assert (launch.cache / "ds41-tp3/.rank2.partial/mtp.partial").exists()
+    assert not any("ds41-shard-pack" in line for line in log)
+    assert not any(line.startswith(("start_gate", "ds41-rank.sh")) for line in log)
+    assert not (launch.cache / "ds41-tp3/rank2").exists()
 
 
 def test_rank_0_writes_the_ready_file_from_the_engine_and_stops_when_the_front_end_ends(

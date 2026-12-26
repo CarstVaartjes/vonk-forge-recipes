@@ -337,6 +337,7 @@
       "license": "LicenseRef-MITNC-1.0",
       "texts": [
         "licenses/fly9i/spark-engine/LICENSE",
+        "licenses/fly9i/spark-engine/LICENSE-MIT-v0.3.32",
         "licenses/fly9i/spark-engine/THIRD_PARTY.md"
       ]
     },
