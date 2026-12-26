@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import shutil
 import tempfile
@@ -797,6 +798,7 @@ class KitScopeTests(unittest.TestCase):
         trees: dict[str, dict[str, str]] | None = None,
         vendored: tuple[str, ...] = (),
         adapter_sources: dict[str, Any] | None = None,
+        blobs: dict[str, bytes] | None = None,
     ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -838,6 +840,8 @@ class KitScopeTests(unittest.TestCase):
 
         def github(path: str) -> dict[str, Any]:
             sha = path.rsplit("/", 1)[-1]
+            if "/git/blobs/" in path:
+                return {"content": base64.b64encode((blobs or {})[sha]).decode()}
             if sha not in listings:
                 raise refresh_http.NotFound(path)
             return {
@@ -882,6 +886,30 @@ class KitScopeTests(unittest.TestCase):
 
     def cite(self, subdirectory: str = "") -> str:
         return f"Profiles from https://github.com/example/recipes/tree/{OLD}{subdirectory}\n"
+
+    def test_a_lock_that_moved_only_its_watch_list_is_not_a_refresh(self) -> None:
+        def lock(revision: str, watched: str) -> bytes:
+            return json.dumps(
+                {"sources": {"a": revision}, "references": {"b": watched}}
+            ).encode()
+
+        def assess(new: bytes):
+            old = lock("1", "1")
+            shas = [vendored_upstream.git_blob_sha(body) for body in (old, new)]
+            return self.assess(
+                ("upstreams.lock.json",),
+                dockerfile="RUN git clone https://github.com/example/recipes /opt/r\n",
+                trees={
+                    OLD: {"upstreams.lock.json": shas[0]},
+                    NEW: {"upstreams.lock.json": shas[1]},
+                },
+                blobs=dict(zip(shas, (old, new), strict=True)),
+            )
+
+        watched = assess(lock("1", "2"))
+        assert not watched.drifted, watched.reasons
+        built = assess(lock("2", "2"))
+        assert "`upstreams.lock.json`" in " ".join(built.reasons)
 
     def test_a_citation_scopes_the_kit_to_its_subdirectory(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -523,6 +523,13 @@ class Assessor:
             else refresh_model.runs_all
         )
 
+        if refresh_items.UPSTREAMS_LOCK in refresh_classification.changed_paths(
+            judged
+        ) and refresh_items.only_references_moved(
+            self.http, item.repo, item.current, item.target.sha
+        ):
+            same |= {refresh_items.UPSTREAMS_LOCK}
+
         # What a reviewer judges, by content (the review issue's finding): the used
         # files, else the judged comparison's files, and every stale vendored copy. A
         # release-only move is judged by its release (the target).
@@ -550,13 +557,15 @@ class Assessor:
             content = {
                 path: blob
                 for path, blob in content.items()
-                if path in blocking or path in patched or path.endswith("/")
+                if (path in blocking and path not in same)
+                or path in patched
+                or path.endswith("/")
             }
         item.judged = None if content is None else content | vendored_blobs
 
         def classify(
             waived: Callable[[str], bool] = refresh_model.runs_all,
-            quiet: frozenset[str] = frozenset(),
+            quiet: frozenset[str] = same,
         ) -> list[str]:
             return refresh_classification.classify_changes(
                 judged,
