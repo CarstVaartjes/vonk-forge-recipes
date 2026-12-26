@@ -68,5 +68,46 @@
       "role": "entrypoint",
       "steady_bytes": 119172866048
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "552d533274bd47af0ebe2434097c38b48b2617043a219024eda2b9243b20bcf1",
+      "suite": "quick-1",
+      "option_choices": {
+        "kernels": "fast",
+        "warm-weights": "lazy"
+      },
+      "measured_at": "2026-12-26T00:32:44.421385Z",
+      "cold_first_request_ms": 11278.0,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 489,
+            "ttft_ms": 8831.3,
+            "tokens_per_second": 11.02,
+            "last_token_ms": 55181.2,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "gap": "ended"
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7585,
+            "ttft_ms": 25951.6,
+            "prefill_tokens_per_second": 292.28,
+            "replay_ttft_ms": 17842.2,
+            "replay_speedup": 1.45
+          }
+        }
+      ]
+    }
   ]
 }
