@@ -7,30 +7,18 @@ import subprocess
 import tempfile
 import types
 from collections.abc import Generator
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 import pytest
+from added_diff import added_diff
 from own_adapter_files import own_adapter_files
 from repo_root import ROOT
-from test_job_writable_paths import _WRITABLE
 
-from recipe_tooling.checks import model_construction_device as _construction_guard
+from recipe_tooling.checks import job_scratch
 
 REPAIRED_ADAPTERS = ("video/mova-pytorch/run.py",)
-# Entries the platform's output collector leaves to the runtime: its scratch
-# (TMPDIR=/outputs/tmp) and the cache mount. Everything else must be a file.
-RUNTIME_OWNED = frozenset({"tmp", "cache"})
-# Positional index of ``dir`` in each tempfile constructor.
-TEMPFILE_DIR_ARGUMENT = {
-    "TemporaryDirectory": 2,
-    "mkdtemp": 2,
-    "mkstemp": 2,
-    "NamedTemporaryFile": 6,
-    "TemporaryFile": 6,
-    "SpooledTemporaryFile": 7,
-}
 
 
 def _load(relative: str, name: str) -> types.ModuleType:
@@ -170,101 +158,19 @@ def test_job_adapters_do_not_require_an_empty_output_root() -> None:
     )
 
 
-def _scratch_sites(tree: ast.Module) -> list[tuple[int, set[int]]]:
-    """(reported line, lines that make up the site) for output-root scratch."""
-    assigned: dict[str, list[ast.Assign]] = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name):
-                    assigned.setdefault(target.id, []).append(node)
-    sites: list[tuple[int, set[int]]] = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        func = node.func
-        name = func.attr if isinstance(func, ast.Attribute) else ""
-        if isinstance(func, ast.Name):
-            name = func.id
-        lines = set(range(node.lineno, (node.end_lineno or node.lineno) + 1))
-        if name in TEMPFILE_DIR_ARGUMENT:
-            position = TEMPFILE_DIR_ARGUMENT[name]
-            directories = [k.value for k in node.keywords if k.arg == "dir"]
-            directories += node.args[position : position + 1]
-            if any(
-                _mentions_output(directory)
-                and not any(
-                    isinstance(part, ast.Constant) and part.value == "tmp"
-                    for part in ast.walk(directory)
-                )
-                for directory in directories
-            ):
-                sites.append((node.lineno, lines))
-        elif name in {"mkdir", "makedirs"} and isinstance(func, ast.Attribute):
-            # Path.mkdir() on the target, or os.mkdir/os.makedirs(target).
-            os_call = isinstance(func.value, ast.Name) and func.value.id == "os"
-            receiver = node.args[0] if os_call and node.args else func.value
-            if _output_root_child(receiver):
-                sites.append((node.lineno, lines))
-            elif isinstance(receiver, ast.Name):
-                sites.extend(
-                    (node.lineno, lines | {assignment.lineno})
-                    for assignment in assigned.get(receiver.id, [])
-                    if _output_root_child(assignment.value)
-                )
-    return sites
-
-
-def _mentions_output(node: ast.expr) -> bool:
-    return "output" in ast.unparse(node).lower()
-
-
-def _output_root_child(node: ast.expr) -> bool:
-    """``<output dir> / "<name>"``: a fixed entry directly in the output root."""
-    return (
-        isinstance(node, ast.BinOp)
-        and isinstance(node.op, ast.Div)
-        and _mentions_output(node.left)
-        # Only direct children: ``<output>/"tmp"/"work"`` sits under runtime scratch.
-        and not (isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Div))
-        and isinstance(node.right, ast.Constant)
-        and node.right.value not in RUNTIME_OWNED
+def _flagged_lines(root: Path, existing: str, added: str) -> list[int]:
+    """The lines ``job_scratch`` refuses when a job entrypoint gains ``added``."""
+    name = "adapters/audio/demo/run.py"
+    run = root / name
+    run.parent.mkdir(parents=True)
+    run.write_text(existing + added)
+    # The pre-existing (proven) site is never flagged; only what a change adds.
+    diff = added_diff(
+        {name: existing + added}, old_lines={name: len(existing.splitlines())}
     )
-
-
-def _new_scratch_sites(root: Path, base: str) -> list[str]:
-    """Output-root scratch on lines added to job entrypoints since ``base``."""
-    violations: list[str] = []
-    for name, added in sorted(_construction_guard.added_lines(root, base).items()):
-        if "/tests/" in name:
-            continue  # creator test suites are not job code
-        source = (root / name).read_text(encoding="utf-8")
-        if "--output-dir" not in source:
-            continue
-        for line, lines in _scratch_sites(ast.parse(source)):
-            if lines & added:
-                violations.append(f"{name}:{line}")
-    return violations
-
-
-def test_job_adapters_keep_scratch_out_of_the_output_root() -> None:
-    """A SIGKILL skips every cleanup; scratch left in the output root is not a
-    plain output file and fails the signed collection of the next attempt.
-    Create scratch with tempfile defaults: the platform sets TMPDIR to its
-    collector-exempt ``/outputs/tmp``. Lines added since the merge base with
-    main are checked, like the repository's other adapter base-diff guards."""
-    violations = _new_scratch_sites(ROOT, "origin/main")
-    assert not violations, "job adapters create scratch in the output root: " + (
-        ", ".join(violations)
-    )
-
-
-def _git(root: Path, *args: str) -> None:
-    subprocess.run(
-        ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-        check=True,
-        capture_output=True,
-    )
+    problems = job_scratch.check(root, diff)
+    assert all(problem.startswith(f"{name}:") for problem in problems)
+    return [int(problem.split(":")[1]) for problem in problems]
 
 
 EXISTING_STAGING = (
@@ -291,86 +197,7 @@ EXISTING_STAGING = (
 def test_scratch_guard_flags_only_new_output_root_scratch(
     tmp_path: Path, added: str, flagged: list[int]
 ) -> None:
-    run = tmp_path / "adapters/audio/demo/run.py"
-    run.parent.mkdir(parents=True)
-    run.write_text(EXISTING_STAGING)
-    _git(tmp_path, "init", "-q", "-b", "main")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "base")
-    # The pre-existing (proven) site is never flagged; only what a change adds.
-    assert _new_scratch_sites(tmp_path, "HEAD") == []
-    run.write_text(EXISTING_STAGING + added)
-    assert _new_scratch_sites(tmp_path, "HEAD") == [
-        f"adapters/audio/demo/run.py:{line}" for line in flagged
-    ]
-
-
-def _names_image_path(node: ast.expr, image_names: set[str]) -> bool:
-    """An absolute path outside the job's writable roots, the adapter's own
-    location (``__file__``), or a module name already bound to either."""
-    return any(
-        (
-            isinstance(item, ast.Constant)
-            and isinstance(item.value, str)
-            and item.value.startswith("/")
-            and not any(
-                PurePosixPath(item.value).is_relative_to(root) for root in _WRITABLE
-            )
-        )
-        or (isinstance(item, ast.Name) and item.id in image_names | {"__file__"})
-        for item in ast.walk(node)
-    )
-
-
-def _image_cwd_sites(tree: ast.Module) -> list[tuple[int, set[int]]]:
-    """``cwd=`` an image path, directly or through module-level names."""
-    image_names: set[str] = set()
-    for node in tree.body:
-        targets = (
-            node.targets
-            if isinstance(node, ast.Assign)
-            else [node.target]
-            if isinstance(node, ast.AnnAssign) and node.value is not None
-            else []
-        )
-        value = getattr(node, "value", None)
-        if isinstance(value, ast.expr) and _names_image_path(value, image_names):
-            image_names.update(t.id for t in targets if isinstance(t, ast.Name))
-    sites: list[tuple[int, set[int]]] = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        for keyword in node.keywords:
-            value = keyword.value
-            if keyword.arg == "cwd" and _names_image_path(value, image_names):
-                lines = set(range(value.lineno, (value.end_lineno or value.lineno) + 1))
-                sites.append((value.lineno, lines))
-    return sites
-
-
-def _new_image_cwd_sites(root: Path, base: str) -> list[str]:
-    violations: list[str] = []
-    for name, added in sorted(_construction_guard.added_lines(root, base).items()):
-        if "/tests/" in name:
-            continue
-        source = (root / name).read_text(encoding="utf-8")
-        if "--output-dir" not in source:
-            continue
-        for line, lines in _image_cwd_sites(ast.parse(source)):
-            if lines & added:
-                violations.append(f"{name}:{line}")
-    return violations
-
-
-def test_job_adapters_run_upstream_in_writable_scratch() -> None:
-    """Upstream code writes cwd-relative scratch (moviepy's write_videofile
-    puts its mux audio temp file in the cwd), so a stage started in the
-    read-only image fails on hardware. Run it in the job's tempfile scratch.
-    Lines added since the merge base with main are checked."""
-    violations = _new_image_cwd_sites(ROOT, "origin/main")
-    assert not violations, "job adapters run a process in an image path: " + (
-        ", ".join(violations)
-    )
+    assert _flagged_lines(tmp_path, EXISTING_STAGING, added) == flagged
 
 
 EXISTING_IMAGE_CWD = (
@@ -399,18 +226,7 @@ EXISTING_IMAGE_CWD = (
 def test_image_cwd_guard_flags_only_new_image_working_directories(
     tmp_path: Path, added: str, flagged: list[int]
 ) -> None:
-    run = tmp_path / "adapters/video/demo/run.py"
-    run.parent.mkdir(parents=True)
-    run.write_text(EXISTING_IMAGE_CWD)
-    _git(tmp_path, "init", "-q", "-b", "main")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "base")
-    # The pre-existing (proven) site is never flagged; only what a change adds.
-    assert _new_image_cwd_sites(tmp_path, "HEAD") == []
-    run.write_text(EXISTING_IMAGE_CWD + added)
-    assert _new_image_cwd_sites(tmp_path, "HEAD") == [
-        f"adapters/video/demo/run.py:{line}" for line in flagged
-    ]
+    assert _flagged_lines(tmp_path, EXISTING_IMAGE_CWD, added) == flagged
 
 
 class _Killed(BaseException):
@@ -445,7 +261,7 @@ def _exported(outputs: Path) -> dict[str, bool]:
     return {
         path.name: path.is_file() and not path.is_symlink()
         for path in outputs.iterdir()
-        if not (path.name in RUNTIME_OWNED and path.is_dir())
+        if not (path.name in job_scratch.RUNTIME_OWNED and path.is_dir())
     }
 
 

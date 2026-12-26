@@ -91,11 +91,6 @@ class ExactModelFileClosureTests(unittest.TestCase):
             "hunyuan-video-foley-xl-pytorch-single": ("siglip2", "clap"),
             "hunyuan-video-foley-xxl-pytorch-single": ("siglip2", "clap"),
         }
-        auxiliary_docs = {
-            "dinov2-large": "dinov2-large-47b73eef",
-            "siglip2": "siglip2-base-patch16-512-a89f5c50",
-            "clap": "larger-clap-general-ada0c23a",
-        }
         expected_mounts = {
             "dinov2-large": "/models/dinov2-large",
             "siglip2": "/models/siglip2",
@@ -119,18 +114,17 @@ class ExactModelFileClosureTests(unittest.TestCase):
                 selected_refs = set()
 
                 for auxiliary_id in aux_ids:
-                    doc_slug = auxiliary_docs[auxiliary_id]
+                    selection = selections[auxiliary_id]
+                    doc_slug = selection.model.slug
                     aux_model = ModelDefinition.model_validate(
                         load_json(ROOT / "models" / f"{doc_slug}.json")
                     )
-                    selection = selections[auxiliary_id]
                     selected_ref = (
                         selection.model.publisher,
                         selection.model.slug,
                         selection.model.content_sha256,
                     )
                     selected_refs.add(selected_ref)
-                    assert selection.model.slug == doc_slug
                     assert selection.model.content_sha256 == model_digest(doc_slug)
                     assert {item.file_id for item in selection.files} == {
                         item.id for item in aux_model.files

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
+
+from added_diff import added_diff
 
 from recipe_tooling.checks import model_construction_device as guard
 
@@ -11,32 +12,19 @@ EXISTING = "pipe = load(low_cpu_mem_usage=False)\n"
 CPU_BUILD = 'with init_weights_on_device(device=torch.device("cpu")):\n'
 
 
-def _git(root: Path, *args: str) -> None:
-    subprocess.run(
-        ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-        check=True,
-        capture_output=True,
-    )
-
-
-def _repo(tmp_path: Path) -> Path:
-    adapter = tmp_path / "adapters/video/demo"
-    (adapter / "vendor").mkdir(parents=True)
-    (adapter / "run.py").write_text(EXISTING)
-    _git(tmp_path, "init", "-q", "-b", "main")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "base")
-    return tmp_path
-
-
-def _change(root: Path, files: dict[str, str]) -> list[str]:
-    for name, text in files.items():
-        path = root / "adapters/video/demo" / name
+def _change(
+    root: Path, files: dict[str, str], *, old_lines: dict[str, int] | None = None
+) -> list[str]:
+    """What the guard finds when each file is new after its first ``old_lines`` lines."""
+    adapter = "adapters/video/demo"
+    changed = {f"{adapter}/{name}": text for name, text in files.items()}
+    for name, text in changed.items():
+        path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
-    _git(root, "add", "-A")
-    _git(root, "commit", "-q", "-m", "change")
-    return [finding.message() for finding in guard.violations(root, "HEAD~1")]
+    skipped = {f"{adapter}/{name}": count for name, count in (old_lines or {}).items()}
+    diff = added_diff(changed, old_lines=skipped)
+    return [finding.message() for finding in guard.violations(root, diff)]
 
 
 def _lines(problems: list[str]) -> list[str]:
@@ -44,9 +32,8 @@ def _lines(problems: list[str]) -> list[str]:
 
 
 def test_existing_lines_pass_and_new_eager_construction_fails(tmp_path) -> None:
-    root = _repo(tmp_path)
     problems = _change(
-        root,
+        tmp_path,
         {
             "run.py": EXISTING + "x = 1\n",
             "load.py": "m = Model.from_pretrained(p, low_cpu_mem_usage=False)\n"
@@ -57,6 +44,7 @@ def test_existing_lines_pass_and_new_eager_construction_fails(tmp_path) -> None:
             + "with init_weights_on_device(device=torch.device('meta')):\n"
             + "    model = Model()\n",
         },
+        old_lines={"run.py": 1},
     )
     assert _lines(problems) == [
         "adapters/video/demo/load.py:1",
@@ -66,9 +54,8 @@ def test_existing_lines_pass_and_new_eager_construction_fails(tmp_path) -> None:
 
 
 def test_cuda_device_only_inside_a_model_constructor(tmp_path) -> None:
-    root = _repo(tmp_path)
     problems = _change(
-        root,
+        tmp_path,
         {
             "model.py": (
                 "class Encoder(nn.Module):\n"
@@ -93,26 +80,23 @@ def test_cuda_device_only_inside_a_model_constructor(tmp_path) -> None:
 
 
 def test_comment_only_edit_passes(tmp_path) -> None:
-    root = _repo(tmp_path)
-    edit = "# keep low_cpu_mem_usage=False until TorchAo loads on meta\n" + EXISTING
-    assert _change(root, {"run.py": edit}) == []
+    edit = EXISTING + "# keep low_cpu_mem_usage=False until TorchAo loads on meta\n"
+    assert _change(tmp_path, {"run.py": edit}, old_lines={"run.py": 1}) == []
 
 
 def test_patch_script_text_is_out_of_scope(tmp_path) -> None:
     # Upstream source a patch inserts is text here; the adapter's own
     # patched-source behaviour test covers it.
-    root = _repo(tmp_path)
     pin = "replace_once(dit, 'rotary,', \"rotary, device='cuda',\")\n" + (
         "replace_once(mm, 'meta', 'init_weights_on_device(device=torch.device(\"cpu\"))')\n"
     )
-    assert _change(root, {"patch-upstream.py": pin}) == []
+    assert _change(tmp_path, {"patch-upstream.py": pin}) == []
 
 
 def test_vendored_and_verbatim_creator_files_are_not_checked(tmp_path) -> None:
-    root = _repo(tmp_path)
     manifest = '{"source": {"repo": "o/r", "commit": "c"}, "ours": ["job.py", "ours/"]}'
     problems = _change(
-        root,
+        tmp_path,
         {
             "vendor/upstream.py": CPU_BUILD + "    m()\n",
             "vendored-upstream.json": manifest,
@@ -127,22 +111,11 @@ def test_vendored_and_verbatim_creator_files_are_not_checked(tmp_path) -> None:
     ]
 
 
-def test_uncommitted_and_untracked_edits_are_checked(tmp_path) -> None:
-    # The upstream refresh verifies its edits before it commits them.
-    root = _repo(tmp_path)
-    (root / "adapters/video/demo/run.py").write_text(EXISTING + CPU_BUILD + "    m()\n")
-    (root / "adapters/video/demo/new.py").write_text(
-        "x = load(low_cpu_mem_usage=False)\n"
-    )
-    problems = [finding.message() for finding in guard.violations(root, "HEAD")]
-    assert _lines(problems) == [
-        "adapters/video/demo/new.py:1",
-        "adapters/video/demo/run.py:2",
-    ]
-
-
 def test_main_reports_failure(tmp_path, capsys) -> None:
-    root = _repo(tmp_path)
-    _change(root, {"load.py": CPU_BUILD + "    model = Model()\n"})
-    assert guard.main(["--root", str(root), "--base", "HEAD~1"]) == 1
-    assert "adapters/video/demo/load.py:1" in capsys.readouterr().err
+    name = "adapters/video/demo/load.py"
+    text = CPU_BUILD + "    model = Model()\n"
+    _change(tmp_path, {"load.py": text})
+    diff = tmp_path / "added.diff"
+    diff.write_text(added_diff({name: text}))
+    assert guard.main(["--root", str(tmp_path), "--diff", str(diff)]) == 1
+    assert f"{name}:1" in capsys.readouterr().err
