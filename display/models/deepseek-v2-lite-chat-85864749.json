@@ -16,7 +16,7 @@
       "DeepSeek AI"
     ],
     "spdx": "LicenseRef-DeepSeek-Model-License",
-    "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/main/LICENSE-MODEL"
+    "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/ec98ee3cbffc32104cd55dba8af884b3d772602a/LICENSE-MODEL"
   },
   "lineage": {
     "family": "deepseek",

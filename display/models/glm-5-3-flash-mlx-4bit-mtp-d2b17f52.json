@@ -20,7 +20,7 @@
       "Vontra"
     ],
     "spdx": "LicenseRef-GLM-5.3",
-    "url": "https://huggingface.co/Vontra/GLM-5.3-Flash-MLX-4bit-MTP/blob/main/LICENSE"
+    "url": "https://huggingface.co/Vontra/GLM-5.3-Flash-MLX-4bit-MTP/blob/d2b17f5253440224422b150705c1109a9a3a0368/LICENSE"
   },
   "lineage": {
     "base_model": "zai-org/GLM-5.3-Flash",
