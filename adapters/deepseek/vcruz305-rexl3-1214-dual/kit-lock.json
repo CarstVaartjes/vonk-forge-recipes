@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "5b710c61554ea4a65ba798a32e3405a12ce3a9c1",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "5b710c61554ea4a65ba798a32e3405a12ce3a9c1",
+      "repo": "REXL3/REXL3"
+    },
+    "pack": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "a75f74da3903ce55c50e5c3a22592492a5dc86b2",
+      "repo": "vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-2.84bpw",
+      "revision": "a75f74da3903ce55c50e5c3a22592492a5dc86b2"
+    }
+  },
+  "kit": {
+    "commit": "c03c45fb9b008ee2e8105eaa5155320e91827129",
+    "repo": "vcruz305/DeepSeek-V4.1-Flash-1214-SAGE-REXL3-recipe"
+  }
+}
