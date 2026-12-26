@@ -50,12 +50,12 @@ SERVE = [
 
 def tessera_recipes() -> list[RecipeDefinition]:
     documents = (recipe(path.stem) for path in sorted(ROOT.glob("recipes/*.json")))
-    # The Q4-dense Kimi recipe ships its own wrapper (`tests/recipes/test_tessera_q4d_serve_wrapper.py`), not a kit's.
+    # A creator's launch that is not a kit directory ships its own wrapper under another name, with its own test.
     return [
         d
         for d in documents
         if d.runtime.engine == "tessera"
-        and not (ROOT / d.execution.build.context.path / "tessera-q4d-serve").exists()
+        and (ROOT / d.execution.build.context.path / "tessera-serve").exists()
     ]
 
 

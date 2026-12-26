@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "description": "DeepSeek-V4.1-Flash-1017 on four Sparks with looped reasoning: 1890peachypeachy's fork of bonellisystems' Pico v2 engine (C++/CUDA, tensor parallel 4 over RoCE, a Rust OpenAI front end) runs layers 24 to 35 twice for each token, with Jason Titus's R5-A@300 adapter and its LoopCD step (weight 0.3). The rest is the creator's recommended setup: the lossless profile, speculative decoding, up to 32 chats of which four can reach 1,048,576 tokens, a fix for a sampler error that produced random tokens at temperature 1.0, and RoCE traffic class 106 for a switched 200G fabric. An option turns the loop off. The creator reports 74.6 tok/s for one stream (100.9 without the loop), 172.5 tok/s total with 4 streams that share a prompt, 138.9 tok/s with 8 different ones, prompt reading at 9,776 tok/s on 13,500 tokens, and all 4 of 4 hard LiveCodeBench problems solved in 8.0 minutes, against 3 of 4 in 10.7 minutes without the loop. The creator measured on an abliterated variant of the checkpoint; this recipe runs DeepSeek's official one. On first start each Spark converts its share of the checkpoint into the engine's weight file (about 72 GiB) and Engram shards, kept in the installation's cache. Every ring link uses the Spark's one fabric address and device, where the creator's own ring has one per port. Memory is an estimate: the average per Spark of the engine's measured peak at 1M context, plus 2 GiB for the loop. Thinking is off by default; a request turns it on with chat_template_kwargs thinking or enable_thinking, or a reasoning_effort. Text only. Every Spark needs kho=off on its kernel command line (otherwise ibv_reg_mr fails). Licences (information only): engine, loop adapter and weights MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1017-loop-1890peachypeachy-dsgb10-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "deepseek-v4-1",
+    "1017",
+    "dsgb10",
+    "pico",
+    "looped-reasoning",
+    "engine",
+    "engram",
+    "four",
+    "dspark",
+    "reasoning",
+    "roce",
+    "spark",
+    "tool-use"
+  ],
+  "title": "DeepSeek V4.1 Flash 1017 looped reasoning Pico v2 four Sparks (1890peachypeachy)"
+}

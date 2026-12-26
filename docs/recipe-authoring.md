@@ -1366,6 +1366,7 @@ placeholders with the same `sed` (the context and slots arguments for `CTX`/`KVT
 `/models/target` into `$XDG_CACHE_HOME/kimi-k31-q4d/<VONK_MODEL_REVISION>-<converter checksum>/kimi-k3.1-pro-exlr8-q4d`, in a staging directory beside it (the converter's links are relative, so the staging
 directory is at the final depth), checked for resolving links and renamed into place, reused when present; the recipe pins `VONK_MODEL_REVISION` to its primary Model's commit and declares the converted copy as
 working disk. The image has neither g++ nor Python, so its Dockerfile installs both and compiles a one-line OpenMP library at build time. `--verbs` takes the first two devices of the platform's `NCCL_IB_HCA`, and only rank 0 takes `--host` and `--port` (as `start.sh` does) and `--served-model-name` (ours). The wrapper is installed at `/opt/vonk/bin/tessera-serve`, the path the tessera engine word requires, and syncs the staged directory before the rename.
+1890peachypeachy's GLM-5.3 four-Spark recipe (`adapters/glm/1890peachypeachy-tessera-glm53-four`, `tests/recipes/test_tessera_glm53_spine_wrapper.py`) has no `recipe.toml` either: its `tessera-spine-serve` passes the creator's flags and, at every start, makes the view of links that lays the KFly drafter (its vocabulary, manifest and `drafter/`) over the weights.
 tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` with a manifest or a drafter's `target_vocab` override), so the converted dense shards load; only a `--dense-overlay` with a manifest would fail its dense checksum check.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
@@ -1408,6 +1409,11 @@ is prepared, because the engine's ring bootstrap gives a neighbour only 600 s. T
 ranks it waits for changes, so a stuck peer stops its output and the platform's start stall window ends the start. The recipe environment holds
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
+
+1890peachypeachy's looped-reasoning recipe (`adapters/deepseek/1890peachypeachy-loop-pico-four`) is a fork of an earlier commit of
+bonellisystems' kit with the same supervisor, converter and packer, so it shares that recipe's `dsgb10-launch`
+(`adapters/_shared/pico-dsgb10-launch`) and `dsgb10-rank`. Its image also fetches the loop adapter's GitHub release by sha256 and packs it with the
+creator's script; `start.sh`'s `PICO_EXTRA` in the recipe environment turns it on.
 
 MiaAI-Lab's 1214 recipe (`runtime.engine: dsgb10`, `adapters/deepseek/mia-1214-dsgb10-four`,
 `tests/recipes/test_dsgb10_mia_launcher.py`) is the same engine and image shape on the kit's default checkpoint
@@ -1565,6 +1571,11 @@ symlink (`/models` is a read-only mount on another device), in a staging directo
 kit's image is a local tag, so the Dockerfile builds its runtime from what `docs/HILLCLIMB.md` names, both `git-ref`
 dependencies of the kit: vLLM's own wheel of that commit over the nearest nightly image, and SparkNet with the vLLM plugin of
 the creator's Ling 3.2 Flash kit. A refresh that moves either commit also moves its digest `ARG` by hand.
+
+The same creator's Ling 3.2 Flash recipe (`adapters/ling/1890peachypeachy-ling32-flash-four`) is built on tonyd2wild's kit, so
+both adapters share the patch step and the launcher (`adapters/_shared/ling32-flash-*`). It adds SparkNet v0.6.0 and the
+creator's plugin to tonyd2wild's image; the kit's `launch-v13-reasoning.sh` mounts a patched `protocol.py` the kit does not
+carry, so the recipe runs `launch-v12-sparknet.sh`.
 
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,
