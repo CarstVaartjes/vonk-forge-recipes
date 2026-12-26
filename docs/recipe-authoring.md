@@ -114,7 +114,7 @@ The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue pe
 creator finding for the recipe agent, never changing a recipe itself:
 `upstream-superseded` (a pinned repository's README names its successor),
 `upstream-new-repo` (a followed creator's repository created in the last 30 days names a carried family in the repository name, or in the description with a version or size closely after it),
-`upstream-renamed` (GitHub answers a Model's repository under a new name; the Controller does not follow the redirect, so point the Model source at it; recipe and kit references are never fetched, so a rename there files nothing)
+`upstream-renamed` (GitHub answers a Model's repository under a new name; the Controller does not follow the redirect, so point the Model source at it; recipe and kit references are never fetched, so a rename there files nothing; a Model repository Hugging Face renamed is a `missing` observation)
 and `upstream-kit-moved`. The drift tool never closes these issues: a recipe PR that resolves one writes `Closes #N` for it in its description. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
@@ -2106,7 +2106,7 @@ with the newest commit, not the head (`pinning.newest_in_series`).
 Both scanners read providers through `src/recipe_tooling/upstream_http.py`, which classifies
 every failed read once (`Failure`). A rate limit (429, 503, or GitHub's 403 rate limit:
 `x-ratelimit-remaining: 0`, `Retry-After`, or a "rate limit" message) is retried with
-backoff and jitter, honouring `Retry-After` (seconds or date) or `x-ratelimit-reset`; if it
+backoff and jitter, honouring `Retry-After` (seconds or date) or a future `x-ratelimit-reset`; if it
 persists it marks that quota pool busy for the advised time (the rest of the run does not
 ask it; pools are GitHub REST and GraphQL, the Hugging Face API and its resolver, each with
 and without a credential)
@@ -2293,7 +2293,8 @@ keeps one that is an upstream's (a tag of a repository the recipe pins, or the v
 `org.opencontainers.image.version` states).
 A recipe whose image is unchanged keeps its label until something else moves the recipe
 (a wrong label alone opens no pull request: it would cost the recipe its proven status); that
-move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback.
+move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback;
+a followed tag the registry no longer serves is a review.
 
 ### Kit-built recipes: the kit declares what it builds on
 
@@ -2425,7 +2426,8 @@ repository's newest revision or an image repository's newest tag.
   `refresh_model.never_runs` excludes (the rule the kit-moved signal uses too, e.g.
   `experiments/`, `systemd/`, `scripts/port*.sh`, other-hardware tiers). Runtime, so a review: patches, launch
   scripts (`*.sh`, `start`/`serve`/`run` Python), configuration and dependency files,
-  Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
+  Dockerfiles, and any file the adapter ships a copy of, at the same path, at its path below the
+  cited directory or under the name the manifest's renames give it (`catalog_view.mirrored_paths`). A diverged
   comparison is never trusted. GitHub's list of changed files stops at 300 and is absent for
   a rewritten history; the refresh then takes every changed file from the two commits' git
   trees (`items.completed`), so a review is about those files and a new head that leaves them

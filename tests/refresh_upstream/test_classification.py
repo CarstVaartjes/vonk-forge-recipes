@@ -263,6 +263,17 @@ class NothingRunsTests(unittest.TestCase):
             assert result.version is not None
             assert result.version[0] == version
 
+    def test_a_version_the_dockerfile_states_is_not_stepped(self) -> None:
+        catalog = single_recipe_catalog(f"https://github.com/example/recipe/tree/{OLD}")
+        assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
+        with tempfile.TemporaryDirectory() as directory:
+            label = 'LABEL org.opencontainers.image.version="engine v1.0.0"\n'
+            (Path(directory) / "Dockerfile").write_text("FROM x\n" + label)
+            versions = assessor._published_versions(
+                catalog.recipes["recipe"], Path(directory)
+            )
+        assert versions == {"1.0.0"}
+
     def test_whole_repository_move_of_docs_and_benchmarks_is_current(self) -> None:
         result = self.assess(
             comparison(files=("README.md", "bench/results/a.json", "AGENTS.md"))
