@@ -36,21 +36,24 @@ LABEL_SOURCE = re.compile(
 
 
 def kit_label(adapter: Path, repo: str, commit: str) -> list[str]:
-    """Why a Dockerfile whose source label names the kit does not name the kit's commit
-    (written in the label or in the ``ARG`` it uses, or read from the copied lock)."""
+    """Why a Dockerfile whose source label names the kit does not name the kit's commit:
+    a revision label states it, and an ``ARG`` or no label leaves it to the file or the
+    lock it copies."""
     problems: list[str] = []
     for dockerfile in adapter_dockerfiles(adapter):
         text = dockerfile.read_text(encoding="utf-8")
         source = LABEL_SOURCE.search(text)
-        if (
-            source is not None
-            and source.group(1).lower() == repo.lower()
-            and commit not in text
-            and not COPY_LOCK.search(text)
-        ):
+        if source is None or source.group(1).lower() != repo.lower():
+            continue
+        label = LABEL_REVISION.search(text)
+        if label is not None and "$" not in label.group(1):
+            named = label.group(1) == commit
+        else:
+            named = commit in text or COPY_LOCK.search(text) is not None
+        if not named:
             problems.append(
-                f"{dockerfile.name}'s source label names the kit {repo}, but the file does "
-                f"not name the locked kit commit {commit}"
+                f"{dockerfile.name}'s labels name the kit {repo}, but not at the locked "
+                f"kit commit {commit}"
             )
     return problems
 

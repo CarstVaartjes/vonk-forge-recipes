@@ -2296,7 +2296,8 @@ image's repository (`provenance.source_reference`, the `org.opencontainers.image
 label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). An image
 the policy does not list (an engine's own, such as `ghcr.io/ggml-org/llama.cpp`) is not followed, but
 a Dockerfile label whose `image.source` is that engine, not the recipe's own source, must state the
-revision the image's OCI labels record of it: read it from the image, never from the tag's release. A tag whose image records an older commit than the pin (a promoted release
+revision the image's OCI labels record of it: read it from the image, never from the tag's release. The refresh corrects such a label in every
+recipe it changes. A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer
 the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
 tag such as `main`, so recipes follow releases. A kit that needs a newer engine than the promoted tag

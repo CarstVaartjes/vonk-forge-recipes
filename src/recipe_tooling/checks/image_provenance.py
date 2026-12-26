@@ -19,7 +19,8 @@ must drop the mark once GitHub serves the commit. Whether GitHub serves it is re
 the API (404 or 422 is absent); an answer that cannot be had is noted, not failed.
 
 An image no policy entry names (an engine's own, a creator's) is held to the same rule
-through the Dockerfile's labels alone (``label_problems``).
+through the Dockerfile's labels alone (``wrong_label``). The refresh corrects such a label
+when it changes the recipe (``state_recorded_commits``).
 
 Only recipes changed against ``--base`` (the published recipe document or a file of its
 build context; an authoring-only rewrite is no change) are checked: the refresher rewrites a recipe from its image's provenance whenever the
@@ -33,14 +34,15 @@ import json
 import os
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.added_lines import ChangeError, merge_base
 from recipe_tooling.build_context import adapter_dockerfiles
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
@@ -84,11 +86,34 @@ def claims(
     return found
 
 
-def label_problems(
-    name: str, recipe: dict[str, Any], dockerfile: Path, registry: Any, notes: list[str]
-) -> list[str]:
-    """Whether a source label about the image ``dockerfile`` builds ``FROM`` states the
-    commit that image records.
+class WrongLabel(NamedTuple):
+    """A revision label that is not the commit the image it is about records."""
+
+    image: str
+    source: str
+    stated: str
+    recorded: str
+
+
+def touched_recipes(
+    root: Path, changed: set[str]
+) -> Iterator[tuple[str, dict[str, Any], Path]]:
+    """``(file name, recipe, adapter)`` of each recipe whose document or build context is
+    among ``changed``."""
+    for path in sorted((root / "recipes").glob("*.json")):
+        recipe = json.loads(path.read_text(encoding="utf-8"))
+        context = recipe["execution"]["build"]["context"]["path"].rstrip("/")
+        if path.relative_to(root).as_posix() in changed or any(
+            name.startswith(context + "/") for name in changed
+        ):
+            yield path.name, recipe, root / context
+
+
+def wrong_label(
+    recipe: dict[str, Any], dockerfile: Path, registry: Any
+) -> WrongLabel | None:
+    """The Dockerfile's source label about the image it builds ``FROM``, when it does not
+    state the commit that image records.
 
     A label that names the recipe's own source is about the creator's files, not the
     image. An image whose own source label is another repository, or that records no
@@ -104,24 +129,37 @@ def label_problems(
         or source is None
         or (kit is not None and kit[0].lower() == source.group(1).lower())
     ):
-        return []
-    problems: list[str] = []
-    for match in kit_consumers.FROM_LINE.finditer(text):
-        repository, _, digest = kit_consumers.split_image(match["image"])
+        return None
+    for base in base_images(text):
+        repository, _, digest = kit_consumers.split_image(base.image)
         if digest is None:
             continue
-        try:
-            recorded = registry.labelled_revision(repository, digest, source.group(1))
-        except (RuntimeError, OSError) as error:  # KitError, UpstreamBusy, timeouts
-            notes.append(f"{name}: {repository}@{digest} not checked this run: {error}")
-            continue
+        recorded = registry.labelled_revision(repository, digest, source.group(1))
         if recorded is not None and recorded != label.group(1):
-            problems.append(
-                f"{name} runs {repository}@{digest}, built from {source.group(1)} "
-                f"`{recorded}`, but {dockerfile.name}'s revision label states "
-                f"`{label.group(1)[:12]}`; state the recorded commit"
+            return WrongLabel(
+                f"{repository}@{digest}", source.group(1), label.group(1), recorded
             )
-    return problems
+    return None
+
+
+def state_recorded_commits(root: Path, changed: set[str], registry: Any) -> None:
+    """Correct each such label of the recipes among ``changed``. An image that cannot be
+    read keeps its label: ``check`` only notes it then."""
+    for _, recipe, adapter in touched_recipes(root, changed):
+        if kit_consumers.followed_image(root, adapter) is not None:
+            continue
+        for dockerfile in adapter_dockerfiles(adapter):
+            try:
+                wrong = wrong_label(recipe, dockerfile, registry)
+            except (RuntimeError, OSError):
+                continue
+            if wrong is not None:
+                text = dockerfile.read_text(encoding="utf-8")
+                label = f'org.opencontainers.image.revision="{wrong.stated}"'
+                dockerfile.write_text(
+                    text.replace(label, label.replace(wrong.stated, wrong.recorded), 1),
+                    encoding="utf-8",
+                )
 
 
 def check(
@@ -133,21 +171,21 @@ def check(
     """``(problems, notes)`` for the changed recipes that run a published image."""
     problems: list[str] = []
     notes: list[str] = []
-    for path in sorted((root / "recipes").glob("*.json")):
-        recipe = json.loads(path.read_text(encoding="utf-8"))
-        context = recipe["execution"]["build"]["context"]["path"].rstrip("/")
-        touched = path.relative_to(root).as_posix() in changed or any(
-            name.startswith(context + "/") for name in changed
-        )
-        if not touched:
-            continue
-        adapter = root / context
+    for name, recipe, adapter in touched_recipes(root, changed):
         followed = kit_consumers.followed_image(root, adapter)
         if followed is None:
             for dockerfile in adapter_dockerfiles(adapter):
-                problems += label_problems(
-                    path.name, recipe, dockerfile, registry, notes
-                )
+                try:
+                    wrong = wrong_label(recipe, dockerfile, registry)
+                except (RuntimeError, OSError) as error:  # KitError, UpstreamBusy, ...
+                    notes.append(f"{name}: image not checked this run: {error}")
+                    continue
+                if wrong is not None:
+                    problems.append(
+                        f"{name} runs {wrong.image}, built from {wrong.source} "
+                        f"`{wrong.recorded}`, but {dockerfile.name}'s revision label "
+                        f"states `{wrong.stated[:12]}`; state the recorded commit"
+                    )
             continue
         repository, _, digest, source = followed
         stated = claims(root, recipe, adapter, source)
@@ -158,13 +196,11 @@ def check(
         try:
             found = registry.provenance(repository, digest, source)
         except (RuntimeError, OSError) as error:  # KitError, UpstreamBusy, timeouts
-            notes.append(
-                f"{path.name}: {repository}@{digest} not checked this run: {error}"
-            )
+            notes.append(f"{name}: {repository}@{digest} not checked this run: {error}")
             continue
         if found is None:
             notes.append(
-                f"{path.name}: {repository}@{digest} records no build commit of "
+                f"{name}: {repository}@{digest} records no build commit of "
                 f"{source}; its revision cannot be checked"
             )
             continue
@@ -175,14 +211,14 @@ def check(
         ]
         if wrong:
             problems.append(
-                f"{path.name} runs {repository}@{digest}, built from {source} "
+                f"{name} runs {repository}@{digest}, built from {source} "
                 f"`{found[0]}`, but states another revision: {', '.join(wrong)}"
             )
         if (
             stated
         ):  # the mark qualifies a claim; a recipe that makes none has nothing to mark
             problems += unverified_problems(
-                path.name, adapter, source, found[0], notes, on_github
+                name, adapter, source, found[0], notes, on_github
             )
     return problems, notes
 

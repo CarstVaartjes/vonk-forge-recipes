@@ -458,6 +458,9 @@ class LockCheckTests(unittest.TestCase):
             (label(KIT_NEW), True),
             (label("${KIT}", f"ARG KIT={KIT_NEW}"), True),
             (label(KIT_OLD), False),
+            (label(KIT_OLD, f"# moved to {KIT_NEW}"), False),
+            (label(KIT_OLD, "COPY kit-lock.json /"), False),
+            (label("${KIT}", "ARG KIT", "COPY kit-lock.json /"), True),
             (label(KIT_OLD).replace(KIT, "someone/else"), True),
         ):
             with tempfile.TemporaryDirectory() as tmp:
