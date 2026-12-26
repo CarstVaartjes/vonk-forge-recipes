@@ -451,6 +451,7 @@ def _plan(
     vk: Vonkctl,
     recipes: Sequence[Recipe],
     source: Mapping[str, str],
+    definitions: Definitions,
     now: float,
 ) -> dict[str, Any]:
     reads = gather(
@@ -491,6 +492,7 @@ def _plan(
             enrolled,
             state.data,
             SOURCE_ROOT,
+            definitions,
             recheck={*args.recheck, *filed},
             deployed=api.source_sha if api else None,
         ),
@@ -526,6 +528,7 @@ def _serve(
                 vk,
                 fetch_recipes(vk)[0],
                 source,
+                definitions,
                 clock.now(),
             )
         except (RuntimeError, VonkctlError, OSError, ValueError) as error:
@@ -623,7 +626,7 @@ def main(
         )
         if differing:
             print(describe(differing, commit), file=sys.stderr)
-        plan = _plan(args, vk, recipes, source, (clock or RealClock()).now())
+        plan = _plan(args, vk, recipes, source, defs, (clock or RealClock()).now())
         print(json.dumps(plan, indent=1) if args.json else render_plan(plan))
         return 0
     if args.command == "serve":

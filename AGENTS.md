@@ -111,6 +111,11 @@ recheck survives a restart without the flag (`STICKY_REQUEUES`), and a name that
 is no recipe stops `plan` and `run`. Names in `state/recheck.txt` are also
 read on each catalog reconcile; unknown ones are logged once, never refused.
 
+A recipe that failed or was deferred in its smoke is asked again once when its rendered smoke cases
+(for a job recipe its job and fixtures) or the API facts it is tested by differ from those it failed on
+(`Definitions.smoke_digest`, recorded on the state entry as `smoke_digest`; `failed-on-older-smoke`). The digest
+is no part of any identity, so a pass is never re-tested for it, and a failure before the smoke is not asked again.
+
 Evidence files keep only what the readers consult (`retained()` in
 `src/recipe_tooling/qualification/evidence_retention.py`): per identity of the current content the newest pass,
 resolved pass, failure, behavioural and recipe-blamed record; the file's newest pass,

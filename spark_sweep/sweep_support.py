@@ -62,6 +62,20 @@ ENDPOINT_RECHECK_SECONDS = 20.0
 DOCUMENT_EVIDENCE_LIMIT = 65536
 
 
+def smoke_changed(entry: Mapping[str, Any], key: str, definitions: Definitions) -> bool:
+    """The recipe's smoke failed on other cases or API facts than this source holds.
+
+    Only a failure in the smoke: nothing before it reads them. Deferred counts too: a
+    request wrong from the first is refused before anything shows that the route serves.
+    An entry that recorded no digest differs once.
+    """
+    return (
+        entry.get("status") in (RecipeStatus.FAILED, RecipeStatus.DEFERRED)
+        and entry.get("phase") == "smoke"
+        and entry.get("smoke_digest") != definitions.smoke_digest(key)
+    )
+
+
 def retest_reason(
     view: QualificationStatusView | None,
     current: Callable[[], QualificationIdentity],
@@ -69,10 +83,12 @@ def retest_reason(
     unpublishable: bool = False,
     revalidate_passes: bool = True,
     recheck: bool = False,
+    smoke_changed: bool = False,
 ) -> RetestReason | None:
-    """Why a recorded verdict asks for a new run, from the derived status alone.
+    """Why a recorded verdict asks for a new run.
 
-    The one due-rule: `run` requeues by it and `plan` counts by it.
+    The one due-rule: `run` requeues by it and `plan` counts by it. Changed smoke inputs
+    ask a failure again, never a pass.
     """
     if view is None:
         return None
@@ -90,6 +106,11 @@ def retest_reason(
     }.get(view.status)
     if why == RetestReason.PASSED_OLDER_REVISION and not revalidate_passes:
         why = None
+    if smoke_changed and view.status in (
+        QualificationStatus.FAILED_RECIPE,
+        QualificationStatus.BLOCKED_PLATFORM,
+    ):
+        why = RetestReason.FAILED_OLDER_SMOKE
     return why or (RetestReason.OPERATOR_RECHECK if recheck else None)
 
 

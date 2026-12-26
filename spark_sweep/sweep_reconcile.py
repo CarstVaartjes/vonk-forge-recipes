@@ -56,6 +56,7 @@ from .sweep_support import (
     PLATFORM_SKIP,
     _fleet_skip,
     retest_reason,
+    smoke_changed,
 )
 from .verdict import Progress
 from .vonkctl import VonkctlError
@@ -525,6 +526,7 @@ class SweepReconcile:
             unpublishable=unpublishable,
             revalidate_passes=self.cfg.revalidate_passes,
             recheck=recheck,
+            smoke_changed=smoke_changed(entry, recipe.key, self.defs),
         )
         if why is None and window.due(self.window_progress, recipe.key):
             # The owner's window runs its recipe once whatever it has on record.
