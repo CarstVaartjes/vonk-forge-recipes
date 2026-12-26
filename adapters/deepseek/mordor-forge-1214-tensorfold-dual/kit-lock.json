@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "d9e0813e0b03ee6a1aa9d80d5c748f5f393e3876",
+    "commit": "5f5996ac6abee35d1cb35fee600ba56448855b74",
     "repo": "mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks"
   }
 }

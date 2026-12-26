@@ -54,7 +54,7 @@ RUN python3 /opt/vonk-build/scan-sm121.py \
 
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 LABEL org.opencontainers.image.source="https://github.com/mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks" \
-      org.opencontainers.image.revision="d9e0813e0b03ee6a1aa9d80d5c748f5f393e3876" \
+      org.opencontainers.image.revision="5f5996ac6abee35d1cb35fee600ba56448855b74" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 ENV DEBIAN_FRONTEND=noninteractive
