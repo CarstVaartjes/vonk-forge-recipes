@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/tu95",
+      "https://github.com/tu95/sparking"
+    ],
+    "summary": "tu95 (Andy Shu) is a developer who publishes sparking, an open-source inference engine for DeepSeek-V4.1-Flash-1214 on four DGX Sparks. It builds on the dsgx10 engine he published as blaesus and on Picom-code's pico-dgx-ds4: C++ and CUDA kernels written for the GB10, a ring over the Sparks' ConnectX-7 ports and a Rust front end with OpenAI and Anthropic APIs. Each release comes as a prebuilt bundle with a deployment guide, its measurements and a web console."
+  },
+  "homepage": "https://github.com/tu95",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/tu95"
+  ],
+  "slug": "tu95",
+  "title": "tu95"
+}
