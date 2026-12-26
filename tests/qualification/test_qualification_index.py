@@ -12,7 +12,7 @@ from generated_catalog import generated_root
 from repo_root import ROOT
 
 from recipe_tooling import qualification_authority
-from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.definitions_loader import MAX_NODES, load_definitions
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
@@ -53,7 +53,7 @@ def test_recipe_digests_are_generated_locally_and_cover_supported_topologies() -
     for path in sorted((ROOT / "recipes").glob("*.json")):
         document = read_recipe_document(path)
         recipe = RecipeDefinition.model_validate(document)
-        if recipe.topology.node_count <= 2:
+        if recipe.topology.node_count <= MAX_NODES:
             key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
             expected[key] = document_sha256(document)
 

@@ -4,10 +4,12 @@ Containers run with a read-only root, a tmpfs /tmp and the /outputs bind (its
 cache/ included). The platform sets the standard cache, home and temp variables
 at container start (its ``runtime.env``, mirrored in
 ``tests/fixtures/compiled_workload_v2.json``, the one owner of that list), so
-they are not checked. Any other ``*_PATH``/``*_DIR``/``*_ROOT``/``*CACHE*``
+their values are not checked. Any other ``*_PATH``/``*_DIR``/``*_ROOT``/``*CACHE*``
 variable that an adapter Dockerfile sets in its final stage is the adapter's
 own state: it must point under /tmp or /outputs. MiMo's ``STATE_PATH=/state``
-died on ``/state/launch.json.tmp`` before SGLang started.
+died on ``/state/launch.json.tmp`` before SGLang started. ``HOME`` and
+``XDG_CACHE_HOME`` are refused outright: the platform replaces them, so the line
+only misleads.
 
 Only ENV lines added since the merge base with ``--base`` (working tree
 included) in the Dockerfile a recipe builds (``execution.build.dockerfile``)
@@ -20,12 +22,11 @@ import argparse
 import json
 import re
 import shlex
-import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
-from recipe_tooling.added_lines import change_range, parse_added
+from recipe_tooling.added_lines import ChangeError, git_diff, parse_added
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -46,23 +47,12 @@ READ_ONLY = frozenset(
         "TIKTOKEN_RS_CACHE_DIR",
     }
 )
+# Copied from Dockerfile to Dockerfile although the platform sets both at start.
+REPLACED = frozenset({"HOME", "XDG_CACHE_HOME"})
 ADVICE = (
     "the root filesystem is read-only: point it under /outputs/cache (writable for "
     "every role) or /tmp; see docs/recipe-authoring.md."
 )
-
-
-class DiffError(RuntimeError):
-    """The base revision could not be compared."""
-
-
-def _git(root: Path, *args: str) -> str:
-    completed = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=False
-    )
-    if completed.returncode != 0:
-        raise DiffError(completed.stderr.strip())
-    return completed.stdout
 
 
 def platform_names(root: Path) -> frozenset[str]:
@@ -78,19 +68,9 @@ def built_dockerfiles(root: Path) -> set[str]:
 
 
 def added_lines(root: Path, base: str, names: set[str]) -> dict[str, set[int]]:
-    result: dict[str, set[int]] = {}
-    for name in _git(root, "ls-files", "--others", "--exclude-standard").splitlines():
-        if name in names:
-            text = (root / name).read_text(encoding="utf-8", errors="replace")
-            result[name] = set(range(1, text.count("\n") + 2))
-    diff = _git(
-        root, "diff", "--unified=0", "--no-color", "--diff-filter=AMRD",
-        *change_range(base),
-    )  # fmt: skip
-    for name, lines in parse_added(diff, names.__contains__).items():
-        if name in names:
-            result.setdefault(name, set()).update(lines)
-    return result
+    diff = git_diff(root, base)
+    parsed = parse_added(diff, names.__contains__)
+    return {name: lines for name, lines in parsed.items() if name in names}
 
 
 def _instructions(text: str) -> Iterator[tuple[int, int, str]]:
@@ -125,9 +105,17 @@ def findings(
             tokens = [f"{tokens[0]}={' '.join(tokens[1:])}"]
         for token in tokens:
             name, _, value = token.partition("=")
+            sets = re.compile(rf"\b{re.escape(name)}[= ]")
             where = next(
-                (n for n in range(first, last + 1) if name in lines[n - 1]), first
+                (n for n in range(first, last + 1) if sets.search(lines[n - 1])), first
             )
+            if where in added and name in REPLACED & platform:
+                yield (
+                    f"{path}:{where}: {name}={value} has no effect: the platform sets "
+                    f"{name} at container start. Remove it; a build step that needs it "
+                    "sets it in its own RUN."
+                )
+                continue
             value_path = PurePosixPath(value)
             if (
                 where in added
@@ -157,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         found = violations(ROOT, arguments.base)
-    except DiffError as error:
+    except ChangeError as error:
         print(f"cannot compare with {arguments.base}: {error}", file=sys.stderr)
         return 2
     for message in found:

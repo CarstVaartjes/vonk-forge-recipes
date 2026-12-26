@@ -12,7 +12,9 @@ exempt paths are the places that own the typed read.
 
 A hit is an added line that holds either
   (a) a raw load (``json.load``/``json.loads``/``open``/``.read_text``/
-      ``.read_bytes``) in a statement that names a document path, or
+      ``.read_bytes``) in a statement that names a document path: a ``recipes``,
+      ``models`` or ``display`` directory of the repository, not an absolute path in a
+      container (``/models/draft``) and not a longer name (``vonk-forge-recipes/``), or
   (b) a subscript or ``.get()`` with a document key on a raw document value: a
       name bound to an (a) load, or a ``dict``/``Mapping``/``Any`` variable named
       ``document``, ``recipe``, ``model``, ``doc`` or ``display``.
@@ -22,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -74,7 +77,7 @@ KEYS = frozenset(
     }
 )
 SEGMENTS = frozenset({"recipes", "models", "display"})
-FRAGMENTS = ("recipe.json", "recipes/", "models/", "display/", "api/recipes/")
+DOCUMENT_PATH = re.compile(r"(?:^|/)(?:(?:recipes|models|display)/|recipe\.json$)")
 DOCUMENT_NAMES = frozenset({"document", "recipe", "model", "doc", "display"})
 ANNOTATIONS = frozenset({"dict", "Mapping", "Any"})
 READ_METHODS = frozenset({"read_text", "read_bytes"})
@@ -110,11 +113,21 @@ def names_document_path(node: ast.AST, tainted: set[str]) -> bool:
         and n.func.attr == "get"
         and n.args
     }
+    # Text after another value (f"{root}/recipes/", root + "/recipes/") is no absolute path.
+    continued: set[int] = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.JoinedStr):
+            continued |= {id(part) for part in n.values[1:]}
+        elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            continued |= {id(part) for part in ast.walk(n.right)}
     for child in ast.walk(node):
         if isinstance(child, ast.Constant) and isinstance(child.value, str):
             if id(child) in keys and child.value in SEGMENTS:
                 continue
-            if child.value in SEGMENTS or any(f in child.value for f in FRAGMENTS):
+            absolute = child.value.startswith("/") and id(child) not in continued
+            if child.value in SEGMENTS or (
+                not absolute and DOCUMENT_PATH.search(child.value)
+            ):
                 return True
         elif (
             isinstance(child, ast.Name)
