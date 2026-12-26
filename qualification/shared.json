@@ -2733,6 +2733,147 @@
           "expected": "no thinking tags in the translation"
         }
       ]
+    },
+    "HY_A391_OFF": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Return only the decimal integer equal to 17 multiplied by 23."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 64,
+        "stream": false,
+        "chat_template_kwargs": {
+          "reasoning_effort": "no_think"
+        }
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        },
+        {
+          "kind": "path.empty",
+          "path": "choices.0.message.reasoning_content"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "stop"
+        },
+        {
+          "kind": "raw.not-contains",
+          "values": [
+            "<think:opensource>",
+            "</think:opensource>"
+          ]
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "[\\s\\S]*(?<![-0-9])391(?![0-9])[\\s\\S]*",
+          "expected": "391"
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "^\\s*-?[0-9]+\\s*$",
+          "expected": "only the integer in content"
+        }
+      ]
+    },
+    "HY_TOOL": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use multiply to multiply 17 and 23."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "chat_template_kwargs": {
+          "reasoning_effort": "no_think"
+        },
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "multiply",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "integer"
+                  },
+                  "b": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "a",
+                  "b"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.count",
+          "path": "choices.0.message.tool_calls",
+          "value": 1
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.message.tool_calls.0.function.name",
+          "value": "multiply"
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.tool_calls.0.function.arguments",
+          "value": "^\\s*(?=[\\s\\S]*\"a\"\\s*:\\s*-?[0-9]+\\b)(?=[\\s\\S]*\"b\"\\s*:\\s*-?[0-9]+\\b)\\{[\\s\\S]*\\}\\s*$"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "tool_calls"
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.json-equals",
+          "path": "choices.0.message.tool_calls.0.function.arguments",
+          "value": {
+            "a": 17,
+            "b": 23
+          },
+          "expected": "{\"a\": 17, \"b\": 23}"
+        }
+      ]
     }
   }
 }
