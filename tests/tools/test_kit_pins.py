@@ -465,8 +465,12 @@ class LockCheckTests(unittest.TestCase):
         ):
             with tempfile.TemporaryDirectory() as tmp:
                 (Path(tmp) / "Dockerfile").write_text(f"FROM x\n{text}\n")
-                found = kit_consumers.kit_label(Path(tmp), KIT, KIT_NEW)
+                found = kit_consumers.kit_label(Path(tmp), KIT, KIT_NEW, [])
+                # An engine the kit pins in its own repository may be what is labelled.
+                engine = kit_model.Pin("engine", KIT, "v1", KIT_OLD, "")
+                own_engine = kit_consumers.kit_label(Path(tmp), KIT, KIT_NEW, [engine])
             assert (found == []) is passes, text
+            assert own_engine == [], text
 
     def test_consumers_must_follow_the_lock(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

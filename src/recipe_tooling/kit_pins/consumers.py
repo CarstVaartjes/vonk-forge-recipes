@@ -35,10 +35,12 @@ LABEL_SOURCE = re.compile(
 )
 
 
-def kit_label(adapter: Path, repo: str, commit: str) -> list[str]:
-    """Why a Dockerfile whose source label names the kit does not name the kit's commit:
-    a revision label states it, and an ``ARG`` or no label leaves it to the file or the
-    lock it copies."""
+def kit_label(adapter: Path, repo: str, commit: str, pins: list[Pin]) -> list[str]:
+    """Why a Dockerfile whose source label names the kit does not name a locked commit of
+    it: the kit's own, or that of an engine the kit pins in the same repository. A
+    revision label states it; an ``ARG`` or no label leaves it to the file or the lock it
+    copies."""
+    locked = {commit} | {p.immutable for p in pins if p.repo.lower() == repo.lower()}
     problems: list[str] = []
     for dockerfile in adapter_dockerfiles(adapter):
         text = dockerfile.read_text(encoding="utf-8")
@@ -47,13 +49,13 @@ def kit_label(adapter: Path, repo: str, commit: str) -> list[str]:
             continue
         label = LABEL_REVISION.search(text)
         if label is not None and "$" not in label.group(1):
-            named = label.group(1) == commit
+            named = label.group(1) in locked
         else:
-            named = commit in text or COPY_LOCK.search(text) is not None
+            named = any(c in text for c in locked) or COPY_LOCK.search(text) is not None
         if not named:
             problems.append(
-                f"{dockerfile.name}'s labels name the kit {repo}, but not at the locked "
-                f"kit commit {commit}"
+                f"{dockerfile.name}'s labels name the kit {repo}, but not at a commit the "
+                f"lock holds of it ({', '.join(sorted(locked))})"
             )
     return problems
 

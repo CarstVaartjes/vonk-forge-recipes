@@ -2373,7 +2373,8 @@ repository's newest revision or an image repository's newest tag.
   `tools/adapter-sources add` command to rerun) and the Dockerfile's commit, archive file name and digest for a
   `git-ref` base (any other `git-ref` dependency must be named by the Dockerfile or the Dockerfile
   must `COPY kit-lock.json` and read the commit from it, and a Dockerfile whose `image.source` label
-  names the kit must likewise name the locked kit commit); the recipe's Model binding (and the disk envelope, and removal of the old
+  names the kit must likewise name the locked kit commit, or that of a dependency locked in the kit's
+  own repository); the recipe's Model binding (and the disk envelope, and removal of the old
   Model once no recipe uses it) for an `hf-revision`, which must be catalogued first with
   `tools/recipes-cli catalog-hf-model`; the Dockerfile's `FROM` digest and `base_image` for an
   `oci-image`. The Dockerfile header comment and licence labels are the author's to review.
