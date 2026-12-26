@@ -63,8 +63,7 @@ def test_a_changed_recipe_never_passes_without_the_platform(
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(changed_recipes, "materialize_or_exit", lambda _: None)
     monkeypatch.setattr(changed_recipes, "changed_paths", lambda *_: changed)
-    monkeypatch.setattr(changed_recipes, "touched", lambda *_: frozenset({SLUG}))
-    monkeypatch.setattr(changed_recipes, "build_library", lambda *_: None)
+    monkeypatch.setattr(changed_recipes, "build_library", lambda *_: [SLUG])
     with pytest.raises(SystemExit) as stop:
         changed_recipes.main([])
     assert stop.value.code not in (0, None)

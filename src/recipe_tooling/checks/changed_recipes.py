@@ -31,10 +31,9 @@ from collections.abc import Collection
 from pathlib import Path
 
 from recipe_tooling import catalog_index, recipe_tools
-from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.adapter_sources import default_cache, materialize_or_exit
 from recipe_tooling.checks import platform_contracts
 from recipe_tooling.paths import REPO_ROOT
-from recipe_tooling.qualification.documents import recipe
 from recipe_tooling.vendored_upstream import changed_paths
 from vonk_forge_contracts import CONTRACT_MAJOR, RecipeDefinition
 
@@ -42,8 +41,8 @@ ROOT = REPO_ROOT
 
 #: The bundle ``platform-validate.yml`` gates on.
 CHANNEL = "dev"
-#: The directories the catalog build reads besides the build contexts.
-LIBRARY = ("recipes/", "models/", "display/", "api/", "qualification/")
+#: The directories the catalog build reads.
+LIBRARY = ("adapters/", "api/", "display/", "models/", "qualification/", "recipes/")
 #: The files a recipe owns, by its slug.
 OWNED = ("recipes", "display/recipes", "api/recipes", "qualification/recipes")
 VALIDATE_SECONDS = 600
@@ -68,17 +67,16 @@ def is_touched(definition: RecipeDefinition, changed: Collection[str]) -> bool:
     return any(name in files or name.startswith(context) for name in changed)
 
 
-def touched(root: Path, changed: Collection[str]) -> frozenset[str]:
-    """The slugs of the recipes a change to ``changed`` touches."""
-    slugs = (path.stem for path in (root / "recipes").glob("*.json"))
-    return frozenset(slug for slug in slugs if is_touched(recipe(slug, root), changed))
-
-
-def build_library(directory: Path, slugs: frozenset[str]) -> None:
-    """The catalog build of ``slugs`` in checkout layout, with the sources it names."""
-    catalog_index.write_outputs(
-        directory, source_commit="0" * 40, source_date_epoch=0, slugs=slugs
+def build_library(directory: Path, changed: Collection[str]) -> list[str]:
+    """The catalog build of the recipes ``changed`` touches, in checkout layout with the
+    sources it names; their slugs."""
+    index = catalog_index.write_outputs(
+        directory,
+        source_commit="0" * 40,
+        source_date_epoch=0,
+        select=lambda definition: is_touched(definition, changed),
     )
+    slugs = [row["document"]["identity"]["slug"] for row in index["recipes"]]
     for name in ("models", "contracts"):
         (directory / name).symlink_to(ROOT / name)
     (directory / "recipes").mkdir()
@@ -86,6 +84,7 @@ def build_library(directory: Path, slugs: frozenset[str]) -> None:
         (directory / "recipes" / f"{slug}.json").symlink_to(
             ROOT / "recipes" / f"{slug}.json"
         )
+    return slugs
 
 
 def platform(cache: Path) -> Path:
@@ -128,14 +127,13 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     materialize_or_exit(ROOT)  # changed_paths compares placed files with base
     changed = changed_paths(ROOT, arguments.base)
-    slugs = touched(ROOT, changed) if changed else frozenset[str]()
-    if not slugs and not any(name.startswith(LIBRARY) for name in changed):
+    if not any(name.startswith(LIBRARY) for name in changed):
         print("No change to the library.")
         return 0
     with tempfile.TemporaryDirectory(prefix="recipes-cli-library-") as scratch:
         library = Path(scratch).resolve()
         try:
-            build_library(library, slugs)
+            slugs = build_library(library, changed)
         except ValueError as error:
             raise SystemExit(
                 f"the catalog build refuses the library: {error}"
@@ -144,9 +142,7 @@ def main(argv: list[str] | None = None) -> int:
             print("The library builds; no recipe is changed.")
             return 0
         try:
-            bundle = platform(
-                Path.home() / ".cache/vonk-forge-recipes/recipe-tools" / CHANNEL
-            )
+            bundle = platform(default_cache().with_name("recipe-tools") / CHANNEL)
         except (
             recipe_tools.Absent,
             recipe_tools.Refused,
@@ -163,6 +159,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     major = platform_contracts.major_problem(CONTRACT_MAJOR, features.contract_major)
     found = [major] if major else []
-    found += platform_contracts.problems(ROOT, sorted(slugs), features)
+    found += platform_contracts.problems(ROOT, slugs, features)
     print("\n".join(found), file=sys.stderr, end="\n" if found else "")
     return 1 if failed or found else 0

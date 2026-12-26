@@ -11,7 +11,7 @@ import re
 import sys
 import tarfile
 import tempfile
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -706,10 +706,10 @@ def build(
     source_commit: str,
     source_date_epoch: int,
     prebuilt_images: dict[str, dict[str, str]] | None = None,
-    slugs: Collection[str] | None = None,
+    select: Callable[[RecipeDefinition], bool] = lambda _: True,
 ) -> dict[str, Any]:
-    """The index of the whole library, or of the recipes in ``slugs`` (a local check of a
-    change; the whole library's displays, APIs and Families are validated either way)."""
+    """The index of the recipes ``select`` takes (a local check takes a change's); the
+    whole library's displays, APIs and Families are validated either way."""
     package_dir.mkdir(parents=True, exist_ok=True)
     entities = _catalog_entity_documents()
 
@@ -751,8 +751,8 @@ def build(
     models_by_slug = {
         document["identity"]["slug"]: document for document in entities.values()
     }
-    for path in recipe_paths:
-        if slugs is not None and path.stem not in slugs:
+    for path, definition in zip(recipe_paths, recipe_documents, strict=True):
+        if not select(definition):
             continue
         document = read_recipe_document(path, models_by_slug.get)
 
@@ -967,7 +967,7 @@ def write_outputs(
     *,
     source_commit: str,
     source_date_epoch: int,
-    slugs: Collection[str] | None = None,
+    select: Callable[[RecipeDefinition], bool] = lambda _: True,
 ) -> dict[str, Any]:
     """Write the catalog build outputs under ``directory`` in checkout layout.
 
@@ -981,7 +981,7 @@ def write_outputs(
         package_dir=package_dir,
         source_commit=source_commit,
         source_date_epoch=source_date_epoch,
-        slugs=slugs,
+        select=select,
     )
     expected = {
         PurePosixPath(str(row["package"]["path"])).name for row in document["recipes"]
