@@ -72,6 +72,28 @@
       "status": "stable"
     },
     {
+      "label": "EXLR8 k3, 3.00 bpw",
+      "min_tesserax": ">=0.8.20",
+      "name": "k3",
+      "note": "EXLR8 3.00 bpw routed experts with MXFP8 dense layers and MXFP8 LM head.",
+      "requires": {
+        "backend": "metal"
+      },
+      "serve": {
+        "head_dtype": "mxfp8",
+        "manifest": "k3",
+        "weight_dtype": "mxfp8"
+      },
+      "size": {
+        "device_bytes": 195105728256,
+        "disk_bytes": 193127280682
+      },
+      "status": "experimental",
+      "weights": {
+        "hf": "kindlingai/mistral-5-flash-422b-exlr8@27301235d8bedbdb7d6519d2c9831ba389eeb4e0"
+      }
+    },
+    {
       "label": "EXLR8 bit250, 2.50 bpw",
       "min_tesserax": ">=0.8.10",
       "name": "bit250",
