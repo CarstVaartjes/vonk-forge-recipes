@@ -1,0 +1,26 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/common.sh",
+        "pattern": "^IMAGE=\\$\\{IMAGE:-(?P<repo>[^:@\\s]+):[^@\\s]+@(?P<version>sha256:[0-9a-f]{64})\\}$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/common.sh",
+        "pattern": "^HF_REV=\\$\\{HF_REV:-(?P<version>[0-9a-f]{40})\\}$",
+        "repo_pattern": "^HF_REPO=(?P<repo>\\S+)$"
+      }
+    }
+  },
+  "ours": [
+    "cap-vllm-media.py",
+    "chat_template.jinja"
+  ],
+  "renamed": {
+    "LICENSE.upstream": "LICENSE",
+    "NOTICE.upstream": "NOTICE"
+  }
+}

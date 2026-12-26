@@ -1,0 +1,29 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/llm/hy4.1-flash-nvfp4-vllm-tp2.yaml",
+        "pattern": "^image: (?P<repo>[^@:\\s]+)@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/hy4.1-flash-nvfp4-vllm-tp2.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "cap-vllm-media.py",
+    "peer_watch.py",
+    "vllm-wrapper.py"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "174793aca152243e8dbf963ec9ba920916e147eb",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}
