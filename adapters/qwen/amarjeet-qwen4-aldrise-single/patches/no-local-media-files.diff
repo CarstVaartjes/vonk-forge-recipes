@@ -1,0 +1,38 @@
+--- a/src/q4_media_decode.h
++++ b/src/q4_media_decode.h
+@@ -168,35 +168,11 @@
+         out.assign(body.begin(), body.end());
+         return !out.empty();
+     }
+-    if (s.rfind("file://", 0) == 0) {
+-        std::string path = s.substr(7);
+-        std::ifstream f(path, std::ios::binary | std::ios::ate);
+-        if (!f) { err = "cannot open file: " + path; return false; }
+-        std::streamsize sz = f.tellg();
+-        if (sz <= 0 || sz > (128LL << 20)) { err = "invalid file size: " + path; return false; }
+-        f.seekg(0);
+-        out.resize(static_cast<size_t>(sz));
+-        f.read(reinterpret_cast<char*>(out.data()), sz);
+-        return static_cast<bool>(f);
+-    }
+     if (s.rfind("http://", 0) == 0 || s.rfind("https://", 0) == 0) {
+         return run_capture_stdout(
+             {"curl", "-fsSL", "--max-time", "15", "--max-filesize", "104857600",
+              "-A", "ALDRISE-Qwen4/1.0", "--", s},
+             out, 104857600ULL, err);
+-    }
+-    // Check if local file path
+-    {
+-        std::ifstream f(s, std::ios::binary | std::ios::ate);
+-        if (f) {
+-            std::streamsize sz = f.tellg();
+-            if (sz > 0 && sz <= (128LL << 20)) {
+-                f.seekg(0);
+-                out.resize(static_cast<size_t>(sz));
+-                f.read(reinterpret_cast<char*>(out.data()), sz);
+-                if (f) return true;
+-            }
+-        }
+     }
+     // Fallback: raw base64
+     if (base64_decode(s, out)) return true;

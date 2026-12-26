@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from recipe_tooling.added_lines import change_range
+from recipe_tooling.added_lines import change_diff, merge_base
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import (
     BASE_VARIANT,
@@ -73,15 +73,13 @@ def _git(root: Path, *arguments: str) -> str:
 def changed_recipes(root: Path, base: str) -> list[tuple[str | None, str]]:
     """``(path at the merge base or None, slug)`` for each recipe file the change adds,
     modifies or renames."""
-    status = _git(
+    status = change_diff(
         root,
-        "diff",
+        base,
         "--name-status",
         "-M",
         "--diff-filter=AMR",
-        *change_range(base),
-        "--",
-        "recipes/*.json",
+        paths=("recipes/*.json",),
     )
     found: list[tuple[str | None, str]] = []
     for line in status.splitlines():
@@ -90,9 +88,9 @@ def changed_recipes(root: Path, base: str) -> list[tuple[str | None, str]]:
     return found
 
 
-def base_recipe(root: Path, merge_base: str, path: str) -> RecipeDefinition | None:
-    """The recipe at ``merge_base``, or None when it no longer reads."""
-    document = json.loads(_git(root, "show", f"{merge_base}:{path}"))
+def base_recipe(root: Path, commit: str, path: str) -> RecipeDefinition | None:
+    """The recipe at ``commit``, or None when it no longer reads."""
+    document = json.loads(_git(root, "show", f"{commit}:{path}"))
     try:
         return RecipeDefinition.model_validate(
             expand_recipe(document, models_in(root / "models"))
@@ -103,10 +101,10 @@ def base_recipe(root: Path, merge_base: str, path: str) -> RecipeDefinition | No
 
 def problems(root: Path, base: str) -> list[str]:
     """One line for each launch variant the change leaves newly unbound."""
-    merge_base = _git(root, "merge-base", base, "HEAD").strip()
+    commit = merge_base(root, base)
     found: list[str] = []
     for old, slug in changed_recipes(root, base):
-        before = None if old is None else base_recipe(root, merge_base, old)
+        before = None if old is None else base_recipe(root, commit, old)
         if old is not None and before is None:
             continue  # nothing to compare against
         found += [

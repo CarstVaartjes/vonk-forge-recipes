@@ -23,9 +23,13 @@ from vonk_forge_contracts.api import (
     MAX_AUDIO_FILE_BYTES,
     ApiBlock,
     ApiInputModalities,
+    ApiReasoningAlwaysOn,
+    ApiReasoningEffortLevels,
+    ApiRemainingContext,
     ApiTokenArgument,
     ApiTokenSetting,
     ApiTokenValue,
+    ApiToolsSupported,
     AudioSpeechApi,
     AudioTranscriptionApi,
     ChatApi,
@@ -562,6 +566,14 @@ def _problems(
             found.append(f"{modality} input conflicts with --language-model-only")
         if engine == "vllm" and _mm_limits(recipe).get(modality) == 0:
             found.append(f"{modality} input conflicts with --limit-mm-per-prompt 0")
+    # llama-server reads other inputs through a projector, and only through one.
+    if engine == "llama-cpp":
+        accepts = any(
+            getattr(block.input_modalities, modality)
+            for modality in ("image", "video", "audio")
+        )
+        if accepts != _is_set(recipe, "mmproj"):
+            found.append("image, video or audio input and --mmproj must come together")
     if isinstance(block, DecisionApi):
         found.extend(_unsent_layouts(recipe, block))
     if not isinstance(block, ChatApi):
@@ -590,6 +602,17 @@ def _problems(
             found.append(
                 f"default_output_tokens exceeds the {context} tokens this launch serves"
             )
+    found.extend(_unserved_choices(block))
+    # The engine then stops an open reply at its own default, not at the context.
+    if (
+        engine == "tensorfold"
+        and isinstance(block.default_output_tokens, ApiRemainingContext)
+        and not _is_set(recipe, "max-tokens")
+    ):
+        found.append(
+            "default_output_tokens is TensorFold's own default without --max-tokens; "
+            "state it as a number"
+        )
     if engine == "llama-cpp":
         slots = _argument(recipe, CONCURRENCY_ARGUMENTS[engine])
         if slots == "concurrency" and settings.concurrency is not None:
@@ -607,6 +630,21 @@ def _problems(
                     f"--parallel {slots} gives each request {share} tokens; "
                     "max_input_tokens must say so"
                 )
+    return found
+
+
+def _unserved_choices(block: ChatApi) -> list[str]:
+    """Reasoning levels and tool choices no route lists, whatever its engine."""
+
+    found: list[str] = []
+    if (
+        isinstance(block.reasoning, ApiReasoningAlwaysOn)
+        and isinstance(block.reasoning.effort, ApiReasoningEffortLevels)
+        and "none" in block.reasoning.effort.levels
+    ):
+        found.append("always-on reasoning has no effort level 'none'")
+    if isinstance(block.tools, ApiToolsSupported) and "none" in block.tools.tool_choice:
+        found.append("tool_choice 'none' is implied: do not list it")
     return found
 
 

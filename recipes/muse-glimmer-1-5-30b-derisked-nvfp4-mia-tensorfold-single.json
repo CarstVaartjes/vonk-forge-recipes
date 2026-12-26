@@ -1,0 +1,362 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+        "repository": "nvcr.io/nvidia/pytorch"
+      },
+      "context": {
+        "path": "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single"
+      },
+      "dockerfile": "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "ziglang.org",
+          "github.com",
+          "codeload.github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "storage.googleapis.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-glimmer-1-5-30b-derisked-nvfp4-mia-tensorfold-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Muse-Glimmer-1.5-DERISKED"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "target-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "708856bb965e77f93741890995e5a04218121ff575e6bcab359e0055868e5478",
+        "kind": "model",
+        "publisher": "blackfrost-ai",
+        "slug": "muse-glimmer-1-5-30b-derisked-nvfp4-19405e39"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "078d57bf37ebc8fba21e26fb6b835f3ec6dd1d0edb9834da7e49358d7f241cdf",
+        "kind": "model",
+        "publisher": "meta",
+        "slug": "muse-glimmer-1-5-30b-assistant-29586efd"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "MiaAI-Lab",
+      "Ash Hart (TensorFold)",
+      "Blackfrost-Research (DERISKED edit and NVFP4 quantization)",
+      "Meta (Muse Glimmer 1.5)"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/Muse-Glimmer-1.5-DGX-Spark/tree/85b03b3de0be1b654b8d3e230f13cfd498602576"
+  },
+  "release": {
+    "released_at": "2026-12-21",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "name",
+        "value": "Muse-Glimmer-1.5-DERISKED"
+      },
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8888
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "max-tokens",
+        "value": 262144
+      },
+      {
+        "name": "drafter",
+        "value": "/models/drafter"
+      },
+      {
+        "name": "chat-template",
+        "value": "/opt/vonk/templates/chat_template.jinja"
+      },
+      {
+        "name": "vision",
+        "value": true
+      },
+      {
+        "name": "vision-max-images",
+        "value": 50
+      },
+      {
+        "name": "vision-image-tokens",
+        "value": 65536
+      },
+      {
+        "name": "vision-video-tokens",
+        "value": 32768
+      },
+      {
+        "name": "vision-max-image-bytes",
+        "value": 67108864
+      },
+      {
+        "name": "no-update-check",
+        "value": true
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_LIVE",
+        "value": "1"
+      },
+      {
+        "name": "TF_MEMPOOL_WARM_MIB",
+        "value": "14336"
+      },
+      {
+        "name": "TF_MG_KV_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_MG_BUCKET_SNAP",
+        "value": "1"
+      },
+      {
+        "name": "TF_QMMF_PDL",
+        "value": "1"
+      },
+      {
+        "name": "TF_MG_DF2_NODES",
+        "value": "63"
+      },
+      {
+        "name": "TF_MG_DF2_SHARED_CAP",
+        "value": "15"
+      },
+      {
+        "name": "TF_MG_DF2_C4_CAP",
+        "value": "7"
+      },
+      {
+        "name": "TF_MG_DF2_CHILDREN",
+        "value": "6"
+      },
+      {
+        "name": "TF_MG_DF2_TAU",
+        "value": "1.6"
+      },
+      {
+        "name": "TF_MG_DF2_GPU_SELECT",
+        "value": "1"
+      },
+      {
+        "name": "TF_SSE_PACE",
+        "value": "1"
+      },
+      {
+        "name": "MALLOC_ARENA_MAX",
+        "value": "2"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "TENSORFOLD_ALLOW_OPEN_LAN",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 27219744279,
+            "image_bytes": 26000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 112519073792,
+            "reserve_bytes": 6000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Muse-Glimmer-1.5-DERISKED"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "Muse-Glimmer-1.5-DERISKED"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

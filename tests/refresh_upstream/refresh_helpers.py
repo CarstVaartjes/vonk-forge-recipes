@@ -58,6 +58,13 @@ def head_facts(
     )
 
 
+class NoReleases:
+    """An upstream whose repositories publish no version; nothing else is asked."""
+
+    def repo_facts(self, repo: str) -> github_facts.RepoFacts:
+        return head_facts(repo, NEW)
+
+
 def comparison(
     status: str = "ahead", files: tuple[str, ...] = (), truncated: bool = False
 ):

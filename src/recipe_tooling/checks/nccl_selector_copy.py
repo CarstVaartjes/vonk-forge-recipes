@@ -8,12 +8,14 @@ exist. A value that leaves NCCL drops the ``=`` first (``${NCCL_IB_HCA#=}``,
 ``environ["NCCL_SOCKET_IFNAME"].lstrip("=")``).
 
 A hit is the inherited value itself (``$NCCL_SOCKET_IFNAME``, ``${NCCL_IB_HCA:-x}``,
-``environ["NCCL_IB_HCA"]``, ``environ.get(...)``, ``getenv(...)``) as the whole value of
-another environment variable: ``environ[x] =``, ``setdefault(x, ...)``, a ``"NAME":`` entry,
-``NAME=`` (an upper-case name, or any name after ``export``/``-e``/``--env``). Forwarding
-the same name, a lower-case shell or Python local (the read-then-strip idiom), and any
-read with a method or expansion on it are not judged. Comment lines and prose files
-(``.md``, ``.rst``, ``.txt``) are not judged.
+``environ["NCCL_IB_HCA"]``, ``environ.get(...)``, ``getenv(...)``, the same on a dict named
+``*env``) as the whole value of another environment variable: ``environ[x] =``, ``env[x] =``,
+``setdefault(x, ...)``, a ``"NAME":`` entry, ``NAME=`` (an upper-case name, or any name after
+``export``/``-e``/``--env``), also as its default (``NAME=${NAME:-$NCCL_SOCKET_IFNAME}``); or
+as the value of a ``--option`` on the same line (``--iface X``, ``"--iface", X``,
+``--mca name X``). Forwarding the same name, a lower-case shell or Python local (the
+read-then-strip idiom), and any read with a method or expansion on it are not judged.
+Comment lines and prose files (``.md``, ``.rst``, ``.txt``) are not judged.
 
 Only lines added by the diff given with ``--diff FILE|-`` are checked, under ``adapters/``.
 A file that ``vendored-upstream.json`` classifies as a verbatim creator copy
@@ -35,26 +37,33 @@ ROOT = REPO_ROOT
 PROSE = (".md", ".rst", ".txt")
 SELECTOR = re.compile(r"NCCL_SOCKET_IFNAME|NCCL_IB_HCA")
 _NAME = SELECTOR.pattern
+# ``os.environ``, or a dict that holds a child's environment (``env``, ``child_env``).
+_ENVIRON = r"(?:os\.)?\w*env(?:iron(?:ment)?)?"
 # The inherited value with nothing applied to it, up to the end of the value.
 READ = (
     rf"""["']?(?:\$\{{(?:{_NAME})(?::[-?][^}}]*)?\}}|\$(?:{_NAME})\b"""
-    rf"""|(?:os\.)?environ\[\s*["'](?:{_NAME})["']\s*\]"""
-    rf"""|(?:os\.)?(?:environ\.get|getenv)\(\s*["'](?:{_NAME})["'][^()]*\))"""
+    rf"""|{_ENVIRON}\[\s*["'](?:{_NAME})["']\s*\]"""
+    rf"""|(?:{_ENVIRON}\.get|(?:os\.)?getenv)\(\s*["'](?:{_NAME})["'][^()]*\))"""
     r"""["']?(?=\s*(?:[,;)}\]\\#]|$|\s))(?!\s*\.)"""
 )
-# The receiving variable: an environ subscript, a setdefault/putenv name, a "NAME" key, or NAME=.
+# The receiver: an environ subscript, a setdefault/putenv name, a "NAME" key, NAME=, or a --option.
 TARGETS = (
-    rf"""environ\[\s*(?P<subscript>[^\]]+?)\s*\]\s*=(?!=)\s*{READ}""",
+    rf"""{_ENVIRON}\[\s*(?P<subscript>[^\]]+?)\s*\]\s*=(?!=)\s*{READ}""",
     rf"""(?:setdefault|putenv)\(\s*(?P<argument>[^,]+?)\s*,\s*{READ}""",
     rf"""["'](?P<key>[A-Za-z_]\w*)["']\s*:\s*{READ}""",
     (
         rf"""(?:(?P<exported>\bexport\s+|(?<!\S)(?:-e|--env)[\s=]+["']?)|(?<![\w$.{{\["']))"""
-        rf"""(?P<name>[A-Za-z_]\w*)\s*=(?!=)\s*{READ}"""
+        rf"""(?P<name>[A-Za-z_]\w*)\s*=(?!=)\s*(?:["']?\$\{{\w+:?[-=])?{READ}"""
+    ),
+    (
+        r"""(?P<option>--[A-Za-z][\w-]*)"""
+        r"""(?:=|\s+(?:\w+\s+)?|["']\s*,\s*(?:["']\w+["']\s*,\s*)?)"""
+        rf"""{READ}"""
     ),
 )
 COPY = re.compile("|".join(f"(?:{target})" for target in TARGETS))
 ADVICE = (
-    "copies NCCL's exact-match '=' selector into a variable NCCL does not read; strip it "
+    "copies NCCL's exact-match '=' selector to a reader other than NCCL; strip it "
     "first (${VAR#=}, or .lstrip('=') per element)"
 )
 
@@ -65,6 +74,8 @@ def _target(match: re.Match[str]) -> str | None:
     if match["subscript"] is not None or match["argument"] is not None:
         receiver = (match["subscript"] or match["argument"]).strip("\"' ")
         return None if receiver == source else receiver
+    if match["option"] is not None:
+        return match["option"]
     if match["key"] is not None:
         return None if match["key"] == source else match["key"]
     name = match["name"]

@@ -24,10 +24,13 @@ from unittest.mock import patch
 
 from documents import json_document
 
+from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import github_facts, vendored_upstream
 from recipe_tooling.checks import image_provenance
 from recipe_tooling.kit_pins import consumers as kit_consumers
+from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import upstream as kit_upstream
+from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
@@ -293,6 +296,20 @@ class RefreshTests(unittest.TestCase):
             == "0.6.9"
         )
 
+    def test_a_held_image_that_records_no_commit_is_not_a_review(self) -> None:
+        fake = FakeRegistry({}, None)
+        hold = base_holds.BaseImageHold.model_validate(
+            {
+                "base_image": {"repository": IMAGE, "digest": PINNED[7:]},
+                "reason": "why",
+                "upstream": "https://example.invalid/x",
+            }
+        )
+        with patch.object(base_holds, "holds", lambda _root: {"recipe": hold}):
+            result = self.assess(fake, self.identical)
+        assert not result.reasons
+        assert not result.drifted
+
     def test_github_not_answering_for_the_version_is_unreachable_not_a_fallback(
         self,
     ) -> None:
@@ -436,6 +453,14 @@ class RefreshTests(unittest.TestCase):
             )[0]
             == "0.6.8"
         )
+
+    def test_a_tag_that_is_gone_is_a_review_not_an_unanswered_read(self) -> None:
+        with patch.object(
+            kit_upstream.Registry, "resolve", side_effect=kit_model.NotServed("404")
+        ):
+            result = self.assess(eugr_registry(), self.identical)
+        assert result.reasons
+        assert not result.unreachable
 
     def test_a_tag_naming_an_older_build_never_downgrades_the_pin(self) -> None:
         # A promoted release (:latest) behind a pin taken from a newer main image.
@@ -899,6 +924,57 @@ class GuardTests(unittest.TestCase):
         assert "revision label" in problems[0]
         assert "source_reference" in problems[0]
         assert self.check({"recipes/recipe.json"}, eugr_registry(OLD)) == ([], [])
+
+    def test_a_refresh_states_the_commit_an_engine_image_records(self) -> None:
+        engine, own = "engine/server", "creator/kit"
+
+        def refresh(
+            labelled: str, records: str, *, readable: bool = True
+        ) -> tuple[list[str], str, list[str], list[str]]:
+            """The problems, then the label a refresh of the recipe leaves and what the
+            check then says."""
+            fake = FakeRegistry(
+                {
+                    "org.opencontainers.image.source": f"https://github.com/{records}",
+                    "org.opencontainers.image.revision": BUILT,
+                },
+                None,
+            )
+            if not readable:
+                fake.objects.clear()
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                recipe = write_recipe(root, labelled, fake.digest)
+                recipe["provenance"]["source_reference"] = (
+                    f"https://github.com/{own}/tree/{OLD}"
+                )
+                document = json.dumps(recipe)
+                (root / "recipes/recipe.json").write_text(document)
+                (root / "policy/published-images.json").write_text('{"images": {}}')
+                name = "recipes/recipe.json"
+                before, _ = guard.check(root, {name}, kit_upstream.Registry(fake))
+                with (
+                    patch.object(kit_upstream, "fetch", fake),
+                    patch.object(refresh_apply.media_url_cap, "add_steps"),
+                ):
+                    # A move of a Model edits the recipe and not its Dockerfile.
+                    refresh_apply.apply_edits(root, {name: document.encode()})
+                (dockerfile,) = (root / "adapters").rglob("Dockerfile")
+                stated = kit_consumers.LABEL_REVISION.search(dockerfile.read_text())
+                assert stated is not None
+                after, notes = guard.check(root, {name}, kit_upstream.Registry(fake))
+                return before, stated.group(1), after, notes
+
+        before, stated, after, _ = refresh(engine, engine)
+        assert BUILT in before[0]
+        assert (stated, after) == (BUILT, [])
+        # About the creator's files, or the image records another source: not its label.
+        assert refresh(own, own) == ([], OLD, [], [])
+        assert refresh(engine, "other/image") == ([], OLD, [], [])
+        # An unreadable registry leaves the label, and the check only notes it.
+        before, stated, after, notes = refresh(engine, engine, readable=False)
+        assert (before, stated, after) == ([], OLD, [])
+        assert notes
 
     def test_unchanged_recipes_are_not_checked_and_unreadable_images_are_noted(
         self,

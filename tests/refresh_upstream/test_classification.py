@@ -7,21 +7,26 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
+import pytest
+from documents import tensorfold_document
 from refresh_helpers import (
     NEW,
     OLD,
+    NoReleases,
     classify,
     comparison,
+    head_facts,
     model_with,
     single_recipe_catalog,
 )
 from repo_root import ROOT
 from test_admission_maximum_cap import record
 
-from recipe_tooling import vendored_kit_recipe, vendored_upstream
+from recipe_tooling import tensorfold, vendored_kit_recipe, vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.memory_need import evidence as memory_evidence
@@ -33,6 +38,7 @@ from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
+from recipe_tooling.upstream_http import UpstreamUnanswered
 from vonk_forge_contracts import (
     QualificationIdentity,
     QualificationMeasuredRoleMemory,
@@ -161,6 +167,7 @@ class NothingRunsTests(unittest.TestCase):
             "models/q/rtx-spark/windows/llama.cpp/recipe.yaml",
             "scripts/port.sh",
             "qwen4-35b-a3b/vectors.json",
+            "site/love.json",
         ):
             with self.subTest(name=name):
                 assert not refresh_model.runs(name)
@@ -198,6 +205,7 @@ class NothingRunsTests(unittest.TestCase):
         patched=None,
         adapter=Path("missing"),
         tree=None,
+        http=None,
     ):
         catalog = single_recipe_catalog(f"https://github.com/example/recipe/tree/{OLD}")
         if document is not None:
@@ -206,7 +214,7 @@ class NothingRunsTests(unittest.TestCase):
             recipe = catalog.recipes["recipe"]
             recipe["runtime"] = {"engine": engine}
             recipe["topology"] = {"roles": []}
-        assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+        assessor = refresh_assessment.Assessor(catalog, http or NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
         assessor.target = lambda _provider, _repo: self.TARGET  # pyright: ignore[reportAttributeAccessIssue]
         patches = [
             patch(
@@ -247,6 +255,74 @@ class NothingRunsTests(unittest.TestCase):
             active.start()
             self.addCleanup(active.stop)
         return assessor.assess("recipe")
+
+    def test_a_creator_file_our_code_names_but_does_not_ship_is_judged(self) -> None:
+        ours = {
+            "job.py": '"""As ./scripts/draw.py and start.sh run it."""\n',
+            "serve.sh": "# see tools/check.py\nexec job.py lib/a.py serve.sh\n",
+            "lib/a.py": "import os\n",
+        }
+        theirs = {"copied.py": '"""Run by tools/theirs.sh."""\n'}
+        manifest = {"ours": [*ours], "source": {"commit": OLD, "repo": "o/kit"}}
+        written = ours | theirs | {"NOTICE": "Portions of src/licensed.py\n"}
+        changed = comparison(
+            files=(
+                *("scripts/draw.py", "start.sh"),
+                # Named by nothing, or our own files; by a comment, a document, a copy.
+                *("scripts/other.py", "serve.sh", "job.py", "lib/a.py"),
+                *("tools/check.py", "src/licensed.py", "tools/theirs.sh"),
+            )
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / "lib").mkdir()
+            (directory / "vendored-upstream.json").write_text(json.dumps(manifest))
+            for name, text in written.items():
+                (directory / name).write_text(text)
+            named = refresh_catalog_view.named_changes(
+                changed,
+                refresh_catalog_view.adapter_texts(directory, {}),
+                directory,
+                "o/kit",
+            )
+        assert named.keys() == {"scripts/draw.py", "start.sh"}
+
+    def test_a_version_is_stepped_only_when_no_upstream_publishes_numbers(self) -> None:
+        # The new commit names no version: 1.0.1 would look like the creator's next one,
+        # also when the creator withdrew 1.0.0.
+        moved = comparison(files=("src/model.py",))
+        for tags, version in (
+            ((), "1.0.1"),
+            ((("kit-7", OLD),), "1.0.1"),
+            ((("v1.0.0", OLD),), "1.0.0"),
+            ((("v0.9.0", OLD),), "1.0.0"),
+        ):
+            facts = head_facts("example/recipe", NEW, tags=tags)
+            http = SimpleNamespace(repo_facts=lambda _repo, facts=facts: facts)
+            result = self.assess(moved, http=http)
+            assert result.version is not None
+            assert result.version[0] == version
+
+    def test_a_version_the_dockerfile_states_is_not_stepped(self) -> None:
+        source = f"https://github.com/example/recipe/tree/{OLD}"
+        document = single_recipe_catalog(source).recipes["recipe"]
+        with tempfile.TemporaryDirectory() as directory:
+            label = 'LABEL org.opencontainers.image.version="engine v1.0.0"\n'
+            (Path(directory) / "Dockerfile").write_text("FROM x\n" + label)
+            document["execution"] = {"build": {"context": {"path": directory}}}
+            result = self.assess(comparison(files=("src/a.py",)), document=document)
+        assert result.version is not None
+        assert result.version[0] == "1.0.0"
+
+    def test_an_upstream_answered_in_part_is_not_checked_this_run(self) -> None:
+        def partial(_repo: str):
+            raise RuntimeError("GitHub GraphQL answered example/recipe in part")
+
+        with pytest.raises(UpstreamUnanswered):
+            self.assess(
+                comparison(files=("src/model.py",)),
+                http=SimpleNamespace(repo_facts=partial),
+            )
 
     def test_whole_repository_move_of_docs_and_benchmarks_is_current(self) -> None:
         result = self.assess(
@@ -520,7 +596,7 @@ class NothingRunsTests(unittest.TestCase):
         catalog = single_recipe_catalog(
             f"https://huggingface.co/example/model/tree/{OLD}"
         )
-        assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+        assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
         assessor.target = lambda _provider, _repo: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
             "huggingface", "example/model", NEW, "2026-09-30", None, None, "u"
         )
@@ -786,7 +862,7 @@ class ArchiveLabelTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                NoReleases(),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -831,7 +907,7 @@ class ArchiveLabelTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                NoReleases(),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -940,6 +1016,7 @@ class ReleaseAssetTests(unittest.TestCase):
         files: dict[str, str] | None = None,
         owned: bool = True,
         dockerfile: str | None = None,
+        document: dict[str, Any] | None = None,
     ):
         test = self
         releases = {
@@ -953,7 +1030,7 @@ class ReleaseAssetTests(unittest.TestCase):
             f"https://dl/v1.2.4/{self.asset('1.2.4')}.sha256": self.NEW_SHA256,
         }
 
-        class FakeHttp:
+        class FakeHttp(NoReleases):
             def github(self, path):
                 prefix = f"repos/{test.REPO}/releases/tags/"
                 if path.startswith(prefix):
@@ -981,15 +1058,20 @@ class ReleaseAssetTests(unittest.TestCase):
         catalog = refresh_catalog_view.Catalog(
             root,
             recipes={
-                "recipe": {
-                    "identity": {"slug": "recipe"},
+                "recipe": (
+                    document
+                    or {
+                        "identity": {"slug": "recipe"},
+                        "models": [],
+                        "execution": {"build": {"context": {"path": "adapters/tf"}}},
+                    }
+                )
+                | {
                     "provenance": {
                         "attribution": ["Ash Hart (TensorFold)"],
                         "source_reference": f"https://github.com/{self.REPO}/tree/{OLD}",
                     },
                     "release": {"version": "1.2.3", "released_at": "2026-11-05"},
-                    "models": [],
-                    "execution": {"build": {"context": {"path": "adapters/tf"}}},
                 }
             },
         )
@@ -1027,6 +1109,13 @@ class ReleaseAssetTests(unittest.TestCase):
             self.addCleanup(active.stop)
         return assessor.assess("recipe")
 
+    def test_a_creator_script_named_beside_the_release_is_judged(self) -> None:
+        changed = comparison(files=("src/engine.zig", "tools/serve.sh"))
+        script = "die() { echo 'see tools/serve.sh'; }\n"
+        result = self.assess(cmp=changed, extra=script)
+        assert any("`tools/serve.sh`" in reason for reason in result.reasons)
+        assert self.assess(cmp=changed).mechanical
+
     def test_a_code_only_release_re_pins_url_version_and_sha(self) -> None:
         result = self.assess()
         assert result.mechanical, result.reasons
@@ -1060,10 +1149,12 @@ class ReleaseAssetTests(unittest.TestCase):
     def test_a_release_that_refuses_an_open_bind_moves_only_behind_loopback(
         self,
     ) -> None:
+        recipe = tensorfold_document(1, slug="recipe", context="adapters/tf")
         # The target (1.2.4) stands for the first release that serves an unkeyed listener only on loopback.
-        with patch.object(refresh_catalog_view, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
-            open_bind = self.assess()
+        with patch.object(tensorfold, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
+            open_bind = self.assess(document=recipe)
             behind = self.assess(
+                document=recipe,
                 extra='exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native "$@"\n',
             )
         assert not open_bind.mechanical
@@ -1186,7 +1277,17 @@ class EnvelopeTests(unittest.TestCase):
         fresh["files"][0]["sha256"] = "d" * 64
         fresh["files"][0]["size_bytes"] = new_size
         fresh["files"][0]["id"] = file_id("model.safetensors", "d" * 64)
+        fresh["source"]["revision"] = NEW
         recipe = {
+            "runtime": {
+                "environment": [
+                    {
+                        "name": name,
+                        "value": old["source"]["revision"],
+                    }
+                    for name in ("VONK_MODEL_REVISION", "VONK_OVERLAY_REVISION")
+                ]
+            },
             "models": [
                 {
                     "id": "primary",
@@ -1206,11 +1307,12 @@ class EnvelopeTests(unittest.TestCase):
         result = refresh_model.Assessment("recipe")
         assessor = refresh_assessment.Assessor(
             refresh_catalog_view.Catalog(Path()),
-            object(),  # pyright: ignore[reportArgumentType]
+            NoReleases(),  # pyright: ignore[reportArgumentType]
             None,
             {"recipes": []},
         )
         assessor._retarget_model(recipe, old, fresh, result)
+        self.environment = recipe["runtime"]["environment"]
         self.selected = recipe["models"][0]["files"][0]
         return recipe["topology"]["roles"][0]["resources"]["disk"], result
 
@@ -1254,7 +1356,7 @@ class EnvelopeTests(unittest.TestCase):
         result = refresh_model.Assessment("recipe")
         assessor = refresh_assessment.Assessor(
             refresh_catalog_view.Catalog(Path()),
-            object(),  # pyright: ignore[reportArgumentType]
+            NoReleases(),  # pyright: ignore[reportArgumentType]
             None,
             {"recipes": []},
         )
@@ -1281,6 +1383,10 @@ class EnvelopeTests(unittest.TestCase):
         assert self.selected["id"].startswith(prefix + new_id[:5])
         _disk, _result = self.retarget(10_000_000, 10_000_000, 10_000_000)
         assert self.selected["id"] == "sel-" + new_id
+
+    def test_the_passed_model_revision_moves_with_its_model(self) -> None:
+        self.retarget(10_000_000, 10_000_000, 10_000_000)
+        assert [v["value"] for v in self.environment] == [NEW, NEW]
 
     def test_small_size_change_shifts_a_derived_envelope(self) -> None:
         disk, result = self.retarget(10_000_000, 10_000_000, 9_999_600)

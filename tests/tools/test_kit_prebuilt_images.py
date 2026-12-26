@@ -93,6 +93,10 @@ class ScanTests(unittest.TestCase):
         }
         assert kit_image_scan.kit_scope(recipe) == "two/"
         recipe["provenance"]["source_reference"] = (
+            f"https://github.com/{KIT}/tree/{COMMIT}/two"
+        )
+        assert kit_image_scan.kit_scope(recipe) == "two/"
+        recipe["provenance"]["source_reference"] = (
             f"https://github.com/{KIT}/tree/{COMMIT}"
         )
         assert kit_image_scan.kit_scope(recipe) == ""

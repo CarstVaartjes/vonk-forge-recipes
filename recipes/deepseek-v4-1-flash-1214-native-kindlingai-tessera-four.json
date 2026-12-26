@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
+        "digest": "f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -57,11 +57,11 @@
       "DeepSeek-AI",
       "KindlingAI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/deepseek-v4.1-flash-1214"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/deepseek-v4.1-flash-1214"
   },
   "release": {
-    "released_at": "2026-12-20",
-    "version": "0.8.14"
+    "released_at": "2026-12-24",
+    "version": "0.8.23"
   },
   "runtime": {
     "arguments": [
@@ -98,7 +98,7 @@
       {
         "name": "kv-cache-tokens",
         "setting": null,
-        "value": 9124096
+        "value": 4849664
       },
       {
         "name": "kv-dtype",

@@ -6,7 +6,10 @@ from pathlib import Path
 import pytest
 from repo_root import ROOT
 
-from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.definitions_loader import (
+    load_definitions,
+    require_definitions_per_topology,
+)
 
 
 def _write(path: Path, document: object) -> None:
@@ -49,6 +52,23 @@ def test_rejects_per_recipe_map_in_shared_file(tmp_path: Path) -> None:
     _write(tmp_path / "shared.json", {"schema_version": 2, "recipes": {}})
     with pytest.raises(ValueError, match="must not hold"):
         load_definitions(tmp_path)
+
+
+def test_definitions_exist_exactly_for_the_recipes_the_sweep_can_run() -> None:
+    nodes = {"p/one": 1, "p/two": 2, "p/four": 4}
+    files = {"one.json", "two.json", "four.json"}
+
+    def problems(*recipes: str) -> str:
+        definitions = {"recipes": {key: {} for key in recipes}, "service_recipes": {}}
+        with pytest.raises(ValueError) as refused:
+            require_definitions_per_topology(definitions, nodes, files)
+        return str(refused.value)
+
+    complete = {"recipes": {"p/one": {}}, "service_recipes": {"p/two": {}}}
+    require_definitions_per_topology(complete, nodes, files)
+    assert "p/two" in problems("p/one")
+    assert "p/four" in problems("p/one", "p/two", "p/four")
+    assert "p/gone" in problems("p/one", "p/two", "p/gone")
 
 
 def test_repository_definitions_load() -> None:

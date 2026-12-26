@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Full GLM-5.3 (744B MoE) on four Sparks in 1890peachypeachy's tuning for coding agents with long prompts: KindlingAI's EXLR8 weights at about 2.80 bits a routed weight, in the spine-aware mix that keeps the layers the KFly drafter reads at higher precision, on KindlingAI's Tessera 0.7.0 at tensor parallel 4. Eight requests share a pool of 786,432 tokens with an FP8 KV cache, and one request can use all of it; the creator could not fit 1M. It combines the KFly drafter with the model's own MTP layer and adapts the draft length to the load. With thinking off, the creator reports 87.6 tok/s for one stream on code, 34.0 on prose and 77.1 on JSON, 139.6 tok/s total with 2 streams, 170.0 with 4 and 238.6 with 8, reading a new 222,000-token prompt at 1,152 tok/s, and 1.3 s to the first token when that prompt is reused. The creator calls the kit experimental; its later tests use a patched engine and are not part of this recipe. Memory: the declared peak is an estimate from the about 7 to 9 GB the creator saw available on each Spark, so the Sparks should be otherwise idle. Each Spark mounts about 650 GB of weights; files shared with the other GLM-5.3 EXLR8 recipes are stored once. Kernels compile at the first start, which is slower. Text and images. Thinking is on by default and can be turned off per request (enable_thinking). Tool calls are served, and a request can force one. response_format is refused: the creator starts the engine without guided decoding. Licences (information only): weights GLM-5.3 License, drafter and vision tower CC BY-NC-ND 4.0 (non-commercial), engine and scripts MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-exlr8-bit280-spine-1890peachypeachy-tessera-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "exlr8",
+    "four-spark",
+    "glm-5.3",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "GLM 5.3 EXLR8 bit280 spine-aware tessera four Sparks (1890peachypeachy)"
+}

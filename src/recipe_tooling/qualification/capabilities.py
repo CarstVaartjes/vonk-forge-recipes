@@ -25,11 +25,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from pydantic import TypeAdapter
+
 from recipe_tooling.paths import QUALIFICATION_DIR, REPO_ROOT
 from vonk_forge_contracts import CapabilityName, ModelDisplay, RecipeDisplay
+from vonk_forge_contracts.api import ToolChoice
 
 ROOT = REPO_ROOT
 KIT_FLAGS = QUALIFICATION_DIR / "kit-engine-flags.json"
+_TOOL_CHOICE: TypeAdapter[ToolChoice] = TypeAdapter(ToolChoice)
 
 # Engines that parse tool calls and reasoning only when a flag asks them to.
 FLAG_ENGINES = frozenset({"vllm", "sglang", "tensorrt-llm"})
@@ -71,12 +75,12 @@ TOOL_CASES = frozenset(
         "T_REPORT",
         "T_PRODUCT",
         "NEM_TOOL",
+        "HY_TOOL",
         "LOW_T_WEATHER",
         "MIS_T_REPORT",
         "MIS_LOW_T_REPORT",
     }
 )
-VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED", "MIS_LOW_V_RED"})
 STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391", "MIS_LOW_A391")
 UNPARSED_ARITHMETIC = {"A391": "A391_UNPARSED", "A323": "A323_UNPARSED"}
 
@@ -115,9 +119,12 @@ _YAML_TOOL = re.compile(r"^\s*tool_parser\s*:", re.MULTILINE)
 _YAML_REASONING = re.compile(r"^\s*reasoning_parser\s*:", re.MULTILINE)
 _SKIPPED_DIRS = frozenset({"vendor", "patches", "tests", "licenses", "model-cards"})
 _SKIPPED_SUFFIXES = frozenset({".md", ".patch", ".gz", ".json", ".lock", ".txt"})
-_VISION_TAGS = frozenset(
-    {"vision", "multimodal", "image-input", "vision-language", "native-vision"}
-)
+# The recipe tags that name an input the route accepts.
+INPUT_TAGS = {
+    "image": frozenset({"vision", "image-input", "vision-language", "native-vision"}),
+    "video": frozenset({"video", "video-input"}),
+}
+_VISION_TAGS = INPUT_TAGS["image"] | {"multimodal"}
 _VISION_OFF = re.compile(r"language-model-only|limit-mm-per-prompt\W+\{?\W*image\W+0\b")
 
 
@@ -285,12 +292,18 @@ def mode_case_problems(
     endpoint = MODE_ENDPOINTS.get(mode)
     if endpoint is None:
         return [f"{slug}: the {mode} mode has no endpoint in MODE_ENDPOINTS"]
-    if any(templates[case]["path"] == endpoint for case in smoke_cases):
+    realtime = mode == "realtime"
+    if any(
+        templates[case]["path"] == endpoint
+        and (not realtime or templates[case].get("transport") == "websocket")
+        for case in smoke_cases
+    ):
         return []
-    return [f"{slug}: a {mode} recipe needs a smoke case that calls {endpoint}"]
+    over = " over a websocket" if realtime else ""
+    return [f"{slug}: a {mode} recipe needs a smoke case that calls {endpoint}{over}"]
 
 
-def case_tool_choice(body: Mapping[str, Any]) -> str | None:
+def case_tool_choice(body: Mapping[str, Any]) -> ToolChoice | None:
     """The tool_choice class a smoke case sends: auto, none, required or named.
 
     ``None`` when the request carries no tools. With tools and no ``tool_choice``
@@ -301,7 +314,7 @@ def case_tool_choice(body: Mapping[str, Any]) -> str | None:
     choice = body.get("tool_choice", "auto")
     if isinstance(choice, Mapping):
         return "named"
-    return str(choice)
+    return _TOOL_CHOICE.validate_python(choice)
 
 
 def tool_choice_problems(
@@ -310,20 +323,24 @@ def tool_choice_problems(
     smoke_cases: Iterable[str],
     templates: Mapping[str, Any],
 ) -> list[str]:
-    """A smoke case forces a tool_choice class the route's api block does not list.
+    """A smoke case sends tools, or a tool_choice, the route's api block rules out.
 
     ``auto`` and ``none`` are always honoured. An empty list means non-auto
     choices are accepted but not enforced, so only a non-empty list can refuse
     (HTTP 400). ``declared`` is ``None`` for a route that serves no tools.
     """
-    if not declared:
-        return []
-    listed = {"auto", "none", *declared}
+    listed = {"auto", "none", *(declared or ())}
     problems: list[str] = []
     for case in smoke_cases:
         body = templates[case].get("body")
         used = case_tool_choice(body) if isinstance(body, Mapping) else None
-        if used is not None and used not in listed:
+        if used is None:
+            continue
+        if declared is None:
+            problems.append(
+                f"{slug}: smoke case {case} sends tools but the api block serves none"
+            )
+        elif declared and used not in listed:
             problems.append(
                 f"{slug}: smoke case {case} sends tool_choice {used!r} but the "
                 f"api block lists only {sorted(declared)}; list it or use "
@@ -336,6 +353,7 @@ def generic_case_problems(
     slug: str,
     recipe: Mapping[str, Any],
     smoke_cases: list[str],
+    templates: Mapping[str, Any],
     caps: Capabilities,
     display: RecipeDisplay,
 ) -> list[str]:
@@ -382,8 +400,10 @@ def generic_case_problems(
         )
     if (caps.reasoning_parser or engine not in FLAG_ENGINES) and unparsed:
         problems.append(f"{slug}: {unparsed} but the engine parses reasoning")
-    if cases & VISION_CASES and not caps.vision:
-        problems.append(f"{slug}: image cases but the recipe is not multimodal")
+    if not caps.vision and (images := cases & image_cases(templates)):
+        problems.append(
+            f"{slug}: image cases {sorted(images)} but the recipe is not multimodal"
+        )
     return problems
 
 

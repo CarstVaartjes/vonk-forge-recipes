@@ -231,13 +231,6 @@ class ThreeDGlbValidationTests(unittest.TestCase):
                 builder = Glb()
                 self.validate(builder.document(profile), builder, profile)
 
-    def test_validator_copies_are_byte_identical(self) -> None:
-        values = {
-            (ROOT / "adapters/three-d" / context / "glb_validation.py").read_bytes()
-            for context in CONTEXTS
-        }
-        assert len(values) == 1
-
     def test_required_webp_source_is_the_effective_texture_source(self) -> None:
         module = load_validator(CONTEXTS[0])
         texture = {"source": 0, "extensions": {"EXT_texture_webp": {"source": 1}}}

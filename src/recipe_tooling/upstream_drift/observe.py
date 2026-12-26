@@ -115,10 +115,15 @@ def repo_facts(client: ProviderClient, repository: str) -> RepoFacts:
 
 
 class RenamedRepository(RemoteNotFound):
-    """GitHub resolved the declared name to another one (renamed or transferred)."""
+    """The provider answers the declared name under another one (renamed or transferred)."""
 
     def __init__(self, declared: str, current: str) -> None:
         super().__init__(f"{declared} is now {current}")
+        self.current = current
+
+
+class PinGone(RemoteNotFound):
+    """The repository no longer has the pinned release or its assets."""
 
 
 def renamed_to(facts: RepoFacts, declared: str) -> str | None:
@@ -214,9 +219,10 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
     try:
         observed_version: str | None = None
         if watch.release_source is not None:
-            if not _pinned_exists(client, watch):
-                raise RemoteNotFound("pinned release or selected assets are missing")
+            # The repository first: one missing as a whole is not a gone pin.
             latest = watch_facts(client, watch).latest_release
+            if not _pinned_exists(client, watch):
+                raise PinGone("pinned release or selected assets are missing")
             if latest is None:
                 raise RemoteNotFound("the repository has no latest release")
             if latest.id <= 0:
@@ -255,12 +261,23 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
                 revision, observed_at = resolved, None
             else:
                 repository = quote(watch.repository, safe="/")
-                suffix = f"/revision/{quote(watch.ref, safe='')}" if watch.ref else ""
+                # The commit the resolver saw, not a head that moved since.
+                asked = resolved or watch.ref
+                suffix = f"/revision/{quote(asked, safe='')}" if asked else ""
                 document = client.json(
                     f"https://huggingface.co/api/models/{repository}{suffix}",
                     "huggingface",
                 )
                 revision = _required_string(document, "sha", "model")
+                # A renamed Model repository reaches this read: the resolver names no
+                # commit for the old name.
+                name = document.get("id") if isinstance(document, dict) else None
+                if (
+                    isinstance(name, str)
+                    and name.lower() != watch.repository.lower()
+                    and watch.entity.startswith("model/")
+                ):
+                    raise RenamedRepository(watch.repository, name)
                 modified = (
                     document.get("lastModified") if isinstance(document, dict) else None
                 )
@@ -270,7 +287,11 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             raise RuntimeError("provider returned a non-Git revision")
         status = "current" if revision == watch.pinned_revision else "advanced"
         detail = None
-        if status == "advanced" and not _pinned_exists(client, watch):
+        if (
+            status == "advanced"
+            and watch.release_source is None  # its pin was asked above
+            and not _pinned_exists(client, watch)
+        ):
             status = "missing"
             detail = "pinned revision is no longer resolvable"
         return Observation(
@@ -281,6 +302,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             upstream_url=upstream_url,
             status=status,
             detail=detail,
+            pin_gone=status == "missing",
         )
     except RemoteNotFound as error:
         return Observation(
@@ -292,9 +314,13 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             status="missing",
             detail=(
                 str(error)
-                if isinstance(error, RenamedRepository)
+                if isinstance(error, RenamedRepository | PinGone)
                 else "upstream repository, release, or revision was not found"
             ),
+            renamed_to=(
+                error.current if isinstance(error, RenamedRepository) else None
+            ),
+            pin_gone=isinstance(error, PinGone),
         )
     except RuntimeError as error:
         # A rate-limited or unreachable provider is "not checked this run", not a fault.

@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
+from recipe_tooling.dockerfile import base_images, instructions
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -54,17 +55,6 @@ class Catalog:
             if any(m["model"]["slug"] == slug for m in document["models"])
         ]
 
-    def catalogued(self, repo: str, revision: str) -> dict[str, Any] | None:
-        for document in self.models.values():
-            source = document.get("source") or {}
-            if (
-                source.get("revision") == revision
-                and source.get("repository", "").lower()
-                == f"https://huggingface.co/{repo}".lower()
-            ):
-                return document
-        return None
-
 
 @dataclass(frozen=True, slots=True)
 class AdapterPin:
@@ -85,8 +75,8 @@ def kit_directory(root: Path, recipe: dict[str, Any]) -> Path | None:
     Decided by the manifest alone, as ``kit-pins check`` does: an adapter may build from
     a named Dockerfile (``execution.build.dockerfile``), not only ``Dockerfile``.
     """
-    directory = root / recipe["execution"]["build"]["context"]["path"]
-    return directory if "kit" in adapter_manifest(directory) else None
+    directory, manifest = adapter(root, recipe)
+    return directory if "kit" in manifest else None
 
 
 def declares_adapter_source(directory: Path | None) -> bool:
@@ -116,8 +106,8 @@ def image_label_claim(directory: Path | None, pin: AdapterPin | None) -> bool:
     the image's) and never uses the repository (``adapter_usage``: no clone, archive, URL or
     commit-named file; labels and a NOTICE only cite it), the label is a claim about what the image is built
     from, not a git pin the refresh may advance: the upstream repository's newest release
-    is not what the digest contains. The refresh never moves such a label; it is
-    corrected only by a change that also states what the image records.
+    is not what the digest contains. A refresh only corrects such a label to the commit
+    the image records (``image_provenance.state_recorded_commits``).
     """
     if directory is None or pin is None or adapter_manifest(directory):
         return (
@@ -128,10 +118,8 @@ def image_label_claim(directory: Path | None, pin: AdapterPin | None) -> bool:
     pinned = any(
         digest and name in image.lower()
         for image, _, digest in (
-            kit_consumers.split_image(match["image"])
-            for match in kit_consumers.FROM_LINE.finditer(
-                dockerfile.read_text(encoding="utf-8")
-            )
+            kit_consumers.split_image(base.image)
+            for base in base_images(dockerfile.read_text(encoding="utf-8"))
         )
     )
     return pinned and adapter_usage(directory, pin.repo, pin.commit) == (set(), False)
@@ -164,9 +152,15 @@ def judges_whole_kit(
     return cited is not None if declared_whole is None else declared_whole
 
 
-def adapter_pin(root: Path, recipe: dict[str, Any]) -> AdapterPin | None:
+def adapter(root: Path, recipe: dict[str, Any]) -> tuple[Path, dict[str, Any]]:
+    """The recipe's adapter directory and its manifest."""
     directory = root / recipe["execution"]["build"]["context"]["path"]
     manifest = adapter_manifest(directory)
+    return directory, manifest
+
+
+def adapter_pin(root: Path, recipe: dict[str, Any]) -> AdapterPin | None:
+    directory, manifest = adapter(root, recipe)
     try:
         found = vendored._source(directory, VendoredManifest.model_validate(manifest))
     except (KeyError, OSError, ValueError):
@@ -224,18 +218,9 @@ def in_scope(path: str, scope: tuple[str, ...]) -> bool:
 
 
 def scoped(
-    comparison: refresh_model.Comparison,
-    scope: tuple[str, ...],
-    unchanged: Callable[[str], bool],
+    comparison: refresh_model.Comparison, scope: tuple[str, ...]
 ) -> refresh_model.Comparison:
-    """The comparison restricted to the kit's subdirectories.
-
-    GitHub's file list stops at 300 files (``truncated``); the files of a subdirectory
-    may be among those it left out. ``unchanged(directory)`` reads from git trees whether
-    a directory differs between the commits only in files nothing runs: when every scope
-    directory does not, nothing that matters changed and the scoped comparison is complete.
-    Otherwise it stays truncated.
-    """
+    """The comparison restricted to the kit's subdirectories."""
     if not scope:
         return comparison
     files = [
@@ -244,39 +229,25 @@ def scoped(
         if in_scope(f["filename"], scope)
         or in_scope(f.get("previous_filename", ""), scope)
     ]
-    truncated = comparison.truncated and not all(unchanged(s) for s in scope)
-    return replace(comparison, files=files, truncated=truncated)
+    return replace(comparison, files=files)
 
 
 def judged_content(
-    comparison: refresh_model.Comparison,
-    scope: tuple[str, ...],
-    mirrored: set[str] | frozenset[str],
-    tree: Callable[[str], str | None],
+    comparison: refresh_model.Comparison, mirrored: set[str] | frozenset[str]
 ) -> dict[str, str] | None:
     """What a judged (scoped) comparison holds, by content: changed path -> blob at the
-    target ("" when removed).
+    target ("" when removed); None when not every changed file is known.
 
-    Docs and what never runs are left out, unless the adapter mirrors them. A list
-    GitHub cut, could not make (a rewritten history) or gave without a blob id is no
-    content: the scope directories' trees at the target (``tree``) are, and with no
-    scope the target itself (None).
+    Docs and what never runs are left out, unless the adapter mirrors them.
     """
-    judged = [
-        f
+    judged = {
+        f["filename"]: "" if f.get("status") == "removed" else f.get("sha")
         for f in comparison.files
         if refresh_model.runs(f["filename"]) or f["filename"] in mirrored
-    ]
-    if not (
-        comparison.truncated
-        or comparison.rewritten
-        or any(f.get("status") != "removed" and not f.get("sha") for f in judged)
-    ):
-        return {
-            f["filename"]: "" if f.get("status") == "removed" else str(f["sha"])
-            for f in judged
-        }
-    return {f"{s}/": tree(s) or "" for s in scope} if scope else None
+    }
+    if comparison.truncated or None in judged.values():
+        return None
+    return {path: str(blob) for path, blob in judged.items()}
 
 
 MOD_PATH = re.compile(r"(?<![\w-])(mods/[\w.-]+)")
@@ -395,19 +366,17 @@ def archive_installs(dockerfile: str, repo: str) -> bool:
         rf"|github\.com/{re.escape(repo)}/archive/)",
         re.IGNORECASE,
     )
-    text = COMMENT_LINE.sub("", dockerfile).replace("\\\n", " ")
     archives: set[str] = set()
     extracted: set[str] = set()
     workdir = "/"
-    for line in text.splitlines():
-        keyword, _, body = line.strip().partition(" ")
-        if keyword.upper() == "WORKDIR":
-            workdir = posixpath.join(workdir, body.strip())
+    for _, _, keyword, argument in instructions(dockerfile):
+        if keyword == "WORKDIR":
+            workdir = posixpath.join(workdir, argument)
             continue
-        if keyword.upper() != "RUN":
+        if keyword != "RUN":
             continue
         cwd, piped = workdir, False
-        for words, separator in shell_commands(body):
+        for words, separator in shell_commands(argument):
             fetched = any(url.match(word) for word in words)
             if fetched:
                 output = option_value(words, ("-o", "--output", "-O"))
@@ -557,6 +526,56 @@ def unnamed_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
     return unrun
 
 
+FILE_NAME = re.compile(r"(?<![\w./@:-])(?:\./)?(\w[\w./-]*\w)")
+
+
+def named_changes(
+    comparison: refresh_model.Comparison,
+    texts: dict[str, str],
+    directory: Path,
+    repo: str,
+) -> dict[str, str]:
+    """The changed files of ``repo`` that our own code in the adapter names by their path,
+    each with its blob at the target ("" when gone).
+
+    An adapter that ports or mirrors a creator file it does not ship says so by that path,
+    in a docstring or a message. A comment line, a document and a copy of a creator's file
+    mention files for other reasons, and so do the manifests. A script at the repository
+    root has no directory to tell it by, so its bare name counts unless the adapter ships
+    a file of that name.
+    """
+    copies = {file for files in copied_files(directory).values() for file in files} | {
+        vendored.MANIFEST,
+        vendored.KIT_LOCK,
+    }
+    named = {
+        name
+        for source, text in texts.items()
+        if source not in copies and not refresh_model.documentation(source)
+        for name in FILE_NAME.findall(COMMENT_LINE.sub("", text))
+    }
+    copied = copied_paths(directory, repo)
+    own = {PurePosixPath(source).name for source in texts}
+    root_scripts = refresh_model.SCRIPT_SUFFIXES | {".py"}
+
+    def counts(path: str) -> bool:
+        if path not in named or path in texts or path in copied:
+            return False
+        if not refresh_model.runs(path):
+            return False
+        suffix = PurePosixPath(path).suffix.lower()
+        return "/" in path or (suffix in root_scripts and path not in own)
+
+    changed: dict[str, str] = {}
+    for f in comparison.files:
+        if counts(f["filename"]):
+            gone = f.get("status") == "removed"
+            changed[f["filename"]] = "" if gone else f.get("sha", "")
+        if counts(f.get("previous_filename", "")):
+            changed[f["previous_filename"]] = ""
+    return changed
+
+
 def release_asset_only(directory: Path | None, repo: str) -> bool:
     """Whether the adapter uses ``repo`` only through its published release downloads.
 
@@ -612,54 +631,38 @@ def adapter_files(directory: Path) -> set[str]:
     }
 
 
-RANK_KEY_MARKERS = ("TF_RANK_SECRET_FILE", "--rank-secret")
+def _manifest(directory: Path) -> VendoredManifest | None:
+    if not (directory / vendored.MANIFEST).is_file():
+        return None
+    return VendoredManifest.model_validate(adapter_manifest(directory))
 
 
-def passes_rank_key(context: Path) -> bool:
-    """Whether the adapter's launcher passes TensorFold's shared rank key.
+def copied_files(directory: Path) -> dict[str, list[str]]:
+    """Upstream repository -> the adapter's files that are copies of its files."""
+    manifest = _manifest(directory)
+    return {} if manifest is None else vendored.vendored_files(directory, manifest)
 
-    TensorFold 1.3.8 and later refuse a multi-host group without one. The sources are
-    the top-level files of the build context except ``vendored-upstream.json``; the
-    one predicate for the refresh rule and the launcher guard test.
-    """
-    return any(
-        marker in path.read_text(errors="ignore")
-        for path in context.iterdir()
-        if path.is_file() and path.name != vendored.MANIFEST
-        for marker in RANK_KEY_MARKERS
+
+def copied_paths(directory: Path, repo: str) -> set[str]:
+    """The upstream paths of ``repo`` the adapter's manifest says it ships copies of."""
+    manifest = _manifest(directory)
+    return (
+        set()
+        if manifest is None
+        else vendored.vendored_paths(directory, manifest, repo)
     )
 
 
-# TensorFold 1.4.5 and later refuse to serve a non-loopback --host without an API key.
-LOOPBACK_ONLY_SINCE = (1, 4, 5)
-LOOPBACK_MARKERS = ("tensorfold-loopback", "TENSORFOLD_API_KEY", "--api-key")
+def mirrored_paths(directory: Path, repo: str, scope: tuple[str, ...]) -> set[str]:
+    """The upstream paths of a kit whose copy ships in the adapter.
 
-
-def passes_loopback_bind(context: Path) -> bool:
-    """Whether the adapter's launcher serves TensorFold on loopback or with a key.
-
-    The sources are the launchers: the top-level files of the build context except
-    ``vendored-upstream.json``, the Dockerfile and the shared ``tensorfold-loopback``
-    itself (which names the markers whether or not a launcher runs it); the one
-    predicate for the refresh rule and the launcher guard test.
+    A copy keeps its path, sits at its path below the cited directory, or is named by
+    the manifest's renames. A copied text file that only documents is not judged there.
     """
-    skipped = {vendored.MANIFEST, "Dockerfile", "tensorfold-loopback"}
-    return any(
-        marker in path.read_text(errors="ignore")
-        for path in context.iterdir()
-        if path.is_file() and path.name not in skipped
-        for marker in LOOPBACK_MARKERS
-    )
-
-
-def refuses_open_bind(repo: str, version: str | None) -> bool:
-    """Whether release ``version`` of the GitHub ``repo`` is a TensorFold that refuses an unkeyed open bind."""
-    if repo.rsplit("/", 1)[-1].lower() != "tensorfold":
-        return False
-    parts = (version or "").split(".")
-    if len(parts) != 3 or not all(part.isdigit() for part in parts):
-        return False
-    return tuple(int(part) for part in parts) >= LOOPBACK_ONLY_SINCE
+    own = adapter_files(directory)
+    below = {f"{cited}/{path}" for cited in scope for path in own}
+    below |= copied_paths(directory, repo)
+    return own | {path for path in below if not refresh_model.documentation(path)}
 
 
 def source_pin(recipe: dict[str, Any]) -> tuple[str, str, str] | None:

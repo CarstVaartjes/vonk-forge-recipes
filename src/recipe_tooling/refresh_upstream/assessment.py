@@ -7,11 +7,19 @@ import json
 import re
 import threading
 from collections.abc import Callable
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from recipe_tooling import adapter_mirror, kindling_v2, tessera_wrapper
+from recipe_tooling import (
+    adapter_mirror,
+    creator_licence,
+    kindling_v2,
+    tensorfold,
+    tessera_wrapper,
+    upstream_licences,
+)
 from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import catalog_hf_model as catalog
 from recipe_tooling import model_revision_holds as model_holds
@@ -24,6 +32,7 @@ from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
 from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.kit_pins.image_scan import find_in_kit
+from recipe_tooling.model_files import curate, is_metadata, payload_identical
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
     models_with_edits,
@@ -35,9 +44,14 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
-from recipe_tooling.upstream_http import UpstreamUnanswered
+from recipe_tooling.upstream_http import UpstreamUnanswered, UpstreamUnavailable
 from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
 from vonk_forge_contracts import RecipeDefinition, document_sha256
+
+IMAGE_VERSION_LABEL = re.compile(
+    # A label may name the project first: ``"vllm-omni 0.34.0"``.
+    r"org\.opencontainers\.image\.version[=\s]+\"?(?:[^\"\s]+ )*v?([^\"\s\\]+)"
+)
 
 # ---------------------------------------------------------------------------
 # Assessment: decide, and prepare the edits for a mechanical refresh
@@ -82,6 +96,49 @@ class Assessor:
             with self.target_lock:
                 self.targets[key] = found
         return found
+
+    @cached_property
+    def excluding(self) -> frozenset[str]:
+        return upstream_licences.excluding_claude(self.catalog.root)
+
+    def read_licences(self, result: refresh_model.Assessment) -> None:
+        """The licence of every GitHub repository the recipe comes from, at the pin and at
+        the commit the assessment names; what the head says now counts too, because an
+        agent that takes the issue opens the head."""
+        if not (result.drifted or result.unreachable):
+            return
+        recipe = self.catalog.recipes[result.recipe_id]
+        taken = [
+            (item.repo, item.current, item.target.sha)
+            for item in result.items
+            if item.provider == "github"
+        ]
+        source = refresh_catalog_view.source_pin(recipe)
+        if source is not None and source[0] == "github":
+            taken.append((source[1], source[2], source[2]))
+        pin = refresh_catalog_view.adapter_pin(self.catalog.root, recipe)
+        if pin is not None:
+            manifest = VendoredManifest.model_validate(
+                refresh_catalog_view.adapter_manifest(pin.directory)
+            )
+            taken.append((pin.repo, pin.commit, pin.commit))
+            taken.extend((e.repo, e.commit, e.commit) for e in manifest.also)
+        repos: dict[str, tuple[str, str, str]] = {}
+        for repo, current, target in taken:  # what moves comes first
+            repos.setdefault(repo.lower(), (repo, current, target))
+
+        def get(path: str) -> Any:
+            try:
+                return self.http.github(path)
+            except refresh_http.NotFound:
+                return None
+
+        for _, (repo, current, target) in sorted(repos.items()):
+            pinned, moved, head = (
+                creator_licence.read(get, repo, commit, recorded=self.excluding)
+                for commit in (current, target, None)
+            )
+            result.licences.append(refresh_model.Licence(repo, pinned, moved, head))
 
     def assess(self, recipe_id: str) -> refresh_model.Assessment:
         result = refresh_items.collect_items(
@@ -180,7 +237,11 @@ class Assessor:
         if result.prepared:
             moves = [item for item in result.items if not item.unmark]
             if moves:  # dropping a provenance mark alone is no new release
-                version, date = refresh_classification.released(recipe, moves)
+                version, date = refresh_classification.released(
+                    recipe,
+                    moves,
+                    upstream_is_numbered=self._upstream_is_numbered(recipe),
+                )
                 new_recipe["release"] = {"version": version, "released_at": date}
                 result.version = (version, date)
                 self._move_tessera_wrapper(new_recipe, moves, result, edits)
@@ -213,6 +274,32 @@ class Assessor:
                 )
             result.edits = edits
         return result
+
+    def _upstream_is_numbered(self, recipe: dict[str, Any]) -> bool:
+        """Whether an upstream of the recipe publishes version numbers: as tags of its
+        source, adapter or image repository, or as the version its Dockerfile states."""
+        directory, _ = refresh_catalog_view.adapter(self.catalog.root, recipe)
+        source = refresh_catalog_view.source_pin(recipe)
+        pin = refresh_catalog_view.adapter_pin(self.catalog.root, recipe)
+        image = kit_consumers.followed_image(self.catalog.root, directory)
+        repos = {
+            *([source[1]] if source is not None and source[0] == "github" else []),
+            *([pin.repo] if pin is not None else []),
+            *([image.source] if image is not None else []),
+        }
+        versions: set[str] = set()
+        for repo in repos:
+            try:
+                versions |= {name for name, _ in self.http.repo_facts(repo).tags}
+            except refresh_http.NotFound:
+                continue
+            except RuntimeError as error:  # answered in part, or not at all
+                raise UpstreamUnavailable(str(error)) from error
+        for dockerfile in adapter_dockerfiles(directory):
+            versions |= set(
+                IMAGE_VERSION_LABEL.findall(dockerfile.read_text(encoding="utf-8"))
+            )
+        return any(refresh_model.VERSION_TAG.match(version) for version in versions)
 
     def _move_tessera_wrapper(
         self,
@@ -463,17 +550,18 @@ class Assessor:
             and not refresh_catalog_view.active_mods(pin.directory)
             and refresh_catalog_view.release_asset_only(pin.directory, item.repo)
         )
+        # What the adapter and recipe say, read once for the questions below.
+        texts = refresh_catalog_view.adapter_texts(context, recipe)
         if is_kit:
             # The adapter is built from this repository's patches and scripts, so a
             # change to what runs is a reason even though no file is named by URL.
             used_changes = None
-            mirrored = refresh_catalog_view.adapter_files(context)
+            mirrored = refresh_catalog_view.mirrored_paths(context, item.repo, scope)
             judged = refresh_catalog_view.scoped(
-                comparison,
-                scope,
-                refresh_items.moves_nothing_that_runs(
-                    self.http, item.repo, item.current, item.target.sha, mirrored
+                refresh_items.completed(
+                    comparison, item.repo, item.current, item.target.sha
                 ),
+                scope,
             )
             result.evidence.append(
                 f"- {item.label}: the adapter is built from this kit"
@@ -494,20 +582,29 @@ class Assessor:
                 "release downloads; the move is judged by the release, not by source "
                 "changes.\n"
             )
-            if refresh_catalog_view.refuses_open_bind(
-                item.repo, item.target.version
-            ) and not refresh_catalog_view.passes_loopback_bind(context):
-                result.reasons.append(
-                    f"{item.label}: TensorFold {item.target.version} refuses to serve a "
-                    "non-loopback --host without an API key, and this recipe's launcher "
-                    "neither runs it behind tensorfold-loopback nor passes a key: add "
-                    "one, then move the release"
+            if tensorfold.is_engine(item.repo):
+                result.reasons.extend(
+                    f"{item.label}: {need}; add it, then move the release"
+                    for need in tensorfold.missing(item.target.version, context, recipe)
                 )
         else:
             used = self._used_changes(item, recipe, pin, patched, result)
             used_changes = None if used is None else sorted(used)
-        # What the adapter and recipe say, read once for both questions below.
-        texts = refresh_catalog_view.adapter_texts(context, recipe)
+            if used is None:
+                judged = refresh_items.completed(
+                    comparison, item.repo, item.current, item.target.sha
+                )
+        if used_changes is not None:
+            named = refresh_catalog_view.named_changes(
+                refresh_items.completed(
+                    comparison, item.repo, item.current, item.target.sha
+                ),
+                texts,
+                context,
+                item.repo,
+            )
+            used = (used or {}) | named
+            used_changes = sorted(used)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
             if refresh_catalog_view.installs_library(texts, item.repo)
@@ -523,6 +620,17 @@ class Assessor:
             else refresh_model.runs_all
         )
 
+        # A changed lock that builds and launches the same is no reason at all.
+        unbuilt: frozenset[str] = (
+            frozenset({refresh_items.UPSTREAMS_LOCK})
+            if refresh_items.UPSTREAMS_LOCK
+            in refresh_classification.changed_paths(judged)
+            and refresh_items.only_references_moved(
+                self.http, item.repo, item.current, item.target.sha
+            )
+            else frozenset()
+        )
+
         # What a reviewer judges, by content (the review issue's finding): the used
         # files, else the judged comparison's files, and every stale vendored copy. A
         # release-only move is judged by its release (the target).
@@ -532,14 +640,7 @@ class Assessor:
         elif used is not None:
             content = used
         else:
-            content = refresh_catalog_view.judged_content(
-                judged,
-                scope if is_kit else (),
-                mirrored,
-                lambda directory: refresh_items.tree_entry(
-                    self.http, item.repo, item.target.sha, directory
-                ),
-            )
+            content = refresh_catalog_view.judged_content(judged, mirrored)
         if content is not None and used_changes is None:
             # Only what needs review is in the finding: a changed runtime file that
             # blocks nothing (a source file) must not reopen a closed review. A
@@ -550,7 +651,7 @@ class Assessor:
             content = {
                 path: blob
                 for path, blob in content.items()
-                if path in blocking or path in patched or path.endswith("/")
+                if (path in blocking and path not in unbuilt) or path in patched
             }
         item.judged = None if content is None else content | vendored_blobs
 
@@ -563,9 +664,9 @@ class Assessor:
                 patched=patched,
                 vendor_problems=problems,
                 used_changes=used_changes,
-                mirrored=mirrored - quiet,
+                mirrored=mirrored - quiet - unbuilt,
                 harmless=library,
-                unrun=lambda name: waived(name) or name in quiet,
+                unrun=lambda name: waived(name) or name in quiet or name in unbuilt,
             )
 
         # The waiver decides only whether the move is a no-op: a move that does
@@ -584,9 +685,9 @@ class Assessor:
                     used_changes is None
                     and refresh_model.nothing_runs(
                         judged,
-                        mirrored - same,
+                        mirrored - same - unbuilt,
                         library,
-                        lambda name: unrun(name) or name in same,
+                        lambda name: unrun(name) or name in same or name in unbuilt,
                     )
                 )
             )
@@ -1014,9 +1115,9 @@ class Assessor:
         pin = item.kit_pin
         directory = self.catalog.root / recipe["execution"]["build"]["context"]["path"]
         if (
-            new_recipe.get("runtime", {}).get("engine") == "tensorfold"
+            new_recipe.get("runtime", {}).get("engine") == tensorfold.ENGINE
             and new_recipe.get("topology", {}).get("node_count", 1) >= 2
-            and not refresh_catalog_view.passes_rank_key(directory)
+            and not tensorfold.passes_rank_key(directory)
         ):
             result.reasons.append(
                 f"the republished image {pin.repo} may carry TensorFold 1.3.8 or later, "
@@ -1110,66 +1211,75 @@ class Assessor:
         edits: dict[str, bytes | None],
     ) -> None:
         old = self.catalog.models[str(item.model_slug)]
-        fresh = self.catalog.catalogued(item.repo, item.target.sha)
         declared = item.kit_pin is not None
         mounted = (
             None if declared else refresh_classification.mounted_paths(recipe, old)
         )
-        new_files: list[dict[str, Any]] | None = None
-        if fresh is None:
-            try:
-                new_files = self._curated(
-                    old, item, self._inventory(item.repo, item.target.sha)
-                )
-            except catalog.AccessDenied:
-                if declared or not refresh_classification.gated_payload_identical(
-                    old,
-                    self._tree(item.repo, item.current),
-                    self._tree(item.repo, item.target.sha),
-                ):
-                    raise
-                item.noop = True
-                result.evidence.append(
-                    f"### {item.label}\n\nThe repository is gated: its tree shows every "
-                    "catalogued non-metadata file with the same git id and size at "
-                    f"`{item.target.sha[:12]}`, so the catalogued revision keeps serving "
-                    "identical weights; no move is proposed.\n"
-                )
-                return
-            if mounted is not None and refresh_classification.mounted_unchanged(
-                old, new_files, mounted
+        try:
+            inventory = self._inventory(item.repo, item.target.sha)
+            # What a reviewer judges, a file curation leaves out included: a head that
+            # changes only a README keeps the finding.
+            item.judged = {
+                f["path"]: f["sha256"]
+                for f in inventory
+                if not is_metadata(f["path"], f["roles"])
+            }
+            new_files = self._curated(old, item, inventory)
+        except catalog.AccessDenied:
+            if declared or not refresh_classification.gated_payload_identical(
+                old,
+                self._tree(item.repo, item.current),
+                self._tree(item.repo, item.target.sha),
             ):
-                self._mounted_noop(item, result)
-                return
-            if (
-                not declared
-                and not refresh_classification.payload_identical(old, new_files)
-                and self._keeps_checkpoint(
-                    item, recipe, new_recipe, old, new_files, result
-                )
-            ):
-                return
-            problems = refresh_classification.model_problems(
-                old, new_files, mounted, declared=declared
-            )
-            result.reasons.extend(f"{item.label}: {p}" for p in problems)
+                raise
+            item.noop = True
             result.evidence.append(
-                refresh_evidence.model_evidence(item, old, new_files)
+                f"### {item.label}\n\nThe repository is gated: its tree shows every "
+                "catalogued non-metadata file with the same git id and size at "
+                f"`{item.target.sha[:12]}`, so the catalogued revision keeps serving "
+                "identical weights; no move is proposed.\n"
             )
-            if problems:
-                return
-            if (
-                refresh_classification.payload_identical(old, new_files)
-                and not declared
-            ):
-                # Same bytes in every file that is not metadata (a README edit): a
-                # second catalogued revision would only duplicate the payload.
-                item.noop = True
-                result.evidence.append(
-                    "The newest revision differs only in metadata files; the catalogued "
-                    "revision keeps serving identical weights, so no move is proposed.\n"
-                )
-                return
+            return
+        if mounted is not None and refresh_classification.mounted_unchanged(
+            old, new_files, mounted
+        ):
+            self._mounted_noop(item, result)
+            return
+        identical = payload_identical(old, new_files)
+        if (
+            not declared
+            and not identical
+            and self._keeps_checkpoint(item, recipe, new_recipe, old, new_files, result)
+        ):
+            return
+        problems = refresh_classification.model_problems(
+            old, new_files, mounted, declared=declared
+        )
+        result.reasons.extend(f"{item.label}: {p}" for p in problems)
+        result.evidence.append(refresh_evidence.model_evidence(item, old, new_files))
+        if problems:
+            return
+        if identical and not declared:
+            # Same bytes in every file that is not metadata (a README edit): a
+            # second catalogued revision would only duplicate the payload.
+            item.noop = True
+            result.evidence.append(
+                "The newest revision differs only in metadata files; the catalogued "
+                "revision keeps serving identical weights, so no move is proposed.\n"
+            )
+            return
+        try:
+            fresh = kit_write.successor(
+                self.catalog.models.values(), old, item.repo, item.target.sha, new_files
+            )
+        except kit_lock.KitError as error:
+            result.reasons.append(f"{item.label}: {error}")
+            return
+        if fresh is not None:
+            result.evidence.append(
+                "The newest revision is already catalogued; reusing it.\n"
+            )
+        else:
             fresh = refresh_classification.refreshed_model(old, new_files, item.target)
             edits[f"models/{fresh['identity']['slug']}.json"] = (
                 refresh_pinning.canonical(fresh)
@@ -1181,36 +1291,6 @@ class Assessor:
                     fresh["identity"]["slug"],
                 )
             )
-        else:
-            if (
-                mounted is not None
-                and refresh_classification.mounted_unchanged(
-                    old, fresh["files"], mounted
-                )
-            ) or (
-                # The catalogued newest revision may hold a sibling checkpoint this
-                # Model does not take: judge it by the same curation.
-                not declared
-                and refresh_classification.payload_identical(
-                    old, self._curated(old, item, fresh["files"])
-                )
-            ):
-                self._mounted_noop(item, result)
-                return
-            if not declared and self._keeps_checkpoint(
-                item, recipe, new_recipe, old, fresh["files"], result
-            ):
-                return
-            result.evidence.append(
-                refresh_evidence.model_evidence(item, old, None)
-                + "\nThe newest revision is already catalogued; reusing it.\n"
-            )
-            problems = refresh_classification.model_problems(
-                old, fresh["files"], mounted, declared=declared
-            )
-            if problems:
-                result.reasons.extend(f"{item.label}: {p}" for p in problems)
-                return
         self._retarget_model(new_recipe, old, fresh, result)
         if declared:
             directory = (
@@ -1305,22 +1385,11 @@ class Assessor:
     ) -> list[dict[str, Any]]:
         """The new snapshot's files the Model document is about.
 
-        A document may catalogue only some files of its repository (one checkpoint of
-        several); a file it left out that the catalogued revision already had is neither
-        new nor part of the move. Files the repository added since are judged as new, except
-        that a non-kit-declared document whose catalogued payload is all still present
-        does not take an added weights file (a sibling checkpoint;
-        ``classification.curate``).
+        ``model_files.curate`` against the catalogued revision's own files. When those
+        cannot be read the item is a review: nothing tells a sibling from a new file.
         """
-        try:
-            before = {f["path"] for f in self._inventory(item.repo, item.current)}
-        except UpstreamUnanswered:
-            raise  # not read this run: every file would look new
-        except (RuntimeError, SystemExit, KeyError, ValueError, OSError):
-            return new_files  # unknown history: judge every file
-        return refresh_classification.curate(
-            old, before, new_files, declared=item.kit_pin is not None
-        )
+        before = {f["path"] for f in self._inventory(item.repo, item.current)}
+        return curate(old, before, new_files, declared=item.kit_pin is not None)
 
     @staticmethod
     def _mounted_noop(
@@ -1374,6 +1443,11 @@ class Assessor:
             f["id"] for f in old["files"]
         }
         content = document_sha256(fresh)
+        # A revision a launcher is told, under whatever name, moves with its Model.
+        replaced = old["source"].get("revision")
+        for variable in new_recipe.get("runtime", {}).get("environment", []):
+            if replaced and variable["value"] == replaced:
+                variable["value"] = fresh["source"]["revision"]
         old_total = new_total = 0
         for reference in new_recipe["models"]:
             model = reference["model"]

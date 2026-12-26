@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from recipe_tooling.checks import media_url_cap
+from recipe_tooling.checks import image_provenance, media_url_cap
+from recipe_tooling.kit_pins import upstream as kit_upstream
 
 APP_AUTH: Any = None
 
@@ -20,8 +21,9 @@ APP_AUTH: Any = None
 
 def apply_edits(root: Path, edits: dict[str, bytes | None]) -> dict[str, bytes | None]:
     """Write edits, then give an edited vLLM or TensorRT-LLM image its media cap step
-    (``media_url_cap.add_steps``); returns what is needed to undo the edits (the refresh
-    resets the tree, which also drops an added step)."""
+    (``media_url_cap.add_steps``) and correct a label about the image a changed recipe runs
+    (``image_provenance.state_recorded_commits``); returns what is needed to undo the edits (the refresh
+    resets the tree, which also drops these two)."""
     undo: dict[str, bytes | None] = {}
     for name, data in edits.items():
         path = root / name
@@ -32,6 +34,9 @@ def apply_edits(root: Path, edits: dict[str, bytes | None]) -> dict[str, bytes |
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
     media_url_cap.add_steps(root, {name for name, data in edits.items() if data})
+    image_provenance.state_recorded_commits(
+        root, set(edits), kit_upstream.Registry(kit_upstream.fetch)
+    )
     return undo
 
 
@@ -63,101 +68,27 @@ def run(
     return result
 
 
-def verify_steps() -> list[tuple[str, list[str]]]:
-    """The data checks of ``validate.yml`` (tests assert none is missing here)."""
-    return [
+#: What a prepared refresh must pass before it is pushed: the check phase its pull request
+#: runs, against the main it is prepared on, then the suite.
+VERIFY_STEPS = (
+    (
+        "check phase",
+        ("tools/recipes-cli", "check", "--base", "origin/main", "--fail-fast"),
+    ),
+    (
+        "full test suite",
         (
-            "model references",
-            [sys.executable, "tools/recipes-cli", "check-recipe-model-references"],
+            *("-m", "pytest", "-n", "auto", "--dist", "worksteal", "-q", "-x"),
+            *("-m", "not lane", "-p", "no:cacheprovider"),
         ),
-        (
-            "model families",
-            [sys.executable, "tools/recipes-cli", "check-model-families"],
-        ),
-        (
-            "build context sources",
-            [sys.executable, "tools/recipes-cli", "check-build-context-sources"],
-        ),
-        (
-            "vendored upstream files",
-            [sys.executable, "tools/recipes-cli", "check-vendored-upstream"],
-        ),
-        (
-            "kit-declared pins",
-            [sys.executable, "tools/recipes-cli", "kit-pins", "check"],
-        ),
-        (
-            "model construction",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-model-construction-device",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "writable state paths",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-writable-state-env",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "document reads",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-document-reads",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "media download cap",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-media-url-cap",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "estimate gates",
-            [
-                sys.executable,
-                "tools/recipes-cli",
-                "check-estimate-gates",
-                "--base",
-                "origin/main",
-            ],
-        ),
-        (
-            "full test suite",
-            [
-                sys.executable,
-                "-m",
-                "pytest",
-                "-q",
-                "-x",
-                "-m",
-                "not lane",
-                "-p",
-                "no:cacheprovider",
-            ],
-        ),
-    ]
+    ),
+)
 
 
 def verify(root: Path) -> str | None:
     """Run the producer checks; returns a failure description."""
-    steps = verify_steps()
-    for name, command in steps:
-        result = run(command, cwd=root, check=False)
+    for name, arguments in VERIFY_STEPS:
+        result = run([sys.executable, *arguments], cwd=root, check=False)
         if result.returncode != 0:
             return f"{name} failed:\n{(result.stdout + result.stderr)[-2500:]}"
     return None

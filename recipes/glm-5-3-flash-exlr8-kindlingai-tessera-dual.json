@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "b0f9af1d7af34686e6ffc0cd9cb02eab9c70b0e8e6cf4ee2efb3d63ad34782f7",
+        "digest": "f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -3559,67 +3559,9 @@
             }
           },
           "value": "fast"
-        },
-        {
-          "args": [
-            {
-              "name": "variant",
-              "value": "bit429-bf16-kv"
-            },
-            {
-              "name": "kv-dtype",
-              "value": "bf16"
-            },
-            {
-              "name": "kv-cache-tokens",
-              "value": 1048576
-            }
-          ],
-          "help": "The creator's variant bit429-bf16-kv: the bit429 manifest with a 1,048,576-token BF16 KV pool, no KV quantization drift through the full context; the creator's tesserax size is 110.50 GB a Spark and its lowest free memory was 1.38 GiB.",
-          "label": "BF16 KV (bit429)",
-          "memory": {
-            "entrypoint": {
-              "peak_bytes": 127033984123,
-              "reserve_bytes": 8000000000
-            },
-            "worker": {
-              "peak_bytes": 126958822195,
-              "reserve_bytes": 8000000000
-            }
-          },
-          "value": "bf16-kv"
-        },
-        {
-          "args": [
-            {
-              "name": "variant",
-              "value": "bit429-int4-kv"
-            },
-            {
-              "name": "kv-dtype",
-              "value": "int4"
-            },
-            {
-              "name": "kv-cache-tokens",
-              "value": 4194304
-            }
-          ],
-          "help": "The creator's variant bit429-int4-kv: the bit429 manifest with a 4,194,304-token INT4 KV pool, four full-context sessions; the creator's tesserax size is 112.54 GB a Spark and its lowest free memory was 0.63 GiB.",
-          "label": "INT4 KV (bit429)",
-          "memory": {
-            "entrypoint": {
-              "peak_bytes": 127742653727,
-              "reserve_bytes": 8000000000
-            },
-            "worker": {
-              "peak_bytes": 127839290491,
-              "reserve_bytes": 8000000000
-            }
-          },
-          "value": "int4-kv"
         }
       ],
-      "help": "Which variant of the creator's v2 model definition tesserax runs: the default bit429, the faster bit349, or bit429-bf16-kv or bit429-int4-kv (the bit429 manifest with a BF16 or an INT4 KV pool). All four run eight slots with adaptive DFlash2 and 1,048,576-token requests.",
+      "help": "Which variant of the creator's v2 model definition tesserax runs: the default bit429 or the faster bit349. Both run eight slots with adaptive DFlash2 and 1,048,576-token requests.",
       "label": "Creator preset",
       "name": "preset"
     }
@@ -3630,11 +3572,11 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/glm-5.3-flash"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/glm-5.3-flash"
   },
   "release": {
-    "released_at": "2026-12-21",
-    "version": "0.8.17"
+    "released_at": "2026-12-24",
+    "version": "0.8.23"
   },
   "runtime": {
     "arguments": [

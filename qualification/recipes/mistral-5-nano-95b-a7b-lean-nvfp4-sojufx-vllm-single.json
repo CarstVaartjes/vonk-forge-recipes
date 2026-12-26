@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/mistral-5-nano-95b-a7b-lean-nvfp4-sojufx-vllm-single",
+  "service_recipes": {
+    "alias": "nemochonk",
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "MIS_LOW_T_REPORT",
+      "MIS_LOW_V_RED"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries; reasoning_effort low for short probes (none is refused)"
+      ]
+    }
+  }
+}

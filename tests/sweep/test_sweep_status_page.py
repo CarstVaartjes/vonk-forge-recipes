@@ -11,6 +11,7 @@ from sweep_fakes import FakeModel, FakeRecipe, make_sweep
 
 from spark_sweep.report import write_status
 from spark_sweep.status_page import PLACEHOLDER
+from vonk_forge_contracts import QualificationStatus
 
 DIGEST = "d" * 64
 
@@ -42,6 +43,8 @@ def test_status_html_follows_the_listing(tmp_path: Path) -> None:
     ).read_text()
     page = (public / "status.html").read_text()
     assert PLACEHOLDER not in page
-    rows = {row["slug"]: row for row in page_data(page)["rows"]}
+    data = page_data(page)
+    assert set(data["groups"]) == set(QualificationStatus)
+    rows = {row["slug"]: row for row in data["rows"]}
     assert set(rows) == {"a", "b"}
     assert rows["b"]["sparks"] == 2

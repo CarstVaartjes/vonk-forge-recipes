@@ -22,6 +22,7 @@ from pathlib import Path
 
 from recipe_tooling import adapter_sources
 from recipe_tooling.added_lines import git_diff, parse_added, read_diff
+from recipe_tooling.dockerfile import final_stage
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import recipe
 from recipe_tooling.vendored_upstream import MANIFEST
@@ -31,8 +32,6 @@ ROOT = REPO_ROOT
 
 #: The shared step each media-fetching engine's image runs.
 STEPS = {"vllm": "cap-vllm-media.py", "tensorrt-llm": "cap-trtllm-media.py"}
-FROM = re.compile(r"^FROM\s", re.MULTILINE)
-USER = re.compile(r"^USER\s", re.MULTILINE)
 
 
 def is_dockerfile(name: str) -> bool:
@@ -41,21 +40,22 @@ def is_dockerfile(name: str) -> bool:
 
 def runs_step(dockerfile: str, step: str) -> bool:
     """The final stage has a ``RUN`` that names ``step``."""
-    text = re.sub(r"\\[ \t]*\n", " ", dockerfile)  # join continuations
-    starts = list(FROM.finditer(text))
-    final = text[starts[-1].start() :] if starts else text
-    return re.search(rf"^RUN\s.*\b{re.escape(step)}\b", final, re.MULTILINE) is not None
+    named = re.compile(rf"\b{re.escape(step)}\b")
+    return any(
+        item.keyword == "RUN" and named.search(item.argument)
+        for item in final_stage(dockerfile)
+    )
 
 
 def with_step(dockerfile: str, step: str) -> str:
     """``dockerfile`` running ``step`` in its final stage, before its last ``USER`` (the
     step writes into the engine's install) or at its end."""
     lines = f"COPY {step} /tmp/{step}\nRUN python3 /tmp/{step} && rm /tmp/{step}\n"
-    users = list(USER.finditer(dockerfile, list(FROM.finditer(dockerfile))[-1].start()))
+    users = [item.line for item in final_stage(dockerfile) if item.keyword == "USER"]
     if not users:
         return dockerfile.rstrip("\n") + "\n\n" + lines
-    at = users[-1].start()
-    return dockerfile[:at] + lines + "\n" + dockerfile[at:]
+    text = dockerfile.splitlines(keepends=True)
+    return "".join([*text[: users[-1] - 1], lines, "\n", *text[users[-1] - 1 :]])
 
 
 def version(root: Path, step: str) -> Path | None:

@@ -1,5 +1,5 @@
-"""Only ``added_lines.change_range`` names the range of a change, so every check that diffs
-against a base judges what CI judges, also before the commit."""
+"""Only ``added_lines`` names the range of a change and its untracked files, so every check
+that diffs against a base judges what CI judges, also before the commit."""
 
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ OWNER = SOURCE / "recipe_tooling" / "added_lines.py"
 
 def spells_a_range(value: str) -> bool:
     """A git argument (no whitespace, so never prose) naming a range: ``..HEAD`` and
-    ``...HEAD`` see only committed work; ``--merge-base`` is the owner's."""
+    ``...HEAD`` see only committed work; ``--merge-base`` fails on a criss-cross history;
+    ``--others`` (untracked files) is the owner's."""
     if any(character.isspace() for character in value):
         return False
-    return "..HEAD" in value or value == "--merge-base"
+    return "..HEAD" in value or value in {"--merge-base", "--others"}
 
 
 def test_only_the_owner_spells_the_change_range() -> None:

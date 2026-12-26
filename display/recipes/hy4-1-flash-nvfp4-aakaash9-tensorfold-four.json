@@ -1,0 +1,22 @@
+{
+  "alignment": "standard",
+  "description": "Tencent's Hy4.1 flash (a mixture-of-experts model with 220 billion parameters in total, 64 billion of them in Engram lookup tables, and about 12 billion active per token) on four DGX Sparks, as aakaash9's kit runs it: RadixArk's NVFP4 checkpoint on TensorFold's native engine with tensor parallel 4, the Engram tables in memory (a quarter on each Spark) and an unquantised BF16 KV cache. The creator publishes no image; ours builds the same engine source the kit checks (TensorFold's server revision plus its Hy4.1 loader changes) for this Spark. Settings as the creator ships them: the model's full 1,048,576 tokens per request, up to 32 requests over one KV pool of two full windows (each request reserves its prompt plus its reply limit, so 32 at once have about 65,000 tokens each; a request that sets no limit gets the engine's default of 4,096 reply tokens), no spill to disk, and direct RoCE transfers for small exchanges with NCCL for the rest. The checkpoint's drafter is not used: the engine serves this model without it. Reasoning is on by default at effort high; a request turns it off with chat_template_kwargs enable_thinking false or reasoning_effort none. Text only. Tool calls work with tool_choice auto; required or named tool choice and strict JSON output answer HTTP 400, because the kit's build has no grammar library. The creator reports, on four Sparks: 32.1 tokens per second for one stream with thinking off, about 327 in total for 32 short requests, and a word found in the middle of a 1,048,448-token prompt in 805 seconds. The creator cabled the Sparks as a switchless ring; ours share a switched fabric, so the settings that only describe the ring (its relay, per-cable subnets, and an NCCL library patched to skip connections a ring lacks) are left out and the released NCCL of the same version is used. That combination is not one the creator measured. The kit lets the four Sparks read one checkpoint over the network; here each Spark holds its own copy (227 GB). The kit protects its API with a key; the platform's gateway does that here, and the engine listens on a local socket behind it. Every caller therefore reaches the engine as a local one, including the routes it keeps for local callers (cancelling a request, clearing the prompt cache, deleting saved state). Memory is an estimate until a hardware try: the creator publishes no free-memory reading, so the declared peak is a quarter of the weights and tables, the KV pool, the sliding-window caches of 32 streams and 8 GB of engine overhead. Licences, for information: the weights Tencent Hy License; TensorFold and the kit Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-aakaash9-tensorfold-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "aakaash9",
+    "engram",
+    "four",
+    "hy4-1-flash",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tencent",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Hy4.1 flash NVFP4 TensorFold four Sparks (aakaash9)"
+}

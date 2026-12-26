@@ -37,15 +37,16 @@
   },
   "model": {
     "available": true,
+    "capabilities": [
+      "vision"
+    ],
     "default_model_name": "deepseek-v4.1-flash-1214",
     "gated": false,
     "id": "deepseek-v4.1-flash-1214",
     "max_slots": 16,
     "min_context": 131072,
     "native_max_model_len": 1048576,
-    "owner": 3,
     "params": "763B",
-    "sort": 12,
     "summary": "763B mixture-of-experts reasoning and coding model with 1M context.",
     "target_context": 262144,
     "title": "DeepSeek-V4.1-Flash-1214",
@@ -64,9 +65,9 @@
       },
       "default": true,
       "label": "Native MXFP4/FP8",
-      "min_tesserax": ">=0.8.13",
+      "min_tesserax": ">=0.8.15",
       "name": "native",
-      "note": "Official upstream MXFP4/FP8 weights with 3L MTP, NVMe Engram PLE, and NVFP4 KV on 4x DGX Spark (Tessera >=0.8.13).",
+      "note": "Official upstream MXFP4/FP8 weights with 3L MTP, NVMe Engram PLE, and opt-in NVFP4 KV.",
       "requires": {
         "backend": "cuda"
       },
@@ -83,7 +84,7 @@
       "label": "EXLR8 k4, 4.00 bpw",
       "min_tesserax": ">=0.8.12",
       "name": "k4",
-      "note": "Uniform K4 routed/shared experts (held-out KL 0.040251), 3L MTP, NVMe Engram PLE.",
+      "note": "Uniform EXLR8 k4 routed and shared experts with 3L MTP and NVMe Engram PLE.",
       "requires": {
         "backend": "cuda"
       },
@@ -94,13 +95,13 @@
         "device_bytes": 297850000000,
         "disk_bytes": 494004201080
       },
-      "status": "experimental"
+      "status": "stable"
     },
     {
       "label": "EXLR8 k3, 3.00 bpw",
       "min_tesserax": ">=0.8.12",
       "name": "k3",
-      "note": "Uniform K3 routed / K4 shared experts (held-out KL 0.049111), 3L MTP, NVMe Engram PLE.",
+      "note": "EXLR8 k3 routed and k4 shared experts with 3L MTP and NVMe Engram PLE.",
       "requires": {
         "backend": "cuda"
       },
@@ -111,7 +112,7 @@
         "device_bytes": 229900000000,
         "disk_bytes": 697849996920
       },
-      "status": "experimental"
+      "status": "stable"
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-knapcio-ds41-fast-dual",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-flash-1214",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V_RED"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "A long-context canary and four concurrent streams, with the first-start packing recorded separately from the load"
+      ],
+      "recovery": [
+        "Controller stop/start reusing the prepared files in the cache"
+      ]
+    }
+  }
+}

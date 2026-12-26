@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "description": "lastingchild's spark-hy41 on two Sparks: Tencent's Hy4.1 flash (Xylolabs NVFP4 quantization, revision 93ff8098; 220B total parameters including 64B Engram, ~12B active, NVFP4 routed LatentMoE with per-row FP8 resident Engram tables, BF16 attention, SigLIP2 vision encoder and built-in 5-layer DFly2.1 drafter, 165 GB) on a standalone vLLM runtime built from source over the pinned vllm/vllm-openai hy41-flash base image: CUDA 13.5.37 SBSA with cuBLAS 13.10.0.20 (preserving the base image's nvidia-cutlass-dsl 4.8.0), TileLang 0.1.16 with SM120/SM121 patches and DeepSeek TileKernels 2.0.0, sparknet 0.9.4 one-shot and Zero-SM DirectMesh RoCEv2 collectives with the kit's multi-CTA patch, FlashInfer SM120 sparse MLA decode rebuilt for SM121, the kit's AOT SM121 zero-spill CUDA ops and its vLLM overlay and hooks. The launch mirrors the kit's default fast profile in scripts/tp2.sh: pure tensor parallel 2 over RoCE (VLLM_DISABLE_PYNCCL=1 with DirectMesh 640 MiB), W4A16 Humming MoE and on-load per-channel FP8 Humming W8A16 linears across target dense layers and DFly2.1 (keeping target lm_head in BF16 to FP32), packed fp8_ds_mla hybrid KV cache capped at 17.00 GiB (18,253,611,008 bytes), a 1,048,576-token context, 8 concurrent sequences, 16,896 batched tokens, up to 16 images per prompt (video disabled), CUDA graph capture up to 64, the hy_v4 reasoning and tool-call parsers, and DFly2.1 speculative decoding (7 draft tokens, adaptive verification, 1-split Y-Tree, TP-local greedy verification and CopyDrafter up to 31 drafts). Thinking is on by default (reasoning_effort high); send reasoning_effort no_think in chat_template_kwargs to turn it off. Memory: with the creator's explicit 17.00 GiB KV cap (kv-cache-memory-bytes 18,253,611,008) and gpu-memory-utilization 0.89 startup check, the creator reports about 89.5 GiB non-KV RSS per node (including 128K prefill workspace) and at least 5.8 GiB steady MemAvailable after 128K prefill on 123.18 GiB nodes. The declared per-Spark peak (124,452,516,352 bytes, the idle Spark admission maximum) is an estimate until the hardware try measures it. Left out: the kit's host preparation, systemd memory guard, pre-start cache drop and memory compaction, CPU set 5-19, cold-start KV reserve/dynamic MemAvailable clamp, optional GLP steering path and fixed fabric names (SPARKNET_ROCE_HCA is left unset for SparkNet auto-discovery while the platform supplies the NCCL, Gloo and TP fabric settings). The creator reports on its locked 1,989 MHz Wave 3A baseline up to 2,682.8 tok/s raw prefill at 32K and single-stream decode of 31.5 tok/s on prose, 73.2 tok/s on code and 144.8 tok/s on structured output, and on Wave 7B up to 700.0 tok/s aggregate at C=8 on structured output and 165.4 tok/s at C=8 on prose. Weights are under the Tencent Hy License 1.0 (LicenseRef-Tencent-Hy); spark-hy41 carries no repository LICENSE file, with Apache-2.0 SPDX headers only on its CUDA/Python overlay, tools and hook script and no stated licence on its Dockerfile, shell scripts, requirements lists, other patches and documentation (no creator files are copied into this repository); upstream TileLang, TileKernels, sparknet and FlashInfer remain under their upstream licences (MIT, Apache-2.0); licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-lastingchild-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1m-context",
+    "dfly",
+    "dual",
+    "engram",
+    "hy4",
+    "hy4-1-flash",
+    "image-understanding",
+    "long-context",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tencent",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Hy4.1 flash NVFP4 DFly2.1 vLLM two Sparks (lastingchild)"
+}

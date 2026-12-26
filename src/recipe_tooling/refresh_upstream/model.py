@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
 
+from recipe_tooling.creator_licence import CreatorLicence
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -94,6 +95,7 @@ HARMLESS_DIRS = {
     "img",
     "bench",
     "benchmarks",
+    "site",
 }
 # Never what a recipe runs, at any depth: tests, measurements and their logs, a creator's
 # experiments, qualification runs, monitoring, receipts, host service units and Windows
@@ -211,15 +213,6 @@ def is_blocking(path: str, harmless: frozenset[str] = frozenset()) -> bool:
     )
 
 
-def needs_look(path: str, mirrored: set[str] | frozenset[str] = frozenset()) -> bool:
-    """Whether a changed path could matter to a recipe, judged from its name alone.
-
-    The untruncated comparison also weighs the library, unrun-script and version-bump
-    waivers; a tree walk has no file contents, so it keeps every path these could waive.
-    """
-    return runs(path) or is_blocking(path) or path in mirrored
-
-
 def _in_dirs(path: str, directories: frozenset[str]) -> bool:
     parts = PurePosixPath(path).parts
     return bool(parts) and parts[0].lower() in directories
@@ -332,14 +325,30 @@ class Item:
     # it moves nothing and never has an image; it counts only when something else moves.
     version_only: bool = False
     # What the assessment judged, by content: upstream path -> blob at the target ("" when
-    # gone), set by the GitHub assessment ({} when nothing judged changed). None: never
-    # judged file by file, so the target itself is the content (a model, an image, a
+    # gone), set by the assessment ({} when nothing judged changed). None: never judged
+    # file by file, so the target itself is the content (a gated model, an image, a
     # comparison too large to list). The review issue's finding keys on it, never the head.
     judged: dict[str, str] | None = None
 
     @property
     def label(self) -> str:
         return f"{self.kind} {self.provider}:{self.repo}"
+
+
+@dataclass(frozen=True, slots=True)
+class Licence:
+    """A creator repository's licence at the pin, at the new commit and at its head."""
+
+    repo: str
+    pinned: CreatorLicence
+    moved: CreatorLicence
+    head: CreatorLicence
+
+    @property
+    def excludes_claude(self) -> bool:
+        return any(
+            licence.excludes_claude for licence in (self.pinned, self.moved, self.head)
+        )
 
 
 @dataclass(slots=True)
@@ -364,6 +373,16 @@ class Assessment:
     # move raised any role peak: the PR body claims only what happened.
     declined: list[str] = field(default_factory=list)
     peaks_raised: bool = False
+    # The licences of the creator repositories the recipe comes from.
+    licences: list[Licence] = field(default_factory=list)
+
+    @property
+    def excludes_claude(self) -> bool | None:
+        """Whether only the Gemini agent may open an upstream of this recipe; None when
+        no licence was read."""
+        if not self.licences:
+            return None
+        return any(licence.excludes_claude for licence in self.licences)
 
     @property
     def label(self) -> str:
@@ -403,7 +422,7 @@ class Comparison:
     status: str
     commits: list[dict[str, Any]]
     files: list[dict[str, Any]]
-    truncated: bool
+    truncated: bool  # ``files`` is not every changed file
     url: str
     rewritten: str = ""  # the new head when GitHub finds no common ancestor
 

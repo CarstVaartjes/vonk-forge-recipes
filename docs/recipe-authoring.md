@@ -92,7 +92,9 @@ wheel). Its evidence is the hardware try, preceded by a build-time scan that the
 kernel libraries the recipe uses carry code sm_121 can load (cubins sm_121,
 sm_121a or sm_121f, or plain or family sm_120 or sm_120f; PTX only when it is
 not arch-specific and targets 121 or lower, or sm_121a); sm_120a-only code does
-not load, and every file with device code needs at least one loadable image. Another build of the same commit (a different toolkit or arch list)
+not load, and every file with device code needs at least one loadable image
+(`adapters/_shared/scan-sm121.py`, shared into the context; every image that compiles against CUDA runs it, `check-source-build`).
+Where the binary itself shows no device code, as with TensorFold, scan its `.fatbin` files with `--require`. Another build of the same commit (a different toolkit or arch list)
 ships different GPU kernels: it is a new runtime that needs its own hardware proof.
 
 Compare each previous pin with the proposed pin in the same source repository.
@@ -114,7 +116,8 @@ The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue pe
 creator finding for the recipe agent, never changing a recipe itself:
 `upstream-superseded` (a pinned repository's README names its successor),
 `upstream-new-repo` (a followed creator's repository created in the last 30 days names a carried family in the repository name, or in the description with a version or size closely after it),
-`upstream-renamed` (GitHub answers a Model's repository under a new name; the Controller does not follow the redirect, so point the Model source at it; recipe and kit references are never fetched, so a rename there files nothing)
+`upstream-renamed` (GitHub or Hugging Face answers a Model's repository under a new name; the Controller refuses GitHub's redirect, so point the Model source at the new name; it follows Hugging Face's, so there a proven recipe takes the new name, which changes the Model's digest, with its next change; recipe and kit references are never fetched, so a rename there files nothing),
+`upstream-pin-gone` (the Hugging Face revision or GitHub release a Model pins no longer exists although its repository does, so a recipe that uses it no longer installs; a repository that answers 401 or 404 as a whole is a `missing` observation)
 and `upstream-kit-moved`. The drift tool never closes these issues: a recipe PR that resolves one writes `Closes #N` for it in its description. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
@@ -133,8 +136,8 @@ tier, while any launch-named script, named by an adapter or not, is judged.
 An adapter without `kit-lock.json` whose `vendored-upstream.json` `source` repository an adapter's kit-lock names is carried at that `source` commit.
 And it lists every runtime file an adapter vendors
 or declares (marked "an adapter uses it", listed first) that differs from the pin of that
-adapter or went away. A pin's scope is the directories of the files its adapters use
-(the root when one is a top-level file, and for a pin whose adapter builds from the whole
+adapter or went away. A pin's scope is the directories of the files its adapters use, copied
+text files aside (the root when one is a top-level file, and for a pin whose adapter builds from the whole
 kit: `kit.whole` in its manifest, the default, and not scoped to a cited subdirectory, the
 refresh's `judges_whole_kit`): content a pin carries inside its scope was
 judged by that recipe's author and is not listed. So a tier added between two pins is
@@ -143,7 +146,7 @@ follows a kit at its head through a top-level file and another stays at an older
 the files the newer pin added are not listed again, while in a kit of many models another model's
 new tier is, and so is any change after every pin and a change to a file the older
 pin's adapter uses. What never runs is one rule shared with the refresh
-(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
+(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture, website (`site`) and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
 except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`, `cpu-*`,
@@ -234,7 +237,8 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
 - `chat`: `max_output_tokens` (`{"value": N}` or `{"setting": "context_tokens"}`),
   `default_output_tokens` (`{"argument": "<runtime argument>"}`, read from the
   recipe's arguments so the number is never copied; `{"value": N}` only when the
-  server code fixes it; or `{"remaining": "context"|"slot_context"}`),
+  server code fixes it, as TensorFold does without `--max-tokens`; or
+  `{"remaining": "context"|"slot_context"}`),
   `max_input_tokens` (`null`, or the engine's own lower prompt cap: TRT-LLM
   without chunked prefill, a llama.cpp slot's share of `--ctx-size`),
   `input_modalities` (`text`, `image`, `video`, `audio`, `pdf`), `audio_output`,
@@ -243,18 +247,30 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
 - `reasoning` is `{"kind": "none"}`, `{"kind": "always-on", "effort": ...}` or
   `{"kind": "switch", "via", "keys", "on", "off", "default": "on"|"off"|"model",
   "effort": ...}`. `always-on` means no request turns reasoning off, also when
-  the checkpoint decides per turn and a thinking flag only lowers the effort.
+  the checkpoint decides per turn and a thinking flag only lowers the effort, so
+  its levels never hold `none`, even when the template accepts that word.
   `effort` is `null`, `{"kind": "levels", via, key, levels, default}` with the
   default one of the levels, or `{"kind": "text", via, key, default}` when the
   template takes any string (`default` `null`: with none set, the template writes
-  no effort). List only the names a client picks; an engine's numeric scale
+  no effort). List exactly the names a client picks that the template or engine
+  accepts; where the build context holds a chat template with a closed set of
+  efforts, each level must be in it (TensorFold translates names itself and is
+  not judged). An engine's numeric scale
   behind them, or a boolean prompt flag, is not an effort. A `text` effort needs
   a platform that executes it (`effort_kinds` in its `platform-features.json`,
   checked by `tools/recipes-cli check-platform-contracts`). State what
   this route's engine and template do, not what the model family does.
 - `tools` is `{"kind": "none"}` or `{"kind": "supported", "tool_choice": [...],
   "parallel_calls": bool}`; an empty `tool_choice` means the field is only a
-  prompt nudge.
+  prompt nudge, and `none` is implied and never listed. llama.cpp compiles
+  `required` into a grammar when it recognises the template's tool-call format (a
+  parser in `common/parsers/` or its automatic one); list `named` only when the
+  pinned server reads a `tool_choice` object (an older one logs a warning and
+  falls back to `auto`) and the parser the template routes to restricts its tools
+  to the named one (it loops with `common_chat_foreach_tool`; one that loops over
+  every tool only forces some call).
+- An input a recipe tag names (`vision`, `image-input`, `video`, ...) is accepted by
+  the default launch or by an option choice.
 - `decision` (the `/v1/systemone` recipes): `max_input_tokens` and
   `input_modalities`, plus the born-optional `decision_attention_layouts`: the
   `read_kwargs.decision_attention_layout` values the launch serves besides the
@@ -423,7 +439,9 @@ gateway change: clef-flash-fp8-transformers-single wraps the creator's server wi
 clef-2-exlr8-k4-kindlingai-tessera-single runs a front (`systemone_front.py`) that relays
 tessera and completes its `/v1/systemone` answers; d3-ultra-nvfp4-enntity-glitter-single runs one before
 Glitter (`sparkscore_front.py`), which also turns the engine's `models[].name` list into OpenAI's `data[].id`.
-Both fronts subclass the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address, body limit
+qwen4-35b-a3b-openjev-tu95-pytorch-single runs one before the creator's PyTorch server (`openjev_front.py`), whose `noul`
+is a verdict instead of a probability.
+These fronts subclass the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address, body limit
 and completions, then `run`), as a new front of this kind does, placed beside `decision_response.py` with
 `tools/adapter-sources share`.
 Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
@@ -632,9 +650,9 @@ credential requirements and report provider access errors accurately.
 
 Reference exact validated Model documents by the `document_sha256` of their
 published JSON (written as `models[].model.content_sha256`), and their file IDs
-(`file_id`); do not duplicate their manifests. Mount the selected files for the
-required topology roles: a selector's `roles` are `topology.roles[].name`
-values, not the Model file's roles. Model mounts are always read-only.
+(`file_id`); do not duplicate their manifests. Every file names every role of the
+recipe in `roles`, because each Spark gets the whole model; the values are
+`topology.roles[].name`, not the Model file's roles. Model mounts are always read-only.
 
 A selection that mounts every file of its Model, in the Model's order, with one
 mount and one `roles` list, is authored as a rule instead of a list:
@@ -650,8 +668,8 @@ is authoring shorthand only: the build expands it against `models/<slug>.json`
 `files`, is the published Recipe whose digest is the `content_sha256`. Tools read a
 recipe through `read_recipe_document` (or `qualification/documents.py`), never raw,
 when they hash it, validate it or read `models[].files`; writers pass the result
-through `authored_recipe`. A subset, a different order, or per-file mounts or
-roles stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
+through `authored_recipe`. A subset, a different order or per-file mounts
+stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
 rule-shaped list; run `tools/recipes-cli compact-recipe-files` to rewrite it (the published
 document cannot change).
 
@@ -872,7 +890,12 @@ role measured above the admission maximum, a row measured under a larger vLLM bu
 the new recipe's, and content that ran other model digests (a weight switch) carry nothing.
 The whole-catalog run (no `--base`) lists a lower peak as a `WARNING` and stays advisory
 permanently. It is checked for admissibility
-on an idle Spark. An honest peak that is not admissible is an estimate; the
+on an idle Spark.
+A creator's lowest MemAvailable is subtracted from the total memory that creator reports, and from a Spark's
+130,663,231,488 bytes only when it reports none. An engine that sizes itself to the free memory declares the
+creator's measured peak, not the ceiling it may grow to. A job recipe whose request sets the resolution or length
+declares the peak of the creator's documented default until the try measures it.
+An honest peak that is not admissible is an estimate; the
 try decides, so it warns and never blocks. Never shave the number. Before the
 first try, compare selected weights per rank plus loading overhead with usable
 memory (`per_rank_need`) and record the predicted outcome, and any creator
@@ -962,7 +985,8 @@ checks free memory ≥ utilization × total before loading weights.
 An absolute pool must also hold one request at the declared context (or the
 pinned model default when the engine context is omitted/automatic), including block rounding, packed scales
 and per-rank cache layout. Tensor parallelism shards GQA heads but does not
-halve replicated MLA latents. `absolute_kv_warnings` checks every option
+halve replicated MLA latents; vLLM's `decode-context-parallel-size` spreads the cached tokens over that many
+ranks, so each rank's need is divided by it. `absolute_kv_warnings` checks every option
 combination; the multi-Spark startup invariant precedes the historical-content
 waiver. SGLang absolute token pools must hold one context too. TRT-LLM fractional
 pools are outside this absolute-pool check. Cache geometry binds configuration
@@ -1319,14 +1343,11 @@ the render names the extras the recipe mounts. A refresh that brings an adapter 
 after its last build instruction. Every recipe of the context gets the same edits. It is a review that says why when the image names no
 Tessera release, or the adapter has another shape: more than one Dockerfile or build stage, the wrapper not copied to one `tessera-serve`
 path, a declared selection whose definition is not installed, or something other than image settings after the last build instruction. The refresh pull requests that make this
-move all edit `adapter-sources.json`, so they are armed one at a time. An older release ships `adapters/_shared/23f0641a-tessera-serve` or
-`adapters/_shared/b4f8728a-tessera-serve`. The second is the same
-wrapper, whose render also passes `--arch sm_121` (the 0.8.21 wrapper always does). From 0.8.15 tesserax gives a machine described with `--vram-gib` no
-architecture of its own. Without it the creator's per-rank sizes, filed under `sm_121`, do not match and tesserax refuses
-a render for two or more Sparks (`no measured per-rank size`), so there the second wrapper is required: a refresh that
-moves a multi-Spark recipe to 0.8.15 or later also moves its `tessera-serve` in `adapter-sources.json`. On one Spark both
-wrappers are accepted, but from 0.8.15 the first makes tesserax refuse a variant with `requires.arch` and skip the
-creator's `sm_12*` overlays (sizes, kernel tuning, bars), so a selection that needs either takes the second. A launch
+move all edit `adapter-sources.json`, so they are armed one at a time. An older release ships `adapters/_shared/23f0641a-tessera-serve`.
+Its render does not name an architecture (the 0.8.21 wrapper always passes `--arch sm_121`), and from 0.8.15 tesserax gives a machine described
+with `--vram-gib` none of its own. So from 0.8.15 that wrapper cannot serve two or more Sparks: the creator's per-rank sizes, filed under
+`sm_121`, do not match and tesserax refuses the render (`no measured per-rank size`). On one Spark tesserax refuses a variant with
+`requires.arch` and skips the creator's `sm_12*` overlays (sizes, kernel tuning, bars), so a selection that needs either moves to 0.8.21 or later. A launch
 passes the selection as `recipe`, `variant` and, when the
 variant has components, `components` (`name=rung` for every one, `none` for one not used); an option choice that runs
 another variant passes its own `variant`. The wrapper has tesserax render the selection (`tesserax --recipe <dir>
@@ -1347,6 +1368,7 @@ placeholders with the same `sed` (the context and slots arguments for `CTX`/`KVT
 `/models/target` into `$XDG_CACHE_HOME/kimi-k31-q4d/<VONK_MODEL_REVISION>-<converter checksum>/kimi-k3.1-pro-exlr8-q4d`, in a staging directory beside it (the converter's links are relative, so the staging
 directory is at the final depth), checked for resolving links and renamed into place, reused when present; the recipe pins `VONK_MODEL_REVISION` to its primary Model's commit and declares the converted copy as
 working disk. The image has neither g++ nor Python, so its Dockerfile installs both and compiles a one-line OpenMP library at build time. `--verbs` takes the first two devices of the platform's `NCCL_IB_HCA`, and only rank 0 takes `--host` and `--port` (as `start.sh` does) and `--served-model-name` (ours). The wrapper is installed at `/opt/vonk/bin/tessera-serve`, the path the tessera engine word requires, and syncs the staged directory before the rename.
+1890peachypeachy's GLM-5.3 four-Spark recipe (`adapters/glm/1890peachypeachy-tessera-glm53-four`, `tests/recipes/test_tessera_glm53_spine_wrapper.py`) has no `recipe.toml` either: its `tessera-spine-serve` passes the creator's flags and, at every start, makes the view of links that lays the KFly drafter (its vocabulary, manifest and `drafter/`) over the weights.
 tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` with a manifest or a drafter's `target_vocab` override), so the converted dense shards load; only a `--dense-overlay` with a manifest would fail its dense checksum check.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
@@ -1390,6 +1412,11 @@ ranks it waits for changes, so a stuck peer stops its output and the platform's 
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
 
+1890peachypeachy's looped-reasoning recipe (`adapters/deepseek/1890peachypeachy-loop-pico-four`) is a fork of an earlier commit of
+bonellisystems' kit with the same supervisor, converter and packer, so it shares that recipe's `dsgb10-launch`
+(`adapters/_shared/pico-dsgb10-launch`) and `dsgb10-rank`. Its image also fetches the loop adapter's GitHub release by sha256 and packs it with the
+creator's script; `start.sh`'s `PICO_EXTRA` in the recipe environment turns it on.
+
 MiaAI-Lab's 1214 recipe (`runtime.engine: dsgb10`, `adapters/deepseek/mia-1214-dsgb10-four`,
 `tests/recipes/test_dsgb10_mia_launcher.py`) is the same engine and image shape on the kit's default checkpoint
 (`DERISKED=0`, declared from `scripts/config.sh` as an `hf-revision` bound to the Model). The kit's `start.sh` is an SSH
@@ -1428,6 +1455,18 @@ at the image's engine commit, because the image does not carry it), then hands t
 settings (`PICO_RANK`, `PICO_FLEET`, `PICO_TOKENIZER`, `PICO_MODEL_NAME`, `PICO_MAX_CTX`, `PICO_SLOTS`, `PICO_LISTEN`). Ranks
 1-3 exec its `rank` step; rank 0 runs `rank` and `front` side by side, as its `serve` step does, with `front` also given a
 `--listen` for each host IPv4 address (`serve` passes only `PICO_LISTEN`), and exits 1 when either ends.
+
+tu95's sparking recipe (`runtime.engine: dsgb10`, `adapters/deepseek/tu95-sparking-four`,
+`tests/recipes/test_dsgb10_sparking_launcher.py`) installs the creator's prebuilt release bundle by sha256 (its
+`DEPLOY_AGENT.md`, whose `RELEASE_TAG` is the kit's `git-ref` dependency), laid out as the creator's git checkout so that its
+`engine/server/serve-tp4-ring-cu135.sh` (vendored; the Dockerfile compares it with the bundle's) runs unchanged and the shared
+`dsgb10-rank` stands at the path of its last step. `dsgb10-launch` does the preparation, fleet file and start gate of the
+other dsgb10 recipes and hands the script its settings (`DSGB10_SLOTS`, `DSGB10_BIG_SLOTS`, `EXTRA_ENGINE_ARGS`, whose `--max-ctx`
+comes last and wins). The binaries hold the CUDA 13.5 runtime and need libcuda 620 or newer: on an older host driver the launcher
+passes the `cuda-compat-13-5` of the image's CUDA 13.5.1 base as `DSGB10_CUDA_LIB`, as the creator does. The network-card hairpin and
+the root-only host tuning stay off. The peaks are estimates: rank 0's from the creator's lowest measured free memory (8.4 GiB, 40
+full-size images in one request) less the 4 GiB Engram cache; the workers' is a ceiling, not a measurement: the engine sizes its
+session store to leave 6.5 GiB free (`--session-margin-gib`).
 
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
@@ -1476,26 +1515,30 @@ same on every rank) into `$XDG_CACHE_HOME/kimi-fast-tp4/r<rank>`, passes the dra
 (not packed in) and exports the creator's 512k lossless environment from `scripts/tp4_cluster_start.sh`. Its options
 `--turbo` and `--preset 1m` are not offered.
 
-knapcio's ds41-fast recipe (`runtime.engine: ds41-fast`, `adapters/deepseek/knapcio-ds41-fast-four`,
-`tests/recipes/test_ds41_fast_launcher.py`) is his own engine for DeepSeek-V4.1-Flash-1214 on four Sparks (not a fork of
-christopherowen's spark-ds41f): `libds41_fast.so` from `make -B lib-cuda` (CUDA 13.0, nvcc 13.0.88) and the zero-crate
-`ds41-serve` from `cargo build --locked --release`, from the commit and archive digest the Dockerfile pins. The kit names no
-weights revision (it takes the Hugging Face head), so the recipe binds the catalogued head. `ds41-fast-launch` prepares this
-rank's files into `$XDG_CACHE_HOME/ds41-fast/r<rank>` once (a staging directory renamed into place): the creator's
-`export_aux_tables_1214.py --split-engram --cert-int8` has no `--rank` and writes every rank's Engram tables and INT8 head, so
-it runs first and the other ranks' files are deleted at once (the peak is about 210 GB and the steady state about 150 GB;
-`working_bytes` declares the peak), then `pack_model_1214.py --rank <r>` and `export_engram_hash_1214.py` (the packers run in a venv
-from `requirements.lock`; the hash exporter imports the creator's `tools/golden_teacher_1214.py`, so `pack/` and `tools/` keep
-their layout). No `pack_manifest.json` is made (only the packer's all-ranks pass writes one and the engine reads none).
-`--peers` is each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the
-engine takes, so the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from the first two
-`NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others `--worker`. The
-creator's `DS41_ENV` is exported byte for byte (since v0.7 the three operational overrides; the lossless TP4 settings are the
-engine's built-in defaults); `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
-offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are bound to the recipe's settings. The server
-answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes `tool_choice` only as prompt text and ignores
-`response_format`, so the API lists `auto` only and no structured output. The four Sparks need a 200G RoCE switch, so
-`fabric_ring` stays unset.
+knapcio's ds41-fast recipes (`runtime.engine: ds41-fast`, one image for two and four Sparks,
+`adapters/deepseek/knapcio-ds41-fast-four`, `tests/recipes/test_ds41_fast_launcher.py`) run his own engine for
+DeepSeek-V4.1-Flash-1214 (not a fork of christopherowen's spark-ds41f): `libds41_fast.so` from `make -B lib-cuda` (CUDA
+13.0, nvcc 13.0.88) and the zero-crate `ds41-serve` from `cargo build --locked --release`, from the commit and archive
+digest the Dockerfile pins. The kit names no weights revision (it takes the Hugging Face head), so the recipe binds the
+catalogued head. `ds41-fast-launch` prepares this rank's files into `$XDG_CACHE_HOME/ds41-fast/r<rank>` once (a staging
+directory renamed into place): the creator's `export_aux_tables_1214.py --split-engram --cert-int8` has no `--rank` and
+writes every rank's Engram tables and INT8 head, so it runs first and the other ranks' files are deleted at once (on four
+Sparks the peak is about 210 GB and the steady state about 150 GB; two end at 258 GB each, because
+`rank<r>.experts.bin` holds the routed experts the engine reads from the SSD; `working_bytes` declares the peak), then
+`pack_model_1214.py --rank <r>` and `export_engram_hash_1214.py` (the packers run in a venv from `requirements.lock`; the
+hash exporter imports the creator's `tools/golden_teacher_1214.py`, so `pack/` and `tools/` keep their layout). No
+`pack_manifest.json` is made (only the packer's all-ranks pass writes one and the engine reads none). `--peers` is each
+`VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the engine takes, so
+the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from
+the first two `NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others
+`--worker`. The launcher exports the settings of the creator's `cluster_start.sh` and the `DS41_ENV` of his example for the
+Spark count; on two Sparks `DS41_TP2_AVG_CAP=auto` fills the memory that is free at the start with experts and the
+KV pool grows until 3.5 GiB are left, which is what the two-Spark recipe declares as its peak. `DS41_PREBOOT_COMPACT` (it needs
+sudo) and his MemAvailable watchdog are not offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are
+bound to the recipe's settings. The server answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes
+`tool_choice` only as prompt text and ignores `response_format`, so the API lists `auto` only and no structured output. Four
+Sparks need a 200G RoCE switch, so `fabric_ring` stays unset. Three Sparks are not offered: the creator measured them only
+as a cable ring.
 
 Blackwellboy's Ocean's 12 recipe (`runtime.engine: janght-cuda`, `adapters/deepseek/blackwellboy-janght-dual`,
 `tests/recipes/test_janght_serve_launcher.py`) runs his tuned, prebuilt build of jjang-ai's janght-cuda (`libds41j.so`,
@@ -1520,6 +1563,22 @@ the creator's launcher wants available for its 8,192-token chunk, which covers w
 0.4 GB on rank 0, an estimate from the creator's reading. It is above the admission maximum, so the recipe runs on otherwise
 idle Sparks.
 
+1890peachypeachy's Ling 3.3 Flash recipe (`adapters/ling/1890peachypeachy-ling33-flash-four`,
+`tests/recipes/test_ling33_hybrid_checkpoint.py`) serves a checkpoint nobody publishes: Xylolabs' NVFP4 experts with the
+block-FP8 trunk of inclusionAI's release, joined by the kit's `merge_fp8_trunk.py`. The recipe binds both Models and selects
+only the files that step reads (the trunk Model is a component binding). `prepare_checkpoint.py` runs the vendored script on
+each Spark's first start with its fixed directory moved to `$XDG_CACHE_HOME/ling33-nvfp4-fp8t` and `os.link` replaced by a
+symlink (`/models` is a read-only mount on another device), in a staging directory renamed into place, and builds again when
+`VONK_MODEL_REVISION`, `VONK_TRUNK_REVISION` or the script changes; `working_bytes` covers the trunk shards it writes. The
+kit's image is a local tag, so the Dockerfile builds its runtime from what `docs/HILLCLIMB.md` names, both `git-ref`
+dependencies of the kit: vLLM's own wheel of that commit over the nearest nightly image, and SparkNet with the vLLM plugin of
+the creator's Ling 3.2 Flash kit. A refresh that moves either commit also moves its digest `ARG` by hand.
+
+The same creator's Ling 3.2 Flash recipe (`adapters/ling/1890peachypeachy-ling32-flash-four`) is built on tonyd2wild's kit, so
+both adapters share the patch step and the launcher (`adapters/_shared/ling32-flash-*`). It adds SparkNet v0.6.0 and the
+creator's plugin to tonyd2wild's image; the kit's `launch-v13-reasoning.sh` mounts a patched `protocol.py` the kit does not
+carry, so the recipe runs `launch-v12-sparknet.sh`.
+
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,
 `q4_http` and `libdual_sam_v2.so` from the engine commit the kit's `profiles.sh` declares (`FORK_COMMIT`, a `git-ref`
@@ -1532,7 +1591,9 @@ falls back to) and the 36 ALDRISE sidecar files of the default `osaq295` pair at
 socket, exports `unified_decode.env` with `/release/` rewritten to the sidecars plus start.sh's `Q4_RC20_FP8_QSA=0` and
 `Q4_W82_FUSED_SHORTLIST=1` to the engine only, waits for the socket (the platform's start-stall window bounds the load), then serves
 `q4_http`; either process exiting ends the other (TERM, then KILL after `STOP_GRACE`, 10 s, as the kit's
-`stop.sh`). The vision profile (`server_ipc.py`) is not offered.
+`stop.sh`). `q4_http` takes images; `patches/no-local-media-files.diff` removes its `file://` and bare-path sources at build
+time (the same security edge as in the next recipe) and the image carries `curl`, which it runs for a web link (100 MiB at most).
+The vision profile (`server_ipc.py`) is not offered.
 
 Blackwellboy's The Italian Job recipe (`runtime.engine: aldrise`, `adapters/qwen/blackwellboy-italian-job-aldrise-single`,
 `tests/recipes/test_italian_job_aldrise_serve_launcher.py`) runs the kit's K4 profile with vision: `q4_engine` and
@@ -1567,16 +1628,13 @@ The engine also runs on a ring of direct cables, but the creator tested only a s
 The peak is an estimate from the creator's lowest free memory. The engine ignores `tool_choice` and `response_format`
 and reads no images, so the API lists `auto` only, no structured output and text input.
 
-drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
-`tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
-installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
-kit's `BASE` with the kit's patches (0001-0003 or 0001-0004), one adapter each because each binds its own Model
-revision. One shared wrapper (`adapters/_shared/ergo-tensorfold-serve`) maps the placement onto the kits' `rank_env`
+drowzeys' Amazon Ergo four-Spark recipe (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-tfq-tensorfold-four`,
+`tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) runs the kit's `tf-ergo-cuda` rank engine: the TFQ-3.00 image
+installs the creator's prebuilt release bundle by its SHA-256. The wrapper (`adapters/_shared/ergo-tensorfold-serve`)
+maps the placement onto the kit's `rank_env`
 (`TF_TP_PORT` one above `VONK_MASTER_PORT`, whose port and the seven above it the engine takes; `TF_TP_ROCE_HCA` the
-first `NCCL_IB_HCA` device; the rendezvous-derived rank key), writes `fetch_draft.py`'s draft folder under `$TMPDIR`,
-and for exlr8 cuts this rank's `moe_LNN.x8s` slices once into `$XDG_CACHE_HOME` with the image's own `x8slice`, a layer
-at a time, keeping its own slice (synced, then renamed into place; K2 first cuts `fetch_k4shared.py`'s shared-expert
-files from the mounted K4 files). TFQ needs no preparation: the engine reads a rank's rows of the whole expert files.
+first `NCCL_IB_HCA` device; the rendezvous-derived rank key) and writes `fetch_draft.py`'s draft folder under `$TMPDIR`.
+The engine reads a rank's rows of the whole expert files, so nothing is prepared first.
 Every rank then waits at `start_gate.py` on `VONK_MASTER_PORT` (the engine's connect timeout is 300 s), and rank 0
 starts the kit's front end once its engine logs that it serves, ending both when either ends.
 
@@ -1633,7 +1691,7 @@ serves the Controller's `--host`/`--port`, a worker's own listener stays on loop
 one of the tokens it replaces refuses, and the image build runs `atlas-serve --check` (the creator's `launch()` for
 both ranks of every two-Spark profile in the image), so a creator interface change fails the build, not the hardware
 start. The creator's `docker run` host settings are left out: `--ipc host`, `IPC_LOCK` and `SYS_NICE` (nothing in the
-engine needs them) and `--memory 114g` (the platform sets no container memory limit). The engine's whole footprint is
+engine needs them) and `--memory 114g` (the platform sets no container memory limit). SparkGLM's whole footprint is
 bounded by the profile's `--gpu-memory-utilization` of the device total (Atlas sizes its KV pool to that ceiling,
 lowered, never raised, by free memory: `crates/spark-model/src/factory/build/kv_budget.rs`), a fixed amount on a Spark.
 A two-Spark recipe owns its Sparks, so it takes the creator's dedicated-node value through the creator's own switch
@@ -1647,7 +1705,7 @@ image (its `start.sh` builds the runner on the host), so its image is built from
 front end (`install/run.py`, `serving.py`, `sessions.py`, `completions.py`, `tool_calls.py`, `vision.py`) vendored byte for byte, its `requirements.txt` closure hash-locked at the kit commit's time.
 Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and revisions (NOTICE: Corresponding Source).
 `atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
-with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
+with the Model at `/models/target` and its DFlash2 draft (`--drafter`) at `/models/drafter`, and serves the creator's handler on the Controller's `--host` in place of the loopback
 bind of `serving.serve()`; a front end that binds anything else refuses, and the build runs `atlas-serve --check`.
 SparkLing (`adapters/ling/enntity-atlas-sparkling` for Ling 3.2 Air, `adapters/ling/enntity-atlas-sparkling-sante` for
 LingSante 3.1 Air VL, `tests/recipes/test_sparkling_atlas_serve.py`) is the creator's published image again. The shared
@@ -1675,20 +1733,16 @@ Peak memory is an estimate from the engine's allocations (weights, score and vis
 8 GiB pack store with its 512 MiB slab pool) plus the 8 GB overhead, since the creator publishes no MemAvailable.
 
 dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
-`tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload
-archive, fetched with curl and checked with `sha256sum`) with the creator's own stages: the three digest-pinned bases, `cargo fetch --locked`,
-and `cargo build --frozen --release --features long-context` (the 512K profile the creator's Docker default tunes; the 1M
-paged-context build is labelled unqualified by the creator and is not carried). The creator's cpu-tests stage is skipped.
+`tests/recipes/test_nosia_serve_launcher.py`) runs the image the creator's `compose.yaml` names, in its default 512K profile
+(the 1M paged-context build is labelled unqualified by the creator and is not carried). Compose joins the tag from the version
+and `NANO_PROFILE`, so `vendored-upstream.json` overrides the tag: set it by hand when Compose names a newer version.
 The window is fixed by that build (524,288 positions, no engine argument), so the API document states `max_input_tokens`
 and `CONTEXT_ARGUMENTS` has no entry; the session count is `NANO_SESSIONS` (2 to 4 on this build) and the recipe binds
 `--sessions` to `concurrency` (`CONCURRENCY_ARGUMENTS`). The engine refuses a non-loopback bind without an API key, so
 `nosia-serve` (`--host`, `--port`, `--sessions`) runs it on loopback with its key variables unset (not emptied: an empty
 `NANO_API_KEY_FILE` beside `NANO_CLIENT_KEYS_FILE` means something else to it) and puts socat on the platform's address,
 discarding socat's output and ending both processes when either ends, as `tensorfold-loopback` does. The final image has no
-Python, so the launcher is bash. Peak memory comes from the engine's own start-up memory gate (fixed weights and buffers,
-plus per session its state and the K/V cache at 512K, plus a 4 GiB margin) and the 3.49 GiB the creator allows for the vision
-encoder the first image loads, since the creator publishes no MemAvailable measurement; it is an estimate until the hardware try.
-The engine accepts images (data URLs only), so the recipe API document lists image input.
+Python, so the launcher is bash. The engine accepts images (data URLs only), so the recipe API document lists image input.
 
 MiaAI-Lab's NemoChonk Nano recipe (`runtime.engine: nemochonk-engine`, `adapters/mistral/mia-nemochonk-engine-single`,
 `tests/recipes/test_nemochonk_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload archive) as the
@@ -1703,6 +1757,19 @@ creator's eight slots. A prompt longer than the window also never ends. Peak mem
 slots), plus 64 MiB of score buffer for the longer window, minus 52,021,248 bytes for each slot fewer, plus the 8 GB runtime overhead: an
 estimate until the hardware try.
 
+The one-Spark Hy4.1 flash NVFP4 recipes (`adapters/hy4/{myllmbox,tonyd2wild,sojufx}-hy41-vllm-single`) serve RadixArk's checkpoint on vLLM with the
+Engram tables read from disk (`engram-config` `disk_offload`), so their table shards are listed in `engram_files`. The checkpoint's own chat template
+takes `reasoning_effort` `high` or `no_think` only and raises on any other value; tonyd2wild's and sojufx's templates map the other levels. The smoke
+cases `HY_A391_OFF`, `HY_TOOL` and `HY_V_RED` send `no_think` in `chat_template_kwargs`, which every one of them takes. tonyd2wild's kit converts the
+four table shards from BF16 to FP8 on the user's machine: the recipe binds RadixArk's Model without those four files and takes them from the Model
+`atakans/hy4-1-flash-nvfp4-engram-fp8-*` (binding `engram`, a component), both mounted at `/models`. sojufx's image shares its parts with
+the creator's Mistral 5 Nano one, and its reader compiles `engram_disk.c` with the image's gcc into `$TMPDIR` at every start. atakann's two-Spark
+recipe (`adapters/hy4/atakann-hy41-vllm-dual`) serves the whole `atakans` Model with the tables in memory.
+aakaash9's four-Spark recipe (`adapters/hy4/aakaash9-tensorfold-four`, `runtime.engine: tensorfold`) builds the source tree the kit's `build.sh`
+checks and leaves out what describes the creator's switchless ring (the relay, per-cable subnets, the NCCL patch), as our other recipes from ring
+kits do; it uses the launcher of `adapters/glm/bizuayeu-sage-tensorfold-dual`. That launcher names the ports in `TF_ROCE_HCA` only, where the kit
+sets `TF_TP_ROCE_HCA`, so the engine picks its own ports for the all-gather; the kit's `NCCL_CROSS_NIC=1` is not set either.
+
 vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
 `tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged
 pull request head; AGPL-3.0, so the image labels name the kit and engine sources) from its codeload archive, checked by sha256, with
@@ -1715,8 +1782,8 @@ The engine serves the platform's address itself: the recipe passes `--host 0.0.0
 any other `model`), so the recipe names the creator's pack name there and in `model_aliases`. The window is `--max-model-len`
 (`context_tokens`, 262,144: the creator's measured setting, not the model's configured million) and the decode slots are `--slots`
 (`concurrency`). The engine parses reasoning (efforts low to xhigh; `enable_thinking` false answers without a block) and tool calls
-(auto and none only, one call a turn). With `enable_thinking` false the engine opens the reply at `to=user`, so the model answers
-instead of calling a tool: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
+(auto and none only, several calls a turn). With `enable_thinking` false the engine opens the reply at `to=user`, so the model calls a
+tool only when the prompt clearly asks for one: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
 this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
 short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
 `/opt/vonk/libexec/rexl3-serve`. The packs
@@ -1727,7 +1794,7 @@ from the creator's two-server measurement (the idle free memory less the largest
 
 The creator's two-model kit runs two such servers on one Spark. A kit like that is one recipe per server, combined in a profile, never one recipe:
 `adapters/llm/vcruz305-rexl3-lfm3` is its LFM3 worker, built like the Muse Glimmer image from the branch the kit follows (`bin/env.sh`,
-a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
+a `branch` in `kit-lock.json`); the lead is the Muse Glimmer recipe. The same image serves the kit's two workers, LFM3 1.7B and LFM3-VL-2B (`LFM3_VARIANT=vl-2b`, three image flags). LFM3 takes only `on` and `off` as an effort, so its smoke cases use `enable_thinking`.
 Liquid AI says LFM3 1.7B can still write reasoning with thinking off, and the engine splits at `</think>` only when the prompt opened the block, so a
 thinking-off answer can hold a stray `</think>`: the recipe passes `--default-thinking template` (on) and its answer case is `NEM_REASON`.
 
@@ -1747,6 +1814,17 @@ as the lowest free memory of the lighter single-slot, no-vision profile at a ful
 four slots and vision), and the display carries the notes' warning that free memory can fall below 1 GiB. The API declares structured output: the engine
 enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
 The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
+
+vcruz305's Hy4.1 flash recipe (`runtime.engine: rexl3`, `adapters/hy4/vcruz305-rexl3-hy41-single`, one Spark) is built like the Muse
+Glimmer image, from the kit's own `REXL3_COMMIT` (an unmerged pull request head). The model knows two efforts, `high` and `no_think`; the
+engine answers HTTP 400 to any other effort and to `enable_thinking`, so the API declares `reasoning_effort` as the switch and the smoke
+cases are `HY_A391_OFF` and `HY_TOOL` (`chat_template_kwargs` `reasoning_effort` `no_think` and nothing else). Two settings stay unset because the kit
+forbids them: `--prefill-chunk` (left out, the engine takes the first chunk that fits from its automatic ladder of 8,192, 4,096, 2,048, 1,024
+and 512 rows, and the creator's runs got the top, 8,192; the flag's own limit is 4,096) and `--kv-dtype` (this family has its own compressed KV
+and refuses the flag). The engine has no vision tower for the model, so the API declares no images although the pack
+holds the tower's tensors. The kit's million-token setting needs one slot and is the option `window`. The memory peaks are 130,663,231,488
+bytes minus the 2 GiB floor and the lowest free memory in the kit README's "Memory footprint": 3.5 GiB with four slots under load and 4.2 GiB
+with the million-token window.
 
 Blackwellboy's two Qwen4 BE recipes run the kits' pinned upstreams. `adapters/qwen/blackwellboy-be-hibana-single` builds unpatched Hibana at the
 kit's `HIBANA_COMMIT`. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache, so the image links those
@@ -1774,9 +1852,9 @@ environment is every value of the kit's `tools/engine.env` (`HIBANA_COPY_DEPTH=1
 100 GiB MemAvailable gate and its 3 GiB watchdog are not carried, and the host is `0.0.0.0`. The server answers chat completions, completions and
 the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
-creator's measurement at the kit's first release: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the
-peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for
-kit 1.2.0, and the recipe keeps the higher figure until a hardware try measures the new one.
+creator's measurement: the machine peaked at 109 of the 123 GiB the creator reports, which less the 2 GiB system floor is a peak of
+114,890,375,168 bytes. The recipe declares 115,630,845,952: that covers this figure and our own measured peak, so it stays until the
+recipe changes for another reason.
 
 prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
 seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
@@ -1804,8 +1882,11 @@ TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank 
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.
 A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port
 and write it to `$TMPDIR/tensorfold-rank.key`; the link is fabric-only, so this is a pairing token, not a credential
-(`adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve`, `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`,
-which also checks every adapter whose Dockerfile pins a TensorFold release (`TF_VERSION`) at 1.3.8 or later).
+(`adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve`).
+
+`tools/recipes-cli kit-pins check` applies this rule and the next one to the version each recipe runs (`recipe_tooling.tensorfold`,
+their one owner): a release named in the Dockerfile, or the `build.zig.zon` of the engine commit that `kit-lock.json` or the
+Dockerfile pins. A commit GitHub does not serve is a notice.
 
 TensorFold 1.4.5 and later refuse to serve a non-loopback `--host` without an API key (a keyless `--unix-socket` is
 allowed), and on a loopback or Unix-socket bind answer only a request whose `Host` is loopback or named by
@@ -1819,9 +1900,9 @@ readiness probe is a refused connection, and a line per probe would count as loa
 the supervisor writes one line only when socat ends first. Ranks above 0 serve no HTTP and only take `--host 127.0.0.1`. Every caller
 reaches the engine as a loopback peer, so the routes it keeps for a local caller when it has no key (request cancel,
 prompt-cache flush, deleting saved state) accept them; the display text says so (`adapters/llm/ashhart-tensorfold-single`, `adapters/glm/bizuayeu-sage-tensorfold-dual`,
-`tests/recipes/test_tensorfold_loopback.py`, which fails a TensorFold adapter on such a release whose launcher neither
-uses it nor passes a key). `tools/recipes-cli refresh-upstream` makes a release move to such a release a review reason
-while the launcher does neither (`catalog_view.passes_loopback_bind`).
+`tests/recipes/test_tensorfold_loopback.py`). A creator's patch may instead let the engine serve an open listener without a key:
+that recipe sets `TENSORFOLD_ALLOW_OPEN_LAN=1` in `runtime.environment`, which the check accepts only while a patch in the build
+context adds the variable, since the stock engine has none (`adapters/llm/mia-muse-glimmer-1-5-tensorfold-single`).
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output
@@ -1906,8 +1987,8 @@ disagree with its launch. The same test checks each smoke case's request
 function; `auto` for `T_PRODUCT`, `NEM_TOOL` and `LOW_T_WEATHER`; a case with tools and no
 `tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
 list is non-empty it must hold the case's class (`auto` and `none` are always
-honoured), or the engine refuses the forced choice with HTTP 400 (TensorFold has
-no grammar). Use a case that sends a listed choice, or list the choice only when
+honoured; a route with tools `none` takes no tool case), or the engine refuses the forced choice with HTTP 400 (a TensorFold
+backend without a grammar does). Use a case that sends a listed choice, or list the choice only when
 the engine enforces it. An SGLang recipe with `--reasoning-parser inkling`
 copies and runs the shared `inkling-forced-tool-grammar.py` build patch, so a
 required or named tool choice is one call; without it the reasoning wrapper
@@ -1975,8 +2056,8 @@ build anything.
 **Memory per choice.** When a choice changes what a role uses (a smaller pool for
 sharing the Spark, wider weights, a longer context), give it that role's own
 `memory` block, sourced like any peak (memory section): the creator's lowest
-MemAvailable for that preset, or the creator's stated total as an estimate until
-the hardware try. It replaces the role's whole block for that choice
+MemAvailable for that preset, or the creator's stated total. It stays an estimate: the sweep
+measures the default launch only. It replaces the role's whole block for that choice
 (`with_option_choices` merges it into `topology.roles`), so admission, the fleet
 profile capacity and every offline memory check judge that choice on it. The
 role's own block stays the default launch's, which is what the sweep measures:
@@ -2024,7 +2105,10 @@ ineffective): leave it out and say so in the version note.
 the upstream project publishes versions (GitHub releases or tags at the pinned
 commit, or a versioned changelog entry), use the upstream version as upstream
 spells it, without a leading `v`, and its release date. Otherwise keep the
-recipe's own semantic version and bump it with each change. The recipe
+recipe's own semantic version and bump it with each change. Beside an
+upstream that publishes numbers (a version tag, or the version the Dockerfile's
+`org.opencontainers.image.version` states) the refresh never steps one, as it would read as
+that upstream's next release: the recipe keeps its version until upstream names another. The recipe
 document carries no release history; the Git history and the pull request
 hold it.
 
@@ -2065,11 +2149,13 @@ implement automatic selection (`tests/tools/test_check_upstream_drift.py`,
 `tests/refresh_upstream/`): newest release/tag or head, preserving inferred
 non-default branches and declared release lines. Never downgrade an ahead pin: a pin
 already past the newest release/tag (ahead of it, or diverged and committed later, as
-with a release cut from a release branch) follows its branch head instead.
+with a release cut from a release branch) follows its branch head instead. A recipe whose
+`release.version` is a tag of a named series (`spark-ds41f-1221`) then follows the series tag
+with the newest commit, not the head (`pinning.newest_in_series`).
 Both scanners read providers through `src/recipe_tooling/upstream_http.py`, which classifies
 every failed read once (`Failure`). A rate limit (429, 503, or GitHub's 403 rate limit:
 `x-ratelimit-remaining: 0`, `Retry-After`, or a "rate limit" message) is retried with
-backoff and jitter, honouring `Retry-After` (seconds or date) or `x-ratelimit-reset`; if it
+backoff and jitter, honouring `Retry-After` (seconds or date) or a future `x-ratelimit-reset`; if it
 persists it marks that quota pool busy for the advised time (the rest of the run does not
 ask it; pools are GitHub REST and GraphQL, the Hugging Face API and its resolver, each with
 and without a credential)
@@ -2149,17 +2235,15 @@ lists the Model as held. Otherwise new weights are a review when an adapter file
 revision has, or when the kit left the current revision and does not name the newest one. A kit that names no full revision, or
 another one than the recipe's, holds nothing, so a value derived from the checkpoint (a packed size) needs an `hf-revision`
 declaration. A file counts as metadata only when both its stored roles and `roles_for` say so
-(`classification.is_metadata`, the one rule for payload comparison and curation). Shared build
-contexts refresh together. While every catalogued non-metadata file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`classification.curate`; an already-catalogued newest revision that differs from the Model only by a sibling is no move either). A re-shard or rename of the catalogued checkpoint removes a catalogued file and takes the added files; a kit-declared Model takes them for review. Human repairs may intentionally diverge with evidence. A Model a vendored creator `recipe.toml` pins (a tessera recipe: `[weights] hf`, `[weights.extra]`, a passed profile's weights, its `[profile.<name>.weights.extra]` drafters adding to the base extras; `recipe_tooling.vendored_kit_recipe`, the one reader the refresh and `test_tessera_serve_wrapper` share) follows the kit: the kit's pin is the newest it may take, so a head the kit does not pin is no drift in the refresh. A person's kit-refresh PR carries the Model to the new pin, enforced by the creator-pin guard (`test_each_recipe_mounts_the_models_its_creator_recipe_pins`), not by the refresher.
-TensorFold 1.3.8 and later refuse a multi-host group without a shared rank key. The refresh
-tool covers it so: a `TF_VERSION` release pin is caught by the launcher guard test
-(`tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`) failing the pre-publish test run; a
-kit's engine or base commit and fork pins are always a review; a kit image republish of a
-multi-node `tensorfold` recipe whose adapter launcher does not pass a rank key
-(`catalog_view.passes_rank_key`, the one predicate the guard also uses) is a review.
-Residual: a cherry-picked requirement under another commit is not detected, and an engine
-commit written directly into a Dockerfile, a codeload tarball or a vendored tarball is not
-moved by the refresh and has no guard; the hardware sweep is the backstop.
+(`model_files.is_metadata`, the one rule for payload comparison and curation). Shared build
+contexts refresh together. While every catalogued weights file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`model_files.curate`). A re-shard or rename of the catalogued checkpoint takes the added files; a Model that leaves out weights of its repository takes only the new shards of its own checkpoint, and is a review when its weights went away without them. A kit-declared Model takes added weights for review; `kit-pins lock` moves one that leaves out weights without its siblings. One repository revision may have several Models: a recipe moves to the one with its Model's own files there (`kit_pins.write.successor`), never to the first of that revision; several such Models, or a Model of the expected name with other files, are a review. Human repairs may intentionally diverge with evidence. A Model a vendored creator `recipe.toml` pins (a tessera recipe: `[weights] hf`, `[weights.extra]`, a passed profile's weights, its `[profile.<name>.weights.extra]` drafters adding to the base extras; `recipe_tooling.vendored_kit_recipe`, the one reader the refresh and `test_tessera_serve_wrapper` share) follows the kit: the kit's pin is the newest it may take, so a head the kit does not pin is no drift in the refresh. A person's kit-refresh PR carries the Model to the new pin, enforced by the creator-pin guard (`test_each_recipe_mounts_the_models_its_creator_recipe_pins`), not by the refresher.
+What a TensorFold version requires of the launcher (a rank key from 1.3.8, a loopback bind or key from 1.4.5;
+`recipe_tooling.tensorfold`) is a review reason of the refresh when a release or a kit's engine commit moves to a version whose
+requirement the launcher lacks. A kit image republish says no version, so a multi-node recipe whose launcher passes no rank key is
+always a review. The pre-publish `kit-pins check` covers every other release or commit pin.
+Residual: a requirement cherry-picked under an older version, and an engine inside a creator's image, bundle or vendored
+archive that no lock names, cloned at a build argument's commit, or in a fork not named TensorFold
+(`neko-legends/tensorfold-4x-sparks`), are not detected; the hardware sweep is the backstop.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.
@@ -2187,6 +2271,11 @@ copies differ at the new commit (a README, or a model definition that launches t
 copy. The refresh never leaves a declared
 `source.line`; it only notes that a newer line exists. Moving to another line is a
 hand change (engine work) with its own hardware proof.
+Before it pushes, the refresh runs what its pull request will run: `tools/recipes-cli check` against main
+(`--fail-fast`: the review issue then ends with the failing check's output) and the full suite.
+While the latest `publish.yml` run on main did not succeed, a failure there, or of the
+checks of the recipe's open refresh pull request, fails the refresher run and names the check instead
+of filing an issue against the recipe, because main itself may fail it.
 A proven recipe moves too: the refresh rewrites its entry in
 `tests/fixtures/proven-recipe-bytes.json` and the sweep re-checks it. A refresh
 branch only moves forward (never force-pushed); a PR whose checks failed on an
@@ -2202,7 +2291,11 @@ with that reason, so the issue does not keep an old one.
 The vendored-file check the refresher runs at the new commit names that commit in its
 messages (`check_adapter(..., at=)`), not the manifest's old pin.
 A changed `pyproject.toml` whose diff is only `version = ...` lines is no launch or
-configuration change. A protocol-wheel consumer's Dockerfile and manifest are authored files:
+configuration change, and nor is an `upstreams.lock.json` that differs only in its
+`references` watch list, which nothing builds or launches. An open pull request that
+touches a recipe's files defers its refresh, except a draft. A closed refresh pull
+request defers its exact target only when an owner or reviewer closed it: the detector
+drops the target marker from the body before its own close. A protocol-wheel consumer's Dockerfile and manifest are authored files:
 the refresher edits them like any other, and `tools/recipes-cli materialize-protocol-wheel --check` judges
 only the wheel filename and the values its labels pin.
 Every refresh PR body carries a `## Principles` section that states only what the
@@ -2211,7 +2304,7 @@ peaks raised when they were, and the sweep re-check only when a recipe document 
 
 Respect `policy/base-image-holds.json`: a held base and Dockerfile must agree until the
 hold is updated/removed with working evidence; an optional `source` (`<owner>/<repo>`) also
-declines that GitHub repository's newer releases (`tools/recipes-cli check-base-image-holds`,
+declines that GitHub repository's newer releases, and a newer version of a held image is no review whatever it records (`tools/recipes-cli check-base-image-holds`,
 `tests/tools/test_base_image_holds.py`); each hold is a typed contract (`BaseImageHold`), and its
 `source` must be a GitHub repository the held recipe follows (its source reference or adapter pin).
 `policy/model-revision-holds.json` declines one Model
@@ -2230,10 +2323,15 @@ repository moves on its own. An image the adapter's kit declares (`kit.dependenc
 with the kit lock, and `policy/base-image-holds.json` keeps a creator's deliberate pin (tonyd2wild's
 eugr digest). `tools/recipes-cli check-image-provenance` holds only the claims about the
 image's repository (`provenance.source_reference`, the `org.opencontainers.image.revision`
-label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). A tag whose image records an older commit than the pin (a promoted release
+label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). An image
+the policy does not list (an engine's own, such as `ghcr.io/ggml-org/llama.cpp`) is not followed, but
+a Dockerfile label whose `image.source` is that engine, not the recipe's own source, must state the
+revision the image's OCI labels record of it: read it from the image, never from the tag's release. The refresh corrects such a label in every
+recipe it changes. A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer
 the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
-tag such as `main`, so recipes follow releases. `tools/recipes-cli check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
+tag such as `main`, so recipes follow releases. A kit that needs a newer engine than the promoted tag
+(a pre-release, a commit build) wins: pin what the kit runs. `tools/recipes-cli check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
 An unavailable recorded commit needs the explicit unverified provenance mark
 and review; do not claim a byte comparison that could not run. An unreadable
 provider (registry, GitHub; `check-image-provenance`, `kit-pins check`,
@@ -2247,10 +2345,12 @@ line opens its own comment line; `FROM` and `LABEL` own the identity. A header
 without that line is kept and, like kit image pins, keeps the manual header review.
 A followed image sets the recipe's `release.version` and `released_at` to the upstream
 version (the highest plain version tag) at the build commit the image records, and that tag
-commit's date, as section 4 says; a commit no version tag names steps the recipe's own version.
+commit's date, as section 4 says; for a commit no version tag names, section 4 also says whether the
+recipe's own version steps.
 A recipe whose image is unchanged keeps its label until something else moves the recipe
 (a wrong label alone opens no pull request: it would cost the recipe its proven status); that
-move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback.
+move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback;
+a followed tag the registry no longer serves is a review.
 
 ### Kit-built recipes: the kit declares what it builds on
 
@@ -2288,7 +2388,9 @@ repository's newest revision or an image repository's newest tag.
   URL as `origin`, never committed; a failed mirror upload names the
   `tools/adapter-sources add` command to rerun) and the Dockerfile's commit, archive file name and digest for a
   `git-ref` base (any other `git-ref` dependency must be named by the Dockerfile or the Dockerfile
-  must `COPY kit-lock.json` and read the commit from it); the recipe's Model binding (and the disk envelope, and removal of the old
+  must `COPY kit-lock.json` and read the commit from it, and a Dockerfile whose `image.source` label
+  names the kit must likewise name the locked kit commit, or that of a dependency locked in the kit's
+  own repository); the recipe's Model binding (and the disk envelope, and removal of the old
   Model once no recipe uses it) for an `hf-revision`, which must be catalogued first with
   `tools/recipes-cli catalog-hf-model`; the Dockerfile's `FROM` digest and `base_image` for an
   `oci-image`. The Dockerfile header comment and licence labels are the author's to review.
@@ -2311,7 +2413,7 @@ repository's newest revision or an image repository's newest tag.
   Dockerfile's `FROM` or `base_image` for an `oci-image` is not the locked digest.
 - **Override.** A recipe may deliberately deviate (a known-bad upstream, a mutable alias the
   kit names, a security fix) with `"override": {"ref": ..., "reason": ...}` on the
-  dependency (`revision`, `digest` and `repo` are accepted where they apply). The lock records
+  dependency (one of `ref`, `commit`, `revision` or `digest`; `repo` only beside one of them). The lock records
   it, refresh reports it as overridden and proposes nothing.
 - **Monorepo kits.** A kit that is one directory of a creator's repository, of which the
   recipe uses only the declared values (NVIDIA's playbooks name their TensorRT-LLM image in a
@@ -2382,14 +2484,19 @@ repository's newest revision or an image repository's newest tag.
   `refresh_model.never_runs` excludes (the rule the kit-moved signal uses too, e.g.
   `experiments/`, `systemd/`, `scripts/port*.sh`, other-hardware tiers). Runtime, so a review: patches, launch
   scripts (`*.sh`, `start`/`serve`/`run` Python), configuration and dependency files,
-  Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
-  comparison is never trusted, nor a truncated one: GitHub lists every changed file of a
-  comparison (up to 300) whatever the number of commits, so only a list of 300 files is
-  truncated; a long range with fewer files is judged file by file. A kit scoped to the
-  subdirectories it cites is complete despite a truncated list when each subdirectory's git
-  tree is the same at both commits (`catalog_view.scoped`): nothing it runs changed, so
-  the move is a no-op and an open review issue closes as current; a changed tree stays
-  truncated, a review.
+  Dockerfiles, and any file the adapter ships a copy of, at the same path, at its path below the
+  cited directory or under the name the manifest's renames give it (`catalog_view.mirrored_paths`). A diverged
+  comparison is never trusted. GitHub's list of changed files stops at 300 and is absent for
+  a rewritten history; the refresh then takes every changed file from the two commits' git
+  trees (`items.completed`), so a review is about those files and a new head that leaves them
+  alone does not reopen it. When a tree cannot be read whole, or holds submodules, the list
+  stays incomplete, which is a review.
+- **Files an adapter names.** When only the files an adapter uses are judged (no clone, archive or kit;
+  a release download included), a changed creator file that our own code in the adapter names by its
+  repository path is one of them (`catalog_view.named_changes`), and its change is a review: a job
+  script that ports `scripts/draw.py` says so in its docstring. A script at the repository root counts
+  by its name, unless the adapter ships a file of that name. Comment lines, documents and copies of
+  creator files do not count, so a file that only a Dockerfile comment names is not judged.
 - **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
   is not a kit (an engine it builds or installs) is judged by every changed file too. A changed
   `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name, and a
@@ -2402,6 +2509,13 @@ repository's newest revision or an image repository's newest tag.
   other, so nothing is waived. An adapter that mirrors a creator script's values (install pins,
   launch flags) names that script in a comment beside them. A used Makefile stays a reason
   whatever its diff (a help line included).
+- **A creator whose licence excludes Claude** (`creator_licence.py`: the licence file, at the pin, the
+  new commit or the default branch head, names Claude, is empty or is refused with HTTP 403 or 451; or
+  `upstream-licences.json` records it as `LicenseRef-MITNC-*`) is followed like any other, but its refresh
+  issues and pull requests, and the drift audit's findings about it, hold only our own facts
+  (recipe, old and new commit, licence) and carry the label `licence:excludes-claude`: only the
+  Gemini agent opens that repository. Every refresh issue and pull request names each creator
+  repository's licence at the new commit and says when it changed. A licence never blocks a refresh.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued
@@ -2410,13 +2524,12 @@ repository's newest revision or an image repository's newest tag.
   reasons it lists without the pins' own commits. That content is the blobs of the changed files
   judged: of a whole repository or a kit's tier subfolder only the blocking ones (the files that
   make the move need review, `classification.blocking_paths`, the same predicate as the reasons)
-  plus a patch's target files, and the files an adapter uses or vendors; the subfolder's tree, or
-  else the head, when GitHub cannot list the comparison; and a Model revision. An image digest
+  plus a patch's target files, and the files an adapter uses or vendors; the head when
+  the changed files are not all known; and every file of a Model repository but its metadata. An image digest
   is not in that content: it is part of the held text the finding already covers. A head that
   moves without changing that content keeps it closed; a changed judged file, a moved pin, or a
   new reason or id in one (an image digest, a kit's declared commit) reopens it.
-  The kit-moved signal keys on blobs too; one shared helper (`refresh_model.content_digest`)
-  follows once PR #4416 lands.
+  The kit-moved signal keys on blobs too.
 
 ## 5. Validate and exercise the result
 
@@ -2436,7 +2549,7 @@ qualification definitions in `qualification/recipes/<slug>.json`. The latter has
 `service_recipes` (HTTP) section; either section may be omitted. It is assembled
 with shared fixtures and templates from `qualification/shared.json` by
 `recipe_tooling.qualification.definitions_loader.load_definitions`. Duplicate ids fail. Add one
-file for a new recipe; do not edit a generated plan, authority or catalog count.
+file for a new recipe on one or two Sparks, and none for a larger one (the catalog build refuses both); do not edit a generated plan, authority or catalog count.
 Declare aliases matching `ENDPOINT_ALIAS_PATTERN` (lowercase profile identifiers);
 `recipe_tooling.qualification.service_aliases` and `tests/qualification/test_qualification_service_aliases.py`
 validate them. A colliding active alias receives the sweep's stable suffix;
@@ -2454,6 +2567,8 @@ A fixture whose creator data cannot be committed is generated deterministically 
 `tools/generate-qualification-cube-glb` writes the unit-cube GLB and
 `tools/generate-qualification-bvh-rig` the synthetic rig and clips of the AnyTop recipe
 (`tests/recipes/test_anytop_adapter.py` keeps the committed bytes equal to the generator's).
+A motion or 3D job adapter refuses to publish NaN or infinite output values: a GLB through
+`glb_validation.py`, a BVH or its arrays in the adapter itself.
 A job input slot for a file type the Controller's extension table does not know (`.bvh`) declares
 that one extension and exactly one media type (`text/plain`); the Controller then derives it.
 
@@ -2462,6 +2577,7 @@ shared cases the recipe selects (A391 turns thinking off per request; MIS_A391
 sends only `reasoning_effort` `none`; a Mistral model on vLLM that refuses `none`,
 such as Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
 reasoning; tessera maps `none` for Mistral 5, so that refusal is vLLM's) and expect uncovered paths to fail first.
+A recipe whose engine or launch treats very short prompts apart (`DS41_BOS_GUARD`) lists `HI`.
 
 A media smoke proves one small, safe output, not full-quality generation. Keep
 native resolution, topology and output codecs; use the smallest frame count the
@@ -2583,6 +2699,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | --- | --- |
 | `tests/tools/test_contracts.py`, `tests/tools/test_contract_examples.py` | Strict root/field/relationship validation, bounded paths/argv, source/file identities. Correct data to the current definitions; regenerate examples/schemas after a contract change. |
 | `tools/recipes-cli check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
+| `tools/recipes-cli check-changed-recipes` (local runs), `tests/tools/test_check_changed_recipes.py` | The recipes a change touches pass the catalog build and the dev platform's own validator, as CI requires of the whole library. The message is that code's: correct the recipe, its Dockerfile or its qualification file; an engine or topology the platform lacks lands in vonk-forge first. |
 | `tools/recipes-cli compact-recipe-files --check`, `tests/tools/test_recipe_source.py` | A Model file list that a `file_selection` rule reproduces exactly is authored as the rule; expansion is the published document. Run `tools/recipes-cli compact-recipe-files`. |
 | `tools/recipes-cli check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
 | `tools/recipes-cli check-display-about`, `tests/tools/test_check_display_about.py` | An added or changed recipe whose `runtime.engine` has no `display/engines/<engine>.json`, whose source account no `display/creators/*.json` claims in `owners`, a source account two creators claim, or an added or changed Family without `about`. Write the missing explanation from primary sources (see the Model section on explaining choices); add the account to the existing creator when it is the same person or organisation. |
@@ -2620,10 +2737,12 @@ review policies; no static guard can prove upstream completeness or honesty.
 | Ruff `TID251` (`[tool.ruff.lint.flake8-tidy-imports.banned-api]` in `pyproject.toml`) | `urllib.request.urlopen`, `build_opener` or `HTTPRedirectHandler` anywhere outside `src/recipe_tooling/upstream_http.py`, in any file, not only added lines. `upstream_http` drops `Authorization` when a redirect leaves the original scheme and host (Docker Hub's presigned blob URLs answer 400 to a Bearer header), so a new redirect policy belongs there. Open provider URLs through `fetch` there (bounded retry, `Retry-After`, per-host busy memory); a persistent 429/503 is `UpstreamBusy`, "not checked this run", never an issue. A caller that must not retry goes through `open_once` in the same module: `src/recipe_tooling/refresh_auth.py` (the App credential exchange: POST, a GET of `/installation` and a DELETE; a security edge, never retried), `src/recipe_tooling/adapter_sources.py` (its own jittered retry with mirror fallback), a local fixture server in a test. `spark_sweep/smoke.py` keeps its own `urlopen` with a reasoned `noqa: TID251`: it opens the served recipe's own endpoint, not a provider, and the sweep layer may not import `recipe_tooling.upstream_http` (`tests/tools/test_package_import_direction.py`). `tools/prepare-remote-code-smoke` runs inside the image and holds the opener only as script text. |
 | `tools/recipes-cli check-pickle-loads`, `tests/tools/test_check_pickle_loads.py` | An added Python line that calls `torch.load` without `weights_only=True`, or `pickle.load`/`loads`/`Unpickler` (`_pickle`, `cPickle` too). Unpickling runs code the file names; a weights-only load reads tensors only. Prefer safetensors for new files. A file is skipped as a verbatim creator copy (so a refresh is never blocked) only when it is under an `also` prefix, or when it is not ours (`ours`, the Dockerfile, the manifest, `kit-lock.json`) and the adapter pins an upstream: a `source` without `unverified`, a locked kit base, or GitHub source and 40-hex revision Dockerfile labels (`recipe_tooling.verbatim_copies`, the pin `check-vendored-upstream` compares against). Every other file is judged. Only added lines count. |
 | `tools/recipes-cli check-recipe-source-reference`, `tests/tools/test_check_recipe_source_reference.py` | A changed recipe whose `provenance.source_reference` the upstream drift watcher cannot pin to a commit (`upstream_drift.inventory.recipe_source_pin`, the one owner of the rule, shared with the watcher). Link the repository at its commit: `huggingface.co/<owner>/<repo>/tree/<sha>` (or `resolve/<sha>`), `github.com/<owner>/<repo>/tree/<sha>` (or `commit/<sha>`); a Hugging Face `/blob/<sha>/README.md` link or a docs page (unsloth.ai) is refused. A recipe without a reference is not watched. Only changed recipes count. |
+| `tools/recipes-cli check-model-revision-env`, `tests/tools/test_check_model_revision_env.py` | A new recipe, or a change of an environment variable named `*_REVISION` or of the selected Models, that leaves such a value other than the `source.revision` of a selected Model. `refresh-upstream` moves an environment value equal to a moved Model's old revision. A recipe unchanged in both is not judged: correcting it moves a proven recipe's digest. |
 | `tools/recipes-cli check-nccl-ib-hca`, `tests/tools/test_check_nccl_ib_hca.py` | An added line under `adapters/` (scripts and extensionless launchers too, not `.md`/`.rst`/`.txt`) that assigns `NCCL_IB_HCA` to anything but the inherited platform value (`$NCCL_IB_HCA`, `environ["NCCL_IB_HCA"]`, optionally with a `${NCCL_IB_HCA:-...}` default). Each 200 Gb/s port is two RDMA devices and the helper names both; one device cuts the link to about 112 Gb/s. Read or forward the variable, never set it. A verbatim creator copy (`recipe_tooling.verbatim_copies`, as for `check-pickle-loads`) keeps the creator's own value and is not judged (owner, 2026-12-13). Only added lines count. |
-| `tools/recipes-cli check-nccl-selector-copy`, `tests/tools/test_check_nccl_selector_copy.py` | An added line under `adapters/` (not `.md`/`.rst`/`.txt`) that hands the inherited `NCCL_SOCKET_IFNAME` or `NCCL_IB_HCA` unchanged to another environment variable (`environ[x] =`, `setdefault`, a `"NAME":` entry, an upper-case `NAME=`, or any name after `export`/`-e`/`--env`). The helper exports them with NCCL's exact-match `=` (`==<netdev>`, `==<dev>:<port>[,...]`; `TP_SOCKET_IFNAME` and `GLOO_SOCKET_IFNAME` are bare), which UCX, Open MPI, `MN_IF_NAME`, sockets and RDMA libraries read as a name that does not exist: strip it first (`${NCCL_IB_HCA#=}`, `.lstrip("=")`). Forwarding the same name and lower-case locals (read, then strip) pass. A verbatim creator copy is not judged. Only added lines count. |
+| `tools/recipes-cli check-nccl-selector-copy`, `tests/tools/test_check_nccl_selector_copy.py` | An added line under `adapters/` (not `.md`/`.rst`/`.txt`) that hands the inherited `NCCL_SOCKET_IFNAME` or `NCCL_IB_HCA` unchanged to another environment variable (`environ[x] =`, `env[x] =`, `setdefault`, a `"NAME":` entry, an upper-case `NAME=`, or any name after `export`/`-e`/`--env`, also as its `${NAME:-...}` default) or to a `--option` on the same line. The helper exports them with NCCL's exact-match `=` (`==<netdev>`, `==<dev>:<port>[,...]`; `TP_SOCKET_IFNAME` and `GLOO_SOCKET_IFNAME` are bare), which UCX, Open MPI, `MN_IF_NAME`, sockets and RDMA libraries read as a name that does not exist: strip it first (`${NCCL_IB_HCA#=}`, `.lstrip("=")`). Forwarding the same name and lower-case locals (read, then strip) pass. A verbatim creator copy is not judged. Only added lines count. |
 | `tools/recipes-cli check-ngc-shell-entrypoint`, `tests/tools/test_check_ngc_shell_entrypoint.py` | An adapter launcher installed as `runtime.entrypoint[0]` on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`, including `tensorrt-llm/release`) that does not start with `#!/bin/sh` or `#!/bin/bash`. The image sets `BASH_ENV=/etc/bash.bashrc`, which sources `/etc/shinit_v2` and selects the image's CUDA compat driver; a non-shell launcher (Python `execv`, `#!/usr/bin/env python3`) skips it and runs on the host driver (`cudaErrorUnsupportedPtxVersion`). An NGC-image entrypoint must be a shell script. Judged when the diff adds or changes the launcher or its Dockerfile (a base-image switch counts). |
 | `tools/recipes-cli check-media-url-cap`, `tests/tools/test_check_media_url_cap.py`, `tests/recipes/test_media_url_cap_steps.py` | An adapter Dockerfile the diff adds or changes, built by a `vllm` or `tensorrt-llm` recipe, does not run that engine's cap step (`cap-vllm-media.py`, `cap-trtllm-media.py`) in a final-stage `RUN`, or its build context lacks a byte-identical copy of the one `adapters/_shared/<hash>-<step>` version; or `adapters/_shared/` holds other than one version of a step (a corrected step replaces the old file, and the refresh then replaces each stale copy). The refresh adds both (and lists the copy under `ours`) to the Dockerfiles it edits; by hand: [Media downloads](#media-downloads). Only added or changed Dockerfiles count; there is no allowlist. |
+| `tools/recipes-cli check-source-build`, `tests/tools/test_check_source_build.py` | An added line in a Dockerfile a recipe builds fetches rustup-init by version from `rustup/archive` with its published sha256; an added or changed one that compiles against CUDA runs the sm_121 scan on the result. Add the step; a Dockerfile no change touches is not judged. |
 | `tools/recipes-cli check-wire-only`, `tests/tools/test_check_wire_only.py` | An added line under `contracts/src/` defines a public top-level function not named in `SHARED_FUNCTIONS` (`vonk_forge_contracts/__init__.py`, the one owner list), or walks the filesystem (`glob(`, `rglob(`, `.iterdir(`, `os.walk(`, `open(`, `.read_text(`, `.read_bytes(`, a `library_root` or `root: Path` parameter). The wheel is wire only; a check over the library or a status derivation lives in `src/recipe_tooling` (`library_checks`, `qualification/status`, `qualification/api_checks`). Name a new shared function in the list, or move the code out. Only added lines count. |
 | `tools/recipes-cli check-closed-sets`, `tests/tools/test_check_closed_sets.py` | A closed set is defined outside `contracts/src/vonk_forge_contracts/executed.py` or `shown.py` (a `StrEnum`/`Enum`, a module alias of a multi-value `Literal`, or an inline multi-value `Literal` on a field), or a field uses a `shown.py` set without `Annotated[X \| UnrecognisedWord, KeepUnrecognised]`. Move the set into the module that matches (`executed.py` when the platform executes it, `shown.py` when a reader keeps unknown words of it); a strict producer twin of a `Published<Name>` class keeps the bare set. Single-value tags stay inline. |
 | `tools/recipes-cli check-final-stage-ldd`, `tests/tools/test_check_final_stage_ldd.py` | An added or final-stage-changed adapter Dockerfile on a plain CUDA runtime/base image copies a binary into `bin/` without `RUN ! ldd <binary> \| grep "not found"`. Only added lines count. |
@@ -2633,9 +2752,9 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `src/recipe_tooling/added_lines.py`, `tests/tools/test_added_lines.py` | The one parser of the diff the added-line guards read (the `check-*` guards above, `check-model-construction-device`, `check-writable-state-env`). A block the same diff deletes unchanged (a verbatim move or split; one uniform indentation shift allowed; Python launchers and `.py` count as one file type) is not an addition, so moving code does not re-surface old findings. Each guard passes its own `judged` predicate, and a deletion pays only when it judges both the file the block left and the file it entered: a block leaving an exempt owner or an out-of-scope file is still new work where it lands. A deleted block pays for one copy only; an edited or copied line stays added. A guard whose verdict depends on context (`check-serial-reads` reads the loop line, `check-estimate-gates` the test function) judges again when that context gained a line. |
 | `tests/tools/test_guard_paths_exist.py` | Every repository path a guard names matches at least one path in the tree: slash literals, `ROOT / "a" / "b"` chains and bare top-level names (`RECIPES = "recipes"`) in the check modules (`src/recipe_tooling/checks/`) and `src/recipe_tooling/added_lines.py`; the same kinds of scope in four test-side scans (`test_admissible_memory_declarations`, `test_admission_maximum_cap`, `test_own_pulls`, `test_qualification_evidence_publisher`); both `single-source-values.json` files; and each `LAYERS` directory must also own a file the import-direction walker reads (`.py` or a shebang launcher). It catches a scope whose directory disappeared. It does NOT protect a prefix scope on a directory that survives the move (`tools/` after code leaves it still exists): a review of a move must re-point those by hand. The first segment is a listed name or a current top-level directory, so a new directory such as `src/` is covered. Write scopes as plain literals or `/` chains. No allowlist. |
 | `tools/recipes-cli check-document-reads`, `src/recipe_tooling/added_lines.py`, `tests/tools/test_check_document_reads.py` | An added line reads a Recipe, Model or display JSON by hand (`json.loads` then `doc["runtime"]`). Read it through `vonk_forge_contracts` (`read_recipe`, `read_model`, `read_recipe_display`, `read_model_display`, `read_recipe_api`) or `src/recipe_tooling/qualification/documents.py` (`src/recipe_tooling/qualification/recipe_source.py` owns the authored `recipes/<slug>.json` read and its expansion); only added lines are checked. A bare `recipes`/`models`/`display` key of a loaded value (`catalog["recipes"]`, `catalog.get("recipes")`) names no document; a path-valued key (`files["recipes/a.json"]`) does, and a name being assigned is not a read of it. |
-| `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding) or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
+| `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding, tool choices, effort levels; on llama.cpp, image, video or audio input without `--mmproj`, or `--mmproj` without any of them), the recipe's tags or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
 | `tools/recipes-cli nightly-checks` (`.github/workflows/nightly-checks.yml`), `tests/tools/test_nightly_checks.py` | A whole-tree check fails on main: the one `nightly-checks` issue names each failing check and its output (the recipes, Models or files it judges). Fix what it names with that check's row in this table; the issue closes on the next green run. A new `tools/recipes-cli check-*` goes into `recipe_tooling.nightly_checks.whole_tree`, or into `NOT_NIGHTLY` with its reason when it judges only added lines or a base comparison. |
-| `tools/recipes-cli check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |
+| `tools/recipes-cli check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video; `text-generation` needs `text`) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |
 | `tools/recipes-cli check-platform-contracts`, `tests/qualification/test_platform_contracts.py` | A recipe uses a serving kind, interface adapter, API mode, reasoning-effort kind or Model source provider that a channel's `platform-features.json` (in its recipe-tools bundle) does not list, so that platform cannot execute it. On dev this fails: land the platform support in forge and let its release publish the bundle; there is no version table here. On stable it is a warning only (`--report-words`): a stable Controller withholds the recipe until it upgrades. Capabilities are never gated. The row also fires on a contracts major newer than the channel's `contract_major`: pin this commit in vonk-forge and release it first. |
 | `validate-recipe-library` in `.github/workflows/platform-validate.yml` (one leg per channel) | Platform source/security/launcher/option compilation by the channel's own bundle. Repair the concrete refusal; producer-only success is insufficient. A leg that cannot fetch or verify its bundle (`tools/recipe-tools`, `tests/tools/test_recipe_tools.py`) fails that run only; rerun it once the channel answers. Never pin a forge commit or workflow instead. |
 

@@ -552,9 +552,21 @@
     }
   },
   "shared": {
+    "adapters/_shared/007d8483-screen.cu": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/q2head/screen.cu",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/q2head/screen.cu"
+    ],
+    "adapters/_shared/025f8cfe-patch-flashinfer.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/scripts/patch-flashinfer.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scripts/patch-flashinfer.py"
+    ],
     "adapters/_shared/0636028d-requirements.lock": [
       "adapters/llm/fly9i-spark-engine-ds41/requirements.lock",
       "adapters/llm/fly9i-spark-engine/requirements.lock"
+    ],
+    "adapters/_shared/0a29c7ed-drafter-shortcut.diff": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/drafter-shortcut.diff",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/drafter-shortcut.diff"
     ],
     "adapters/_shared/0b4c0989-LICENSE": [
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/LICENSE",
@@ -563,6 +575,10 @@
       "adapters/minicpm/vcruz305-exl3-single/licenses/LICENSE",
       "adapters/minimax/vcruz-m31-flash-exl3-single/LICENSE",
       "adapters/qwen/vcruz-fp4-local-vllm-single/LICENSE.upstream"
+    ],
+    "adapters/_shared/0d46afd6-moe4.cu": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/moe4/moe4.cu",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/moe4/moe4.cu"
     ],
     "adapters/_shared/0d96a4ff-LICENSE.upstream": [
       "adapters/deepseek/mia-1017-sglang/LICENSE",
@@ -624,27 +640,16 @@
       "adapters/nvidia/qwen3-8-flash-next-fp4-local-64gb-nvidia-vllm-dual/vllm-wrapper"
     ],
     "adapters/_shared/23f0641a-tessera-serve": [
-      "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
-      "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/tessera-serve",
-      "adapters/glm/kindlingai-tessera-glm53-four/tessera-serve",
-      "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
-      "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
-      "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
-      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
-      "adapters/llm/kindlingai-tessera-hy4-flash-single/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-flash-four/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
-      "adapters/nemotron/kindlingai-tessera-parse-k4-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-embed-8b-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve"
     ],
     "adapters/_shared/256381d5-tensorfold-serve": [
       "adapters/inkling/mia-tensorfold-single/tensorfold-serve",
       "adapters/inkling/sfxnz-tensorfold-single/tensorfold-serve"
+    ],
+    "adapters/_shared/273b2125-vllm-wrapper.py": [
+      "adapters/hy4/atakann-hy41-vllm-dual/vllm-wrapper.py",
+      "adapters/hy4/atakann-nvfp4-vllm-dual/vllm-wrapper.py"
     ],
     "adapters/_shared/29107e90-fetch-cuda-13-5.py": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/build/fetch-cuda-13-5.py",
@@ -707,6 +712,10 @@
       "adapters/qwen/amarjeet-pi-lora-bf16-single/launcher",
       "adapters/qwen/amarjeet-pi-lora-nvfp4-single/launcher"
     ],
+    "adapters/_shared/33f5ce60-make_q2_head.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/q2head/make_q2_head.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/q2head/make_q2_head.py"
+    ],
     "adapters/_shared/3be8d874-spark-engine-launch": [
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-launch",
       "adapters/llm/fly9i-spark-engine/spark-engine-launch"
@@ -728,6 +737,14 @@
       "adapters/nvidia/minimax-m3-1-flash-nvidia-vllm-four/vllm-wrapper",
       "adapters/nvidia/minimax-m3-nvfp4-eagle3-nvidia-vllm-four/vllm-wrapper"
     ],
+    "adapters/_shared/46a5ced2-patch-flashinfer-b12x.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/scripts/patch-flashinfer-b12x.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scripts/patch-flashinfer-b12x.py"
+    ],
+    "adapters/_shared/4ec07e97-verify-runtime.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/verify-runtime.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/verify-runtime.py"
+    ],
     "adapters/_shared/50d091c5-vonk-muse-glimmer-1-5-chat-template.jinja": [
       "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/vonk-muse-glimmer-1-5-chat-template.jinja",
       "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-single/vonk-muse-glimmer-1-5-chat-template.jinja",
@@ -736,6 +753,18 @@
     "adapters/_shared/50e7de47-LICENSE": [
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/LICENSE",
       "adapters/nvidia/drowzeys-puzzle-75b-single/LICENSE"
+    ],
+    "adapters/_shared/582cc7be-integration.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/q2head/integration.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/q2head/integration.py"
+    ],
+    "adapters/_shared/5bd13e11-decode-router.diff": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/decode-router.diff",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/decode-router.diff"
+    ],
+    "adapters/_shared/79a126d3-nemochonk-sm121.diff": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/nemochonk-sm121.diff",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/nemochonk-sm121.diff"
     ],
     "adapters/_shared/808957bc-LICENSE.upstream": [
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",
@@ -748,6 +777,14 @@
       "adapters/eugr/gemma4-26b-a4b-nvfp4/vllm-wrapper.py",
       "adapters/eugr/nemotron-3-nano-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-int4-autoround/vllm-wrapper.py"
+    ],
+    "adapters/_shared/876c0683-vllm": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/vllm",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/vllm"
+    ],
+    "adapters/_shared/88cd4c0a-gdp-adaptive-experts.diff": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/gdp-adaptive-experts.diff",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/gdp-adaptive-experts.diff"
     ],
     "adapters/_shared/88e4c9ef-exec-launcher": [
       "adapters/audio/drowzeys-music3-tensorfold/launcher",
@@ -793,6 +830,10 @@
       "adapters/inkling/tonyd2wild-dspark-dual/mods/inkling-sm12-paged-kv/vendor/inkling_sm120_fa4/LICENSE",
       "adapters/inkling/tonyd2wild-mtp-dual/mods/inkling-sm12-paged-kv/vendor/inkling_sm120_fa4/LICENSE"
     ],
+    "adapters/_shared/962f3e33-__init__.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/moe4/__init__.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/moe4/__init__.py"
+    ],
     "adapters/_shared/97219741-exec-vllm": [
       "adapters/inkling/amarjeet-inkling2-mini-single/vllm",
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/vllm",
@@ -832,8 +873,13 @@
     ],
     "adapters/_shared/9de5beaf-rexl3-serve": [
       "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
+      "adapters/hy4/vcruz305-rexl3-hy41-single/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-lfm3/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
+    ],
+    "adapters/_shared/9e7453bd-prebuild-moe.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/prebuild-moe.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/prebuild-moe.py"
     ],
     "adapters/_shared/LICENSE.bertholomus": [
       "adapters/glm/bertholomus-tessera-glm53-four/licenses/LICENSE.recipes",
@@ -872,7 +918,6 @@
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.recipes"
     ],
     "adapters/_shared/LICENSE.mia-tensorfold-recipe": [
-      "adapters/llm/mia-ornith-122b-tensorfold-single/licenses/LICENSE",
       "adapters/qwen/flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe"
     ],
@@ -893,8 +938,10 @@
     ],
     "adapters/_shared/LICENSE.tessera": [
       "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.tessera",
+      "adapters/deepseek/bertholomus-tessera-ds41f-1214-four/licenses/LICENSE.tessera",
       "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.tessera",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/licenses/LICENSE.tessera",
+      "adapters/glm/1890peachypeachy-tessera-glm53-four/licenses/LICENSE.tessera",
       "adapters/glm/bertholomus-tessera-glm53-four/licenses/LICENSE.tessera",
       "adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.tessera",
       "adapters/glm/bertholomus-tessera-glm53f-single/licenses/LICENSE.tessera",
@@ -944,6 +991,10 @@
       "adapters/nvidia/qwen3-32b-nvfp4-nvidia-sglang-single/sglang-serve",
       "adapters/nvidia/qwen3-8b-fp8-nvidia-sglang-single/sglang-serve",
       "adapters/nvidia/qwen3-8b-nvfp4-nvidia-sglang-single/sglang-serve"
+    ],
+    "adapters/_shared/a14dfb1c-cap-vllm-media.py": [
+      "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/cap-vllm-media.py",
+      "adapters/ling/1890peachypeachy-ling32-flash-four/cap-vllm-media.py"
     ],
     "adapters/_shared/a6557ec2-LICENSE.upstream": [
       "adapters/deepseek/r0b0tlab-sglang-v41-four/LICENSE",
@@ -1017,12 +1068,6 @@
       "adapters/eugr/deepseek-v4-1-flash-four/vllm-wrapper.py",
       "adapters/eugr/nemotron-3-ultra-nvfp4/vllm-wrapper.py"
     ],
-    "adapters/_shared/b4f8728a-tessera-serve": [
-      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
-      "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve"
-    ],
     "adapters/_shared/b51f632c-install-cuda-13-5": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/build/install-cuda-13-5",
       "adapters/mistral/lastingchild-spark-m5nano-dual/build/install-cuda-13-5"
@@ -1053,6 +1098,14 @@
       "adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
+    "adapters/_shared/b7087f6a-expert-overlap.diff": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/expert-overlap.diff",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/expert-overlap.diff"
+    ],
+    "adapters/_shared/b9fb387e-prompt-reading.diff": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/prompt-reading.diff",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/prompt-reading.diff"
+    ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE",
@@ -1061,6 +1114,10 @@
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/dflash2/LICENSE",
       "adapters/nemotron/zacksample-image-job-single/LICENSE",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38"
+    ],
+    "adapters/_shared/c75de00c-tensorfold-serve": [
+      "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve",
+      "adapters/hy4/aakaash9-tensorfold-four/tensorfold-serve"
     ],
     "adapters/_shared/c95bae1d-LICENSE": [
       "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE",
@@ -1080,6 +1137,7 @@
     ],
     "adapters/_shared/cfc7749b-LICENSE": [
       "adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE",
+      "adapters/deepseek/bertholomus-tessera-ds41f-1214-four/licenses/LICENSE.recipes",
       "adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE",
       "adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE",
       "adapters/deepseek/mia-1214-tensorfold-single/licenses/LICENSE",
@@ -1121,6 +1179,19 @@
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.tensorfold",
       "adapters/qwen/sfxnz-flash-next-tensorfold-dual/licenses/LICENSE.tensorfold"
     ],
+    "adapters/_shared/comfyui_job.py": [
+      "adapters/media/comfyui-core/comfyui_job.py",
+      "adapters/media/comfyui-qwen-image-2512-bf16/comfyui_job.py",
+      "adapters/media/comfyui-qwen-image-2512-fp8-lightning/comfyui_job.py",
+      "adapters/media/comfyui-qwen-image-edit-2511-int8-convrot/comfyui_job.py"
+    ],
+    "adapters/_shared/comfyui_runtime_smoke.py": [
+      "adapters/media/comfyui-core/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-image-controls/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-qwen-image-2512-bf16/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-qwen-image-2512-fp8-lightning/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-qwen-image-edit-2511-int8-convrot/comfyui_runtime_smoke.py"
+    ],
     "adapters/_shared/d1a7d615-LICENSE": [
       "adapters/three-d/gem-x-motion/LICENSE",
       "adapters/three-d/kimodo/LICENSE"
@@ -1136,10 +1207,15 @@
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single/vllm-wrapper"
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
+      "adapters/deepseek/bertholomus-tessera-ds41f-1214-four/tessera-serve",
       "adapters/glm/bertholomus-tessera-glm53-four/tessera-serve",
       "adapters/glm/bertholomus-tessera-glm53f-dual/tessera-serve",
       "adapters/glm/bertholomus-tessera-glm53f-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
+    ],
+    "adapters/_shared/d97a09b8-fp4-modules.json": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/tuning/fp4-modules.json",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/tuning/fp4-modules.json"
     ],
     "adapters/_shared/dacf4766-spark-engine-serve": [
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
@@ -1157,16 +1233,21 @@
     "adapters/_shared/decision_response.py": [
       "adapters/llm/clef-flash-transformers/decision_response.py",
       "adapters/llm/enntity-glitter-sparkscore/decision_response.py",
-      "adapters/llm/kindlingai-tessera-clef2-single/decision_response.py"
+      "adapters/llm/kindlingai-tessera-clef2-single/decision_response.py",
+      "adapters/qwen/tu95-openjev-single/decision_response.py"
     ],
     "adapters/_shared/dsgb10-rank": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-rank",
       "adapters/deepseek/bonellisystems-pico-four/dsgb10-rank",
-      "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-rank"
+      "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-rank",
+      "adapters/deepseek/tu95-sparking-four/dsgb10-rank"
     ],
     "adapters/_shared/dsgb10-serve": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-serve",
       "adapters/deepseek/bonellisystems-pico-four/dsgb10-serve",
       "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-serve",
-      "adapters/deepseek/sybil-solutions-pico-four/dsgb10-serve"
+      "adapters/deepseek/sybil-solutions-pico-four/dsgb10-serve",
+      "adapters/deepseek/tu95-sparking-four/dsgb10-serve"
     ],
     "adapters/_shared/e29fd5fe-_hook.py": [
       "adapters/inkling/knapcio-single/overlay/inkling_moe2/_hook.py",
@@ -1241,22 +1322,44 @@
       "adapters/inkling/knapcio-tp4/overlay/inkling_wide/_hook.py"
     ],
     "adapters/_shared/ef2273c2-tessera-serve": [
+      "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
+      "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/tessera-serve",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/tessera-serve",
+      "adapters/glm/kindlingai-tessera-glm53-four/tessera-serve",
+      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
+      "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/tessera-serve",
+      "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
+      "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/llm/kindlingai-tessera-clef2-single/tessera-serve",
+      "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
+      "adapters/llm/kindlingai-tessera-hy4-flash-single/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-flash-four/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
+      "adapters/nemotron/kindlingai-tessera-parse-k4-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-2b-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-embed-8b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve",
       "adapters/yolo/kindlingai-tessera-yolo26-single/tessera-serve",
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve"
     ],
     "adapters/_shared/ergo-tensorfold-serve": [
-      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/tensorfold-serve",
-      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/tensorfold-serve",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/tensorfold-serve"
     ],
     "adapters/_shared/f1648b20-vllm-wrapper.py": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/vllm-wrapper.py",
+      "adapters/hy4/lastingchild-spark-hy41-dual/vllm-wrapper.py",
       "adapters/mistral/lastingchild-spark-m5nano-dual/vllm-wrapper.py"
+    ],
+    "adapters/_shared/f320d119-sparse-experts.diff": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/sparse-experts.diff",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/sparse-experts.diff"
     ],
     "adapters/_shared/fad7310e-requirements.in": [
       "adapters/llm/fly9i-spark-engine-ds41/requirements.in",
@@ -1268,9 +1371,46 @@
       "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/third_party/pico/LICENSE",
       "adapters/inkling/knapcio-tp4/overlay/inkling_wide/third_party/pico/LICENSE"
     ],
+    "adapters/_shared/fbed13ee-q2_head.py": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/q2head/q2_head.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/q2head/q2_head.py"
+    ],
+    "adapters/_shared/glb_validation.py": [
+      "adapters/three-d/bpt/glb_validation.py",
+      "adapters/three-d/hunyuan3d-2-1/glb_validation.py",
+      "adapters/three-d/hunyuan3d-omni/glb_validation.py",
+      "adapters/three-d/partcrafter/glb_validation.py",
+      "adapters/three-d/skintokens/glb_validation.py",
+      "adapters/three-d/step1x-3d/glb_validation.py",
+      "adapters/three-d/trellis2-native/glb_validation.py",
+      "adapters/three-d/triposg/glb_validation.py"
+    ],
+    "adapters/_shared/inkling-forced-tool-grammar.py": [
+      "adapters/inkling/atakann-inkling2-mini-sglang-single/inkling-forced-tool-grammar.py",
+      "adapters/inkling/drowzeys-kvquant-dual/inkling-forced-tool-grammar.py",
+      "adapters/inkling/knapcio-single/inkling-forced-tool-grammar.py",
+      "adapters/inkling/knapcio-tp4/inkling-forced-tool-grammar.py",
+      "adapters/inkling/mia-dual/inkling-forced-tool-grammar.py",
+      "adapters/inkling/small-dual/inkling-forced-tool-grammar.py",
+      "adapters/llm/inkling-sglang-eight/inkling-forced-tool-grammar.py",
+      "adapters/nvidia/inkling-2-mini-nvfp4-dspark-nvidia-sglang-single/inkling-forced-tool-grammar.py"
+    ],
+    "adapters/_shared/install-nccl.py": [
+      "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/install-nccl.py",
+      "adapters/glm/tonyd2wild-glm52-quanttrio-four/install-nccl.py",
+      "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/install-nccl.py"
+    ],
     "adapters/_shared/launch.sh": [
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/launch.sh",
       "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/launch.sh"
+    ],
+    "adapters/_shared/ling32-flash-apply-patches.py": [
+      "adapters/ling/1890peachypeachy-ling32-flash-four/apply-patches.py",
+      "adapters/ling/tonyd2wild-ling32-flash-four/apply-patches.py"
+    ],
+    "adapters/_shared/ling32-flash-vllm-wrapper": [
+      "adapters/ling/1890peachypeachy-ling32-flash-four/vllm-wrapper",
+      "adapters/ling/tonyd2wild-ling32-flash-four/vllm-wrapper"
     ],
     "adapters/_shared/llama-server": [
       "adapters/ling/amarjeet-fin-gguf-single/llama-server",
@@ -1286,6 +1426,7 @@
     ],
     "adapters/_shared/peer_watch.py": [
       "adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py",
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/peer_watch.py",
       "adapters/deepseek/blackwellboy-oceans14-aldrise-four/peer_watch.py",
       "adapters/deepseek/bonellisystems-pico-four/peer_watch.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/peer_watch.py",
@@ -1293,7 +1434,6 @@
       "adapters/deepseek/drowzeys-tr3-hybrid-four/peer_watch.py",
       "adapters/deepseek/knapcio-ds41-fast-four/peer_watch.py",
       "adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py",
-      "adapters/deepseek/mia-exl3-v41-dual/peer_watch.py",
       "adapters/deepseek/mia-vllm-vision/peer_watch.py",
       "adapters/deepseek/neko-legends-ds41f-looped-four/peer_watch.py",
       "adapters/deepseek/r0b0tlab-vllm-025-dual/peer_watch.py",
@@ -1308,6 +1448,7 @@
       "adapters/deepseek/tonyd2wild-ds4-mtp-four/peer_watch.py",
       "adapters/deepseek/tonyd2wild-dspark-dual/peer_watch.py",
       "adapters/deepseek/tonyd2wild-jasl-dual/peer_watch.py",
+      "adapters/deepseek/tu95-sparking-four/peer_watch.py",
       "adapters/ernie/atakann-vllm-dual/peer_watch.py",
       "adapters/ernie/lastingchild-spark-ernie55-dual/peer_watch.py",
       "adapters/eugr/deepseek-v4-1-flash-four/peer_watch.py",
@@ -1346,15 +1487,20 @@
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm53-tp4-current/peer_watch.py",
+      "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/peer_watch.py",
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/peer_watch.py",
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/peer_watch.py",
       "adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py",
+      "adapters/hy4/atakann-hy41-vllm-dual/peer_watch.py",
       "adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py",
+      "adapters/hy4/lastingchild-spark-hy41-dual/peer_watch.py",
       "adapters/hy4/zacksample-fp8-vllm-dual/peer_watch.py",
       "adapters/inkling/tonyd2wild-dspark-dual/peer_watch.py",
       "adapters/inkling/tonyd2wild-mtp-dual/peer_watch.py",
       "adapters/kimi/knapcio-kimi-fast-four/peer_watch.py",
       "adapters/kimi/knapcio-kimi-fast-six/peer_watch.py",
+      "adapters/ling/1890peachypeachy-ling32-flash-four/peer_watch.py",
+      "adapters/ling/1890peachypeachy-ling33-flash-four/peer_watch.py",
       "adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-ds41/peer_watch.py",
       "adapters/llm/fly9i-spark-engine/peer_watch.py",
@@ -1395,11 +1541,18 @@
       "adapters/qwen/myllmbox-qwen4-vllm-dual/peer_watch.py",
       "adapters/stepfun/mia-vllm-dual/peer_watch.py"
     ],
+    "adapters/_shared/pico-dsgb10-launch": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-launch",
+      "adapters/deepseek/bonellisystems-pico-four/dsgb10-launch"
+    ],
+    "adapters/_shared/safetensors-cpu-torch-requirements.lock": [
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/requirements.lock",
+      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/requirements.lock"
+    ],
     "adapters/_shared/scan-sm121.py": [
-      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/scan-sm121.py",
-      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/scan-sm121.py",
       "adapters/amazon/mia-ergo-tensorfold-four/scan-sm121.py",
       "adapters/audio/ace-music-v1-flash-vllm/scan-sm121.py",
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/scan-sm121.py",
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/blackwellboy-janght-dual/scan-sm121.py",
       "adapters/deepseek/blackwellboy-oceans14-aldrise-four/scan-sm121.py",
@@ -1415,6 +1568,7 @@
       "adapters/deepseek/runtimenoteslabs-ds41-one-box/scan-sm121.py",
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
+      "adapters/deepseek/tu95-sparking-four/scan-sm121.py",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py",
       "adapters/deepseek/vcruz305-rexl3-1214-single/scan-sm121.py",
       "adapters/ernie/lastingchild-spark-ernie55-dual/scan-sm121.py",
@@ -1429,7 +1583,11 @@
       "adapters/glm/sfxnz-tensorfold-native-dual/scan-sm121.py",
       "adapters/glm/vcruz-sage-rexl3-vllm-single/scan-sm121.py",
       "adapters/glm/vcruz-sage-sglang-single/scan-sm121.py",
+      "adapters/hy4/aakaash9-tensorfold-four/scan-sm121.py",
       "adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py",
+      "adapters/hy4/lastingchild-spark-hy41-dual/scan-sm121.py",
+      "adapters/hy4/sojufx-hy41-vllm-single/scan-sm121.py",
+      "adapters/hy4/vcruz305-rexl3-hy41-single/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/mia-small-tensorfold/scan-sm121.py",
@@ -1439,6 +1597,7 @@
       "adapters/kimi/knapcio-kimi-fast-four/scan-sm121.py",
       "adapters/kimi/knapcio-kimi-fast-six/scan-sm121.py",
       "adapters/kolibri/atakann-llamacpp-single/scan-sm121.py",
+      "adapters/ling/1890peachypeachy-ling33-flash-four/scan-sm121.py",
       "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/ajensenwaud-muspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
@@ -1447,8 +1606,10 @@
       "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/scan-sm121.py",
       "adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py",
+      "adapters/mistral/enntity-atlas-sparkchonk/scan-sm121.py",
       "adapters/mistral/lastingchild-spark-m5nano-dual/scan-sm121.py",
       "adapters/mistral/prestonlogan-hibana-nemochonk-single/scan-sm121.py",
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/scan-sm121.py",
       "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scan-sm121.py",
       "adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py",
       "adapters/nemotron/neko-legends-super-vl-tensorfold-four/scan-sm121.py",
@@ -1478,15 +1639,15 @@
       "adapters/ling/enntity-atlas-sparkling/atlas-serve"
     ],
     "adapters/_shared/start_gate.py": [
-      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/start_gate.py",
-      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/start_gate.py",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
+      "adapters/deepseek/1890peachypeachy-loop-pico-four/start_gate.py",
       "adapters/deepseek/blackwellboy-oceans14-aldrise-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
       "adapters/deepseek/knapcio-ds41-fast-four/start_gate.py",
       "adapters/deepseek/mia-1214-dsgb10-four/start_gate.py",
       "adapters/deepseek/mia-1214-tensorfold-dual/start_gate.py",
       "adapters/deepseek/sybil-solutions-pico-four/start_gate.py",
+      "adapters/deepseek/tu95-sparking-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-six/start_gate.py",
       "adapters/llm/fly9i-spark-engine-ds41/start_gate.py",
@@ -1494,10 +1655,12 @@
     ],
     "adapters/_shared/systemone_relay.py": [
       "adapters/llm/enntity-glitter-sparkscore/systemone_relay.py",
-      "adapters/llm/kindlingai-tessera-clef2-single/systemone_relay.py"
+      "adapters/llm/kindlingai-tessera-clef2-single/systemone_relay.py",
+      "adapters/qwen/tu95-openjev-single/systemone_relay.py"
     ],
     "adapters/_shared/tensorfold-loopback": [
       "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback",
+      "adapters/hy4/aakaash9-tensorfold-four/tensorfold-loopback",
       "adapters/llm/ashhart-tensorfold-single/tensorfold-loopback"
     ],
     "adapters/_shared/trtllm-serve": [

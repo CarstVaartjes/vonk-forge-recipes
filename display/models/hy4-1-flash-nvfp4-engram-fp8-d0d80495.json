@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "RadixArk's NVFP4 checkpoint of Tencent's Hy4.1 flash with its four Engram lookup tables stored as FP8 with one BF16 scale per row, about half the size on disk; every other weight file is RadixArk's, byte for byte. Information only.",
+  "family_title": "Hy4.1 flash",
+  "identity": {
+    "publisher": "atakans",
+    "slug": "hy4-1-flash-nvfp4-engram-fp8-d0d80495"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "atakann",
+      "RadixArk",
+      "Tencent"
+    ],
+    "spdx": "LicenseRef-Tencent-Hy",
+    "url": "https://huggingface.co/atakans/Hy4.1-flash-NVFP4-Engram-FP8/blob/d0d804950c214b287dae1505ee2bc8f235dbb08f/LICENSE"
+  },
+  "lineage": {
+    "base_model": "tencent/Hy4.1-flash",
+    "family": "hy",
+    "generation": "Hy4.1",
+    "line": "hy4-flash",
+    "model": "hy4-1-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Hy4.1 flash NVFP4 with FP8 Engram tables",
+  "tags": [
+    "tencent",
+    "hy4-1-flash"
+  ]
+}

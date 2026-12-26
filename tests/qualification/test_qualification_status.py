@@ -33,7 +33,6 @@ from spark_sweep import (
     sweep_schedule,
     sweep_smoke,
 )
-from spark_sweep import state as state_module
 from spark_sweep.auth_contract import SmokeAuthClass
 from spark_sweep.catalog_contract import RuntimeImageIdentity
 from spark_sweep.evidence_publisher import (
@@ -56,7 +55,6 @@ from spark_sweep.report import (
     saved_qualification,
 )
 from spark_sweep.state import State
-from spark_sweep.sweep_contract import SweepAdoptionReason
 from spark_sweep.sweep_support import RETEST_SECONDS
 from spark_sweep.vonkctl import Reply
 from vonk_forge_contracts import (
@@ -925,64 +923,12 @@ def test_evidence_revalidation_of_newest_cached_pass_is_last_even_with_limit(tmp
     assert [r.slug for r in sweep.pending()] == ["untested"]
 
 
-@pytest.mark.parametrize("active", [False, True])
-def test_saved_verdict_adoption_restores_without_rerun_and_survives_interrupted_save(
-    tmp_path, active
-):
-
-    sweep, fleet, _ = evidence_sweep(tmp_path)
-    accepted = sweep.recipes[KEY]
-    saved = sweep.state.entry(KEY)
-    saved.update(
-        status=RecipeStatus.PENDING,
-        previous={
-            "status": RecipeStatus.PASSED,
-            "content_sha256": A.content_sha256,
-            "verdict_identity": content_identity(accepted).model_dump(mode="json"),
-            "node_count": 1,
-            "finished_at": NOW.timestamp(),
-        },
-    )
-    if active:
-        sweep.state.slots[KEY] = {
-            "phase": "loading",
-            "request_key": "saved-request",
-            "alias": "saved-alias",
-            "node_ids": ["spk_a"],
-            "started_at": 1,
-        }
-    sweep.state.data.pop("qualification_evidence", None)
-    sweep.state.save()
-    before = sweep.state.path.read_bytes()
-
-    def restart():
-        again, _, _ = make_sweep(
-            tmp_path, [FakeRecipe("example")], [FakeModel("m1")], fleet=fleet
-        )
-        again.refresh_catalog()
-        return again
-
-    adopted = restart()
-    # Loading and deriving neither writes the source state nor submits a load.
-    assert sweep.state.path.read_bytes() == before
-    # An adopted pass has no image-bound proof: the catalog would not publish it, so it is
-    # asked for again (a run, not a load here) whether or not a lane is active.
-    assert adopted.state.status(KEY) == RecipeStatus.PENDING
-    assert not adopted.log.entries()
-    interrupted = restart()
-    assert interrupted.qualification_evidence == adopted.qualification_evidence
-    adopted.state.save()
-    persisted = restart()
-    assert persisted.qualification_evidence == adopted.qualification_evidence
-    assert not [c for _, c in fleet.calls if c[:2] == ("profile", "load")]
-
-
 @pytest.mark.parametrize("changed", ["document", "model"])
-def test_adopted_unknown_image_pass_keeps_proof_but_cannot_hide_known_changes(
+def test_unknown_image_pass_keeps_proof_but_cannot_hide_known_changes(
     tmp_path, changed
 ):
 
-    sweep, _, clock = evidence_sweep(tmp_path)
+    sweep, _, _ = evidence_sweep(tmp_path)
     historical_identity = A.model_copy(update={"runtime_image": None})
     if changed == "document":
         historical_identity = historical_identity.model_copy(
@@ -993,29 +939,20 @@ def test_adopted_unknown_image_pass_keeps_proof_but_cannot_hide_known_changes(
             update={"model_digests": ("f" * 64,)}
         )
     sweep.state.entry(KEY).update(
-        status=RecipeStatus.PASSED,
-        content_sha256=historical_identity.content_sha256,
-        verdict_identity=historical_identity.model_dump(mode="json"),
+        status=RecipeStatus.PASSED, content_sha256=historical_identity.content_sha256
     )
-    sweep.state.data.pop("qualification_evidence", None)
-    sweep.state.save()
-    sweep.state = State.load(sweep.state.path, clock.now)
-    sweep.qualification_evidence[KEY] = Evidence.model_validate(
-        sweep.state.data["qualification_evidence"][KEY]
-    )
+    sweep.qualification_evidence[KEY] = evidence(record(historical_identity))
     sweep._reconcile_entry(sweep.recipes[KEY], 2)
     assert sweep.state.status(KEY) == RecipeStatus.PENDING
     view = sweep.qualification_view(sweep.recipes[KEY])
     assert view is not None
     assert view.last_pass is not None
-    assert view.last_pass.identity == historical_identity.model_copy(
-        update={"required_sparks": None}
-    )
+    assert view.last_pass.identity == historical_identity
     assert view.last_pass.identity.runtime_image is None
     assert (Change.RECIPE if changed == "document" else Change.MODEL) in view.changed
 
 
-def test_adoption_is_once_and_retry_failed_never_requeues_proven_pass(tmp_path):
+def test_retry_failed_never_requeues_proven_pass(tmp_path):
 
     sweep, _, clock = evidence_sweep(tmp_path)
     sweep.state.data["qualification_evidence"] = {
@@ -1082,32 +1019,6 @@ def test_superseded_verdict_paths_cannot_return():
         }
 
 
-def test_adoption_never_dates_a_sparse_previous_pass_after_a_known_failure(tmp_path):
-
-    sweep, _, clock = evidence_sweep(tmp_path)
-    saved = historical()
-    sweep.state.entry(KEY).update(
-        status=RecipeStatus.FAILED,
-        content_sha256=A.content_sha256,
-        verdict_identity=A.model_dump(mode="json"),
-        failure_class="smoke-assertion",
-        node_count=1,
-        finished_at=NOW.timestamp(),
-        previous={**saved, "node_count": 1},
-    )
-    sweep.state.data.pop("qualification_evidence", None)
-    clock.t = (NOW + timedelta(days=1)).timestamp()
-    sweep.state.save()
-    sweep.state = State.load(sweep.state.path, clock.now)
-    sweep.qualification_evidence[KEY] = Evidence.model_validate(
-        sweep.state.data["qualification_evidence"][KEY]
-    )
-    view = sweep.qualification_view(sweep.recipes[KEY])
-    assert view is not None
-    assert view.status == Status.FAILED_RECIPE
-    assert view.last_pass is not None
-
-
 def test_repository_evidence_only_names_current_catalog_recipes():
 
     keys = catalog_recipe_keys(ROOT)
@@ -1145,79 +1056,6 @@ def test_unknown_image_library_publication_is_not_a_qualification_change(
     assert not view.changed
     if view.last_pass is not None:
         assert view.last_pass.identity.runtime_image is None
-
-
-@pytest.mark.parametrize("schema", [1, 2])
-def test_one_load_adopts_schema_and_verdicts_without_losing_accepted_effects(
-    tmp_path, monkeypatch, schema
-):
-
-    path = tmp_path / "state.json"
-    saved = {
-        "schema": schema,
-        "nonce": "adoption-test",
-        "updated_at": NOW.timestamp(),
-        "recipes": {
-            KEY: {
-                "status": RecipeStatus.PENDING,
-                "previous": {
-                    "status": RecipeStatus.PASSED,
-                    "content_sha256": A.content_sha256,
-                    "verdict_identity": A.model_dump(mode="json"),
-                    "node_count": 1,
-                    "finished_at": NOW.timestamp(),
-                },
-            },
-        },
-        "loads": {"accepted": {"request_key": "accepted", "deadline": 123}},
-        "downloads": {KEY: {"request_key": "download", "deadline": 456}},
-    }
-    if schema == 1:
-        saved["load"] = saved["loads"].pop("accepted")
-        saved["recipes"]["vonk-forge/obsolete"] = {
-            "status": RecipeStatus.FAILED,
-            "failure_class": "timeout",
-            "attempts": 7,
-        }
-    path.write_text(json.dumps(saved))
-    before = path.read_bytes()
-    adopter = state_module._adopt
-    evidence_adopter = qualification.adopt_state_evidence
-    calls = []
-
-    def adopt(*args):
-        calls.append("state")
-        return adopter(*args)
-
-    def adopt_evidence(*args):
-        calls.append("evidence")
-        return evidence_adopter(*args)
-
-    monkeypatch.setattr(state_module, "_adopt", adopt)
-    monkeypatch.setattr(qualification, "adopt_state_evidence", adopt_evidence)
-    adopted = state_module.State.load(path, clock=NOW.timestamp)
-    assert calls == ["state", "evidence"]
-    assert path.read_bytes() == before
-    assert adopted.data["schema"] == state_module.SCHEMA
-    assert adopted.data["loads"] == {
-        "accepted": {"request_key": "accepted", "deadline": 123}
-    }
-    assert adopted.downloads == saved["downloads"]
-    imported = Evidence.model_validate(adopted.data["qualification_evidence"][KEY])
-    assert derive_status(imported, A, 2, testing_now=False).status == Status.WORKING
-    if schema == 1:
-        assert adopted.entry("vonk-forge/obsolete")["status"] == RecipeStatus.PENDING
-        assert adopted.adoptions[0].reason == SweepAdoptionReason.LOAD_RULES
-        assert adopted.adoptions[0].previous["attempts"] == 7
-    # A crash before save repeats the same adoption without manufacturing proof.
-    interrupted = state_module.State.load(path, clock=NOW.timestamp)
-    assert interrupted.data == adopted.data
-    adopted.save()
-    calls.clear()
-    reloaded = state_module.State.load(path, clock=NOW.timestamp)
-    assert calls == ["state"]
-    assert reloaded.data == adopted.data
-    assert not reloaded.adoptions
 
 
 @pytest.mark.parametrize("field", ["unchanged", "recipe", "image", "model", "topology"])
