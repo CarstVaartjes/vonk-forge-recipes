@@ -231,7 +231,9 @@ def test_a_tp2_worker_prepares_its_shard_once_then_runs_the_creators_rank_script
         f"start_gate wait 29501 {ADDRS[0]} {ADDRS[1]}",
     ]
     settings = launch.spark_env()
+    assert settings["SPARK_TP_WORLD"] == "2"
     assert settings["DS41_SHARDS_TP2"] == f"{launch.cache}/ds41-tp2"
+    assert settings["SPARK_MASTER_PORT"] == "29500"
     assert settings["DS41_MASTER_PORT"] == "29500"
     assert settings["DS41_PCACHE_DIR"] == f"{launch.cache}/ds41-prefix-cache"
     assert not any(name.startswith("NCCL_") for name in settings)
@@ -273,7 +275,7 @@ def test_rank_0_writes_the_ready_file_from_the_engine_and_stops_when_the_front_e
     assert log[-1].strip() == "stop-ds41.sh"
 
 
-def test_the_front_end_serves_the_creators_default_sequences_per_topology(
+def test_tp2_rank_0_starts_ds41_http_with_tp2_world_settings(
     launch,
 ) -> None:
     (launch.cache / "ds41-tp2/rank0").mkdir(parents=True)
@@ -281,8 +283,10 @@ def test_the_front_end_serves_the_creators_default_sequences_per_topology(
     (launch.cache / "ds41-engram-hash.json").write_text("{}")
     done, log = launch(DS41_DUAL, 0)
     assert done.returncode == 1
-    front = next(line for line in log if line.startswith("ds41_server"))
-    assert front.endswith("ready=1048576 seqs=4")
+    front = next(line for line in log if line.startswith("spark-engine ds41-http"))
+    assert "--port 8888" in front
+    assert front.endswith("ready=1048576")
+    assert launch.spark_env()["SPARK_TP_WORLD"] == "2"
 
 
 @pytest.mark.parametrize(
