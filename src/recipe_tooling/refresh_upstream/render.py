@@ -4,9 +4,47 @@ from __future__ import annotations
 
 import hashlib
 import re
+from dataclasses import replace
 
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import model as refresh_model
+
+
+def own_facts(assessment: refresh_model.Assessment) -> refresh_model.Assessment:
+    """``assessment`` as anyone may read it: when a creator's licence excludes Claude,
+    without what the assessment quotes from upstream (file names, commit subjects, release
+    notes, diffs, check logs). The pins, the licences and the prepared edits stay."""
+    if not assessment.excludes_claude:
+        return assessment
+    repos = ", ".join(
+        licence.repo for licence in assessment.licences if licence.excludes_claude
+    )
+    why = (
+        f"the licence of {repos} excludes Claude: only the Gemini agent opens that "
+        "repository and works on this recipe"
+    )
+    return replace(
+        assessment,
+        evidence=[],
+        notes=[],
+        **{
+            name: [why] if getattr(assessment, name) else []
+            for name in ("unreachable", "reasons", "held", "group_outcome")
+        },
+    )
+
+
+def render_licences(assessment: refresh_model.Assessment) -> list[str]:
+    """Each creator repository's licence at the new commit, and what it was before."""
+    lines: list[str] = []
+    for licence in assessment.licences:
+        text = f"- {licence.repo}: {licence.moved}"
+        if licence.moved.blob != licence.pinned.blob:
+            text += f" (changed, was {licence.pinned})"
+        if licence.head.blob != licence.moved.blob:
+            text += f"; its head: {licence.head}"
+        lines.append(text)
+    return ["## Creator licence", "", *lines, ""] if lines else []
 
 
 def render_pins(assessment: refresh_model.Assessment) -> str:
@@ -72,6 +110,7 @@ def principles_section(assessment: refresh_model.Assessment) -> list[str]:
 
 
 def pr_body(assessment: refresh_model.Assessment) -> str:
+    assessment = own_facts(assessment)
     version = assessment.version
     body = [
         (
@@ -101,6 +140,7 @@ def pr_body(assessment: refresh_model.Assessment) -> str:
             + "\n".join(f"- {text}" for text in assessment.held)
         ),
         "",
+        *render_licences(assessment),
         *principles_section(assessment),
         *[f"> {note}\n" for note in assessment.notes],
         "## Evidence",
@@ -208,6 +248,8 @@ def issue_body(
     below was recomputed against newer upstream commits. The finding marker comes first
     so ``clip`` never cuts it; a closed issue stays closed while it is unchanged.
     """
+    marker = f"<!-- refresh-finding: {finding(assessment)} -->"
+    assessment = own_facts(assessment)
     heads = upstream_heads(assessment)
     moved: str | None = None
     if previous:
@@ -219,7 +261,7 @@ def issue_body(
             moved = carried.group(1)
     waiting = bool(assessment.unreachable)
     body = [
-        f"<!-- refresh-finding: {finding(assessment)} -->",
+        marker,
         *([f"> Upstream moved since the last check: {moved}", ""] if moved else []),
         (
             f"`{assessment.recipe_id}` waits for an upstream the refresh cannot read. "
@@ -243,6 +285,7 @@ def issue_body(
         "",
         render_pins(assessment),
         "",
+        *render_licences(assessment),
         "## Why it waits" if waiting else "## Why this is not mechanical",
         "",
         *[

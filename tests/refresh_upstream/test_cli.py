@@ -116,6 +116,9 @@ class PerRecipeFaultTests(unittest.TestCase):
                     )
                 return assessments[recipe_id]
 
+            def read_licences(self, _result) -> None:
+                pass
+
         def read_optional(source, action, *_arguments, **_keywords):
             if source == "catalog assessment":
                 return action()

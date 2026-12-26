@@ -139,6 +139,8 @@ class CreatorFinding(_Finding):
     adapter uses; changed_files lists them, readme_added the README lines it added,
     judged one digest per flagged file, head blob and pin blob it differs from,
     uncapped (what closing judged).
+    excludes_claude: the licence of source_repo or linked_repo excludes Claude, so the
+    record holds no upstream text (``signals.own_facts``).
     """
 
     kind: Literal["supersession", "new-repo", "kit-moved", "renamed", "pin-gone"]
@@ -160,6 +162,7 @@ class CreatorFinding(_Finding):
     changed_files: list[str] = []
     readme_added: list[str] = []
     judged: list[str] = []
+    excludes_claude: bool = False
 
     @model_validator(mode="before")
     @classmethod

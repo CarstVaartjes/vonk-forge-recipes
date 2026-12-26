@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling import creator_licence
 from recipe_tooling.qualification.own_pulls import OWN_FIELDS, own_pulls
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -463,6 +464,7 @@ def _publish(
             label,
             "--remove-label",
             other,
+            *creator_licence.label_change(excludes_claude=assessment.excludes_claude),
             "--title",
             title,
             "--body",
@@ -482,6 +484,9 @@ def _publish(
             body,
             "--label",
             label,
+            *creator_licence.label_on_create(
+                excludes_claude=assessment.excludes_claude
+            ),
         ).strip()
         number = int(url.rsplit("/", 1)[-1])
     if arm:
@@ -545,6 +550,7 @@ def combine_group(
         held=list(dict.fromkeys(text for part in parts for text in part.held)),
         declined=list(dict.fromkeys(text for part in parts for text in part.declined)),
         peaks_raised=any(part.peaks_raised for part in parts),
+        licences=list(dict.fromkeys(text for part in parts for text in part.licences)),
         edits=edits,
         version=lead.version,
         members=[part.recipe_id for part in parts],  # the recipes that move
@@ -565,6 +571,7 @@ def publish_group(
     seen = len(combined.evidence)
     number = publish_mechanical(root, combined, summary)
     result.pull_request = number
+    combined = refresh_render.own_facts(combined)
     result.reasons.extend(combined.reasons)
     result.evidence.extend(combined.evidence[seen:])
     return number
@@ -721,7 +728,7 @@ def close_stale_refresh_prs(
             note = "The refresh is no longer mechanical: " + (
                 f"see #{link['number']}."
                 if link
-                else f"{result.reasons[0][:200]} (an issue follows on the next run)."
+                else f"{refresh_render.own_facts(result).reasons[0][:200]} (an issue follows on the next run)."
             )
         close_refresh_pr(pr, f"Closed by the refresh detector, not regenerated: {note}")
         summary.closed.append(f"{recipe_id}: PR #{pr['number']}")
@@ -754,6 +761,7 @@ def sync_titled_issue(
     *,
     create: bool = True,
     fresh: Callable[[], bool] = lambda: True,
+    excludes_claude: bool | None = None,
 ) -> None:
     """Keep the one issue titled ``title`` showing ``render(previous body)``.
 
@@ -783,10 +791,14 @@ def sync_titled_issue(
         refresh_github.gh("issue", "reopen", str(closed["number"]))
     if existing is None:
         refresh_github.gh(
-            "issue", "create", "--title", title, "--body", body, "--label", label
-        )
+            "issue", "create", "--title", title, "--body", body, "--label", label,
+            *creator_licence.label_on_create(excludes_claude=excludes_claude),
+        )  # fmt: skip
     elif changed:
-        refresh_github.gh("issue", "edit", str(existing["number"]), "--body", body)
+        refresh_github.gh(
+            "issue", "edit", str(existing["number"]), "--body", body,
+            *creator_licence.label_change(excludes_claude=excludes_claude),
+        )  # fmt: skip
 
 
 def sync_issue(
@@ -812,7 +824,9 @@ def sync_issue(
                 refresh_model.ROOT, assessment.recipe_id, paths, summary
             )
         ),
+        excludes_claude=assessment.excludes_claude,
     )
+    assessment = refresh_render.own_facts(assessment)
     if shown := assessment.reasons or assessment.group_outcome:
         summary.review.append(f"{assessment.recipe_id}: {shown[0][:140]}")
 

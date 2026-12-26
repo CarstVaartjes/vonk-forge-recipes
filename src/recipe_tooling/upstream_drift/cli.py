@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TextIO
 
+from recipe_tooling import creator_licence
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_drift.embedded import embedded_inventory
 from recipe_tooling.upstream_drift.inventory import discover_watches, load_manifest
@@ -35,6 +36,7 @@ from recipe_tooling.upstream_drift.observe import (
 )
 from recipe_tooling.upstream_drift.signals import (
     model_source_findings,
+    own_facts,
     scan_creator_signals,
 )
 from recipe_tooling.upstream_http import ledger_report
@@ -178,13 +180,16 @@ def main(argv: list[str] | None = None) -> int:
         moves = CreatorSignals(
             signal_errors=[SignalError(subject="kit-moves", detail=str(error)[:256])]
         )
-    signals = CreatorSignals(
-        findings=[
-            *model_source_findings(observations, watches),
-            *signals.findings,
-            *moves.findings,
-        ],
-        signal_errors=signals.signal_errors + moves.signal_errors,
+    signals = own_facts(
+        CreatorSignals(
+            findings=[
+                *model_source_findings(observations, watches),
+                *signals.findings,
+                *moves.findings,
+            ],
+            signal_errors=signals.signal_errors + moves.signal_errors,
+        ),
+        client,
     )
     document = report(observations, checked_at, embedded, signals)
     rendered_json = json.dumps(document, indent=2, sort_keys=True) + "\n"
@@ -288,9 +293,18 @@ def file_issues(signals: CreatorSignals) -> int:
     Serial on purpose: GitHub rate-limits content creation.
     """
     failures = 0
-    for label in LABELS.values():
+    for label, *look in (
+        *((name,) for name in LABELS.values()),
+        (
+            creator_licence.EXCLUDES_CLAUDE_LABEL,
+            "--color",
+            creator_licence.EXCLUDES_CLAUDE_COLOR,
+            "--description",
+            creator_licence.EXCLUDES_CLAUDE_DESCRIPTION,
+        ),
+    ):
         try:
-            _gh("label", "create", label, "--force")
+            _gh("label", "create", label, *look, "--force")
         except GH_ERRORS as error:
             warn(f"label {label}: {_why(error)}")
     for finding in signals.findings:
@@ -334,6 +348,9 @@ def file_issues(signals: CreatorSignals) -> int:
                 _gh(
                     "issue", "edit", str(opened[0]["number"]),
                     "--title", title, "--body", body,
+                    *creator_licence.label_change(
+                        excludes_claude=finding.excludes_claude
+                    ),
                 )  # fmt: skip
             elif not whole and not (finding.judged and seen.issuperset(finding.judged)):
                 _gh(
@@ -345,6 +362,9 @@ def file_issues(signals: CreatorSignals) -> int:
                     title,
                     "--body",
                     body,
+                    *creator_licence.label_on_create(
+                        excludes_claude=finding.excludes_claude
+                    ),
                 )
         except (*GH_ERRORS, ValueError, KeyError) as error:
             failures += 1
