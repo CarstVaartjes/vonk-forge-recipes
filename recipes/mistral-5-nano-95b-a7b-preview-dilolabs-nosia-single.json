@@ -2,8 +2,8 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701",
-        "repository": "docker.io/nvidia/cuda"
+        "digest": "92050635eae6b425e92a14de8f7824885d4cc1061ad3a2de2ea55fe25ecf8244",
+        "repository": "ghcr.io/dilolabs/nosia-nano"
       },
       "context": {
         "path": "adapters/mistral/dilolabs-nosia-nano"
@@ -12,11 +12,8 @@
       "network": {
         "hosts": [
           "archive.ubuntu.com",
-          "codeload.github.com",
-          "index.crates.io",
           "ports.ubuntu.com",
-          "security.ubuntu.com",
-          "static.crates.io"
+          "security.ubuntu.com"
         ]
       },
       "patches": []
