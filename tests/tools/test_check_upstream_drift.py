@@ -386,7 +386,7 @@ class ObservationTests(unittest.TestCase):
     def test_hugging_face_asks_the_api_only_when_the_resolver_saw_a_move(
         self,
     ) -> None:
-        url = "https://huggingface.co/api/models/example/runtime"
+        url = f"https://huggingface.co/api/models/example/runtime/revision/{OBSERVED}"
         client = FakeClient(
             {url: {"sha": OBSERVED, "lastModified": "2026-08-23T00:00:00Z"}}
         )
@@ -403,6 +403,15 @@ class ObservationTests(unittest.TestCase):
             "advanced",
             "2026-08-23T00:00:00Z",
         )
+
+    def test_a_renamed_hugging_face_model_is_missing_not_current(self) -> None:
+        # The resolver names no commit for an old name; the API answers the new one.
+        url = "https://huggingface.co/api/models/example/runtime"
+        client = FakeClient({url: {"sha": PINNED, "id": "example/renamed"}})
+        watch = self.watch(provider="huggingface", policy="default-branch")
+        assert drift_observe.observe(watch, client).status == "current"  # pyright: ignore[reportArgumentType]
+        model = dataclasses.replace(watch, entity="model/example/runtime")
+        assert drift_observe.observe(model, client).status == "missing"  # pyright: ignore[reportArgumentType]
 
     def test_watches_of_one_model_ask_the_resolver_once_per_run(self) -> None:
         methods: list[str] = []
@@ -1167,6 +1176,13 @@ class KitMoveTests(unittest.TestCase):
         found = _match(head, {PINNED: pin, NEWER: head}, kit=scoped)
         assert found is not None
         assert found.changed_files == ["added b/new.sh"]
+        # A copied README does not make its directory judged.
+        readme = drift_kit_moves.KitPins(KIT, {PINNED: set(), NEWER: {"README.md"}})
+        found = _match(
+            {"new.sh": "1"}, {PINNED: {}, NEWER: {"new.sh": "1"}}, kit=readme
+        )
+        assert found is not None
+        assert found.changed_files == ["added new.sh"]
 
     def test_a_whole_kit_pin_covers_its_whole_tree(self) -> None:
         pin = {"scripts/vllm.sh": "1"}
@@ -1331,6 +1347,16 @@ class KitMoveTests(unittest.TestCase):
             (adapter / "vendored-upstream.json").write_text(
                 json.dumps({"kit": {"dependencies": {}, "whole": True}})
             )
+        # The image labels name the kit as the adapter's own source: not a kit it copies.
+        labelled = root / "adapters/labelled"
+        shutil.copytree(root / "adapters/uncited", labelled)
+        lock = json.dumps({"kit": {"repo": KIT, "commit": OBSERVED}})
+        (labelled / "kit-lock.json").write_text(lock)
+        (labelled / "Dockerfile").write_text(
+            "FROM x\n"
+            f'LABEL org.opencontainers.image.source="https://github.com/{KIT}" \\\n'
+            f'  org.opencontainers.image.revision="{OBSERVED}"\n'
+        )
         kits, errors = drift_kit_moves.adapter_kits(root)
         assert errors == []
         # Both cite their pin, but only the uncited one has the root as its scope.
@@ -1480,6 +1506,11 @@ save()
 """
 
 
+def test_an_annotation_stays_one_line(capsys: pytest.CaptureFixture[str]) -> None:
+    drift_issues.warn("50%\r\nsecond")
+    assert capsys.readouterr().out == "::warning::50%25%0D%0Asecond\n"
+
+
 class IssueWritingTests(unittest.TestCase):
     def _finding(self, kind: str, source: str, linked: str) -> Any:
         return drift_signals._finding(
@@ -1584,7 +1615,9 @@ class IssueWritingTests(unittest.TestCase):
             "os.environ", {"PATH": f"{directory}:{os.environ['PATH']}"}
         ):
             assert drift_issues.file_issues(signals) == 0
+            assert drift_issues.file_issues(signals) == 0  # unchanged: nothing to edit
         state = json.loads(state_path.read_text())
+        assert sum(call[:2] == ["issue", "edit"] for call in state["log"]) == 1
         by_number = {i["number"]: i for i in state["issues"]}
         assert by_number[1]["title"] == "[upstream-kit-moved] kit-moved:o/kit@new"
         assert drift_issues.parse_issue_body(by_number[1]["body"]) == move("new")

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from refresh_helpers import NoReleases
 from repo_root import ROOT
 
 from recipe_tooling import base_image_holds as holds
@@ -143,7 +144,7 @@ class RefreshSkipsHeldTests(unittest.TestCase):
         )
         item = refresh_model.Item(kind, provider, repository, f"sha256:{HELD}", target)
         assessment = refresh_model.Assessment("held", items=[item])
-        assessor = refresh_assessment.Assessor(catalog_, object(), None, {})  # pyright: ignore[reportArgumentType]
+        assessor = refresh_assessment.Assessor(catalog_, NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
         with (
             patch(
                 "recipe_tooling.refresh_upstream.items.collect_items",

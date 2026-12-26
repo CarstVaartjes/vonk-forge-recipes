@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
 import shutil
 import tempfile
@@ -17,6 +18,7 @@ from documents import json_document, shipped_recipes
 from refresh_helpers import (
     NEW,
     OLD,
+    NoReleases,
     classify,
     comparison,
     display_of,
@@ -35,6 +37,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
+from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import UpstreamBusy
 from vonk_forge_contracts import ModelDisplay
 
@@ -125,11 +128,6 @@ class ModelTests(unittest.TestCase):
                 repository,
                 history=UpstreamBusy(),
             )
-        # Any other unreadable history stays "unknown": every file is judged.
-        _, kept = self.curated(
-            ("a.safetensors",), repository, repository, history=OSError("gone")
-        )
-        assert len(kept) == 2
 
     def test_a_partial_document_does_not_take_an_added_sibling_checkpoint(
         self,
@@ -145,6 +143,15 @@ class ModelTests(unittest.TestCase):
         assert refresh_classification.model_shape_problems(old, kept) == [
             "new configuration file: `d.json`"
         ]
+
+    def test_a_sibling_is_not_taken_when_a_configuration_file_goes_away(self) -> None:
+        # Only the Model's own weights decide whether added weights are its re-export.
+        _, kept = self.curated(
+            ("a.safetensors", "config.json"),
+            ("a.safetensors", "config.json"),
+            ("a.safetensors", "b.safetensors"),
+        )
+        assert [f["path"] for f in kept] == ["a.safetensors"]
 
     def test_a_recipe_is_moved_only_by_files_it_mounts(self) -> None:
         # #530: the EXL3 recipe mounts config and two shards of the official
@@ -743,6 +750,103 @@ class ModelReExportTests(unittest.TestCase):
         assert result.items[0].noop
         assert not edits
 
+    def at_new(self, slug: str, *paths: str) -> dict[str, Any]:
+        """A Model already catalogued at the newest revision, with changed bytes."""
+        document = model_with(paths)
+        document["identity"]["slug"] = slug
+        document["source"] = {
+            "repository": "https://huggingface.co/o/r",
+            "revision": NEW,
+        }
+        for entry in document["files"]:
+            entry["sha256"] = "e" * 64
+            entry["id"] = file_id(entry["path"], "e" * 64)
+        return document
+
+    def quant_moves(self, *new_paths: str, catalogued: dict[str, Any] | None = None):
+        """A Model of the Q4 quant only, in a repository whose files all changed."""
+        return self.move(
+            None,
+            old_paths=("Q4.gguf",),
+            left_out=("Q8.gguf",),
+            new_inventory=files(*new_paths, sha="e" * 64),
+            catalogued=catalogued,
+        )
+
+    def test_a_recipe_never_moves_to_another_quants_model(self) -> None:
+        own = f"demo-{NEW[:8]}"
+        for catalogued, written in (
+            (self.at_new("another-quant", "Q8.gguf"), True),
+            (self.at_new(own, "Q4.gguf"), False),
+            (self.at_new("renamed", "Q4.gguf"), False),
+        ):
+            slug = catalogued["identity"]["slug"]
+            with self.subTest(catalogued=slug):
+                result, new_recipe, edits = self.quant_moves(
+                    "Q4.gguf", "Q8.gguf", catalogued=catalogued
+                )
+                assert result.reasons == []
+                bound = new_recipe["models"][0]["model"]["slug"]
+                assert bound == (own if written else slug)
+                assert (f"models/{own}.json" in edits) == written
+
+    def test_a_review_of_a_model_is_about_its_files_not_the_revision(self) -> None:
+        def finding(head: str, readme: str, weights: str) -> str:
+            new = files("Q4-v2.gguf", "Q8.gguf", sha=weights * 64)
+            result, _, _ = self.move(
+                None,
+                old_paths=("Q4.gguf",),
+                left_out=("Q8.gguf",),
+                new_inventory=[*new, *files("README.md", sha=readme * 64)],
+            )
+            assert result.reasons
+            (item,) = result.items
+            item.target = dataclasses.replace(item.target, sha=head)
+            return refresh_render.finding(result)
+
+        first = finding("a" * 40, "a", "e")
+        assert finding("b" * 40, "b", "e") == first
+        assert finding("b" * 40, "a", "f") != first
+
+    def test_a_partial_model_whose_own_revision_is_gone_is_a_review(self) -> None:
+        new = files("Q4.gguf", "Q8.gguf", "Q2.gguf", sha="e" * 64)
+        moved, _, _ = self.move(
+            None, old_paths=("Q4.gguf",), left_out=("Q8.gguf",), new_inventory=new
+        )
+
+        def inventory(_repo: str, revision: str):
+            if revision == OLD:
+                raise RuntimeError("HTTP 404")
+            return new
+
+        (item,) = moved.items
+        item.judged = None
+        with (
+            patch.object(self.assessor, "_inventory", inventory),
+            patch(
+                "recipe_tooling.refresh_upstream.items.collect_items",
+                return_value=refresh_model.Assessment("recipe", items=moved.items),
+            ),
+        ):
+            result = self.assessor.assess("recipe")
+        assert result.reasons
+        assert not result.edits
+        # Keyed on the files at the head, so a README commit does not reopen it.
+        assert item.judged == {f["path"]: f["sha256"] for f in new}
+
+    def test_a_model_name_taken_by_other_files_is_a_review(self) -> None:
+        result, _, edits = self.quant_moves(
+            "Q4.gguf", "Q8.gguf", catalogued=self.at_new(f"demo-{NEW[:8]}", "Q8.gguf")
+        )
+        assert len(result.reasons) == 1
+        assert not edits
+
+    def test_a_renamed_quant_beside_others_is_a_review(self) -> None:
+        # Either added file could be the old Q4: nothing proves which one.
+        result, _, edits = self.quant_moves("Q4-v2.gguf", "Q8.gguf", "NVFP4.gguf")
+        assert len(result.reasons) == 1
+        assert not edits
+
     def test_an_added_chat_template_still_moves_a_recipe_mounting_everything(
         self,
     ) -> None:
@@ -794,7 +898,8 @@ class KitScopeTests(unittest.TestCase):
         dockerfile: str = "",
         kit: dict[str, Any] | None = None,
         archived: bool = False,
-        truncated: bool = False,
+        commits: dict[str, dict[str, str]] | None = None,
+        head: str = NEW,
         trees: dict[str, dict[str, str]] | None = None,
         vendored: tuple[str, ...] = (),
         adapter_sources: dict[str, Any] | None = None,
@@ -852,12 +957,16 @@ class KitScopeTests(unittest.TestCase):
             }
 
         # kit_source is never asked: see the patch below
-        http = SimpleNamespace(kit_source=object(), github=github)
+        http = SimpleNamespace(
+            kit_source=object(),
+            github=github,
+            repo_facts=NoReleases().repo_facts,
+        )
         assessor = refresh_assessment.Assessor(catalog, http, None, {})  # pyright: ignore[reportArgumentType]
         assessor.target = lambda _provider, _repo: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
             "github",
             "example/recipes",
-            NEW,
+            head,
             "2026-10-13",
             None,
             None,
@@ -867,7 +976,7 @@ class KitScopeTests(unittest.TestCase):
         with (
             patch(
                 "recipe_tooling.refresh_upstream.items.compare_commits",
-                return_value=comparison(files=files, truncated=truncated),
+                return_value=comparison(files=files, truncated=commits is not None),
             ),
             # the kit's own dependencies are not under test here
             patch("recipe_tooling.refresh_upstream.items.check_kit_dependencies"),
@@ -879,7 +988,10 @@ class KitScopeTests(unittest.TestCase):
             patch.object(
                 refresh_assessment.vendored,
                 "fetch_tree",
-                return_value=refresh_assessment.vendored.Tree({}, True),
+                # ``commits``: path -> blob of each; GitHub's list of the changes is cut
+                side_effect=lambda _repo, commit: refresh_assessment.vendored.Tree(
+                    (commits or {}).get(commit, {}), True
+                ),
             ),
         ):
             return assessor.assess("recipe")
@@ -935,69 +1047,62 @@ class KitScopeTests(unittest.TestCase):
         )
         assert not result.drifted, result.reasons
 
-    def test_a_truncated_comparison_is_complete_when_the_cited_directory_is_unchanged(
-        self,
-    ) -> None:
-        # GitHub lists at most 300 changed files; the scope's git tree decides.
-        def assess(scope_at_new: str):
+    def test_a_cut_file_list_is_judged_by_the_two_trees(self) -> None:
+        def assess(old: dict[str, str], new: dict[str, str]):
             return self.assess(
                 ("models/other/serve.yaml",),
                 notice=self.cite("/models/vllm-sr"),
-                truncated=True,
-                trees={
-                    OLD: {"models": "m-old"},
-                    NEW: {"models": "m-new"},
-                    "m-old": {"vllm-sr": "same"},
-                    "m-new": {"vllm-sr": scope_at_new},
+                commits={
+                    OLD: {f"models/vllm-sr/{name}": blob for name, blob in old.items()},
+                    NEW: {f"models/vllm-sr/{name}": blob for name, blob in new.items()},
                 },
             )
 
-        assert not assess("same").drifted
-        changed = assess("other")
-        assert changed.drifted
-        assert not changed.mechanical
+        for name in ("README.md", "docs/card.png"):
+            assert not assess({name: "a"}, {name: "b"}).drifted
+        for name in ("recipe.toml", "compose.yaml", "CHANGELOG.yaml"):
+            for new in ({name: "b"}, {}):
+                result = assess({name: "a"}, new)
+                assert result.reasons
+                assert f"`models/vllm-sr/{name}`" in " ".join(result.reasons)
 
-    def test_a_truncated_comparison_ignores_changes_to_files_nothing_runs(self) -> None:
-        def assess(changed: str):
-            # the tier differs between the commits only in the one named file
-            return self.assess(
-                ("models/other/serve.yaml",),
-                notice=self.cite("/models/vllm-sr"),
-                truncated=True,
-                trees={
-                    OLD: {"models": "m-old"},
-                    NEW: {"models": "m-new"},
-                    "m-old": {"vllm-sr": "t-old"},
-                    "m-new": {"vllm-sr": "t-new"},
-                    "t-old": {"docs": "d-old", changed: "a"},
-                    "t-new": {"docs": "d-new", changed: "b"},
-                    "d-old": {"card.png": "a"},
-                    "d-new": {"card.png": "b"},
-                },
-            )
-
-        assert not assess("README.md").drifted
-        assert assess("recipe.toml").drifted
-        assert assess("compose.yaml").drifted
-        assert assess("CHANGELOG.yaml").drifted  # blocking by name, as untruncated
-
-    def test_a_truncated_comparison_with_a_deleted_running_file_needs_review(
-        self,
-    ) -> None:
+    def test_a_cut_list_that_cannot_be_completed_needs_review(self) -> None:
+        # A tree listing holds no submodule commit, so a moved one would be missed.
+        modules = {".gitmodules": "a"}
         result = self.assess(
-            ("models/other/serve.yaml",),
-            notice=self.cite("/models/vllm-sr"),
-            truncated=True,
-            trees={
-                OLD: {"models": "m-old"},
-                NEW: {"models": "m-new"},
-                "m-old": {"vllm-sr": "t-old"},
-                "m-new": {"vllm-sr": "t-new"},
-                "t-old": {"compose.yaml": "a", "README.md": "r"},
-                "t-new": {"README.md": "r"},
-            },
+            (), notice=self.cite(), commits={OLD: modules, NEW: modules}
         )
-        assert result.drifted
+        assert result.reasons
+
+    def test_a_new_head_with_the_same_judged_files_keeps_the_finding(self) -> None:
+        def finding(head: str, compose: str) -> str:
+            result = self.assess(
+                (),
+                dockerfile="RUN git clone https://github.com/example/recipes /opt/r\n",
+                kit={"whole": False, "dependencies": {}},
+                commits={
+                    OLD: {"compose.yaml": "a"},
+                    head: {"compose.yaml": compose, "README.md": head},
+                },
+                head=head,
+            )
+            assert result.reasons
+            return refresh_render.finding(result)
+
+        assert finding("b" * 40, "b") == finding("c" * 40, "b")
+        assert finding("b" * 40, "b") != finding("c" * 40, "c")
+
+    def test_a_copied_file_below_the_cited_directory_is_judged(self) -> None:
+        # By its name nothing runs it, but the adapter ships a copy.
+        def assess(*copies: str):
+            return self.assess(
+                ("models/vllm-sr/tests/probe.py", "models/vllm-sr/NOTICE"),
+                notice=self.cite("/models/vllm-sr"),
+                vendored=copies,
+            )
+
+        assert not assess().drifted
+        assert assess("tests/probe.py").reasons
 
     def test_changes_inside_the_cited_subdirectory_need_review(self) -> None:
         result = self.assess(

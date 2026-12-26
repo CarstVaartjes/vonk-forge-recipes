@@ -212,15 +212,6 @@ def is_blocking(path: str, harmless: frozenset[str] = frozenset()) -> bool:
     )
 
 
-def needs_look(path: str, mirrored: set[str] | frozenset[str] = frozenset()) -> bool:
-    """Whether a changed path could matter to a recipe, judged from its name alone.
-
-    The untruncated comparison also weighs the library, unrun-script and version-bump
-    waivers; a tree walk has no file contents, so it keeps every path these could waive.
-    """
-    return runs(path) or is_blocking(path) or path in mirrored
-
-
 def _in_dirs(path: str, directories: frozenset[str]) -> bool:
     parts = PurePosixPath(path).parts
     return bool(parts) and parts[0].lower() in directories
@@ -333,8 +324,8 @@ class Item:
     # it moves nothing and never has an image; it counts only when something else moves.
     version_only: bool = False
     # What the assessment judged, by content: upstream path -> blob at the target ("" when
-    # gone), set by the GitHub assessment ({} when nothing judged changed). None: never
-    # judged file by file, so the target itself is the content (a model, an image, a
+    # gone), set by the assessment ({} when nothing judged changed). None: never judged
+    # file by file, so the target itself is the content (a gated model, an image, a
     # comparison too large to list). The review issue's finding keys on it, never the head.
     judged: dict[str, str] | None = None
 
@@ -404,7 +395,7 @@ class Comparison:
     status: str
     commits: list[dict[str, Any]]
     files: list[dict[str, Any]]
-    truncated: bool
+    truncated: bool  # ``files`` is not every changed file
     url: str
     rewritten: str = ""  # the new head when GitHub finds no common ancestor
 
