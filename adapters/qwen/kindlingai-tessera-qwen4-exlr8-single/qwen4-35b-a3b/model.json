@@ -1,0 +1,525 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "generation_config.json": {
+        "min_p": 0,
+        "temperature": 1,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "serve": {
+      "guided": true,
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "served_model_name": "qwen4-35b-a3b",
+      "task": "generate"
+    }
+  },
+  "components": [
+    {
+      "for": {
+        "variant": [
+          "k4"
+        ]
+      },
+      "ladder": [
+        {
+          "name": "bf16",
+          "note": "EXLR8 v2 full 40.96 GB BF16 host PLE table with built-in MTP-3.",
+          "serve": {
+            "mtp": 3
+          },
+          "size": {
+            "disk_bytes": 40960919593,
+            "host_bytes": 40960000000
+          },
+          "weights": {
+            "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+          }
+        }
+      ],
+      "name": "ple_v2",
+      "note": "Host-side BF16 PLE table for default EXLR8 v2 k4 with built-in MTP-3 at @d6134ef5.",
+      "required": true
+    },
+    {
+      "for": {
+        "variant": [
+          "bf16",
+          "fp8",
+          "bit300",
+          "bit300-k4d",
+          "bit272-k4d",
+          "bit245-k4d",
+          "bit300-small",
+          "bit272-k4d-small"
+        ]
+      },
+      "ladder": [
+        {
+          "name": "dflash2",
+          "note": "DFlash2 adaptive speculative drafter.",
+          "serve": {
+            "spec_adaptive": true
+          },
+          "size": {
+            "device_bytes": 1348698624,
+            "disk_bytes": 405397218
+          },
+          "weights": {
+            "extra": {
+              "draft": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+            }
+          }
+        },
+        {
+          "name": "mtp3",
+          "note": "Native MTP-3 adaptive speculative decoding with no separate drafter weights (explicit opt-in; dflash2 is faster and uses less device memory).",
+          "serve": {
+            "mtp": 3,
+            "spec_adaptive": true
+          },
+          "size": {
+            "device_bytes": 2386068992
+          }
+        },
+        {
+          "name": "off",
+          "note": "No drafter. Slower, and leaves more memory for KV.",
+          "serve": {
+            "draft": false
+          }
+        }
+      ],
+      "name": "speculate",
+      "note": "Speculative decoding served automatically when memory allows while preserving the context bar."
+    }
+  ],
+  "kind": "model",
+  "kv": {
+    "bytes_per_token": {
+      "bf16": 23692,
+      "fp8": 12172,
+      "int4": 7692
+    },
+    "ladder": [
+      "bf16",
+      "fp8"
+    ],
+    "opt_in": [
+      "int4"
+    ]
+  },
+  "model": {
+    "available": true,
+    "capabilities": [
+      "vision"
+    ],
+    "default_model_name": "qwen4-35b-a3b",
+    "gated": false,
+    "id": "qwen4-35b-a3b",
+    "max_slots": 16,
+    "min_context": 131072,
+    "native_max_model_len": 1048576,
+    "params": "35B-A3B",
+    "summary": "35B-A3B mixture-of-experts model for coding, reasoning, vision, and long context.",
+    "target_context": 262144,
+    "title": "Qwen4 35B-A3B",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "label": "Official BF16 weights",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.14",
+      "name": "bf16",
+      "size": {
+        "device_bytes": 72241841664,
+        "disk_bytes": 113665029743,
+        "host_bytes": 40960000000
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "Qwen/Qwen4-35B-A3B@c93e56b88723044caa5fb44d752795e41f7a0cc8"
+      }
+    },
+    {
+      "label": "Official FP8 weights",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "fp8",
+      "size": {
+        "device_bytes": 72241841664,
+        "disk_bytes": 60191088665,
+        "host_bytes": 20480000000
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "Qwen/Qwen4-35B-A3B-FP8@96ea0a8503cae69ab63ba4710bce595e50d2998e"
+      }
+    },
+    {
+      "label": "EXLR8 v2 bit555, 5.55 bpw",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit555",
+      "requires": {
+        "arch": "sm_121",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "bit555",
+        "mtp": 3
+      },
+      "size": {
+        "device_bytes": 30859273216,
+        "disk_bytes": 84217674886,
+        "host_bytes": 40960000000
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "config": {
+        "generation_config.json": {
+          "min_p": 0.1,
+          "temperature": 0.7,
+          "think_temperature": 1,
+          "top_k": 20,
+          "top_p": 0.95
+        }
+      },
+      "label": "EXLR8 v2 k6, 6.00 bpw",
+      "lower": {
+        "barred": [
+          "fast_qsa_cert"
+        ],
+        "compute": "bf16"
+      },
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.14",
+      "name": "k6",
+      "note": "EXLR8 v2 k6 with MXFP8 dense/head, BF16 host PLE, and adaptive DFlash2 speculative decoding.",
+      "requires": {
+        "arch": "sm_120",
+        "backend": "cuda"
+      },
+      "serve": {
+        "head_dtype": "mxfp8",
+        "manifest": "k6",
+        "max_batch_rows": 2048,
+        "spec_adaptive": true,
+        "weight_dtype": "mxfp8"
+      },
+      "size": {
+        "device_bytes": 36900000000,
+        "disk_bytes": 70668618847,
+        "host_bytes": 40960000000
+      },
+      "status": "stable",
+      "weights": {
+        "extra": {
+          "draft": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+        },
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "label": "EXLR8 v2 k4, 4.00 bpw",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "k4-v2",
+      "requires": {
+        "arch": "sm_120",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "k4",
+        "mtp": 3
+      },
+      "size": {
+        "device_bytes": 21874025472,
+        "disk_bytes": 62220778478,
+        "host_bytes": 40960000000
+      },
+      "status": "retired",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "default": true,
+      "label": "EXLR8 v2 k4, 4.00 bpw",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.14",
+      "name": "k4",
+      "serve": {
+        "manifest": "k4"
+      },
+      "size": {
+        "device_bytes": 21874025472,
+        "disk_bytes": 21259858885
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 v2 bit300, 3.00 bpw",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit300",
+      "note": "EXLR8 v2 bit300 with INT8 dense weights and full 40.96 GB BF16 host PLE.",
+      "serve": {
+        "manifest": "bit300"
+      },
+      "size": {
+        "device_bytes": 17847812096,
+        "disk_bytes": 77094097605,
+        "host_bytes": 40960000000
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "label": "EXLR8 v2 bit300-k4d, 3.00 bpw",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit300-k4d",
+      "note": "EXLR8 v2 bit300-k4d with compact K4 dense weights and 20.80 GB FP8 host PLE for 32-64 GB RAM hosts.",
+      "serve": {
+        "manifest": "bit300-k4d"
+      },
+      "size": {
+        "device_bytes": 17138974720,
+        "disk_bytes": 61551116649,
+        "host_bytes": 20800000000
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "label": "EXLR8 v2 bit300, 3.00 bpw, small PLE",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit300-small",
+      "note": "Same weights as bit300 with a 10.56 GB NF4 PLE table. Weaker at tool calls than the larger tables.",
+      "requires": {
+        "backend": "metal"
+      },
+      "serve": {
+        "manifest": "bit300-small"
+      },
+      "size": {
+        "device_bytes": 17847812096,
+        "disk_bytes": 46693415629
+      },
+      "status": "experimental",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1db144d0748bc8a427abed487f0b56e9d0081715"
+      }
+    },
+    {
+      "label": "EXLR8 v2 bit272-k4d, 2.72 bpw",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit272-k4d",
+      "note": "EXLR8 v2 bit272-k4d with compact K4 dense weights and 20.80 GB FP8 host PLE.",
+      "serve": {
+        "manifest": "bit272-k4d"
+      },
+      "size": {
+        "device_bytes": 16022241280,
+        "disk_bytes": 57636010921,
+        "host_bytes": 20800000000
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "label": "EXLR8 v2 bit272-k4d, 2.72 bpw, small PLE",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit272-k4d-small",
+      "note": "Same weights as bit272-k4d with a 10.56 GB NF4 PLE table. Weaker at tool calls than the larger tables.",
+      "requires": {
+        "backend": "metal"
+      },
+      "serve": {
+        "manifest": "bit272-k4d-small"
+      },
+      "size": {
+        "device_bytes": 16022241280,
+        "disk_bytes": 47395781209
+      },
+      "status": "experimental",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1db144d0748bc8a427abed487f0b56e9d0081715"
+      }
+    },
+    {
+      "label": "EXLR8 v2 bit245-k4d, 2.45 bpw",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit245-k4d",
+      "note": "Ultra-compact EXLR8 v2 bit245-k4d with K4 dense weights and 20.80 GB FP8 host PLE for 16 GB VRAM or 48 GB unified hosts.",
+      "serve": {
+        "manifest": "bit245-k4d"
+      },
+      "size": {
+        "device_bytes": 14938013696,
+        "disk_bytes": 51746356097,
+        "host_bytes": 20800000000
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "label": "EXLR8 k3, 3.00 bpw (retired, use bit300)",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "k3",
+      "serve": {
+        "manifest": "bit300"
+      },
+      "size": {
+        "device_bytes": 17847812096,
+        "disk_bytes": 36133158845
+      },
+      "status": "retired"
+    },
+    {
+      "label": "EXLR8 bit275, 2.75 bpw (retired, use bit272-k4d)",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit275",
+      "serve": {
+        "manifest": "bit272-k4d"
+      },
+      "size": {
+        "device_bytes": 16022241280,
+        "disk_bytes": 36835524425
+      },
+      "status": "retired"
+    },
+    {
+      "label": "EXLR8 bit250, 2.50 bpw (retired, use bit245-k4d)",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "bit250",
+      "serve": {
+        "manifest": "bit245-k4d"
+      },
+      "size": {
+        "device_bytes": 14938013696,
+        "disk_bytes": 30945869601
+      },
+      "status": "retired"
+    },
+    {
+      "label": "EXLR8 k2, 2.00 bpw (retired, use bit245-k4d)",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "k2",
+      "serve": {
+        "manifest": "bit245-k4d"
+      },
+      "size": {
+        "device_bytes": 14938013696,
+        "disk_bytes": 30945869601
+      },
+      "status": "retired"
+    },
+    {
+      "config": {
+        "generation_config.json": {
+          "min_p": 0.05,
+          "temperature": 0.8,
+          "think_temperature": 1,
+          "top_k": 20,
+          "top_p": 0.95
+        }
+      },
+      "label": "EXLR8 v2 k4, DFlash2, TP=2 (legacy)",
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.2",
+      "name": "k4-dflash2-tp2",
+      "note": "Legacy EXLR8 v2 k4 + DFlash2 TP=2 variant retained for backwards compatibility.",
+      "requires": {
+        "arch": "sm_121",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "k4",
+        "max_batch_rows": 4096,
+        "spec_adaptive": true
+      },
+      "size": {
+        "device_bytes": 14214525632,
+        "disk_bytes": 62615555159,
+        "host_bytes": 40960000000
+      },
+      "status": "retired",
+      "weights": {
+        "extra": {
+          "draft": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+        },
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    },
+    {
+      "config": {
+        "generation_config.json": {
+          "min_p": 0.1,
+          "temperature": 0.7,
+          "think_temperature": 1,
+          "top_k": 20,
+          "top_p": 0.95
+        }
+      },
+      "label": "EXLR8 v2 k6, 6.00 bpw (native Q8_0)",
+      "lower": {
+        "barred": [
+          "fast_qsa_cert"
+        ],
+        "compute": "bf16"
+      },
+      "min_kv": "fp8",
+      "min_tesserax": ">=0.8.14",
+      "name": "k6-q8",
+      "note": "EXLR8 v2 k6 with native Q8_0 dense and head weights, a BF16 host PLE table and adaptive DFlash2 speculative decoding.",
+      "requires": {
+        "arch": "sm_12*",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "k6",
+        "max_batch_rows": 2048,
+        "spec_adaptive": true
+      },
+      "size": {
+        "device_bytes": 37025000000,
+        "disk_bytes": 70668618847,
+        "host_bytes": 40960000000
+      },
+      "status": "stable",
+      "weights": {
+        "extra": {
+          "draft": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+        },
+        "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      }
+    }
+  ]
+}
