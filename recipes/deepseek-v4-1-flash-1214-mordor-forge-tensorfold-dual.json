@@ -3716,7 +3716,7 @@
   },
   "release": {
     "released_at": "2026-12-24",
-    "version": "1.0.3"
+    "version": "1.0.4"
   },
   "runtime": {
     "arguments": [
@@ -3752,7 +3752,7 @@
     "environment": [
       {
         "name": "VONK_MODEL_REVISION",
-        "value": "779978a8791ad48152a5b415b92e6f49682f4144"
+        "value": "852b96db8fa924bad8d6529ca5f88e43afc9a9a6"
       }
     ],
     "lifecycle": {
