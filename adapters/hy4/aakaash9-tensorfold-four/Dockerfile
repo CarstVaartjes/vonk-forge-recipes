@@ -34,8 +34,8 @@ RUN zig build -Dgpu=spark -Dcpu=cortex_a725 -Dnvcc=/usr/local/cuda/bin/nvcc -j6 
  && install -D -m 0755 zig-out/native/bin/tensorfold-native /opt/tensorfold/bin/tensorfold-native \
  && mkdir -p /opt/tensorfold/licenses \
  && cp -r LICENSE NOTICE LICENSES THIRD_PARTY_NOTICES.md /opt/tensorfold/licenses/
-# Build-time sm_121 kernel scan (scan-sm121.py, docs/recipe-authoring.md) of the server. This build has no `fatbins` step that would
-# install the embedded kernel images for a --require scan; it checks itself that each one holds exactly the Spark's profile.
+# Build-time sm_121 kernel scan (scan-sm121.py, docs/recipe-authoring.md) of the server. -Dgpu=spark compiles every
+# kernel for the Spark only and has no `fatbins` step, so there are no separate kernel files to scan with --require.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN python3 /opt/scan-sm121.py /opt/tensorfold/bin/tensorfold-native
 
