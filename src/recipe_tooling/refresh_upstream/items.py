@@ -981,7 +981,12 @@ def only_references_moved(
         sha = tree_entry(http, repo, commit, UPSTREAMS_LOCK)
         if sha is None:
             return False
-        document = json.loads(refresh_classification.upstream_blob(http, repo, sha))
+        try:
+            document = json.loads(refresh_classification.upstream_blob(http, repo, sha))
+        except ValueError:  # not JSON: judged like any changed file
+            return False
+        if not isinstance(document, dict):
+            return False
         document.pop("references", None)
         documents.append(document)
     return documents[0] == documents[1]

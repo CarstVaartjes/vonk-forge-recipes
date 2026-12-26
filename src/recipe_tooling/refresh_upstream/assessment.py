@@ -523,12 +523,16 @@ class Assessor:
             else refresh_model.runs_all
         )
 
-        if refresh_items.UPSTREAMS_LOCK in refresh_classification.changed_paths(
-            judged
-        ) and refresh_items.only_references_moved(
-            self.http, item.repo, item.current, item.target.sha
-        ):
-            same |= {refresh_items.UPSTREAMS_LOCK}
+        # A changed lock that builds and launches the same is no reason at all.
+        unbuilt: frozenset[str] = (
+            frozenset({refresh_items.UPSTREAMS_LOCK})
+            if refresh_items.UPSTREAMS_LOCK
+            in refresh_classification.changed_paths(judged)
+            and refresh_items.only_references_moved(
+                self.http, item.repo, item.current, item.target.sha
+            )
+            else frozenset()
+        )
 
         # What a reviewer judges, by content (the review issue's finding): the used
         # files, else the judged comparison's files, and every stale vendored copy. A
@@ -557,7 +561,7 @@ class Assessor:
             content = {
                 path: blob
                 for path, blob in content.items()
-                if (path in blocking and path not in same)
+                if (path in blocking and path not in unbuilt)
                 or path in patched
                 or path.endswith("/")
             }
@@ -565,16 +569,16 @@ class Assessor:
 
         def classify(
             waived: Callable[[str], bool] = refresh_model.runs_all,
-            quiet: frozenset[str] = same,
+            quiet: frozenset[str] = frozenset(),
         ) -> list[str]:
             return refresh_classification.classify_changes(
                 judged,
                 patched=patched,
                 vendor_problems=problems,
                 used_changes=used_changes,
-                mirrored=mirrored - quiet,
+                mirrored=mirrored - quiet - unbuilt,
                 harmless=library,
-                unrun=lambda name: waived(name) or name in quiet,
+                unrun=lambda name: waived(name) or name in quiet or name in unbuilt,
             )
 
         # The waiver decides only whether the move is a no-op: a move that does
@@ -593,9 +597,9 @@ class Assessor:
                     used_changes is None
                     and refresh_model.nothing_runs(
                         judged,
-                        mirrored - same,
+                        mirrored - same - unbuilt,
                         library,
-                        lambda name: unrun(name) or name in same,
+                        lambda name: unrun(name) or name in same or name in unbuilt,
                     )
                 )
             )
