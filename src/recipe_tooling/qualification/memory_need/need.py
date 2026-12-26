@@ -73,20 +73,13 @@ def calculate_need(
         else (16 if recipe.runtime.engine == "vllm" else 1)
     )
     context = ((context + block - 1) // block) * block
-    weights: list[int] = []
+    weights = [
+        mn_args.selected_weight_bytes(selection, recipe, models, inputs)
+        for selection in recipe.models
+    ]
     kv = state = expansion = 0
-    for selection in recipe.models:
+    for selection in mn_args.running_models(recipe, models, inputs):
         model = models[selection.model.content_sha256]
-        selected = {item.file_id for item in selection.files}
-        weights.append(
-            sum(
-                mn_args.resident_weight_bytes(
-                    item.size_bytes, item.sha256, recipe, inputs
-                )
-                for item in model.files
-                if item.id in selected and "weights" in item.roles
-            )
-        )
         geometry = mn_args.pinned_geometry(
             recipe, selection.model.slug, model, inputs.geometries
         )
