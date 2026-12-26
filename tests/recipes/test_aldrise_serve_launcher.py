@@ -47,7 +47,7 @@ with open(os.environ["LOG"], "a") as log:
 def stop(*_):
     with open(os.environ["LOG"], "a") as log:
         log.write("q4_engine TERM\\n")
-    sys.exit(0)
+    os._exit(0)
 signal.signal(signal.SIGTERM, signal.SIG_IGN if os.environ.get("ENGINE_IGNORES_TERM") else stop)
 mode = os.environ.get("ENGINE_MODE", "serve")
 if mode == "exit":

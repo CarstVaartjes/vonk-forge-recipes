@@ -21,6 +21,7 @@ LAUNCHER = ROOT / "adapters/mistral/dilolabs-nosia-nano/nosia-serve"
 ARGS = ["--host", "0.0.0.0", "--port", "8888", "--sessions", "4"]
 # Logs its name, argv and the engine's environment, then waits until the other fake has logged too (a barrier, no fixed
 # sleeps). It then exits with $<NAME>_EXIT if set, else runs until TERM (logged, exit 0) or until its parent is gone.
+# TERM ends it with os._exit: a SystemExit raised while a file is closing is dropped, and the fake would live on.
 FAKE = """import json, os, signal, sys, time
 name = os.path.basename(sys.argv[0]).upper().replace("-", "_")
 def log(entry):
@@ -28,7 +29,7 @@ def log(entry):
         out.write(json.dumps(entry) + "\\n")
 def stop(*_):
     log({"term": name})
-    sys.exit(0)
+    os._exit(0)
 signal.signal(signal.SIGTERM, stop)
 parent = os.getppid()
 keys = ("NANO_BIND", "NANO_SESSIONS", "NANO_API_KEY_FILE", "NANO_CLIENT_KEYS_FILE")
