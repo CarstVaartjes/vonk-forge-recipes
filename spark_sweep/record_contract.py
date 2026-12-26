@@ -1,16 +1,6 @@
-"""Typed projections of saved sweep records: recipe verdicts and the owner profile list."""
-
-from enum import StrEnum
+"""Typed projections of saved sweep records: the owner profile list."""
 
 from pydantic import BaseModel, Field
-
-
-class RecipeVerdict(StrEnum):
-    PENDING = "pending"
-    DEFERRED = "deferred"
-    SKIPPED = "skipped"
-    PASSED = "passed"
-    FAILED = "failed"
 
 
 class ProfileAssignment(BaseModel):

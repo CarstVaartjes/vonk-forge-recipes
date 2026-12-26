@@ -123,6 +123,13 @@ def test_an_embedding_recipe_with_only_the_models_case_is_flagged() -> None:
     assert not mode_case_problems("x", "chat", ["M0"], templates)
 
 
+def test_a_realtime_case_without_the_websocket_does_not_count() -> None:
+    case = DEFINITIONS["service_case_templates"]["RT_VOICE_JFK"]
+    plain = {name: value for name, value in case.items() if name != "transport"}
+    assert not mode_case_problems("x", "realtime", ["RT"], {"RT": case})
+    assert mode_case_problems("x", "realtime", ["RT"], {"RT": plain})
+
+
 def _tokenizer_mode(recipe: RecipeDefinition) -> str | None:
     """vLLM lowercases the mode; an explicit ``auto`` behaves like unset."""
     mode = None

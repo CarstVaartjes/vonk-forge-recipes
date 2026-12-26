@@ -19,7 +19,7 @@ def test_finished_cached_model_is_never_removed_by_tick_or_final_pass(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state = {
-        "schema": 1,
+        "schema": 2,
         "nonce": "saved-campaign",
         "recipes": {
             f"vonk-forge/{name}": {"status": "passed", "content_sha256": "c1"}

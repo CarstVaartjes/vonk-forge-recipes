@@ -259,7 +259,7 @@ def test_status_and_report_commands_read_the_state_dir(tmp_path: Path, capsys) -
     (tmp_path / "state.json").write_text(
         json.dumps(
             {
-                "schema": 1,
+                "schema": 2,
                 "recipes": {
                     "vonk-forge/a": {
                         "status": "passed",

@@ -880,28 +880,6 @@ def test_supersession_uses_only_the_controller_state_and_successor() -> None:
     assert policy.supersession({"state": "succeeded"}) is None
 
 
-def test_earlier_failures_recorded_for_a_superseded_load_are_pending_again(
-    tmp_path, gateway
-) -> None:
-    recipes = [FakeRecipe("a"), FakeRecipe("b", ("m2",))]
-    models = [FakeModel("m1"), FakeModel("m2")]
-    sweep, fleet, _ = make_sweep(tmp_path, recipes, models, gateway=gateway)
-    sweep.run()
-    for slug, error in (
-        ("a", f"Automatically reconciled by profile retry {SID}"),
-        ("b", "container exited with code 1"),
-    ):
-        _entry(sweep, slug).update(
-            status="failed", error=error, failure_class="start", phase="start"
-        )
-    sweep.state.data["schema"] = 1
-    sweep.state.save()
-    again, _, _ = make_sweep(tmp_path, recipes, models, fleet=fleet)
-    again.run()
-    assert _entry(again, "a")["status"] == "passed"
-    assert _entry(again, "b")["status"] == "failed"
-
-
 OLD_APP = "8cb1d3a7-0000-4000-8000-0000000000a1"
 
 

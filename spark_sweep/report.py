@@ -33,9 +33,8 @@ from vonk_forge_contracts import (
 from . import policy, verdict
 from .evidence_contract import read_result
 from .identity import recorded_identity
-from .lifecycle import ACTIVE, LifecycleState
+from .lifecycle import ACTIVE, LifecycleState, RecipeStatus
 from .qualification import current_identity
-from .record_contract import RecipeVerdict
 from .source_serving import describe_missing
 from .status_page import render_status_page
 from .sweep_contract import HOLD_SLOT_PHASES, SweepSlotPhase, SweepWaitReason
@@ -100,7 +99,7 @@ def quality_notes(recipes: Mapping[str, Mapping[str, Any]]) -> dict[str, list[An
     notes = {}
     for key, entry in sorted(recipes.items()):
         result = read_result(entry, key)
-        if result.core.status is RecipeVerdict.PASSED and result.missed:
+        if result.core.status is RecipeStatus.PASSED and result.missed:
             notes[key] = [note.model_dump(exclude_none=True) for note in result.missed]
     return notes
 

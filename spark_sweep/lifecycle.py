@@ -78,7 +78,6 @@ class ReconciliationStatus(StrEnum):
 class SkipReasonKind(StrEnum):
     FLEET = "fleet"
     CATALOG = "catalog"
-    PLATFORM = "platform"
 
 
 class ReleaseAuthority(StrEnum):

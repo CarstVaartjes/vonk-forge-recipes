@@ -21,6 +21,18 @@ from .catalog import Recipe
 TEMPLATE = Path(__file__).with_name("status_page.html")
 PLACEHOLDER = "/*DATA*/null"
 BAD = (QualificationStatus.FAILED_RECIPE, QualificationStatus.BLOCKED_PLATFORM)
+# What the page groups and colours each status as.
+GROUPS = {
+    QualificationStatus.TESTING: "Testing now",
+    QualificationStatus.FAILED_RECIPE: "Failed",
+    QualificationStatus.RECHECK: "Re-check",
+    QualificationStatus.FIX_TO_VERIFY: "Re-check",
+    QualificationStatus.BLOCKED_PLATFORM: "Blocked",
+    QualificationStatus.UNTESTED: "Untested",
+    QualificationStatus.NOT_YET_VERIFIED: "Untested",
+    QualificationStatus.WORKING: "Working",
+    QualificationStatus.CANNOT_TEST: "Can't test here",
+}
 
 
 def _row(recipe: Recipe, view: Mapping[str, Any]) -> dict[str, Any]:
@@ -84,6 +96,7 @@ def render_status_page(
         },
         "eta_s": (status.get("eta") or {}).get("overall_s"),
         "alerts": status.get("alerts") or [],
+        "groups": GROUPS,
         "rows": [
             _row(recipe, qualification.get(key) or {})
             for key, recipe in sorted(recipes.items())

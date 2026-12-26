@@ -168,9 +168,17 @@ class RealClock:
 FLEET_SKIP = SkipReasonKind.FLEET
 #: Skipped because the recipe left the complete catalog; undone when it comes back.
 CATALOG_SKIP = SkipReasonKind.CATALOG
-#: Older state files hold job recipes skipped as "platform cannot load yet" (the removed
-#: ``--job-recipes`` gate); reconcile returns every such entry to pending.
-PLATFORM_SKIP = SkipReasonKind.PLATFORM
+#: The failure facts of an entry: a result row copies them, a pass or a requeue clears them.
+FAILURE_FIELDS = (
+    "phase",
+    "failure_class",
+    "code",
+    "signature",
+    "cluster",
+    "evidence",
+    "evidence_bundle",
+    "diagnostics",
+)
 
 
 def _fleet_skip(entry: Mapping[str, Any]) -> bool:

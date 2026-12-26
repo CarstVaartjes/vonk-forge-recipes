@@ -135,7 +135,7 @@ const GROUPS = [
   ["Testing now", "--testing"], ["Failed", "--failed"], ["Re-check", "--recheck"], ["Blocked", "--blocked"],
   ["Untested", "--untested"], ["Working", "--working"], ["Can't test here", "--cant"],
 ];
-const group = s => (GROUPS.find(([g]) => s === g || s.startsWith(g + ":")) || ["Untested"])[0];
+const group = s => D.groups[s] || "Untested";
 const color = g => `var(${(GROUPS.find(x => x[0] === g) || GROUPS[4])[1]})`;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago = t => { if (!t) return ""; const s = (Date.now() / 1000) - (typeof t === "number" ? t : Date.parse(t) / 1000);

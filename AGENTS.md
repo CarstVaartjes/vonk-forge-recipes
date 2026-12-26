@@ -1109,7 +1109,7 @@ and a status alert names them for the life of the run
 (`spark_sweep/source_serving.py`,
 `tests/sweep/test_sweep_loading.py`).
 
-Use the typed `Disposition` and `RecipeVerdict` contracts; never guess a recipe
+Use the typed `Disposition` and `RecipeStatus` contracts; never guess a recipe
 fault from arbitrary error text:
 
 | Outcome | Meaning and response |

@@ -1094,7 +1094,7 @@ def test_every_download_record_writer_sets_accepted_content() -> None:
             where = f"{path.relative_to(ROOT)}:{line}"
             assert where in _DOWNLOAD_WRITER_EXEMPTIONS, (
                 f"{where} stores a download record without a literal "
-                "accepted_content (State._adopt drops such records)"
+                "accepted_content (the reader refuses such records)"
             )
     assert seen, "the download record writers moved: update this guard"
 
