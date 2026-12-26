@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -42,28 +43,60 @@ def channel(monkeypatch: pytest.MonkeyPatch) -> FakeChannel:
 def test_the_extracted_platform_is_kept_until_a_newer_release(
     tmp_path: Path, channel: FakeChannel
 ) -> None:
-    def features() -> str:
-        bundle = recipe_tools.extracted("dev", tmp_path / "cache" / "dev")
-        return (bundle / "platform-features.json").read_text()
+    def bundle() -> Path:
+        return recipe_tools.extracted("dev", tmp_path / "cache" / "dev")
 
     channel.publish("one")
-    assert features() == "one"
-    (tmp_path / "cache/dev/bundle/environment").write_text("kept")
-    assert features() == "one"
-    assert (tmp_path / "cache/dev/bundle/environment").exists()
+    running = bundle()
+    (running / "environment").write_text("kept")
+    assert bundle() == running
+    assert (running / "environment").exists()
     channel.publish("two", source="b" * 40)
-    assert features() == "two"
+    assert (bundle() / "platform-features.json").read_text() == "two"
+    assert running.is_dir()  # a check that started before the release still reads it
+    channel.publish("three", source="c" * 40)
+    bundle()
+    assert not running.exists()
 
 
-def test_a_changed_recipe_never_passes_without_the_platform(
-    tmp_path: Path, channel: FakeChannel, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.fixture
+def one_changed_recipe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     changed = {f"recipes/{SLUG}.json"}
-    channel.down = True
-    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setenv("VONK_ADAPTER_SOURCE_CACHE", str(tmp_path / "adapter-sources"))
     monkeypatch.setattr(changed_recipes, "materialize_or_exit", lambda _: None)
     monkeypatch.setattr(changed_recipes, "changed_paths", lambda *_: changed)
     monkeypatch.setattr(changed_recipes, "build_library", lambda *_: [SLUG])
+
+
+@pytest.mark.usefixtures("one_changed_recipe")
+def test_a_changed_recipe_never_passes_without_the_platform(
+    channel: FakeChannel,
+) -> None:
+    channel.down = True
     with pytest.raises(SystemExit) as stop:
         changed_recipes.main([])
     assert stop.value.code not in (0, None)
+
+
+@pytest.mark.usefixtures("one_changed_recipe")
+def test_a_validator_still_running_at_the_limit_is_stopped_and_refused(
+    tmp_path: Path, channel: FakeChannel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    channel.publish("one")
+    monkeypatch.setattr(recipe_tools, "extracted", lambda *_: tmp_path)
+    (tmp_path / ".python-version").write_text("3")
+    uv = tmp_path / "bin" / "uv"
+    uv.parent.mkdir()
+    # Like uv: the validator is a child, which a SIGTERM reaches and a SIGKILL does not.
+    uv.write_text(
+        "#!/bin/sh\nsleep 60 & trap 'kill $!; wait $!' TERM\n"
+        f"echo $! > {tmp_path}/pid; wait $!\n"
+    )
+    uv.chmod(0o755)
+    monkeypatch.setenv("PATH", str(uv.parent), prepend=os.pathsep)
+    monkeypatch.setattr(recipe_tools, "VALIDATE_SECONDS", 1)
+    with pytest.raises(SystemExit) as stop:
+        changed_recipes.main([])
+    assert stop.value.code not in (0, None)
+    with pytest.raises(ProcessLookupError):
+        os.kill(int((tmp_path / "pid").read_text()), 0)

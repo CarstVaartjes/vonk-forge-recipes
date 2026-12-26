@@ -107,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
             bundle = recipe_tools.extracted(
                 CHANNEL, default_cache().with_name("recipe-tools") / CHANNEL
             )
+            code = recipe_tools.validate_library(bundle, library, ROOT / "contracts")
         except (
             recipe_tools.Absent,
             recipe_tools.Refused,
@@ -117,7 +118,6 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(
                 f"not judged with the {CHANNEL} platform, which CI will do: {error}"
             ) from error
-        code = recipe_tools.validate_library(bundle, library, ROOT / "contracts")
     features = platform_contracts.read_features(
         (bundle / "platform-features.json").read_text(encoding="utf-8")
     )
