@@ -13,6 +13,7 @@
     "smoke_cases": [
       "M0",
       "A323",
+      "HI",
       "T_REPORT"
     ]
   }
