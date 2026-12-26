@@ -51,7 +51,7 @@
     "title": "Mistral 5 Nano",
     "workload": "llm"
   },
-  "schema": "2.0.0",
+  "schema": "2.0.1",
   "variants": [
     {
       "label": "Official BF16 dense and head, MXFP4 experts",
@@ -99,7 +99,7 @@
     },
     {
       "label": "EXLR8 dense overlay, INT4 head, MXFP4 experts",
-      "min_tesserax": ">=0.8.10",
+      "min_tesserax": ">=0.8.20",
       "name": "exlr8-dense",
       "note": "EXLR8 dense overlay with INT4 G32 LM head over native MXFP4 MoE experts.",
       "requires": {
@@ -148,18 +148,20 @@
           "top_p": 0.95
         }
       },
-      "label": "EXLR8 k2 (2.00 bpw)",
-      "min_tesserax": ">=0.8.12",
+      "label": "EXLR8 k2 (2.00 bpw, MXFP8 dense and head)",
+      "min_tesserax": ">=0.8.15",
       "name": "k2",
-      "note": "Kindling EXLR8 k2 quantized weights (BF16 dense and LM head, 2.00 bpw trellis routed experts) for Apple Silicon Metal.",
+      "note": "Kindling EXLR8 k2 quantized weights (load-time MXFP8 dense layers and LM head, 2.00 bpw trellis routed experts) for Apple Silicon Metal.",
       "requires": {
         "backend": "metal"
       },
       "serve": {
-        "manifest": "k2"
+        "head_dtype": "mxfp8",
+        "manifest": "k2",
+        "weight_dtype": "mxfp8"
       },
       "size": {
-        "device_bytes": 41518621952,
+        "device_bytes": 37346632960,
         "disk_bytes": 37872133037
       },
       "status": "stable",
