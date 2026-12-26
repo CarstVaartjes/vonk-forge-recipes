@@ -24,7 +24,7 @@
       "kind": "none"
     },
     "streaming": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_messages": false,
     "tools": {
       "kind": "none"

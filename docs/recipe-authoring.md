@@ -1333,14 +1333,11 @@ the render names the extras the recipe mounts. A refresh that brings an adapter 
 after its last build instruction. Every recipe of the context gets the same edits. It is a review that says why when the image names no
 Tessera release, or the adapter has another shape: more than one Dockerfile or build stage, the wrapper not copied to one `tessera-serve`
 path, a declared selection whose definition is not installed, or something other than image settings after the last build instruction. The refresh pull requests that make this
-move all edit `adapter-sources.json`, so they are armed one at a time. An older release ships `adapters/_shared/23f0641a-tessera-serve` or
-`adapters/_shared/b4f8728a-tessera-serve`. The second is the same
-wrapper, whose render also passes `--arch sm_121` (the 0.8.21 wrapper always does). From 0.8.15 tesserax gives a machine described with `--vram-gib` no
-architecture of its own. Without it the creator's per-rank sizes, filed under `sm_121`, do not match and tesserax refuses
-a render for two or more Sparks (`no measured per-rank size`), so there the second wrapper is required: a refresh that
-moves a multi-Spark recipe to 0.8.15 or later also moves its `tessera-serve` in `adapter-sources.json`. On one Spark both
-wrappers are accepted, but from 0.8.15 the first makes tesserax refuse a variant with `requires.arch` and skip the
-creator's `sm_12*` overlays (sizes, kernel tuning, bars), so a selection that needs either takes the second. A launch
+move all edit `adapter-sources.json`, so they are armed one at a time. An older release ships `adapters/_shared/23f0641a-tessera-serve`.
+Its render does not name an architecture (the 0.8.21 wrapper always passes `--arch sm_121`), and from 0.8.15 tesserax gives a machine described
+with `--vram-gib` none of its own. So from 0.8.15 that wrapper cannot serve two or more Sparks: the creator's per-rank sizes, filed under
+`sm_121`, do not match and tesserax refuses the render (`no measured per-rank size`). On one Spark tesserax refuses a variant with
+`requires.arch` and skips the creator's `sm_12*` overlays (sizes, kernel tuning, bars), so a selection that needs either moves to 0.8.21 or later. A launch
 passes the selection as `recipe`, `variant` and, when the
 variant has components, `components` (`name=rung` for every one, `none` for one not used); an option choice that runs
 another variant passes its own `variant`. The wrapper has tesserax render the selection (`tesserax --recipe <dir>
