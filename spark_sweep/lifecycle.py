@@ -32,6 +32,8 @@ TERMINAL = frozenset(
 )
 WAITING = frozenset({LifecycleState.NEEDS_OPERATOR})
 ACTIVE = STATES - TERMINAL - WAITING
+#: Accepted work that has not ended: it is observed, never requested again.
+OPEN = ACTIVE | WAITING
 
 
 def active(state: object) -> bool:

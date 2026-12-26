@@ -33,7 +33,7 @@ from vonk_forge_contracts import (
 from . import policy, verdict
 from .evidence_contract import read_result
 from .identity import recorded_identity
-from .lifecycle import ACTIVE, LifecycleState
+from .lifecycle import OPEN, LifecycleState
 from .qualification import current_identity
 from .record_contract import RecipeVerdict
 from .source_serving import describe_missing
@@ -51,7 +51,7 @@ def access_alerts(downloads: Iterable[Mapping[str, Any]]) -> list[str]:
     pages = {
         str((record["watch"]["wait"]).get("detail") or "")
         for record in downloads
-        if record.get("state") in ACTIVE
+        if record.get("state") in OPEN
         and ((record.get("watch") or {}).get("wait") or {}).get("reason")
         == SweepWaitReason.ACCESS_TERMS
     }
@@ -357,7 +357,7 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
                     "waiting_on": (r.get("watch") or {}).get("waiting_on"),
                 }
                 for k, r in data["downloads"].items()
-                if r.get("state") in ACTIVE
+                if r.get("state") in OPEN
             ],
             "rate_bps": round(sweep.rate.rate),
             "remaining_unique_bytes": remaining_bytes,
