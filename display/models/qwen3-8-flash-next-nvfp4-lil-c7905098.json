@@ -39,6 +39,8 @@
   "model_title": "Qwen3.8 Flash Next NVFP4 (QAD, local-inference-lab)",
   "tags": [
     "local-inference-lab",
-    "qwen"
+    "qwen3-8-flash-next-nvfp4-lil",
+    "multimodal",
+    "candidate"
   ]
 }
