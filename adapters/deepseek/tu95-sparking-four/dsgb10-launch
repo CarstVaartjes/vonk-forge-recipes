@@ -158,8 +158,9 @@ for addr in $(hostname -I); do
   case " $listen " in *" $addr "*) continue ;; esac
   listen="$listen $addr"
 done
-# The vision encoder's settings: the script's own address for it and the encoder's defaults.
-export VISION=1 VISION_PORT=18950 VISION_MAX_IMAGES=100 VISION_MAX_ROWS=40000 VISION_CACHE_MB=1024 VISION_IDLE_UNLOAD_S=0
+# The vision encoder's settings: the script's own address for it, the encoder's defaults, and docs/vision.md's VISION_PRELOAD=1,
+# which loads the encoder before the engine takes the memory.
+export VISION=1 VISION_PRELOAD=1 VISION_PORT=18950 VISION_MAX_IMAGES=100 VISION_MAX_ROWS=40000 VISION_CACHE_MB=1024 VISION_IDLE_UNLOAD_S=0
 export CKPT FLEET=$fleet DSGB10_ADDR=$listen DSGB10_PORT=$port MODEL_NAME=$name \
   DSGB10_SLOTS=$slots DSGB10_BIG_SLOTS=$slots EXTRA_ENGINE_ARGS="--max-ctx $max_ctx" \
   ENGRAM_PREFAULT=1 ENABLE_HAIRPIN=0 DSGB10_LOCK_CLOCKS=0 DSGB10_TUNE_IRQS=0

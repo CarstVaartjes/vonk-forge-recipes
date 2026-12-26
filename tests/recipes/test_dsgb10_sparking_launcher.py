@@ -29,12 +29,33 @@ from test_dsgb10_launcher import (
     _moved,
     _placement,
 )
-from test_dsgb10_rank import FAKE_VISION
 
 ADAPTER = ROOT / "adapters/deepseek/tu95-sparking-four"
 SLUG = "deepseek-v4-1-flash-1214-tu95-sparking-four"
 SCRIPT = "engine/server/serve-tp4-ring-cu135.sh"
 COMPAT = "--setenv LD_LIBRARY_PATH=/usr/local/cuda/compat"
+
+# Like the kit's encoder: with VISION_PRELOAD=1 it opens its port only once its weights are loaded, and it knows no ping,
+# so it refuses that frame as a request without images.
+FAKE_VISION = """import json, os, signal, socketserver, struct, sys, time
+signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
+def log(line):
+    with open(os.environ["LOG"], "a") as out:
+        out.write(line + "\\n")
+log(" ".join(["vision_encoder", *sys.argv[1:]]))
+if os.environ.get("VISION_PRELOAD", "0") == "1":
+    time.sleep(0.5)
+    log("vision_loaded")
+class Handler(socketserver.StreamRequestHandler):
+    def handle(self):
+        while size := self.rfile.read(4):
+            assert "images" not in json.loads(self.rfile.read(struct.unpack("<I", size)[0]))
+            reply = json.dumps({"ok": False, "error": "cannot read or decode image"}).encode()
+            self.wfile.write(struct.pack("<I", len(reply)) + reply + struct.pack("<Q", 0))
+class Server(socketserver.ThreadingTCPServer):
+    allow_reuse_address = daemon_threads = True
+Server(("127.0.0.1", int(sys.argv[sys.argv.index("--port") + 1])), Handler).serve_forever()
+"""
 
 
 def _recipe_argv_and_env() -> tuple[list[str], dict[str, str]]:
@@ -160,6 +181,10 @@ def test_rank_0_prepares_then_runs_the_creators_launch(launch) -> None:
     vision = _line(log, "vision_encoder").split()
     assert _last(front, "--vision-addr") == f"127.0.0.1:{_last(vision, '--port')}"
     assert "--cache-mib" in vision
+    order = [line.split()[0] for line in log]
+    assert order.index("vision_loaded") < order.index("dsgb10_rank"), (
+        "the engine takes the memory only once the encoder is loaded"
+    )
 
     _, log = launch(0)
     assert not any(line.startswith("dsw_convert") for line in log), (

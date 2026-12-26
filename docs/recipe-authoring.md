@@ -1452,8 +1452,8 @@ other dsgb10 recipes and hands the script its settings (`DSGB10_SLOTS`, `DSGB10_
 comes last and wins). The binaries hold the CUDA 13.5 runtime and need libcuda 620 or newer: on an older host driver the launcher
 passes the `cuda-compat-13-5` of the image's CUDA 13.5.1 base as `DSGB10_CUDA_LIB`, as the creator does. The network-card hairpin and
 the root-only host tuning stay off. The peaks are estimates: rank 0's from the creator's lowest measured free memory (8.4 GiB, 40
-full-size images in one request) less the 4 GiB Engram cache, the workers' from the 6.5 GiB the engine keeps free when it sizes its
-session store (`--session-margin-gib`).
+full-size images in one request) less the 4 GiB Engram cache; the workers' is a ceiling, not a measurement: the engine sizes its
+session store to leave 6.5 GiB free (`--session-margin-gib`).
 
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
