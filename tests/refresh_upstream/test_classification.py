@@ -1098,6 +1098,13 @@ class ReleaseAssetTests(unittest.TestCase):
             self.addCleanup(active.stop)
         return assessor.assess("recipe")
 
+    def test_a_creator_script_named_beside_the_release_is_judged(self) -> None:
+        changed = comparison(files=("src/engine.zig", "tools/serve.sh"))
+        named = {"serve": "# the flags of tools/serve.sh\n"}
+        result = self.assess(cmp=changed, files=named)
+        assert any("`tools/serve.sh`" in reason for reason in result.reasons)
+        assert self.assess(cmp=changed).mechanical
+
     def test_a_code_only_release_re_pins_url_version_and_sha(self) -> None:
         result = self.assess()
         assert result.mechanical, result.reasons
