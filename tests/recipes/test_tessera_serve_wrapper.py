@@ -24,10 +24,9 @@ from vonk_forge_contracts.model import ModelSource
 # The wrapper every recipe.toml kit ships: it reads the inline extra and the [weights.extra] and
 # [profile.NAME.weights.extra] tables.
 WRAPPER = "d969ab4b-tessera-serve"
-ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single"
 # The kit the default image stand-in holds, under the name SERVE passes.
-KIT = ADAPTER / "qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
-NAME = "qwen4-35b-a3b-exlr8-gb10x1"
+KIT = '[weights]\nhf = "kindlingai/kit@' + "a" * 40 + '"\n'
+NAME = "kit"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -76,18 +75,16 @@ def run(tmp_path: Path):
     (bin_dir / "tesserax").chmod(0o755)
     default_image = tmp_path / "default-image"
     (default_image / "examples/recipes" / NAME).mkdir(parents=True)
-    (default_image / "examples/recipes" / NAME / "recipe.toml").write_bytes(
-        KIT.read_bytes()
-    )
+    (default_image / "examples/recipes" / NAME / "recipe.toml").write_text(KIT)
 
     def call(
         env: dict[str, str],
         *args: str,
         image: Path | None = None,
-        context: Path = ADAPTER,
+        shipped: Path = ROOT / "adapters/_shared" / WRAPPER,
     ):
         # `image` stands in for the image's /opt/vonk/tessera; /models is tmp_path/mounts.
-        script = (context / "tessera-serve").read_text()
+        script = shipped.read_text()
         script = script.replace("/opt/vonk/tessera", str(image or default_image))
         script = script.replace("mounts=/models", f"mounts={tmp_path / 'mounts'}")
         wrapper = tmp_path / "tessera-serve"
@@ -236,7 +233,7 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
         "--recipe",
         name,
         image=image_with(tmp_path, kit_file, name),
-        context=ROOT / document.execution.build.context.path,
+        shipped=ROOT / document.execution.build.context.path / "tessera-serve",
     )
     assert done.returncode == 0, done.stderr
     assert argv is not None
@@ -274,14 +271,14 @@ EXTRA_FORMS = {
 }
 
 
-def staged_extras(run, tmp_path: Path, toml: str, context: Path):
+def staged_extras(run, tmp_path: Path, toml: str):
     for name in ("codec_path", "draft"):
         (tmp_path / "mounts" / name).mkdir(parents=True, exist_ok=True)
         (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
     kit_file = tmp_path / "recipe.toml"
     kit_file.write_text(toml)
     image = image_with(tmp_path, kit_file, "kit")
-    done, argv = run({}, "--recipe", "kit", image=image, context=context)
+    done, argv = run({}, "--recipe", "kit", image=image)
     hub = tmp_path / "home/.cache/tessera/recipes/hf"
     staged = sorted(p.parent.relative_to(hub) for p in hub.rglob(".complete"))
     return done, argv, staged
@@ -290,7 +287,7 @@ def staged_extras(run, tmp_path: Path, toml: str, context: Path):
 @pytest.mark.parametrize("form", EXTRA_FORMS)
 def test_both_forms_of_extra_stage_each_repository_from_its_mount(run, tmp_path, form):
     # tesserax reads both forms into one map.
-    done, argv, staged = staged_extras(run, tmp_path, EXTRA_FORMS[form], ADAPTER)
+    done, argv, staged = staged_extras(run, tmp_path, EXTRA_FORMS[form])
     assert done.returncode == 0, done.stderr
     assert argv is not None
     assert staged == sorted(Path(s.replace("@", "/")) for s in (CODEC, DRAFT))
@@ -310,9 +307,7 @@ def test_a_passed_profiles_extra_table_is_staged_from_its_mount(run, tmp_path):
     kit_file = tmp_path / "recipe.toml"
     kit_file.write_text(toml)
     image = image_with(tmp_path, kit_file, "kit")
-    done, argv = run(
-        {}, "--recipe", "kit", "--profile", "small", image=image, context=ADAPTER
-    )
+    done, argv = run({}, "--recipe", "kit", "--profile", "small", image=image)
     assert done.returncode == 0, done.stderr
     assert argv is not None
     hub = tmp_path / "home/.cache/tessera/recipes/hf"
@@ -339,7 +334,7 @@ def test_a_passed_profiles_extra_table_is_staged_from_its_mount(run, tmp_path):
     ],
 )
 def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml):
-    done, argv, _ = staged_extras(run, tmp_path, toml, ADAPTER)
+    done, argv, _ = staged_extras(run, tmp_path, toml)
     assert done.returncode == 2
     assert argv is None
 
