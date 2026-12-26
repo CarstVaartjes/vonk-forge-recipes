@@ -1,9 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Greedy raw completions and causal prompt scoring."""
 
+import array
+import base64
+import sys
 import time
 
 VOCAB = 262144
+
+
+def _b64_ids(ids):
+    if len(ids) < 256:
+        return None
+    arr = array.array("I", ids)
+    if sys.byteorder != "little":
+        arr.byteswap()
+    return base64.b64encode(arr.tobytes()).decode("ascii")
 
 
 def tokens(runner, req):
@@ -12,9 +24,31 @@ def tokens(runner, req):
     if type(special) is not bool:
         raise ValueError("Expected boolean add_special_tokens")
     if isinstance(prompt, str):
-        return runner.tok.instruct_tokenizer.tokenizer.encode(prompt, bos=special, eos=False)
-    if isinstance(prompt, list) and all(type(i) is int and 0 <= i < VOCAB for i in prompt):
-        return [1, *prompt] if special else prompt
+        cache = getattr(runner, "_raw_tok_cache", None)
+        if cache is None:
+            cache = {}
+            runner._raw_tok_cache = cache
+            runner._raw_tok_order = []
+        key = (special, prompt)
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+        ids = tuple(
+            runner.tok.instruct_tokenizer.tokenizer.encode(prompt, bos=special, eos=False)
+        )
+        entry = (ids, _b64_ids(ids))
+        if len(runner._raw_tok_order) >= 32:
+            cache.pop(runner._raw_tok_order.pop(0), None)
+        cache[key] = entry
+        runner._raw_tok_order.append(key)
+        return entry
+    if (
+        isinstance(prompt, list)
+        and set(map(type, prompt)) <= {int}
+        and (not prompt or (min(prompt) >= 0 and max(prompt) < VOCAB))
+    ):
+        ids = [1, *prompt] if special else prompt
+        return (ids, None)
     raise ValueError("Provide text or a flat list of token IDs")
 
 
@@ -35,7 +69,7 @@ def prepare(r, req):
         "logprobs",
     }:
         raise ValueError("Unsupported completion parameters")
-    ids = tokens(r, req)
+    ids, ids_b64 = tokens(r, req)
     limit = req.get("max_tokens", 1)
     if type(limit) is not int or limit < 1 or not ids or len(ids) + limit > r.args.context:
         raise ValueError("Prompt and output must fit the configured context")
@@ -50,7 +84,7 @@ def prepare(r, req):
         raise ValueError("Invalid cache salt")
     if echo and (stream or limit != 1 or salt is not None or req.get("ignore_eos")):
         raise ValueError("Echo requires a non-streamed, uncached one-token completion")
-    return {
+    body = {
         "ids": ids,
         "max_tokens": limit,
         "stream": stream,
@@ -62,6 +96,9 @@ def prepare(r, req):
         "mtp": False,
         "logprobs": echo,
     }
+    if ids_b64 is not None:
+        body["_ids_b64"] = ids_b64
+    return body
 
 
 def usage(n, count, cached):
@@ -80,7 +117,7 @@ def response(r, req, body, result):
     logs = None
     if body["logprobs"]:
         tokenizer = r.tok.instruct_tokenizer.tokenizer
-        token_strings = [tokenizer.id_to_piece(i) for i in prompt + ids]
+        token_strings = [tokenizer.id_to_piece(i) for i in [*prompt, *ids]]
         top = result.pop("top_ids")
         maxima = result.pop("top_logprobs")
         logs = {
@@ -91,7 +128,7 @@ def response(r, req, body, result):
                 *[{tokenizer.id_to_piece(i): v} for i, v in zip(top, maxima, strict=True)],
             ],
         }
-        text = r.tok.decode(prompt) + text
+        text = r.tok.decode(list(prompt)) + text
     return {
         "id": f"cmpl-{time.time_ns()}",
         "object": "text_completion",
