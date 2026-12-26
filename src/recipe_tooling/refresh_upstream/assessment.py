@@ -7,6 +7,7 @@ import json
 import re
 import threading
 from collections.abc import Callable
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -96,6 +97,10 @@ class Assessor:
                 self.targets[key] = found
         return found
 
+    @cached_property
+    def excluding(self) -> frozenset[str]:
+        return upstream_licences.excluding_claude(self.catalog.root)
+
     def read_licences(self, result: refresh_model.Assessment) -> None:
         """The licence of every GitHub repository the recipe comes from, at the pin and at
         the commit the assessment names; what the head says now counts too, because an
@@ -128,10 +133,9 @@ class Assessor:
             except refresh_http.NotFound:
                 return None
 
-        recorded = upstream_licences.excluding_claude(self.catalog.root)
         for _, (repo, current, target) in sorted(repos.items()):
             pinned, moved, head = (
-                creator_licence.read(get, repo, commit, recorded=recorded)
+                creator_licence.read(get, repo, commit, recorded=self.excluding)
                 for commit in (current, target, None)
             )
             result.licences.append(refresh_model.Licence(repo, pinned, moved, head))
