@@ -127,6 +127,11 @@ secrets/
 /adapters/deepseek/tonyd2wild-dspark-dual/peer_watch.py
 /adapters/deepseek/tonyd2wild-dspark-dual/recipe/overlay/vllm/v1/worker/gpu_model_runner.py
 /adapters/deepseek/tonyd2wild-jasl-dual/peer_watch.py
+/adapters/deepseek/tu95-sparking-four/dsgb10-rank
+/adapters/deepseek/tu95-sparking-four/dsgb10-serve
+/adapters/deepseek/tu95-sparking-four/peer_watch.py
+/adapters/deepseek/tu95-sparking-four/scan-sm121.py
+/adapters/deepseek/tu95-sparking-four/start_gate.py
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/LICENSE
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py

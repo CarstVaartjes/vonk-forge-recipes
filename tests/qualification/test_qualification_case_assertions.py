@@ -19,7 +19,7 @@ from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.qualification.status import (
     published_status,
 )
-from spark_sweep.smoke import check_assertions, check_quality
+from spark_sweep.smoke import AssertionFailed, check_assertions, check_quality
 from vonk_forge_contracts import (
     QualificationEvidenceRecord,
     QualificationOutcome,
@@ -82,6 +82,7 @@ def _quality(case: str, response: dict[str, Any]) -> list[dict[str, Any]]:
 ANSWERS = [
     ("A391", _chat("305"), _chat("391")),
     ("A323", _chat("324"), _chat("323")),
+    ("HI", _chat("42"), _chat("Hello!\nHow can I help?")),
     ("V_RED", _chat("blue"), _chat("red.")),
     ("V7", _chat("1"), _chat("7")),
     (
@@ -114,6 +115,22 @@ def test_a_wrong_answer_passes_the_functional_check_and_misses_quality(
     hits = _quality(case, right)
     assert hits
     assert all(hit["ok"] and hit["expected"] for hit in hits)
+
+
+@pytest.mark.parametrize(
+    ("content", "finish"),
+    [
+        ("<｜begin▁of▁sentence｜>Hello!", "stop"),
+        ("<think>The user says hi.</think>Hello!", "stop"),
+        ("Hello! " * 200, "length"),
+        (" \n", "stop"),
+    ],
+)
+def test_a_broken_reply_to_a_very_short_prompt_fails(content: str, finish: str) -> None:
+    reply = _chat(content)
+    reply["choices"][0]["finish_reason"] = finish
+    with pytest.raises(AssertionFailed):
+        _functional("HI", reply)
 
 
 def test_a_correct_answer_in_prose_runs_with_a_format_note() -> None:

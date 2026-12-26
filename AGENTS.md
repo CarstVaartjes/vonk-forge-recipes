@@ -218,7 +218,7 @@ A new rustup install in a Dockerfile fetches `rustup/archive/<version>/<target>/
 sha256, and an added or changed Dockerfile that compiles against CUDA runs `adapters/_shared/scan-sm121.py` (or `cuobjdump`) on what it built.
 `tools/recipes-cli check-source-build` judges only a changed Dockerfile that a recipe builds.
 
-Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
+Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`). `FROM scratch` has no image and passes. Tools read the base images and stages of an adapter's Dockerfile only through `recipe_tooling.dockerfile`, which knows continuations, comments and heredocs. Line patterns stay for edits in place and for a search that also covers scripts or requirements files.
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
@@ -855,7 +855,6 @@ Actions write. A `gh` failure is logged and changes nothing else.
 6. Run `vonkctl key list` and check that no key is named `vonk-sweep-nas`. A create replaces a key of the same name, so it must not be the laptop sweep's key.
 7. Paused checks:
    - the log shows serve's login, then, within the hour, `minted the gateway client key` (the first cycle idles under `pause` until its poll bound, and the next process mints the key);
-   - the status page answers;
    - in the container terminal, `GH_TOKEN=$(cat /run/secrets/github-token) /cache/src/tools/sweep-recipes publish-evidence --state-dir /state` opens or updates the evidence PR and arms auto-merge. Terminal commands need that `GH_TOKEN` prefix.
 8. Hand-over. Two sweeps must never run at once.
    1. Send TERM to the laptop sweep's Python process (detach).

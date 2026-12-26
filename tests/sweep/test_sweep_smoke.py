@@ -12,7 +12,7 @@ import urllib
 import urllib.error
 import wave
 from collections.abc import Iterator
-from concurrent.futures import Future
+from concurrent.futures import Future, wait
 from email import message_from_bytes
 from email.policy import HTTP
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -45,6 +45,7 @@ from spark_sweep import (
     verdict,
 )
 from spark_sweep.definitions import CaseRenderError, Definitions
+from spark_sweep.fanout import DaemonExecutor
 from spark_sweep.issues import file_issues
 from spark_sweep.memory import OS_FLOOR_BYTES
 from spark_sweep.qualification import HistoricalQualityCheck, history_evidence
@@ -335,6 +336,7 @@ def test_the_facts_are_resolved_off_the_tick_thread(
 ) -> None:
     recipe = FakeRecipe("r")
     sweep, _, clock = make_sweep(tmp_path, [recipe], [FakeModel("m1")], gateway=gateway)
+    sweep.executor = DaemonExecutor()
     main = threading.current_thread()
     seen: list[threading.Thread] = []
     release = threading.Event()
@@ -357,6 +359,7 @@ def test_the_facts_are_resolved_off_the_tick_thread(
     assert blocked_ticks >= 20
     assert seen
     assert seen[0] is not main
+    wait(sweep.futures.values(), timeout=60)
     for _ in range(4000):
         sweep.tick()
         if sweep.state.status(recipe.key) == "passed":

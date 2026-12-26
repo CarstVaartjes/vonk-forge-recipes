@@ -38,6 +38,9 @@ def test_every_check_runs_and_each_failure_fails_the_phase(
     assert ran == list(verdicts)
     outcomes = cli.run_phase(cli.PHASE, {}, actions=False)
     assert [name for name, code in outcomes if code != 0] == ["raises", "fails"]
+    ran.clear()
+    assert cli.phase(["--fail-fast"]) == 1
+    assert ran == ["first", "raises"]
 
 
 def test_a_local_check_runs_beside_the_others_and_its_failure_counts(
