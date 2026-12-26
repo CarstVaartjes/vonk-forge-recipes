@@ -1377,10 +1377,9 @@ class Assessor:
         content = document_sha256(fresh)
         # The revision a launcher is told moves with the Model it names.
         for variable in new_recipe.get("runtime", {}).get("environment", []):
-            if (
-                variable["name"] == MODEL_REVISION_ENV
-                and variable["value"] == old["source"]["revision"]
-            ):
+            if variable["name"] == MODEL_REVISION_ENV and variable["value"] == old[
+                "source"
+            ].get("revision"):
                 variable["value"] = fresh["source"]["revision"]
         old_total = new_total = 0
         for reference in new_recipe["models"]:
