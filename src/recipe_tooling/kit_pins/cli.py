@@ -50,8 +50,8 @@ a Renovate regex manager::
   ``case`` on the model id). The lock records the repository with the value, and a kit
   that moves to another repository is a review like a moved ref.
 * ``override`` is the only way to deviate from the kit (a known-bad upstream, a security
-  fix). It needs a reason, replaces the declaration (``ref``, ``revision`` or ``digest``,
-  and ``repo`` when it is another repository); refresh reports it as overridden and
+  fix). It needs a reason, replaces the declaration (``ref``, ``commit``,
+  ``revision`` or ``digest``, plus ``repo`` when that value is of another repository); refresh reports it as overridden and
   proposes nothing.
 
 ``kit-lock.json`` is the derived, committed result::
@@ -92,7 +92,10 @@ documentation, tests, evidence and CI files are not scanned, a README only for i
 creator image the kit references must be one the recipe's Dockerfile builds ``FROM``, or be
 recorded for that recipe in ``policy/kit-image-exceptions.json`` with a reason::
 
-    {"<recipe id>": {"ghcr.io/owner/name": "why the recipe does not run it"}}
+    {"<recipe id>": "why the recipe does not run the image"}
+
+The check also reads the TensorFold version each recipe runs, whatever form its pin has, and fails
+when the launcher lacks what that version requires (``recipe_tooling.tensorfold``).
 
 ``tools/recipes-cli kit-pins images [<recipe>...]`` prints what the scan finds.
 
@@ -111,6 +114,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling import tensorfold
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.kit_pins.check import check_images, check_recipe, cli_source
 from recipe_tooling.kit_pins.image_scan import dockerfile_images, kit_images, kit_scope
@@ -221,6 +225,10 @@ def main(argv: list[str]) -> int:
         process(command, recipe_id, recipes[recipe_id], source) for recipe_id in targets
     )
     if command == "check":
+        checked = {n: recipes[n] for n in names} if targets is names else recipes
+        for problem in tensorfold.check(ROOT, checked, source.github, print_notice):
+            print(problem, file=sys.stderr)
+            failed += 1
         if not names or names == ["--all"]:
             for problem in check_images(
                 ROOT,

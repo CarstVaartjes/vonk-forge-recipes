@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "29586efd3008f8df8f0c6fd573ec283e3cd85e43",
+      "repo": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant",
+      "revision": "29586efd3008f8df8f0c6fd573ec283e3cd85e43"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "10be8b0abc62ea899ac715f7d9ad29517b203604",
+      "repo": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+      "revision": "10be8b0abc62ea899ac715f7d9ad29517b203604"
+    }
+  },
+  "kit": {
+    "commit": "8716dadcf5fdba35ac9b812168a957b29f14e734",
+    "repo": "tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark"
+  }
+}

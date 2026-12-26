@@ -1,0 +1,30 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "build.sh",
+        "pattern": "^server=(?P<version>[0-9a-f]{40})$",
+        "repo": "ashhart/TensorFold"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "harness/verify.py",
+        "pattern": "^REV = \"(?P<version>[0-9a-f]{40})\"$",
+        "repo": "RadixArk/Hy4.1-flash-NVFP4"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-loopback",
+    "tensorfold-serve"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "9e8982250ae977bd912fb1496c3b9f0a0dc51e91",
+    "repo": "aakaash9/Hy4.1-Flash-NVFP4-4x-DGX-Spark"
+  }
+}

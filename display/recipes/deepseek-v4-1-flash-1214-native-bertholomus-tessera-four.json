@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "description": "DeepSeek-V4.1-Flash-1214 on four DGX Sparks in bertholomus' own tested setup for KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), at tensor parallel 4 (routed experts split by tensor parallelism, sums over RDMA on the ConnectX ports the platform names, FP8 on the wire). It runs the files DeepSeek released (MXFP4 routed experts, FP8 trunk), from KindlingAI's copy, with the creator's recipe file byte for byte: the output head goes from BF16 to MXFP8 as it loads, an NVFP4 KV pool of 3,145,728 tokens is shared by sixteen slots of up to 1,048,576 tokens each, with prefix reuse, guided decoding and the model's own drafter. KindlingAI's own four-Spark setup of the same weights is a separate recipe; this one differs in its KV pool, its packing of the FP8 trunk, one kernel setting, and in not using the attic option. Each Spark mounts the whole checkpoint, about 510 GB. It runs tessera's published release image (ghcr.io/kindlingai/tessera, by digest), which is newer than the 0.8.20 the creator tested; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator's lowest free memory was 6.6 GiB on each Spark in a 40-minute test with sixteen sessions, run with the attic option on, which the recipe leaves out; the declared peak follows that figure and is an estimate until a hardware try measures it. The creator reports 109.0 tok/s for one request writing code, 65.6 for prose and 122.3 for structured output, 253.5 tok/s in total at sixteen sessions, 10,464 tok/s reading a 32K prompt, and three of three facts found in a 970,900-token prompt. The creator saw tesserax 0.8.20 crash at startup on NVIDIA driver 595.112.07 with kernel 7.0.0-1028 and tested on driver 580.178.04. Text input only. Thinking is on by default at effort low; a request turns it off with chat_template_kwargs thinking (or enable_thinking) false, and reasoning_effort takes minimal to max. Structured output (response_format) is served through guided decoding, and tool calls are served. Licences, for information: the weights MIT (DeepSeek-AI), the engine MIT, the creator's recipe files Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-native-bertholomus-tessera-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1214",
+    "deepseek",
+    "deepseek-v4-1",
+    "engine",
+    "engram",
+    "four-spark",
+    "guided",
+    "mtp",
+    "mxfp4",
+    "reasoning",
+    "roce",
+    "spark",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 native tessera four Sparks (bertholomus)"
+}

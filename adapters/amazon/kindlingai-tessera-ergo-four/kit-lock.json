@@ -3,13 +3,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "a721509ad2bd0180d6727d3f7552eb4549ddaa24",
+      "ref": "02d6989b85d5835592ac0fc741dcbdd8a0ae5805",
       "repo": "kindlingai/amazon-ergo-exlr8-k2-k3-k4",
-      "revision": "a721509ad2bd0180d6727d3f7552eb4549ddaa24"
+      "revision": "02d6989b85d5835592ac0fc741dcbdd8a0ae5805"
     }
   },
   "kit": {
-    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
+    "commit": "f2b41746894e24a83335baab3534cdefaf765624",
     "repo": "kindlingai/recipes"
   }
 }

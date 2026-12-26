@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from dataclasses import replace
@@ -9,7 +10,8 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from recipe_tooling import kindling_v2, vendored_kit_recipe
+from recipe_tooling import base_image_holds as base_holds
+from recipe_tooling import kindling_v2, tensorfold, vendored_kit_recipe
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -17,6 +19,7 @@ from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import resolve as kit_resolve
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
+from recipe_tooling.refresh_upstream import classification as refresh_classification
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
@@ -180,6 +183,18 @@ def check_kit_dependencies(
         if pin.datasource == "oci-image":
             kit_image_moved(recipe, pin, locked, info, result, kit_moved=kit_moved)
             continue
+        if tensorfold.is_engine(pin.repo):
+            # the move is a review below; say what the new version requires as well
+            try:
+                version = tensorfold.version_at(
+                    kit_source.github, pin.repo, pin.immutable
+                )
+            except (UpstreamUnanswered, kit_model.KitError) as error:
+                result.evidence.append(
+                    f"- {pin.repo}: engine version not read: {str(error)[:200]}\n"
+                )
+            else:
+                result.reasons.extend(tensorfold.missing(version, directory, recipe))
         if pin.kind == "branch" and locked.get("ref") == pin.ref:
             # the kit still names the same branch; its head moved since the lock
             result.reasons.append(
@@ -348,6 +363,7 @@ def follow_image(
     source: Any,
     marked: str | None = None,
     kind: str = "source",
+    hold: base_holds.BaseImageHold | None = None,
 ) -> None:
     """The pin of a recipe that runs a published image.
 
@@ -376,6 +392,14 @@ def follow_image(
     stated = current is not None  # else the pin is the pinned image's own record
     try:
         digest = source.oci().resolve(repository, tag)
+        if digest != pinned and base_holds.moves_held_image(hold, repository):
+            # A held image is not followed, so what the newer one records is no review.
+            result.declined.append(f"{kind} github:{repo}")
+            result.evidence.append(
+                f"### Published image {repository}:{tag}\n\n- `{digest}` is not "
+                f"followed: {base_holds.describe(hold)}\n"  # pyright: ignore[reportArgumentType]
+            )
+            return
         found = (
             None
             if digest == pinned
@@ -384,6 +408,12 @@ def follow_image(
         if current is None and found is not None:
             recorded = source.oci().provenance(repository, pinned, repo)
             current = None if recorded is None else recorded[0]
+    except kit_model.NotServed as error:
+        result.reasons.append(
+            f"the published image this recipe follows is gone ({error}); choose the one "
+            "it follows now"
+        )
+        return
     except (kit_model.KitError, RuntimeError, KeyError, ValueError) as error:
         result.unreachable.append(f"oci:{repository}:{tag}: {str(error)[:200]}")
         return
@@ -743,10 +773,12 @@ def collect_items(
                 )
             ):
                 # The pin is past the newest release or tag (a stale one, or one cut
-                # from a release branch before the pin): it follows its branch, so that
-                # branch's head is the newest, not the pin.
+                # from a release branch before the pin): the next tag of the series the
+                # recipe's version names is the newest, else its branch's head.
                 try:
-                    target = refresh_pinning.github_head(http, repo, target.branch)
+                    target = refresh_pinning.newest_in_series(
+                        http, repo, recipe["release"]["version"]
+                    ) or refresh_pinning.github_head(http, repo, target.branch)
                 except (RuntimeError, KeyError, TypeError) as error:
                     result.unreachable.append(f"github:{repo}: {str(error)[:200]}")
                     return
@@ -816,6 +848,7 @@ def collect_items(
                     ).get("unverified")
                 ),
                 "source" if is_source else "adapter",
+                base_holds.holds(catalog_.root).get(recipe_id),
             )
         except (
             RuntimeError
@@ -915,7 +948,7 @@ def compare_commits(
             # History was rewritten (a force push, a squashed mirror): the pin is not
             # in the new history. That is a pin move to review, not an unassessable one.
             return refresh_model.Comparison(
-                "diverged", [], [], False, url, rewritten=new
+                "diverged", [], [], True, url, rewritten=new
             )
         status = document.get("status", status)
         commits.extend(document.get("commits", []))
@@ -927,6 +960,46 @@ def compare_commits(
     # only feed the evidence, so a long range with few files is complete.
     truncated = len(files) >= refresh_model.COMPARE_FILE_LIMIT
     return refresh_model.Comparison(status, commits, files, truncated, url)
+
+
+def completed(
+    comparison: refresh_model.Comparison, repo: str, old: str, new: str
+) -> refresh_model.Comparison:
+    """The comparison with every changed file, from the two commits' git trees.
+
+    GitHub's own list stops at 300 files and is absent for a rewritten history. It stays
+    as it is (truncated) when a tree cannot be read whole; a listing holds no submodule
+    commits, so neither can one with submodules.
+    """
+    if not comparison.truncated:
+        return comparison
+    try:
+        trees = [vendored.fetch_tree(repo, commit) for commit in (old, new)]
+    except UpstreamUnanswered:
+        raise
+    except RuntimeError:
+        return comparison
+    if any(not t.complete or ".gitmodules" in t.blobs for t in trees):
+        return comparison
+    before, after = (tree.blobs for tree in trees)
+    listed = {f["filename"]: f for f in comparison.files}
+    files = [
+        listed.get(path)
+        or {
+            "filename": path,
+            "status": (
+                "removed"
+                if path not in after
+                else "modified"
+                if path in before
+                else "added"
+            ),
+            "sha": after.get(path, ""),
+        }
+        for path in sorted(before.keys() | after.keys())
+        if before.get(path) != after.get(path)
+    ]
+    return replace(comparison, files=files, truncated=False)
 
 
 def tree_entry(
@@ -954,64 +1027,29 @@ def tree_entry(
     return sha
 
 
-def moves_nothing_that_runs(
-    http: refresh_http.Http,
-    repo: str,
-    old: str,
-    new: str,
-    mirrored: set[str] | frozenset[str],
-) -> Callable[[str], bool]:
-    """Whether a directory differs between ``old`` and ``new`` only in files nothing runs.
+# A kit's lock of what it builds from; its ``references`` is a watch list of other
+# projects that nothing builds or launches.
+UPSTREAMS_LOCK = "upstreams.lock.json"
 
-    The same answer an untruncated comparison gives: a changed file counts when
-    ``refresh_model.needs_look`` says so. Only the subtrees whose SHA
-    differs are listed, each answer cached for good.
-    """
 
-    class Unknown(Exception):
-        """A tree GitHub does not list: not known to be harmless."""
-
-    def trees(sha: str | None) -> dict[str, dict[str, str]]:
+def only_references_moved(
+    http: refresh_http.Http, repo: str, old: str, new: str
+) -> bool:
+    """Whether the kit's lock differs between ``old`` and ``new`` in ``references`` only."""
+    documents = []
+    for commit in (old, new):
+        sha = tree_entry(http, repo, commit, UPSTREAMS_LOCK)
         if sha is None:
-            return {}
-        try:
-            listing = http.github(f"repos/{repo}/git/trees/{sha}")
-        except refresh_http.NotFound:
-            raise Unknown from None
-        return {e["path"]: e for e in listing.get("tree", [])}
-
-    def runs_between(before: str | None, after: str | None, prefix: str) -> bool:
-        left, right = trees(before), trees(after)
-        for name in sorted(left.keys() | right.keys()):
-            old_entry, new_entry = left.get(name), right.get(name)
-            if old_entry and new_entry and old_entry["sha"] == new_entry["sha"]:
-                continue
-            path = f"{prefix}/{name}"
-            if any(e and e.get("type") != "tree" for e in (old_entry, new_entry)) and (
-                refresh_model.needs_look(path, mirrored)
-            ):
-                return True
-            subtrees = [
-                e["sha"] if e and e.get("type") == "tree" else None
-                for e in (old_entry, new_entry)
-            ]
-            if any(subtrees) and runs_between(subtrees[0], subtrees[1], path):
-                return True
-        return False
-
-    def same(path: str) -> bool:
-        # Serial on purpose: asked only for a truncated comparison, every answer is cached
-        # for good, one rate-limited token serves the run, and recipes already fan out.
-        before = tree_entry(http, repo, old, path)
-        after = tree_entry(http, repo, new, path)
-        if before is None:
             return False
         try:
-            return before == after or not runs_between(before, after, path)
-        except Unknown:
+            document = json.loads(refresh_classification.upstream_blob(http, repo, sha))
+        except ValueError:  # not JSON: judged like any changed file
             return False
-
-    return same
+        if not isinstance(document, dict):
+            return False
+        document.pop("references", None)
+        documents.append(document)
+    return documents[0] == documents[1]
 
 
 def pin_is_current(comparison: refresh_model.Comparison) -> bool:

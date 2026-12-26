@@ -175,6 +175,33 @@ def newer_line_note(repo: str, line: str, newest: refresh_model.Target) -> str |
     )
 
 
+SERIES_TAG = re.compile(r"([A-Za-z][\w.-]*-)\d+")
+
+
+def newest_in_series(
+    http: refresh_http.Http, repo: str, version: str
+) -> refresh_model.Target | None:
+    """The newest tag of the series a recipe's version is a tag of; None: no series.
+
+    A creator may publish by name and number (``spark-ds41f-1221``) without a GitHub
+    release for each. A recipe at such a version follows those tags, not the commits
+    between them. The newest is the one with the newest commit: the number may be a date.
+    """
+    series = SERIES_TAG.fullmatch(version)
+    if series is None:
+        return None
+    facts = http.repo_facts(repo)
+    if version not in dict(facts.tags):
+        return None
+    found = [
+        (commit.committed_at, name, commit)
+        for name, commit in facts.tags
+        if (tag := SERIES_TAG.fullmatch(name)) and tag[1] == series[1]
+    ]
+    _, name, commit = max(found, key=lambda tag: tag[:2])
+    return _facts_target(repo, facts, commit, name)
+
+
 def github_head(
     http: refresh_http.Http, repo: str, branch: str | None
 ) -> refresh_model.Target:

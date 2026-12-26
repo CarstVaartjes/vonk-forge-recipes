@@ -3578,10 +3578,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "bb5a08ff22039c351ae4912c94ef6bb2a5f451352e7260e51d32aea5e5e948c5",
+        "content_sha256": "fcc1ea454dd414916dfed22a2edc61ae6d8dcf249ddeccd177188b312c6b9232",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "glm-5-3-exlr8-k2-k3-k4-6caa7018"
+        "slug": "glm-5-3-exlr8-k2-k3-k4-0b92667c"
       }
     },
     {

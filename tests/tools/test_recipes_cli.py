@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from recipe_tooling import cli
+from recipe_tooling import added_lines, cli
 
 
 def test_every_check_runs_and_each_failure_fails_the_phase(
@@ -38,6 +38,23 @@ def test_every_check_runs_and_each_failure_fails_the_phase(
     assert ran == list(verdicts)
     outcomes = cli.run_phase(cli.PHASE, {}, actions=False)
     assert [name for name, code in outcomes if code != 0] == ["raises", "fails"]
+    ran.clear()
+    assert cli.phase(["--fail-fast"]) == 1
+    assert ran == ["first", "raises"]
+
+
+def test_a_local_check_runs_beside_the_others_and_its_failure_counts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks = (cli.PhaseCheck("no-such-command", local=True), cli.PhaseCheck("passes"))
+    monkeypatch.setattr(cli, "PHASE", checks)
+    monkeypatch.setattr(cli, "COMMANDS", {"passes": lambda _: 0})
+    assert dict(cli.run_phase(checks, {}, actions=False)) == {
+        "no-such-command": 2,
+        "passes": 0,
+    }
+    # CI judges the whole library in other jobs.
+    assert cli.selected([], cached=False, actions=True) == [checks[1]]
 
 
 @pytest.mark.parametrize(
@@ -47,3 +64,15 @@ def test_a_named_check_that_would_not_run_is_refused(argv: list[str]) -> None:
     with pytest.raises(SystemExit) as stop:
         cli.phase(argv)
     assert stop.value.code not in (0, None)
+
+
+@pytest.mark.parametrize("command", ["check", "added-lines"])
+def test_a_base_that_cannot_be_compared_is_refused_without_a_traceback(
+    monkeypatch: pytest.MonkeyPatch, command: str
+) -> None:
+    def refuse(*_: object) -> str:
+        raise added_lines.ChangeError("no such revision")
+
+    monkeypatch.setattr(added_lines, "git_diff", refuse)
+    with pytest.raises(SystemExit, match="no such revision"):
+        cli.main([command, "--base", "x"])

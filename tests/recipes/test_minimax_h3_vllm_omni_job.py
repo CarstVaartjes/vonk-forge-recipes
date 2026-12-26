@@ -383,10 +383,7 @@ def test_unreachable_agent_backs_off_then_fails_at_its_bound(
         clock=clock, timing=job.Timing(agent_ready_s=50.0), heartbeat_s=3600.0,
         request=job.build_request(settings(), inputs),
     )  # fmt: skip
-    free = socket.socket()
-    free.bind(("127.0.0.1", 0))
-    monkeypatch.setattr(job, "AGENT_PORT", free.getsockname()[1])
-    free.close()
+    monkeypatch.setattr(job, "AGENT_PORT", 1)  # privileged: nothing answers there
     assert job.HeadJob(ctx).run() == job.EXIT_FAILED
     assert clock.waits[:6] == [1.0, 2.0, 4.0, 8.0, 15.0, 15.0]
     assert any("did not answer within 50 s" in line for line in said)
@@ -510,10 +507,7 @@ def test_an_agent_that_never_answers_fails_before_the_model_is_started(
     said: list[str],
 ) -> None:  # fmt: skip
     ctx = stack("ok", inputs)
-    free = socket.socket()
-    free.bind(("127.0.0.1", 0))
-    monkeypatch.setattr(job, "AGENT_PORT", free.getsockname()[1])
-    free.close()
+    monkeypatch.setattr(job, "AGENT_PORT", 1)  # privileged: nothing answers there
     ctx.timing = job.Timing(**{**FAST.__dict__, "agent_ready_s": 0.3})
     code, log = run_head(ctx, said)
     assert code == job.EXIT_FAILED

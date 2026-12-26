@@ -10,8 +10,9 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
+from recipe_tooling import creator_licence, upstream_licences
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_drift.embedded import embedded_inventory
 from recipe_tooling.upstream_drift.inventory import discover_watches, load_manifest
@@ -33,7 +34,11 @@ from recipe_tooling.upstream_drift.observe import (
     observe_embedded_heads,
     report,
 )
-from recipe_tooling.upstream_drift.signals import scan_creator_signals
+from recipe_tooling.upstream_drift.signals import (
+    model_source_findings,
+    own_facts,
+    scan_creator_signals,
+)
 from recipe_tooling.upstream_http import ledger_report
 
 ROOT = REPO_ROOT
@@ -89,6 +94,12 @@ def _write_cache(directory: Path | None, client: ProviderClient) -> None:
     )
 
 
+def warn(text: str, file: TextIO | None = None) -> None:
+    """One GitHub annotation; escaped, as an unescaped line break ends the command."""
+    escaped = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::warning::{escaped}", file=file)
+
+
 def write_ledger(summary_path: str | None) -> None:
     """Every provider open of this audit, to the step summary; warnings as annotations.
 
@@ -97,7 +108,7 @@ def write_ledger(summary_path: str | None) -> None:
     """
     lines, warnings = ledger_report()
     for warning in warnings:  # a workflow annotation; the audit still reports
-        print(f"::warning::{warning}", file=sys.stderr)
+        warn(warning, file=sys.stderr)
     if summary_path:
         with Path(summary_path).open("a", encoding="utf-8") as handle:
             handle.write(
@@ -169,9 +180,17 @@ def main(argv: list[str] | None = None) -> int:
         moves = CreatorSignals(
             signal_errors=[SignalError(subject="kit-moves", detail=str(error)[:256])]
         )
-    signals = CreatorSignals(
-        findings=signals.findings + moves.findings,
-        signal_errors=signals.signal_errors + moves.signal_errors,
+    signals = own_facts(
+        CreatorSignals(
+            findings=[
+                *model_source_findings(observations, watches),
+                *signals.findings,
+                *moves.findings,
+            ],
+            signal_errors=signals.signal_errors + moves.signal_errors,
+        ),
+        client,
+        upstream_licences.excluding_claude(root),
     )
     document = report(observations, checked_at, embedded, signals)
     rendered_json = json.dumps(document, indent=2, sort_keys=True) + "\n"
@@ -181,6 +200,12 @@ def main(argv: list[str] | None = None) -> int:
         rendered_json if arguments.format == "json" else render_table(observations),
         end="",
     )
+    for observation in observations:
+        if observation.status in {"missing", "unchecked", "error"}:
+            warn(
+                f"{observation.entity} {observation.status}: {observation.detail}",
+                file=sys.stderr,
+            )
     write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
     _write_cache(arguments.cache_dir, client)
     if any(observation.status in {"missing", "error"} for observation in observations):
@@ -208,7 +233,7 @@ def _judged(issue: dict[str, Any]) -> list[str]:
     try:
         return parse_issue_body(issue["body"]).judged
     except ValueError as error:
-        print(f"::warning::issue #{issue['number']} record unreadable: {_why(error)}")
+        warn(f"issue #{issue['number']} record unreadable: {_why(error)}")
         return []
 
 
@@ -225,11 +250,21 @@ def _gh(*arguments: str) -> str:
     ).stdout
 
 
-# What the agent decides on a kit-moved issue; the other kinds need no extra words.
+# What the agent decides on an issue of that kind; the other kinds need no extra words.
 GUIDANCE = {
     "renamed": (
-        "Point the Model source at the new repository name; its recipes re-pin the "
-        "Model's new digest.\n\n"
+        "The new name changes the Model's digest, which costs each listed recipe a "
+        "hardware retest. The Controller follows Hugging Face's redirect until "
+        "somebody takes the old name, so there a proven recipe takes the new name with "
+        "its next change; it refuses GitHub's, so there point the Model source at the "
+        "new name now.\n\n"
+    ),
+    "pin-gone": (
+        "With no recipe listed, remove the Model. A listed recipe no longer installs: "
+        "bind it to a Model of a revision the "
+        "repository still has and compare its files by sha256: with identical bytes "
+        "nothing else changes, with other bytes it is a refresh of the recipe; when "
+        "neither runs, remove the recipe.\n\n"
     ),
     "kit-moved": (
         "Decide per listed file: a new tier is a new recipe (a different engine is a "
@@ -259,11 +294,20 @@ def file_issues(signals: CreatorSignals) -> int:
     Serial on purpose: GitHub rate-limits content creation.
     """
     failures = 0
-    for label in LABELS.values():
+    for label, *look in (
+        *((name,) for name in LABELS.values()),
+        (
+            creator_licence.EXCLUDES_CLAUDE_LABEL,
+            "--color",
+            creator_licence.EXCLUDES_CLAUDE_COLOR,
+            "--description",
+            creator_licence.EXCLUDES_CLAUDE_DESCRIPTION,
+        ),
+    ):
         try:
-            _gh("label", "create", label, "--force")
+            _gh("label", "create", label, *look, "--force")
         except GH_ERRORS as error:
-            print(f"::warning::label {label}: {_why(error)}")
+            warn(f"label {label}: {_why(error)}")
     for finding in signals.findings:
         title = f"[{finding.label}] {finding.dedupe_key}"
         series = finding.dedupe_key.split("@", 1)[0]
@@ -297,9 +341,17 @@ def file_issues(signals: CreatorSignals) -> int:
             whole = any(i["title"] == title and not judged for i, judged in closed)
             opened = [i for i in same if i["state"] == "OPEN"]
             if opened:
+                if (opened[0]["title"], opened[0]["body"].strip()) == (
+                    title,
+                    body.strip(),
+                ):
+                    continue
                 _gh(
                     "issue", "edit", str(opened[0]["number"]),
                     "--title", title, "--body", body,
+                    *creator_licence.label_change(
+                        excludes_claude=finding.excludes_claude
+                    ),
                 )  # fmt: skip
             elif not whole and not (finding.judged and seen.issuperset(finding.judged)):
                 _gh(
@@ -311,10 +363,13 @@ def file_issues(signals: CreatorSignals) -> int:
                     title,
                     "--body",
                     body,
+                    *creator_licence.label_on_create(
+                        excludes_claude=finding.excludes_claude
+                    ),
                 )
         except (*GH_ERRORS, ValueError, KeyError) as error:
             failures += 1
-            print(f"::warning::issue for {finding.dedupe_key}: {_why(error)}")
+            warn(f"issue for {finding.dedupe_key}: {_why(error)}")
     return failures
 
 

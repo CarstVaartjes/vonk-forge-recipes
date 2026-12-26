@@ -25,6 +25,7 @@ skip.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -48,6 +49,8 @@ POINTER = "recipe-tools.json"
 CHANNELS = ("dev", "stable")
 # Until the first stable release carries a bundle, its pointer is absent.
 ABSENT_SKIPS = frozenset({"stable"})
+ATTESTATION_SECONDS = 120
+VALIDATE_SECONDS = 600
 
 _SHA1 = re.compile(r"^[0-9a-f]{40}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -195,6 +198,7 @@ def channel_fetch(channel: str, base_url: str = BASE_URL) -> Fetch:
 def attestation_verify(path: Path, pointer: Pointer) -> None:
     """``gh attestation verify``: signed by forge's release workflow at the pointer's commit."""
 
+    # A gh that does not answer fails the run, inside the job's own limit.
     subprocess.run(
         [
             "gh",
@@ -211,7 +215,56 @@ def attestation_verify(path: Path, pointer: Pointer) -> None:
             pointer.ref,
         ],
         check=True,
+        timeout=ATTESTATION_SECONDS,
     )
+
+
+def summary(channel: str, got: Obtained) -> str:
+    source = got.pointer.source_sha if got.pointer else ""
+    return SUMMARY[got.state].format(channel=channel, source=source)
+
+
+def extracted(channel: str, cache: Path) -> Path:
+    """The channel's newest verified bundle, extracted beside ``cache``: the platform of a
+    developer's checks. A new release keeps the previous one, which another check may use."""
+
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with cache.with_name(f"{cache.name}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # held for one bounded fetch and extraction
+        previous = _cached(channel, cache)
+        got = obtain(channel, channel_fetch(channel), attestation_verify, cache)
+        if got.pointer is None:
+            raise Absent(f"the {channel} channel has no bundle")
+        print(summary(channel, got), flush=True)
+        bundle = cache.with_name(f"{cache.name}-{got.pointer.sha256}")
+        if not bundle.is_dir():
+            kept = f"{cache.name}-{previous.sha256}" if previous else ""
+            for old in cache.parent.glob(f"{cache.name}-*"):
+                if old.name != kept:
+                    shutil.rmtree(old)
+            partial = bundle.with_name(f"{bundle.name}.partial")
+            extract(cache, got.pointer, partial)
+            partial.rename(bundle)
+        return bundle
+
+
+def validate_library(bundle: Path, library: Path, contracts: Path) -> int:
+    """The bundle's validator over a built ``library``: the last step of its own
+    ``validate-recipe-checkout``. Returns its exit code."""
+
+    environment = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
+    environment["UV_PYTHON"] = (bundle / ".python-version").read_text().strip()
+    command = ["uv", "run", "--quiet", "--project", str(bundle / "control")]
+    command += ["--frozen", "--no-dev", "--with-editable", str(contracts)]
+    command += [str(bundle / "scripts/recipes/validate-recipe-library")]
+    command += ["--library-root", str(library), "--platform-root", str(bundle)]
+    process = subprocess.Popen(command, env=environment)
+    try:
+        return process.wait(timeout=VALIDATE_SECONDS)
+    except subprocess.TimeoutExpired:
+        process.terminate()  # uv passes it on; a killed uv leaves the validator running
+        process.wait()
+        raise
 
 
 SUMMARY = {
@@ -241,10 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     # Step outputs on stdout (the workflow appends them to $GITHUB_OUTPUT).
     print(f"state={got.state}")
     print(f"sha256={got.pointer.sha256 if got.pointer else ''}")
-    line = SUMMARY[got.state].format(
-        channel=args.channel, source=got.pointer.source_sha if got.pointer else ""
-    )
-    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
-        with Path(summary).open("a", encoding="utf-8") as handle:
-            handle.write(line + "\n")
+    if step_summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(step_summary).open("a", encoding="utf-8") as handle:
+            handle.write(summary(args.channel, got) + "\n")
     return 0

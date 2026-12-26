@@ -16,6 +16,7 @@ key, and on a file name that does not match its id.
 from __future__ import annotations
 
 import json
+from collections.abc import Collection, Mapping
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,8 @@ from vonk_forge_contracts.recipe import MAX_JOB_TIMEOUT_SECONDS
 
 QUALIFICATION_ROOT = QUALIFICATION_DIR
 PER_RECIPE_SECTIONS = ("recipes", "service_recipes")
+#: The sweep qualifies recipes on one or two Sparks.
+MAX_NODES = 2
 _MEDIA_TYPES = TypeAdapter(CanonicalMediaTypes)
 
 
@@ -54,6 +57,29 @@ def recipe_file_name(recipe_id: str) -> str:
     if not separator or not publisher or not slug or "/" in slug:
         raise ValueError(f"recipe id must be <publisher>/<slug>: {recipe_id!r}")
     return f"{slug}.json"
+
+
+def require_definitions_per_topology(
+    definitions: Mapping[str, Any],
+    node_counts: Mapping[str, int],
+    recipe_files: Collection[str],
+) -> None:
+    """Each recipe of ``node_counts`` (id -> Sparks) on at most ``MAX_NODES`` Sparks has
+    definitions, a larger one has none, and no definition outlives its recipe file."""
+    defined = {key for section in PER_RECIPE_SECTIONS for key in definitions[section]}
+    problems = [
+        f"{key}: qualification/recipes/{recipe_file_name(key)} "
+        + ("is missing" if key not in defined else f"is refused on {count} Sparks")
+        for key, count in sorted(node_counts.items())
+        if (key in defined) != (count <= MAX_NODES)
+    ]
+    problems += [
+        f"{key}: has qualification definitions but no recipe"
+        for key in sorted(defined)
+        if recipe_file_name(key) not in recipe_files
+    ]
+    if problems:
+        raise ValueError("\n".join(problems))
 
 
 def load_definitions(root: Path = QUALIFICATION_ROOT) -> dict[str, Any]:

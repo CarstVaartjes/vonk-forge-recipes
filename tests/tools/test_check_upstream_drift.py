@@ -386,7 +386,7 @@ class ObservationTests(unittest.TestCase):
     def test_hugging_face_asks_the_api_only_when_the_resolver_saw_a_move(
         self,
     ) -> None:
-        url = "https://huggingface.co/api/models/example/runtime"
+        url = f"https://huggingface.co/api/models/example/runtime/revision/{OBSERVED}"
         client = FakeClient(
             {url: {"sha": OBSERVED, "lastModified": "2026-08-23T00:00:00Z"}}
         )
@@ -403,6 +403,15 @@ class ObservationTests(unittest.TestCase):
             "advanced",
             "2026-08-23T00:00:00Z",
         )
+
+    def test_a_renamed_hugging_face_model_is_missing_not_current(self) -> None:
+        # The resolver names no commit for an old name; the API answers the new one.
+        url = "https://huggingface.co/api/models/example/runtime"
+        client = FakeClient({url: {"sha": PINNED, "id": "example/renamed"}})
+        watch = self.watch(provider="huggingface", policy="default-branch")
+        assert drift_observe.observe(watch, client).status == "current"  # pyright: ignore[reportArgumentType]
+        model = dataclasses.replace(watch, entity="model/example/runtime")
+        assert drift_observe.observe(model, client).status == "missing"  # pyright: ignore[reportArgumentType]
 
     def test_watches_of_one_model_ask_the_resolver_once_per_run(self) -> None:
         methods: list[str] = []
@@ -642,7 +651,11 @@ class ReleaseAssetWatchTests(unittest.TestCase):
         client.responses[f"{base}/264676230"] = drift_model.RemoteNotFound(
             "deleted release"
         )
-        assert drift_observe.observe(watch, client).status == "missing"  # pyright: ignore[reportArgumentType]
+        gone = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert (gone.status, gone.pin_gone) == ("missing", True)
+        del client.facts.facts["valeoai/NAF"]  # the whole repository, not the pin
+        away = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert (away.status, away.pin_gone) == ("missing", False)
 
 
 MIA_BANNER = """# 🚨 NEW, BETTER RECIPE AVAILABLE — EVERYONE SHOULD USE IT 🚨
@@ -962,46 +975,89 @@ class CreatorSignalTests(unittest.TestCase):
             "creator_signals"
         ] == signals.model_dump(mode="json")
 
-    def test_scan_reports_a_renamed_model_repository_only(self) -> None:
-        root = self._scan_root()
+    def test_a_model_source_that_moved_away_files_one_finding(self) -> None:
+        weights = "https://huggingface.co/api/models/example/weights"
+        gone = "https://huggingface.co/api/models/example/squashed"
+        old = drift_model.RemoteNotFound("404")
+        client = FakeClient(
+            {
+                weights: {"sha": PINNED, "id": "new/weights"},
+                gone: {"sha": OBSERVED},
+                f"{gone}/revision/{PINNED}": old,
+                f"{gone}/revision/{NEWHEAD}": old,
+                "https://huggingface.co/api/models/example/away": old,
+            },
+            {
+                "example/release": dataclasses.replace(
+                    head_facts("example/release", PINNED), repository="new/release"
+                )
+            },
+        )
 
-        def watch(entity: str, repository: str, **fields: Any) -> Any:
-            return drift_model.Watch(
-                entity=entity,
+        def watch(name: str, repository: str, **fields: Any) -> Any:
+            model = drift_model.Watch(
+                entity=f"model/example/{name}",
                 source_path="x.json",
-                provider="github",
-                repository=repository,
+                provider="huggingface",
+                repository=f"example/{repository}",
                 pinned_revision=PINNED,
-                pinned_version="1.0",
+                pinned_version=None,
                 policy="default-branch",
                 ref=None,
-                **fields,
+            )
+            return dataclasses.replace(model, **fields)
+
+        def recipe(name: str, *models: str) -> Any:
+            return watch(
+                name,
+                "release",  # a renamed kit repository files nothing
+                entity=f"recipe/example/{name}",
+                provider="github",
+                models=tuple(f"model/example/{model}" for model in models),
             )
 
         watches = [
-            watch("model/example/weights", "example/weights"),
-            watch(
-                "recipe/example/uses-weights",
-                "example/kit",
-                models=("model/example/weights",),
-            ),
-            watch("recipe/example/other", "example/kit"),
+            watch("weights-a", "weights"),
+            watch("weights-b", "weights"),
+            watch("release", "release", provider="github"),
+            watch("squashed", "squashed"),
+            watch("squashed-files", "squashed"),
+            watch("squashed-newer", "squashed", pinned_revision=NEWHEAD),
+            watch("away", "away"),  # may be private: no finding
+            recipe("one", "weights-a", "squashed-files"),
+            recipe("two", "weights-b", "release", "away"),
         ]
-        facts = {
-            repository: dataclasses.replace(
-                head_facts(repository, PINNED), repository=f"{repository}-new"
-            )
-            for repository in ("example/weights", "example/kit")
-        }
-        client = QuietClient({}, facts)
-        signals = drift_signals.scan_creator_signals(root, watches, client, NOW)  # pyright: ignore[reportArgumentType]
-        (found,) = signals.findings  # the renamed kit files nothing
-        assert (found.kind, found.label) == ("renamed", "upstream-renamed")
-        assert (found.source_repo, found.linked_repo) == (
-            "example/weights",
-            "example/weights-new",
-        )
-        assert found.recipe_slugs == ["uses-weights"]
+        observed = [drift_observe.observe(w, client) for w in watches]  # pyright: ignore[reportArgumentType]
+        found = drift_signals.model_source_findings(observed, watches)
+        assert [
+            (f.dedupe_key, f.linked_repo, f.linked_commit, f.recipe_slugs)
+            for f in found
+        ] == [
+            (
+                "renamed:example/weights:new/weights",
+                "new/weights",
+                None,
+                ["one", "two"],
+            ),
+            (
+                "renamed:example/release:new/release",
+                "new/release",
+                None,
+                ["two"],
+            ),
+            (
+                f"pin-gone:example/squashed:{PINNED}",
+                "example/squashed",
+                OBSERVED,
+                ["one"],
+            ),
+            (
+                f"pin-gone:example/squashed:{NEWHEAD}",
+                "example/squashed",
+                OBSERVED,
+                [],
+            ),
+        ]
 
     def test_bad_creator_display_is_a_signal_error_not_a_lost_scan(self) -> None:
         root = self._scan_root("xx")
@@ -1167,6 +1223,13 @@ class KitMoveTests(unittest.TestCase):
         found = _match(head, {PINNED: pin, NEWER: head}, kit=scoped)
         assert found is not None
         assert found.changed_files == ["added b/new.sh"]
+        # A copied README does not make its directory judged.
+        readme = drift_kit_moves.KitPins(KIT, {PINNED: set(), NEWER: {"README.md"}})
+        found = _match(
+            {"new.sh": "1"}, {PINNED: {}, NEWER: {"new.sh": "1"}}, kit=readme
+        )
+        assert found is not None
+        assert found.changed_files == ["added new.sh"]
 
     def test_a_whole_kit_pin_covers_its_whole_tree(self) -> None:
         pin = {"scripts/vllm.sh": "1"}
@@ -1331,6 +1394,16 @@ class KitMoveTests(unittest.TestCase):
             (adapter / "vendored-upstream.json").write_text(
                 json.dumps({"kit": {"dependencies": {}, "whole": True}})
             )
+        # The image labels name the kit as the adapter's own source: not a kit it copies.
+        labelled = root / "adapters/labelled"
+        shutil.copytree(root / "adapters/uncited", labelled)
+        lock = json.dumps({"kit": {"repo": KIT, "commit": OBSERVED}})
+        (labelled / "kit-lock.json").write_text(lock)
+        (labelled / "Dockerfile").write_text(
+            "FROM x\n"
+            f'LABEL org.opencontainers.image.source="https://github.com/{KIT}" \\\n'
+            f'  org.opencontainers.image.revision="{OBSERVED}"\n'
+        )
         kits, errors = drift_kit_moves.adapter_kits(root)
         assert errors == []
         # Both cite their pin, but only the uncited one has the root as its scope.
@@ -1480,6 +1553,11 @@ save()
 """
 
 
+def test_an_annotation_stays_one_line(capsys: pytest.CaptureFixture[str]) -> None:
+    drift_issues.warn("50%\r\nsecond")
+    assert capsys.readouterr().out == "::warning::50%25%0D%0Asecond\n"
+
+
 class IssueWritingTests(unittest.TestCase):
     def _finding(self, kind: str, source: str, linked: str) -> Any:
         return drift_signals._finding(
@@ -1584,7 +1662,9 @@ class IssueWritingTests(unittest.TestCase):
             "os.environ", {"PATH": f"{directory}:{os.environ['PATH']}"}
         ):
             assert drift_issues.file_issues(signals) == 0
+            assert drift_issues.file_issues(signals) == 0  # unchanged: nothing to edit
         state = json.loads(state_path.read_text())
+        assert sum(call[:2] == ["issue", "edit"] for call in state["log"]) == 1
         by_number = {i["number"]: i for i in state["issues"]}
         assert by_number[1]["title"] == "[upstream-kit-moved] kit-moved:o/kit@new"
         assert drift_issues.parse_issue_body(by_number[1]["body"]) == move("new")

@@ -1,11 +1,11 @@
 # title: GLM-5.3-Flash bit201
 # hardware: 1x DGX Spark, 128 GB
 # min_tesserax: 0.8.20
-# tested: 2026-12-22 with tesserax 0.8.19. 8 sessions ran for 50 minutes with a slightly larger KV pool (1,269,760): 288 requests finished with no errors, and at least 6.3 GiB of memory stayed free. Checked again on 0.8.20 with this KV size: no errors in a 5 minute load test.
+# tested: 2026-12-23 with tesserax 0.8.20. 8 sessions ran for 2 hours: 711 requests finished with no errors, and at least 6.7 GiB of memory stayed free.
 # weights: kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa283 (MIT)
 # drafter: kindlingai/glm-5.3-flash-kfly@4feb4069 (CC BY-NC-ND 4.0)
 name = "glm-5.3-flash-dgx-spark-1x-bit201"
-about = "GLM-5.3-Flash EXLR8 bit201 + KFly v0.2 on 1x DGX Spark GB10 (128 GB) with 1,179,648 pooled FP8 KV (8 slots, 1M context)"
+about = "GLM-5.3-Flash EXLR8 bit201 + KFly v0.2 on 1x DGX Spark GB10 (128 GB) with 1,048,576 pooled FP8 KV (8 slots, 1M context)"
 
 [weights]
 hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa2832184da76a0262f100caf67140db03bca"
@@ -43,7 +43,7 @@ manifest = "bit201"
 head_dtype = "int4_g32"
 dtype = ":operand=bf16"
 slots = 8
-kv_cache_tokens = 1179648
+kv_cache_tokens = 1048576
 max_model_len = 1048576
 kv_dtype = "fp8"
 

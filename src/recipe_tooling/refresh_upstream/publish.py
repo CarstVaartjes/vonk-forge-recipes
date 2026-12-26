@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling import creator_licence
 from recipe_tooling.qualification.own_pulls import OWN_FIELDS, own_pulls
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -21,6 +22,8 @@ from recipe_tooling.refresh_upstream import github as refresh_github
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import ledger_report
+
+TARGET_MARKER = re.compile(r"<!-- refresh-target: [^>]*-->")
 
 
 @dataclass(slots=True)
@@ -37,6 +40,8 @@ class Summary:
     armed: list[int] = field(default_factory=list)
     prepared: int = 0
     healthy: bool | None = None  # publication health, looked up once per run
+    #: Recipes whose checks failed while main was broken.
+    main_broken: set[str] = field(default_factory=set)
     started: str | None = None  # the main commit this run assessed (and runs as)
     open_pulls: list[dict[str, Any]] | None = None  # listed once per run
 
@@ -69,6 +74,35 @@ def main_publication_healthy() -> bool:
         "status,conclusion",
     )
     return publication_healthy(runs)
+
+
+def main_is_healthy(summary: Summary) -> bool:
+    """``main_publication_healthy``, asked once per run."""
+    if summary.healthy is None:
+        summary.healthy = main_publication_healthy()
+    return summary.healthy
+
+
+#: The failed check or test in the output of ``refresh_apply.VERIFY_STEPS``.
+FAILED_CHECK = re.compile(
+    r"^(?:recipes-cli check: .*; failed: |FAILED )(\S+)", re.MULTILINE
+)
+
+
+def blame(
+    assessment: refresh_model.Assessment, reason: str, check: str, summary: Summary
+) -> bool:
+    """Make the failed ``check`` a review reason, unless main is broken: main may fail it
+    too, so nothing is said against the recipe and the refresher run fails instead."""
+    if main_is_healthy(summary):
+        assessment.reasons.append(reason)
+        return True
+    summary.main_broken.add(assessment.recipe_id)
+    summary.failures.append(
+        f"{assessment.recipe_id}: its refresh failed {check} while the latest publish.yml "
+        "run on main did not succeed; the next run judges it again"
+    )
+    return False
 
 
 def file_overlaps(
@@ -114,9 +148,7 @@ def arm_mechanical_pr(number: int, recipe_id: str, summary: Summary) -> bool:
     """
     if number in summary.armed:
         return True
-    if summary.healthy is None:
-        summary.healthy = main_publication_healthy()
-    if not summary.healthy:
+    if not main_is_healthy(summary):
         summary.deferred.append(
             f"{recipe_id}: prepared PR #{number}; the latest publish.yml run on main did not succeed"
         )
@@ -404,14 +436,24 @@ def _publish(
     ):
         number = int(open_pr["number"])
         if state in refresh_model.PARKED_CHECK_STATES:
-            assessment.reasons.append(
+            rollup = open_pr.get("statusCheckRollup") or []
+            stopped = [
+                str(check.get("name"))
+                for check in rollup
+                if check_state([check]) in refresh_model.PARKED_CHECK_STATES
+            ]
+            if not blame(
+                assessment,
                 f"refresh PR #{number} carries this exact refresh and its checks "
                 f"{state}; it moves forward again when upstream or main's checks "
-                f"({', '.join(refresh_model.CHECK_PATHS)}) change, or after a repair of the recipe"
-            )
+                f"({', '.join(refresh_model.CHECK_PATHS)}) change, or after a repair of the recipe",
+                f"{', '.join(stopped)} of PR #{number}",
+                summary,
+            ):
+                return None
             assessment.evidence.append(
                 f"### Failed checks of PR #{number}\n\n"
-                f"{failed_check_evidence(open_pr.get('statusCheckRollup'))}\n"
+                f"{failed_check_evidence(rollup)}\n"
             )
         else:
             if arm:
@@ -423,8 +465,12 @@ def _publish(
         return number
     failure = refresh_apply.verify(root)
     if failure is not None:
-        assessment.reasons.append(
-            f"checks failed after applying the refresh: {failure}"
+        found = FAILED_CHECK.search(failure)
+        blame(
+            assessment,
+            f"checks failed after applying the refresh: {failure}",
+            found.group(1) if found else failure.partition(" failed:")[0],
+            summary,
         )
         refresh_github.git("reset", "--hard", "origin/main", cwd=root)
         refresh_github.git("clean", "-fdq", cwd=root)
@@ -461,6 +507,7 @@ def _publish(
             label,
             "--remove-label",
             other,
+            *creator_licence.label_change(excludes_claude=assessment.excludes_claude),
             "--title",
             title,
             "--body",
@@ -480,6 +527,9 @@ def _publish(
             body,
             "--label",
             label,
+            *creator_licence.label_on_create(
+                excludes_claude=assessment.excludes_claude
+            ),
         ).strip()
         number = int(url.rsplit("/", 1)[-1])
     if arm:
@@ -543,6 +593,7 @@ def combine_group(
         held=list(dict.fromkeys(text for part in parts for text in part.held)),
         declined=list(dict.fromkeys(text for part in parts for text in part.declined)),
         peaks_raised=any(part.peaks_raised for part in parts),
+        licences=list(dict.fromkeys(text for part in parts for text in part.licences)),
         edits=edits,
         version=lead.version,
         members=[part.recipe_id for part in parts],  # the recipes that move
@@ -563,6 +614,7 @@ def publish_group(
     seen = len(combined.evidence)
     number = publish_mechanical(root, combined, summary)
     result.pull_request = number
+    combined = refresh_render.own_facts(combined)
     result.reasons.extend(combined.reasons)
     result.evidence.extend(combined.evidence[seen:])
     return number
@@ -588,6 +640,21 @@ def explain_members(
         ]
 
 
+def close_refresh_pr(pr: dict[str, Any], comment: str) -> None:
+    """Close a refresh PR the detector no longer wants, without its target marker.
+
+    A closed PR that carries the marker defers its target for good: that is an owner's or
+    reviewer's decision, never the detector's own close.
+    """
+    for own in own_pulls([pr]):
+        number = str(own["number"])
+        body = TARGET_MARKER.sub("", own.get("body") or "")
+        refresh_github.gh("pr", "edit", number, "--body", body)
+        refresh_github.gh(
+            "pr", "close", number, "--delete-branch", "--comment", comment
+        )
+
+
 def supersede_member_prs(
     members: list[str], lead: str, number: int, summary: Summary
 ) -> None:
@@ -604,15 +671,11 @@ def supersede_member_prs(
                 "--state",
                 "open",
                 "--json",
-                f"number,{OWN_FIELDS}",
+                f"number,body,{OWN_FIELDS}",
             )
         ):
-            refresh_github.gh(
-                "pr",
-                "close",
-                str(pr["number"]),
-                "--delete-branch",
-                "--comment",
+            close_refresh_pr(
+                pr,
                 f"Superseded by #{number}: recipes that share a build context are "
                 "refreshed together in one pull request.",
             )
@@ -708,16 +771,9 @@ def close_stale_refresh_prs(
             note = "The refresh is no longer mechanical: " + (
                 f"see #{link['number']}."
                 if link
-                else f"{result.reasons[0][:200]} (an issue follows on the next run)."
+                else f"{refresh_render.own_facts(result).reasons[0][:200]} (an issue follows on the next run)."
             )
-        refresh_github.gh(
-            "pr",
-            "close",
-            str(pr["number"]),
-            "--delete-branch",
-            "--comment",
-            f"Closed by the refresh detector, not regenerated: {note}",
-        )
+        close_refresh_pr(pr, f"Closed by the refresh detector, not regenerated: {note}")
         summary.closed.append(f"{recipe_id}: PR #{pr['number']}")
 
 
@@ -748,6 +804,7 @@ def sync_titled_issue(
     *,
     create: bool = True,
     fresh: Callable[[], bool] = lambda: True,
+    excludes_claude: bool | None = None,
 ) -> None:
     """Keep the one issue titled ``title`` showing ``render(previous body)``.
 
@@ -777,10 +834,14 @@ def sync_titled_issue(
         refresh_github.gh("issue", "reopen", str(closed["number"]))
     if existing is None:
         refresh_github.gh(
-            "issue", "create", "--title", title, "--body", body, "--label", label
-        )
+            "issue", "create", "--title", title, "--body", body, "--label", label,
+            *creator_licence.label_on_create(excludes_claude=excludes_claude),
+        )  # fmt: skip
     elif changed:
-        refresh_github.gh("issue", "edit", str(existing["number"]), "--body", body)
+        refresh_github.gh(
+            "issue", "edit", str(existing["number"]), "--body", body,
+            *creator_licence.label_change(excludes_claude=excludes_claude),
+        )  # fmt: skip
 
 
 def sync_issue(
@@ -806,7 +867,9 @@ def sync_issue(
                 refresh_model.ROOT, assessment.recipe_id, paths, summary
             )
         ),
+        excludes_claude=assessment.excludes_claude,
     )
+    assessment = refresh_render.own_facts(assessment)
     if shown := assessment.reasons or assessment.group_outcome:
         summary.review.append(f"{assessment.recipe_id}: {shown[0][:140]}")
 
@@ -940,7 +1003,8 @@ def with_all_files(pulls: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def foreign_open_prs() -> dict[int, set[str]]:
     """Changed paths of every open pull request of this repository that is not ``refresh/*``.
 
-    A fork PR is never ours to wait for: only our own PRs can block a refresh.
+    A fork PR is never ours to wait for: only our own PRs can block a refresh. A draft
+    is parked, with no end to wait for, so it blocks none either.
     """
     listed = own_pulls(
         refresh_github.gh_json(
@@ -951,7 +1015,7 @@ def foreign_open_prs() -> dict[int, set[str]]:
             "--limit",
             "1000",
             "--json",
-            f"number,headRefName,files,changedFiles,{OWN_FIELDS}",
+            f"number,headRefName,isDraft,files,changedFiles,{OWN_FIELDS}",
         )
     )
     return {
@@ -963,6 +1027,7 @@ def foreign_open_prs() -> dict[int, set[str]]:
                 if not str(p.get("headRefName", "")).startswith(
                     refresh_model.BRANCH_PREFIX
                 )
+                and not p.get("isDraft")
             ]
         )
     }

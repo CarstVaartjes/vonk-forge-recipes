@@ -2,19 +2,309 @@
   "$schema": "../schema/model.v2.json",
   "kind": "overlays",
   "model_id": "qwen4-35b-a3b-live",
-  "note": "Hardware overlays for Qwen4 35B-A3B Live Voice on one DGX Spark (sm_121).",
+  "note": "Hardware overlays for Qwen4 35B-A3B Live Voice (Drama-3): tuned and boot-calibrated on DGX Spark (sm_121) and Strix Halo (gfx1151) with tesserax 0.8.21; experimental sized bases retained for RTX PRO 6000 Blackwell (sm_120) and RTX 6000 Ada (sm_89).",
   "overlays": {
     "cuda": {
-      "note": "CUDA backend root.",
+      "kv": {
+        "bytes_per_token": {
+          "bf16": 23942,
+          "fp8": 12422,
+          "int4": 7942
+        }
+      },
+      "note": "CUDA backend root sets measured CUDA LLM KV slopes (bf16 23,942, fp8 12,422, int4 7,942 B/tok) across sm_89, sm_120, and sm_121.",
       "overlays": {
-        "sm_121": {
-          "min_tesserax": ">=0.8.0",
-          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory), measured on tesserax 0.8.0.",
+        "sm_12*": {
+          "kv": {
+            "bytes_per_token": {
+              "nvfp4": 7942
+            },
+            "opt_in": [
+              "int4",
+              "nvfp4"
+            ]
+          },
+          "lower": {
+            "barred": [
+              "fast_qsa_cert"
+            ],
+            "compute": "bf16"
+          },
+          "note": "Blackwell family: bf16 compute, barred fast_qsa_cert (prevents double-KV-arena reallocation above 2048 tokens), and opt-in NVFP4 KV cache at 7,942 B/tok.",
+          "overlays": {
+            "sm_120": {
+              "note": "Discrete Blackwell (RTX PRO 6000 Blackwell 96 GB; RTX 5090 32 GB verified unfit since bit300 requires 39,548,101,580 B > 32.6 GB): measured tesserax 0.8.18 size bases.",
+              "scoped": [
+                {
+                  "for": {
+                    "variant": "bf16"
+                  },
+                  "note": "Measured on RTX PRO 6000 Blackwell (sm_120) with tesserax 0.8.18 size at 65,536 and 524,288 FP8 KV tokens (mxfp8 dense/head, asr_batch=4, tts_slots=4, max_batch_rows=2048; weights 50,908,225,024 + fixed_kv 4,048,602,400 + scratch 6,487,113,728 = 61,443,941,152 B).",
+                  "serve": {
+                    "asr_batch": 4,
+                    "head_dtype": "mxfp8",
+                    "max_batch_rows": 2048,
+                    "tts_slots": 4,
+                    "weight_dtype": "mxfp8"
+                  },
+                  "size": {
+                    "device_bytes": 61443941152
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k6"
+                  },
+                  "note": "Measured on RTX PRO 6000 Blackwell (sm_120) with tesserax 0.8.18 size at 65,536 and 524,288 FP8 KV tokens (mxfp8 dense/head, asr_batch=4, tts_slots=4, max_batch_rows=2048; weights 41,949,206,016 + fixed_kv 4,048,604,620 + scratch 6,688,440,320 = 52,686,250,956 B).",
+                  "serve": {
+                    "asr_batch": 4,
+                    "head_dtype": "mxfp8",
+                    "max_batch_rows": 2048,
+                    "tts_slots": 4,
+                    "weight_dtype": "mxfp8"
+                  },
+                  "size": {
+                    "device_bytes": 52686250956
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k4-sm120"
+                  },
+                  "note": "Measured on RTX PRO 6000 Blackwell (sm_120) with tesserax 0.8.18 size (weight_dtype=mxint8, head_dtype=q8_0, asr_batch=4, tts_slots=4, max_batch_rows=1024; weights 33,896,142,336 + fixed_kv 4,048,604,620 + scratch 6,453,559,296 = 44,398,306,252 B).",
+                  "serve": {
+                    "asr_batch": 4,
+                    "head_dtype": "q8_0",
+                    "max_batch_rows": 1024,
+                    "tts_slots": 4,
+                    "weight_dtype": "mxint8"
+                  },
+                  "size": {
+                    "device_bytes": 44398306252
+                  }
+                }
+              ],
+              "source": "hand",
+              "status": "experimental"
+            },
+            "sm_121": {
+              "kv": {
+                "bytes_per_token": {
+                  "bf16": 23692,
+                  "fp8": 12172,
+                  "int4": 7692,
+                  "nvfp4": 7692
+                }
+              },
+              "min_tesserax": ">=0.8.21",
+              "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): tuned and boot-calibrated on tesserax 0.8.21 with exact KV slopes (bf16 23,692, fp8 12,172, int4/nvfp4 7,692 B/tok), max_batch_rows 1024 (cuts C=4 live e2e p95 by 30% vs 2048), and ordered MoE prefill.",
+              "scoped": [
+                {
+                  "for": {
+                    "variant": "k4"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "picked_trellis_moe_prefill:ordered",
+                        1
+                      ]
+                    ]
+                  },
+                  "note": "Boot-calibrated on 1x DGX Spark GB10 (sm_121) with tesserax 0.8.21 (350/350 0-spill kernels, asr_batch=8, tts_slots=8, max_batch_rows=1024, ordered MoE prefill; calibrated_device_bytes 38,057,385,568 B, peak_host_used 67.61 GB at 2M FP8 KV). Live cert: C=1 e2e 394/421 ms (rtf 0.30), C=4 1,056/1,394 ms (rtf 0.50), C=8 16/16 2,419/3,268 ms (rtf 0.70 max 0.695), barge-in and 5-min C=2 soak 36/36 PASS (0 swap).",
+                  "serve": {
+                    "asr_batch": 8,
+                    "max_batch_rows": 1024,
+                    "tts_slots": 8
+                  },
+                  "size": {
+                    "device_bytes": 38057385568
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "bit555"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "picked_trellis_moe_prefill:ordered",
+                        1
+                      ]
+                    ]
+                  },
+                  "note": "Boot-calibrated on 1x DGX Spark GB10 (sm_121) with tesserax 0.8.21 (367/367 0-spill kernels, native Q8 dense, asr_batch=4, tts_slots=4, max_batch_rows=1024, ordered MoE prefill; calibrated_device_bytes 44,105,375,328 B, peak_host_used 65.93 GB at 1.5M FP8 KV). Live cert: C=1 e2e 433/452 ms (rtf 0.30), C=4 8/8 1,036/1,190 ms (rtf 0.50), barge-in and over-slot PASS.",
+                  "serve": {
+                    "asr_batch": 4,
+                    "max_batch_rows": 1024,
+                    "tts_slots": 4
+                  },
+                  "size": {
+                    "device_bytes": 44105375328
+                  }
+                },
+                {
+                  "default_variant": "k4",
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1
+                  },
+                  "note": "Both variants have tested live KV and concurrency settings on 128 GB unified memory; k4 remains the default."
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "k4"
+                  },
+                  "note": "Tuned live pool on 1x DGX Spark (tesserax 0.8.21): 8 concurrent live sessions with 2M FP8 KV (256K per concurrent caller, 1M max context).",
+                  "serve": {
+                    "kv_cache_tokens": 2097152,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 8
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "bit555"
+                  },
+                  "note": "Tuned live pool on 1x DGX Spark (tesserax 0.8.21): 4 concurrent live sessions with 1.5M FP8 KV (384K per concurrent caller, 1M max context).",
+                  "serve": {
+                    "kv_cache_tokens": 1572864,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 4
+                  }
+                }
+              ],
+              "source": "hand",
+              "status": "stable"
+            }
+          }
+        },
+        "sm_89": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "note": "Ada discrete GPUs (RTX 6000 Ada 48 GB; RTX 4090 24 GB unfit): bf16 compute and 2-slot ASR/TTS defaults to preserve 256K+ KV room on 48 GB VRAM, sized with tesserax 0.8.18 size.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4-sm89"
+              },
+              "note": "Measured on RTX 6000 Ada 48 GB (sm_89) with tesserax 0.8.18 size across bf16/fp8/int4 KV at 65,536 and 524,288 pool tokens (native Q8 dense, asr_batch=2, tts_slots=2, max_batch_rows=1024; weights 34,021,848,576 + fixed_kv 1,967,474,592 + scratch 5,612,290,048 = 41,601,613,216 B).",
+              "serve": {
+                "asr_batch": 2,
+                "max_batch_rows": 1024,
+                "tts_slots": 2
+              },
+              "size": {
+                "device_bytes": 41601613216
+              }
+            },
+            {
+              "for": {
+                "variant": "bit300-sm89"
+              },
+              "note": "Measured on RTX 6000 Ada 48 GB (sm_89) with tesserax 0.8.18 size (native Q8 dense, asr_batch=2, tts_slots=2, max_batch_rows=1024; weights 29,994,747,392 + fixed_kv 1,835,128,480 + scratch 5,679,398,912 = 37,509,274,784 B).",
+              "serve": {
+                "asr_batch": 2,
+                "max_batch_rows": 1024,
+                "tts_slots": 2
+              },
+              "size": {
+                "device_bytes": 37509274784
+              }
+            }
+          ],
           "source": "hand",
           "status": "experimental"
         }
       }
+    },
+    "rocm": {
+      "note": "ROCm backend root inherits measured ROCm LLM KV slopes from model.json (bf16 23,692, fp8 12,172, int4 7,692 B/tok).",
+      "overlays": {
+        "gfx1151": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "min_tesserax": ">=0.8.21",
+          "note": "AMD Radeon 8060S (Strix Halo, 128 GB unified memory): tuned and boot-calibrated on tesserax 0.8.21 with bf16 compute, max_batch_rows 2048 (beats 1024 across C=1, C=2, and C=4 on ROCm), and 4-slot real-time concurrency (Drama-3 RTF 0.80 max 0.84 at C=4).",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4-gfx1151"
+              },
+              "note": "Boot-calibrated on 1x AMD Radeon 8060S Strix Halo (gfx1151) with tesserax 0.8.21 (asr_batch=4, tts_slots=4, max_batch_rows=2048; calibrated_device_bytes 34,876,681,440 B, peak_host_used 63.08 GB at 2M FP8 KV). Live cert: C=1 e2e 593/667 ms (la=3 580/663 ms, rtf 0.50), C=2 829/854 ms (rtf 0.60), C=4 8/8 1,765/2,362 ms (rtf 0.80 max 0.839), barge-in and 5-min C=2 soak 36/36 PASS (0 swap growth).",
+              "serve": {
+                "asr_batch": 4,
+                "max_batch_rows": 2048,
+                "tts_slots": 4
+              },
+              "size": {
+                "device_bytes": 34876681440
+              }
+            },
+            {
+              "for": {
+                "variant": "bit300-gfx1151"
+              },
+              "note": "Boot-calibrated on 1x AMD Radeon 8060S Strix Halo (gfx1151) with tesserax 0.8.21 (asr_batch=4, tts_slots=4, max_batch_rows=2048; calibrated_device_bytes 36,621,581,536 B, peak_host_used 64.83 GB at 2M FP8 KV). Live cert: C=1 e2e 599/677 ms (la=3 556/605 ms, rtf 0.50), C=2 704/824 ms (rtf 0.60), C=4 8/8 1,999/2,745 ms (rtf 0.80 max 0.824), multi-clause stress, barge-in, and over-slot PASS.",
+              "serve": {
+                "asr_batch": 4,
+                "max_batch_rows": 2048,
+                "tts_slots": 4
+              },
+              "size": {
+                "device_bytes": 36621581536
+              }
+            },
+            {
+              "default_variant": "k4-gfx1151",
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1
+              },
+              "note": "Both variants have tested live KV and concurrency settings on 128 GB unified memory; k4-gfx1151 remains the default."
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1,
+                "variant": "k4-gfx1151"
+              },
+              "note": "Tuned live pool on 1x Strix Halo (tesserax 0.8.21): 4 concurrent live sessions with 2M FP8 KV (512K per concurrent caller, 1M max context).",
+              "serve": {
+                "kv_cache_tokens": 2097152,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 4
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1,
+                "variant": "bit300-gfx1151"
+              },
+              "note": "Tuned live pool on 1x Strix Halo (tesserax 0.8.21): 4 concurrent live sessions with 2M FP8 KV (512K per concurrent caller, 1M max context).",
+              "serve": {
+                "kv_cache_tokens": 2097152,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 4
+              }
+            }
+          ],
+          "source": "hand",
+          "status": "stable"
+        }
+      }
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }

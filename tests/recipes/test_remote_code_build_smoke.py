@@ -7,13 +7,13 @@ import hashlib
 import io
 import json
 import runpy
-import shutil
+import subprocess
 import sys
 import types
 import urllib.error
 from email.message import Message
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 from unittest.mock import patch
 
 import pytest
@@ -262,24 +262,26 @@ def test_the_vllm_scripts_env_shebang_interpreter_is_tried_before_python3(
     assert record.read_text() == "served False"
 
 
-# Resolved before any test empties PATH.
-SLEEP = shutil.which("sleep")
+def hung_python(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """An interpreter whose run ends at its timeout, at once: the others keep the real one."""
+    hung, run = script(tmp_path / "hung-python", "exit 1\n"), subprocess.run
 
+    def bounded(argv: list[str], *, timeout: float, **options: Any) -> Any:
+        if argv[0] == str(hung):
+            raise subprocess.TimeoutExpired(argv, timeout)
+        return run(argv, timeout=timeout, **options)
 
-def hung_python(tmp_path: Path) -> Path:
-    assert SLEEP is not None
-    return script(tmp_path / "hung-python", f"{SLEEP} 30\n")
+    monkeypatch.setattr(subprocess, "run", bounded)
+    return hung
 
 
 def test_a_hung_interpreter_yields_to_the_next(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     record = installed_vllm(tmp_path, monkeypatch, ACCEPTS)
-    hung = hung_python(tmp_path)
+    hung = hung_python(tmp_path, monkeypatch)
     files = pinned(tmp_path, SERVED)
-    execute_smoke(
-        tmp_path, files, [], [("served", False)], [str(hung)], parse_timeout_seconds=1
-    )
+    execute_smoke(tmp_path, files, [], [("served", False)], [str(hung)])
     assert record.read_text() == "served False"
 
 
@@ -290,14 +292,12 @@ def test_a_hung_interpreter_and_no_other_warns_instead_of_failing(
 ) -> None:
     monkeypatch.setenv("PATH", str(tmp_path / "empty-path"))
     monkeypatch.delenv("PYTHONPATH", raising=False)
-    hung = hung_python(tmp_path)
+    hung = hung_python(tmp_path, monkeypatch)
     files = pinned(tmp_path, SERVED)
-    execute_smoke(
-        tmp_path, files, [], [("served", False)], [str(hung)], parse_timeout_seconds=1
-    )
+    execute_smoke(tmp_path, files, [], [("served", False)], [str(hung)])
     out = capsys.readouterr().out
     assert f"::warning::image {KEY}: no interpreter ran vllm get_config" in out
-    assert f"{hung}: did not finish within 1 s" in out
+    assert f"{hung}: did not finish within 600 s" in out
 
 
 def test_a_get_config_that_hangs_fails_with_its_stack(
@@ -307,8 +307,8 @@ def test_a_get_config_that_hangs_fails_with_its_stack(
 ) -> None:
     installed_vllm(tmp_path, monkeypatch, "    import time\n    time.sleep(30)\n")
     files = pinned(tmp_path, SERVED)
-    with pytest.raises(SystemExit, match=r"did not finish within 1 s \(its stack"):
-        execute_smoke(tmp_path, files, [], [("served", False)], parse_timeout_seconds=1)
+    with pytest.raises(SystemExit, match=r"did not finish within 3 s \(its stack"):
+        execute_smoke(tmp_path, files, [], [("served", False)], parse_timeout_seconds=3)
     assert "in get_config" in capfd.readouterr().err
 
 
@@ -443,7 +443,7 @@ def test_the_served_config_parse_stages_its_json_siblings(tmp_path: Path) -> Non
 
 
 def test_a_trust_remote_code_choice_also_parses_with_remote_code() -> None:
-    source = "recipes/deepseek-v4-1-flash-exl3-mia-dual.json"
+    source = "recipes/deepseek-v4-1-flash-reap-256e-reederey87-vllm-dual.json"
     assert TOOL["trust_remote_code"](recipe(source)) == (False,)
     changed = with_argument(source, "trust-remote-code", True, True)
     assert TOOL["trust_remote_code"](changed) == (False, True)

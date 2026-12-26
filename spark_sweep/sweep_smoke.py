@@ -386,7 +386,6 @@ class SweepSmoke:
         if result.ok:
             self.clear_infra("client-key")
             self.clear_infra("smoke-tool")
-            self.state.entry(key).pop("exit_repeat", None)
             self._record_pass(key, slot, result)
             return
         assert result.failure is not None

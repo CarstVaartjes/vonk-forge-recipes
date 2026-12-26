@@ -275,34 +275,34 @@
                 },
                 {
                   "for": {
-                    "variant": "k3"
+                    "variant": "bit300"
                   },
                   "size": {
-                    "device_bytes": 16631664128
+                    "device_bytes": 17169383424
                   }
                 },
                 {
                   "for": {
-                    "variant": "bit275"
+                    "variant": "bit300-k4d"
                   },
                   "size": {
-                    "device_bytes": 15625031168
+                    "device_bytes": 16460546048
                   }
                 },
                 {
                   "for": {
-                    "variant": "bit250"
+                    "variant": "bit272-k4d"
                   },
                   "size": {
-                    "device_bytes": 14618398208
+                    "device_bytes": 15343812608
                   }
                 },
                 {
                   "for": {
-                    "variant": "k2"
+                    "variant": "bit245-k4d"
                   },
                   "size": {
-                    "device_bytes": 12605132288
+                    "device_bytes": 14259585024
                   }
                 },
                 {
@@ -318,6 +318,84 @@
                     }
                   },
                   "note": "Measured FP8 KV slope (12,422 B/tok) for 1x RTX PRO 6000 Blackwell EXLR8 v2 k6 + DFlash2 on tesserax v0.8.14 (opt-in NVFP4 KV inherited from sm_12*)."
+                },
+                {
+                  "for": {
+                    "memory_gb": 32,
+                    "nodes": 1,
+                    "variant": "k4"
+                  },
+                  "note": "kindlingai/recipes@f26058d (RTX 5090), on earlier weights. 256K is the longest context it was tuned for.",
+                  "serve": {
+                    "kv_cache_tokens": 655360,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 262144,
+                    "slots": 4
+                  }
+                },
+                {
+                  "default_variant": "k4",
+                  "for": {
+                    "memory_gb": 96,
+                    "nodes": 1
+                  },
+                  "note": "Four variants have tested KV settings. k4 was already the default."
+                },
+                {
+                  "for": {
+                    "memory_gb": 96,
+                    "nodes": 1,
+                    "variant": "k6"
+                  },
+                  "note": "Run qwen4-20261220-bench-pro6000-v0814 used 5,111,808 tokens. Lowered because only about 2.5 GiB is left by estimate.",
+                  "serve": {
+                    "kv_cache_tokens": 4980736,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 96,
+                    "nodes": 1,
+                    "variant": "k4"
+                  },
+                  "note": "Run qwen4-20261214-bench-pro6000-v077, on earlier weights.",
+                  "serve": {
+                    "kv_cache_tokens": 5505024,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 96,
+                    "nodes": 1,
+                    "variant": "bf16"
+                  },
+                  "note": "Run qwen4-20261220-pro6000-1x-bf16-v0814.",
+                  "serve": {
+                    "kv_cache_tokens": 4194304,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 96,
+                    "nodes": 1,
+                    "variant": "fp8"
+                  },
+                  "note": "Run qwen4-20261215-bench-pro-fp8-v080.",
+                  "serve": {
+                    "kv_cache_tokens": 4194304,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
                 }
               ],
               "source": "hand",
@@ -432,11 +510,17 @@
                   "lower": {
                     "barred": [
                       "fast_qsa_cert"
+                    ],
+                    "shape": [
+                      [
+                        "picked_trellis_moe_prefill:ordered",
+                        1
+                      ]
                     ]
                   },
-                  "note": "EXLR8 v2 k4 + DFlash2 on 1x DGX Spark (GB10, sm_121, tesserax v0.8.14): bars fast_qsa_cert (prevents Held::bind_kept 2nd KV arena realloc on >2048 ctx), stock v0.8.14 shapes, 12,172 B/tok FP8 KV; 24.75 GB static base at 16 slots / 1M ctx plus live plan headroom -> 25.5 GB device budget. RIPAL 2,128.1 B, BM Full 93.20% +/- 1.51% (11/24 Solved, Speed 29.0).",
+                  "note": "EXLR8 v2 k4 + DFlash2 on 1x DGX Spark (GB10, sm_121, tesserax v0.8.14): bars fast_qsa_cert (prevents Held::bind_kept 2nd KV arena realloc on >2048 ctx), 12,172 B/tok FP8 KV; 24.75 GB static base at 16 slots / 1M ctx plus live plan headroom -> 25.5 GB device budget. RIPAL 2,128.1 B, BM Full 93.20% +/- 1.51% (11/24 Solved, Speed 29.0), measured at 4096 rows without ordered. Ordered MoE prefill at 2048 rows makes T=0 prefill repeatable (tessera#2014) and is 5.2% faster at 8K than 4096 rows without it (v0.8.20).",
                   "serve": {
-                    "max_batch_rows": 4096,
+                    "max_batch_rows": 2048,
                     "mtp": null,
                     "spec_adaptive": true
                   },
@@ -453,37 +537,37 @@
                 {
                   "for": {
                     "nodes": 1,
-                    "variant": "k3"
+                    "variant": "bit300"
                   },
                   "size": {
-                    "device_bytes": 17172008448
+                    "device_bytes": 17310941184
                   }
                 },
                 {
                   "for": {
                     "nodes": 1,
-                    "variant": "bit275"
+                    "variant": "bit300-k4d"
                   },
                   "size": {
-                    "device_bytes": 16165375488
+                    "device_bytes": 16602103808
                   }
                 },
                 {
                   "for": {
                     "nodes": 1,
-                    "variant": "bit250"
+                    "variant": "bit272-k4d"
                   },
                   "size": {
-                    "device_bytes": 15158742528
+                    "device_bytes": 15485370368
                   }
                 },
                 {
                   "for": {
                     "nodes": 1,
-                    "variant": "k2"
+                    "variant": "bit245-k4d"
                   },
                   "size": {
-                    "device_bytes": 13145476608
+                    "device_bytes": 14401142784
                   }
                 },
                 {
@@ -499,9 +583,8 @@
                     ],
                     "opt_in": []
                   },
-                  "note": "Two-rank TP=2 on DGX Spark: sharded FP8 KV slope measured at 7052 B/tok per rank; disable guided because TP=2 speculative decoding rejects response_format.",
+                  "note": "Two-rank TP=2 on DGX Spark: sharded FP8 KV slope measured at 7052 B/tok per rank.",
                   "serve": {
-                    "guided": false,
                     "moe": "tp",
                     "sum_wire": "fp8",
                     "sums": "arx"
@@ -566,6 +649,60 @@
                   }
                 },
                 {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.05,
+                      "temperature": 0.8,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
+                  "for": {
+                    "nodes": 1,
+                    "variant": "k6-q8"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "picked_trellis_moe_prefill:ordered",
+                        1
+                      ]
+                    ]
+                  },
+                  "note": "Measured size on 1x DGX Spark (tesserax size --boot v0.8.20): EXLR8 v2 k6 with native Q8_0 dense and head weights, adaptive DFlash2, ordered MoE prefill at 2048 rows and the k4 sampling defaults.",
+                  "size": {
+                    "device_bytes": 36258261888
+                  }
+                },
+                {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.1,
+                      "temperature": 0.6,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
+                  "for": {
+                    "nodes": 2,
+                    "variant": "k6-q8"
+                  },
+                  "lower": {
+                    "pins": {
+                      "activations": "bf16"
+                    }
+                  },
+                  "note": "Per-rank size on 2x DGX Spark (TP=2, FP8 KV), measured with tesserax size --boot v0.8.20: EXLR8 v2 k6 with native Q8_0 dense and head weights, adaptive DFlash2, BF16 activations and the k4 sampling defaults.",
+                  "serve": {
+                    "max_batch_rows": 4096
+                  },
+                  "size": {
+                    "device_bytes": 21931534592
+                  }
+                },
+                {
                   "for": {
                     "nodes": 1,
                     "variant": "bit555"
@@ -582,46 +719,103 @@
                   }
                 },
                 {
+                  "default_variant": "k6-q8",
                   "for": {
-                    "variant": "k4-dflash2-tp2"
+                    "memory_gb": 128,
+                    "nodes": 1
                   },
-                  "lower": {
-                    "pins": {
-                      "activations": "bf16"
-                    },
-                    "shape": [
-                      [
-                        "cuda_int8_g:rn,chip=sm_121",
-                        2
-                      ],
-                      [
-                        "cuda_int8_g:pipe_min_rows,chip=sm_121",
-                        9
-                      ],
-                      [
-                        "lanes:max_rows,chip=sm_121",
-                        64
-                      ],
-                      [
-                        "cuda_delta_dec_fast:v4_groups,chip=sm_121",
-                        6
-                      ],
-                      [
-                        "picked_trellis_moe_prefill:down_acc,chip=sm_121",
-                        2
-                      ]
-                    ]
-                  },
-                  "note": "Legacy sm_121 kernel tuning for k4-dflash2-tp2."
+                  "note": "Four variants have tested KV settings. k6-q8 is the default: higher quality than k4, with the same KV settings."
                 },
                 {
                   "for": {
-                    "nodes": 2,
-                    "variant": "k4-dflash2-tp2"
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "k6-q8"
                   },
-                  "note": "Per-rank size of the legacy TP=2 recipe on 2x DGX Spark, from its v1 sizing.",
-                  "size": {
-                    "device_bytes": 14011539072
+                  "note": "Run qwen4-20261224-soak-spark-k6-v0820.",
+                  "serve": {
+                    "kv_cache_tokens": 4194304,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "k4"
+                  },
+                  "note": "Run qwen4-20261220-bench-spark-exlr8-v0814.",
+                  "serve": {
+                    "kv_cache_tokens": 4194304,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "fp8"
+                  },
+                  "note": "Run qwen4-20261215-bench-spark-fp8-v080.",
+                  "serve": {
+                    "kv_cache_tokens": 4194304,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 1,
+                    "variant": "bf16"
+                  },
+                  "note": "Run qwen4-20261220-bench-spark-bf16-v0814.",
+                  "serve": {
+                    "kv_cache_tokens": 3145728,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2,
+                    "variant": "k4"
+                  },
+                  "note": "Run qwen4-20261220-bench-tp2-spark-v0814.",
+                  "serve": {
+                    "kv_cache_tokens": 6291456,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
+                  }
+                },
+                {
+                  "default_variant": "k6-q8",
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2
+                  },
+                  "note": "Two variants have tested KV settings. k6-q8 is the higher quality one."
+                },
+                {
+                  "for": {
+                    "memory_gb": 128,
+                    "nodes": 2,
+                    "variant": "k6-q8"
+                  },
+                  "note": "Run qwen4-20261223-soak-tp2-spark-k6-v0820.",
+                  "serve": {
+                    "kv_cache_tokens": 6291456,
+                    "kv_dtype": "fp8",
+                    "max_model_len": 1048576,
+                    "slots": 16
                   }
                 }
               ],
@@ -631,7 +825,107 @@
           }
         },
         "sm_70": {
-          "note": "Volta GPUs omit bf16 compute lowering; multi-node 4x V100 requires per-rank sizing before enabling.",
+          "min_tesserax": ">=0.6.7",
+          "note": "Volta V100-SXM2 (sm_70): k4 uses BF16 compute lowering and FP8 KV. 2x and 4x run tensor parallel over NVLink P2P. Contributed by jkyamog in kindlingai/recipes#425.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "kv": {
+                "ladder": [
+                  "fp8"
+                ]
+              },
+              "lower": {
+                "compute": "bf16"
+              },
+              "note": "k4 needs BF16 compute on sm_70. The default falls back to a generic path. On 4x V100-SXM2-32GB, BF16 compute raised prefill at 3,030 tokens to 3,527.4 tok/s (216 without it) and essay decode to 109.3 tok/s (18.3 without it)."
+            },
+            {
+              "for": {
+                "nodes": 1,
+                "variant": "k4"
+              },
+              "note": "Measured 2026-12-11 with EXLR8 k4 @161790ba (before the v2 weights), MTP-1 and the 40.96 GB BF16 host PLE: 1,545.1 tok/s prefill at 3,030 tokens, 90.2 tok/s essay decode, 26.48 GiB live VRAM. Size is weights 23,851,312,128 B + scratch 1,145,602,048 B + 16,384 FP8 KV tokens at 12,172 B/tok.",
+              "serve": {
+                "mtp": 1
+              },
+              "size": {
+                "device_bytes": 25196340224
+              }
+            },
+            {
+              "for": {
+                "nodes": 2,
+                "variant": "k4"
+              },
+              "note": "Measured 2026-12-11 with EXLR8 k4 @161790ba (before the v2 weights), MTP-1 and the 40.96 GB BF16 host PLE: 2,330.8 tok/s prefill at 3,030 tokens, 105.9 tok/s essay decode, 16.99 GiB live VRAM on rank 0. Per-rank size is weights 13,266,183,168 B + scratch 1,143,504,896 B + 16,384 FP8 KV tokens at 12,172 B/tok.",
+              "serve": {
+                "mtp": 1,
+                "sums": "p2p"
+              },
+              "size": {
+                "device_bytes": 14609114112
+              }
+            },
+            {
+              "for": {
+                "nodes": 4,
+                "variant": "k4"
+              },
+              "note": "Measured 2026-12-11 with EXLR8 k4 @161790ba (before the v2 weights), MTP-1 and the 40.96 GB BF16 host PLE: 3,527.4 tok/s prefill at 3,030 tokens, 109.3 tok/s essay decode, 15.4 GiB live VRAM per GPU. Per-rank size is weights 8,510,014,464 B + scratch 1,145,602,048 B + 16,384 FP8 KV tokens at 12,172 B/tok.",
+              "serve": {
+                "mtp": 1,
+                "sums": "p2p"
+              },
+              "size": {
+                "device_bytes": 9855042560
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 32,
+                "nodes": 1,
+                "variant": "k4"
+              },
+              "note": "kindlingai/recipes#425 (V100-SXM2-32GB), on earlier weights. 256K left only 1.53 GB free, so the limit is 128K. Tested with one stream.",
+              "serve": {
+                "kv_cache_tokens": 262144,
+                "kv_dtype": "fp8",
+                "max_model_len": 131072,
+                "slots": 2
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 32,
+                "nodes": 2,
+                "variant": "k4"
+              },
+              "note": "kindlingai/recipes#425 (2x V100-SXM2-32GB), on earlier weights. Tested with one stream.",
+              "serve": {
+                "kv_cache_tokens": 524288,
+                "kv_dtype": "fp8",
+                "max_model_len": 262144,
+                "slots": 2
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 32,
+                "nodes": 4,
+                "variant": "k4"
+              },
+              "note": "kindlingai/recipes#425 (4x V100-SXM2-32GB), on earlier weights. Tested with one stream.",
+              "serve": {
+                "kv_cache_tokens": 524288,
+                "kv_dtype": "fp8",
+                "max_model_len": 262144,
+                "slots": 2
+              }
+            }
+          ],
           "source": "hand",
           "status": "experimental"
         },
@@ -663,35 +957,90 @@
             },
             {
               "for": {
-                "variant": "k3"
+                "variant": "bit300"
               },
               "size": {
-                "device_bytes": 16631664128
+                "device_bytes": 17169383424
               }
             },
             {
               "for": {
-                "variant": "bit275"
+                "variant": "bit300-k4d"
               },
               "size": {
-                "device_bytes": 15625031168
+                "device_bytes": 16460546048
               }
             },
             {
               "for": {
-                "variant": "bit250"
+                "variant": "bit272-k4d"
               },
               "size": {
-                "device_bytes": 14618398208
+                "device_bytes": 15343812608
               }
             },
             {
               "for": {
-                "variant": "k2"
+                "variant": "bit245-k4d"
               },
               "size": {
-                "device_bytes": 12605132288
+                "device_bytes": 14259585024
               }
+            },
+            {
+              "for": {
+                "nodes": 2,
+                "variant": "k4"
+              },
+              "note": "2x RTX 3090 (sm_86) TP=2 over NVLink P2P: v1 measured per-rank memory (15,047,487,488 B) less 16,384 FP8 KV tokens at 12,172 B/tok.",
+              "serve": {
+                "sums": "p2p"
+              },
+              "size": {
+                "device_bytes": 14848061440
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 16,
+                "nodes": 1,
+                "variant": "bit245-k4d"
+              },
+              "note": "kindlingai/recipes@4cff069 (RTX 4080), on earlier weights and with no drafter. The drafter does not fit beside this KV on a 16 GB card.",
+              "rungs": {
+                "speculate": "off"
+              },
+              "serve": {
+                "kv_cache_tokens": 131072,
+                "kv_dtype": "fp8",
+                "max_model_len": 131072,
+                "slots": 1
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 24,
+                "nodes": 1,
+                "variant": "bit245-k4d"
+              },
+              "note": "kindlingai/recipes@8113d23 (RTX 3090), on earlier weights, used 4 sessions. Lowered to 2 so each gets 128K.",
+              "rungs": {
+                "speculate": "dflash2"
+              },
+              "serve": {
+                "kv_cache_tokens": 262144,
+                "kv_dtype": "fp8",
+                "max_model_len": 262144,
+                "slots": 2
+              }
+            },
+            {
+              "default_variant": "k4",
+              "for": {
+                "memory_gb": 48,
+                "nodes": 1
+              },
+              "note": "Keeps k4 as the default on 48 GB cards. bit245-k4d has a tested KV setting only for smaller cards."
             }
           ],
           "source": "hand",
@@ -851,7 +1200,89 @@
           "source": "hand",
           "status": "stable"
         }
-      }
+      },
+      "scoped": [
+        {
+          "for": {
+            "memory_gb": 24,
+            "nodes": 1,
+            "variant": "bit272-k4d-small"
+          },
+          "note": "kindlingai/recipes@0df5e7d (24 GB M4), on earlier weights, used 2 sessions. Lowered to 1 so it gets 128K.",
+          "serve": {
+            "kv_cache_tokens": 131072,
+            "kv_dtype": "fp8",
+            "max_model_len": 131072,
+            "slots": 1
+          }
+        },
+        {
+          "default_variant": "bit300-small",
+          "for": {
+            "memory_gb": 32,
+            "nodes": 1
+          },
+          "note": "Two small-table variants have tested KV settings. bit300-small is the higher quality one."
+        },
+        {
+          "for": {
+            "memory_gb": 32,
+            "nodes": 1,
+            "variant": "bit300-small"
+          },
+          "note": "kindlingai/recipes@4cff069 (32 to 48 GB Macs), on earlier weights, used 4 sessions. Lowered to 2 so each gets 128K.",
+          "serve": {
+            "kv_cache_tokens": 262144,
+            "kv_dtype": "fp8",
+            "max_model_len": 262144,
+            "slots": 2
+          }
+        },
+        {
+          "default_variant": "k4",
+          "for": {
+            "memory_gb": 64,
+            "nodes": 1
+          },
+          "note": "k4 stays the default from 64 GB. The small-table variants are for smaller Macs."
+        },
+        {
+          "default_variant": "k4",
+          "for": {
+            "memory_gb": 256,
+            "nodes": 1
+          },
+          "note": "Both variants have tested KV settings. k4 was already the default."
+        },
+        {
+          "for": {
+            "memory_gb": 256,
+            "nodes": 1,
+            "variant": "k4"
+          },
+          "note": "Run qwen4-20261220-bench-mac-studio-exlr8-v0814 (M5 Ultra).",
+          "serve": {
+            "kv_cache_tokens": 2097152,
+            "kv_dtype": "bf16",
+            "max_model_len": 1048576,
+            "slots": 8
+          }
+        },
+        {
+          "for": {
+            "memory_gb": 256,
+            "nodes": 1,
+            "variant": "bf16"
+          },
+          "note": "Run qwen4-20261220-bench-mac-studio-bf16-v0814 (M5 Ultra).",
+          "serve": {
+            "kv_cache_tokens": 2097152,
+            "kv_dtype": "bf16",
+            "max_model_len": 1048576,
+            "slots": 8
+          }
+        }
+      ]
     },
     "rocm": {
       "note": "ROCm backend root.",
@@ -892,34 +1323,48 @@
             },
             {
               "for": {
-                "variant": "k3"
+                "variant": "bit300"
               },
               "size": {
-                "device_bytes": 17171873408
+                "device_bytes": 17310941184
               }
             },
             {
               "for": {
-                "variant": "bit275"
+                "variant": "bit300-k4d"
               },
               "size": {
-                "device_bytes": 16165240448
+                "device_bytes": 16602103808
               }
             },
             {
               "for": {
-                "variant": "bit250"
+                "variant": "bit272-k4d"
               },
               "size": {
-                "device_bytes": 15158607488
+                "device_bytes": 15485370368
               }
             },
             {
               "for": {
-                "variant": "k2"
+                "variant": "bit245-k4d"
               },
               "size": {
-                "device_bytes": 13145341568
+                "device_bytes": 14401142784
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1,
+                "variant": "k4"
+              },
+              "note": "Run qwen4-20261217-bench-strix-halo-v084, on earlier weights.",
+              "serve": {
+                "kv_cache_tokens": 4194304,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 16
               }
             }
           ],
@@ -932,5 +1377,5 @@
       }
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }

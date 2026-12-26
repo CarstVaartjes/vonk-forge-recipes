@@ -1,7 +1,7 @@
 """The shared ``tessera-serve`` wrapper a KindlingAI v2 recipe ships, and its move at Tessera 0.8.21.
 
 From 0.8.21 ``tesserax ... recipe`` prints a selection as a one-variant ``model.json``, which only
-``JSON_WRAPPER`` reads; the ``TOML_WRAPPERS`` read the ``recipe.toml`` older releases print. ``moved``
+``JSON_WRAPPER`` reads; ``TOML_WRAPPER`` reads the ``recipe.toml`` older releases print. ``moved``
 makes the two edits an adapter needs when its recipes cross that release: the wrapper's declaration
 in ``adapter-sources.json``, and in its one Dockerfile a step that runs it with ``--check`` for every
 declared selection. The edits depend on the context alone, so every recipe that shares it gets the same.
@@ -16,16 +16,13 @@ from recipe_tooling import kindling_v2
 from recipe_tooling.adapter_mirror import without
 from recipe_tooling.adapter_sources import SHARED, AdapterSources
 from recipe_tooling.build_context import adapter_dockerfiles
-from recipe_tooling.kit_pins.consumers import FROM_LINE
+from recipe_tooling.dockerfile import base_images
 from recipe_tooling.vendored_kit_recipe import INSTALL_ROOT, installed_paths
 from recipe_tooling.vendored_manifest import VendoredManifest
 from recipe_tooling.vendored_upstream import MANIFEST
 
 WRAPPER = "tessera-serve"
 TOML_WRAPPER = f"{SHARED}23f0641a-{WRAPPER}"
-#: The same wrapper, whose render also names the Spark's architecture (``--arch sm_121``).
-TOML_ARCH_WRAPPER = f"{SHARED}b4f8728a-{WRAPPER}"
-TOML_WRAPPERS = (TOML_WRAPPER, TOML_ARCH_WRAPPER)
 JSON_WRAPPER = f"{SHARED}ef2273c2-{WRAPPER}"
 
 STEP = """
@@ -53,9 +50,7 @@ def prints_json(release: str) -> bool:
 
 def ships_toml_wrapper(sources: AdapterSources, context: str) -> bool:
     """Whether the build context holds a wrapper that only reads a ``recipe.toml`` render."""
-    return any(
-        f"{context}/{WRAPPER}" in sources.shared.get(w, ()) for w in TOML_WRAPPERS
-    )
+    return f"{context}/{WRAPPER}" in sources.shared.get(TOML_WRAPPER, ())
 
 
 def moved(
@@ -66,8 +61,8 @@ def moved(
     if (count := len(adapter_dockerfiles(directory))) != 1:
         raise WrapperError(f"the adapter has {count} Dockerfiles, not one")
     text = _with_step(directory, path, text)
-    for old in TOML_WRAPPERS:  # the header comment names the wrapper it ships
-        text = text.replace(old, JSON_WRAPPER)
+    # The header comment names the wrapper it ships.
+    text = text.replace(TOML_WRAPPER, JSON_WRAPPER)
     target = f"{context}/{WRAPPER}"
     kept = without(sources, [target])
     shared = {**kept.shared, JSON_WRAPPER: (*kept.shared.get(JSON_WRAPPER, ()), target)}
@@ -90,7 +85,7 @@ def _with_step(directory: Path, dockerfile: Path, text: str) -> str:
         raise WrapperError(
             f"the Dockerfile does not COPY {WRAPPER} to one path of that name"
         )
-    if len(FROM_LINE.findall(text)) != 1:
+    if len(base_images(text)) != 1:
         raise WrapperError("the Dockerfile has more than one build stage")
     end = max((m.end() for m in _BUILDS.finditer(text)), default=0)
     if not _CONFIGURES.match(text, end):

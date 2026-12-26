@@ -138,7 +138,6 @@
               "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-rtx-pro-6000. Base: the v1 total (94,773,897,984 B) less 1,048,576 INT4 KV tokens at 3,521 B/tok.",
               "serve": {
                 "dtype": ":operand=bf16",
-                "guided": true,
                 "head_dtype": "fp8_g128"
               },
               "size": {
@@ -161,7 +160,10 @@
               },
               "for": {
                 "nodes": 2,
-                "variant": "bit414"
+                "variant": [
+                  "bit414",
+                  "bit349"
+                ]
               },
               "lower": {
                 "pins": {
@@ -246,248 +248,96 @@
                   ]
                 ]
               },
-              "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-rtx-pro-6000. Base: the v1 total (94,917,857,792 B) less 786,432 FP8 KV tokens at 5,985 B/tok.",
+              "note": "Shared 2x RTX PRO 6000 (sm_120) TP=2 lowering, serve, and sampling config.",
               "serve": {
                 "dtype": ":operand=bf16",
                 "head_dtype": "fp8_g128",
                 "moe": "tp",
                 "sum_wire": "bf16",
                 "sums": "p2p"
+              }
+            },
+            {
+              "for": {
+                "nodes": 2,
+                "variant": "bit414"
               },
+              "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-rtx-pro-6000. Base: the v1 total (94,917,857,792 B) less 786,432 FP8 KV tokens at 5,985 B/tok.",
               "size": {
                 "device_bytes": 90211062272,
                 "disk_bytes": 175306268777
               }
             },
             {
-              "config": {
-                "draft/config.json": {
-                  "dflash_config": {
-                    "quant": "int4_all"
-                  }
-                },
-                "generation_config.json": {
-                  "min_p": 0.1,
-                  "temperature": 0.6,
-                  "top_k": 20
-                }
-              },
               "for": {
                 "nodes": 2,
                 "variant": "bit349"
               },
-              "lower": {
-                "pins": {
-                  "activations": "bf16"
-                },
-                "shape": [
-                  [
-                    "batch:rows",
-                    2048
-                  ],
-                  [
-                    "batch:tail_fold",
-                    0
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:bm,rows=256..65536",
-                    128
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_acc,rows=256..65536",
-                    2
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:min_rows_per_expert,rows=256..65536",
-                    2
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:fused_cast,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_swizzle,rows=256..65536",
-                    4
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_pipe_w,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_btab_l1,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "fast_group_index:score_batch,rows=256..65536",
-                    512
-                  ],
-                  [
-                    "fast_group_index:tile_groups,rows=256..65536",
-                    256
-                  ],
-                  [
-                    "fast_mla_attend:kv_l1,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "fast_mla_attend:fp8_q,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "fast_mla_attend:fp8_db_max_rows,rows=256..65536",
-                    1048576
-                  ],
-                  [
-                    "spec:gumbel_coupled",
-                    1
-                  ],
-                  [
-                    "spec:draft_temp_cap",
-                    400
-                  ],
-                  [
-                    "spec:suffix_max",
-                    128
-                  ],
-                  [
-                    "spec:suffix_min",
-                    4
-                  ],
-                  [
-                    "spec:suffix_bypass",
-                    6
-                  ]
-                ]
-              },
               "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-rtx-pro-6000-fast. Base: the v1 total (90,380,385,280 B) less 2,097,152 FP8 KV tokens at 5,985 B/tok.",
-              "serve": {
-                "dtype": ":operand=bf16",
-                "head_dtype": "fp8_g128",
-                "moe": "tp",
-                "sum_wire": "bf16",
-                "sums": "p2p"
-              },
               "size": {
                 "device_bytes": 77828930560,
                 "disk_bytes": 280158257585
               }
             },
             {
-              "config": {
-                "draft/config.json": {
-                  "dflash_config": {
-                    "quant": "int4_all"
-                  }
-                },
-                "generation_config.json": {
-                  "min_p": 0.1,
-                  "temperature": 0.6,
-                  "top_k": 20
-                }
-              },
+              "default_variant": "bit414",
               "for": {
-                "nodes": 2,
-                "variant": "bit414-int4-kv"
+                "memory_gb": 96,
+                "nodes": 2
               },
-              "lower": {
-                "pins": {
-                  "activations": "bf16"
-                },
-                "shape": [
-                  [
-                    "batch:rows",
-                    2048
-                  ],
-                  [
-                    "batch:tail_fold",
-                    0
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:bm,rows=256..65536",
-                    128
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_acc,rows=256..65536",
-                    2
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:min_rows_per_expert,rows=256..65536",
-                    2
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:fused_cast,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_swizzle,rows=256..65536",
-                    4
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_pipe_w,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_btab_l1,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "fast_group_index:score_batch,rows=256..65536",
-                    512
-                  ],
-                  [
-                    "fast_group_index:tile_groups,rows=256..65536",
-                    256
-                  ],
-                  [
-                    "fast_mla_attend:kv_l1,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "fast_mla_attend:fp8_q,rows=256..65536",
-                    1
-                  ],
-                  [
-                    "fast_mla_attend:fp8_db_max_rows,rows=256..65536",
-                    1048576
-                  ],
-                  [
-                    "spec:gumbel_coupled",
-                    1
-                  ],
-                  [
-                    "spec:draft_temp_cap",
-                    400
-                  ],
-                  [
-                    "spec:suffix_max",
-                    128
-                  ],
-                  [
-                    "spec:suffix_min",
-                    4
-                  ],
-                  [
-                    "spec:suffix_bypass",
-                    6
-                  ]
-                ]
+              "note": "Both variants have tested KV settings. bit414 was already the default."
+            },
+            {
+              "for": {
+                "memory_gb": 96,
+                "nodes": 1,
+                "variant": "bit201"
               },
-              "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-rtx-pro-6000-int4-kv. Base: the v1 total (94,825,845,248 B) less 1,310,720 INT4 KV tokens at 3,521 B/tok.",
+              "note": "Run glm53f-20261213-pro6000-1x-v073.",
               "serve": {
-                "dtype": ":operand=bf16",
-                "head_dtype": "fp8_g128",
-                "moe": "tp",
-                "sum_wire": "bf16",
-                "sums": "p2p"
+                "kv_cache_tokens": 1048576,
+                "kv_dtype": "int4",
+                "max_model_len": 1048576,
+                "slots": 8
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 96,
+                "nodes": 2,
+                "variant": "bit414"
               },
-              "size": {
-                "device_bytes": 90210800128,
-                "disk_bytes": 175306268777
+              "note": "Run glm53f-20261216-pro6000-2x-v080-bit414 used 16 sessions. Lowered to 6 so each gets 128K.",
+              "serve": {
+                "kv_cache_tokens": 786432,
+                "kv_dtype": "fp8",
+                "max_model_len": 786432,
+                "slots": 6
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 96,
+                "nodes": 2,
+                "variant": "bit349"
+              },
+              "note": "Run glm53f-20261216-pro6000-2x-v080-bit349-fast.",
+              "serve": {
+                "kv_cache_tokens": 2097152,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 16
               }
             }
           ]
         },
         "sm_121": {
+          "lower": {
+            "barred": [
+              "tiled_32x32_w16_mxfp8",
+              "bf16_64x64_mxfp8"
+            ]
+          },
           "min_tesserax": ">=0.7.5",
           "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): 1x and 2x TP=2 over RoCEv2 RDMA.",
           "scoped": [
@@ -503,10 +353,6 @@
                 "variant": "bit248"
               },
               "lower": {
-                "barred": [
-                  "tiled_32x32_w16_mxfp8",
-                  "bf16_64x64_mxfp8"
-                ],
                 "shape": [
                   [
                     "mhc_post_rms:enable,rows=1..512",
@@ -618,10 +464,6 @@
                 "variant": "bit201"
               },
               "lower": {
-                "barred": [
-                  "tiled_32x32_w16_mxfp8",
-                  "bf16_64x64_mxfp8"
-                ],
                 "pins": {
                   "activations": "bf16"
                 },
@@ -707,7 +549,6 @@
               "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-spark-fast. Base: the v1 total (108,620,000,000 B) less 2,097,152 FP8 KV tokens at 5,985 B/tok.",
               "serve": {
                 "dtype": ":operand=bf16",
-                "guided": true,
                 "head_dtype": "int4_g32"
               },
               "size": {
@@ -730,13 +571,12 @@
               },
               "for": {
                 "nodes": 2,
-                "variant": "bit429"
+                "variant": [
+                  "bit429",
+                  "bit349"
+                ]
               },
               "lower": {
-                "barred": [
-                  "tiled_32x32_w16_mxfp8",
-                  "bf16_64x64_mxfp8"
-                ],
                 "pins": {
                   "activations": "bf16"
                 },
@@ -803,361 +643,103 @@
                   ]
                 ]
               },
-              "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-spark. Base: the v1 total (110,330,036,752 B) less 2,097,152 FP8 KV tokens at 5,985 B/tok.",
+              "note": "Shared 2x DGX Spark (sm_121) TP=2 lowering, serve, and sampling config.",
               "serve": {
-                "guided": true,
                 "head_dtype": "fp8_g128",
                 "max_batch_rows": 8192,
                 "moe": "tp",
                 "sum_wire": "bf16",
                 "sums": "arx",
                 "weight_dtype": "mxfp8"
+              }
+            },
+            {
+              "for": {
+                "nodes": 2,
+                "variant": "bit429"
               },
+              "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-spark. Base: the v1 total (110,330,036,752 B) less 2,097,152 FP8 KV tokens at 5,985 B/tok.",
               "size": {
                 "device_bytes": 97778582032,
                 "disk_bytes": 183207266321
               }
             },
             {
-              "config": {
-                "draft/config.json": {
-                  "dflash_config": {
-                    "quant": "int4_all"
-                  }
-                },
-                "generation_config.json": {
-                  "min_p": 0,
-                  "temperature": 0.8,
-                  "top_k": 20
-                }
-              },
               "for": {
                 "nodes": 2,
                 "variant": "bit349"
               },
-              "lower": {
-                "barred": [
-                  "tiled_32x32_w16_mxfp8",
-                  "bf16_64x64_mxfp8"
-                ],
-                "pins": {
-                  "activations": "bf16"
-                },
-                "shape": [
-                  [
-                    "picked_trellis_moe_prefill:bm,rows=2048..65536",
-                    128
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_acc,rows=128..65536",
-                    2
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:fused_cast",
-                    1
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:min_rows_per_expert,rows=33..127",
-                    1
-                  ],
-                  [
-                    "mhc_post_rms:enable,rows=1..255",
-                    0
-                  ],
-                  [
-                    "ranks:own_rows",
-                    256
-                  ],
-                  [
-                    "ranks:split_rows",
-                    2048
-                  ],
-                  [
-                    "fast_mla_attend:fp8_q,rows=128..65536",
-                    1
-                  ],
-                  [
-                    "fast_mla_attend_64:fp8_q,rows=128..65536",
-                    1
-                  ],
-                  [
-                    "fast_group_index:score_batch,rows=128..65536",
-                    512
-                  ],
-                  [
-                    "fast_group_index:tile_groups,rows=128..65536",
-                    256
-                  ],
-                  [
-                    "batch:prefill_rows",
-                    4096
-                  ],
-                  [
-                    "spec:gumbel_coupled",
-                    1
-                  ],
-                  [
-                    "spec:draft_temp_cap",
-                    400
-                  ],
-                  [
-                    "picked_trellis_decode:fc1_split_k,rows=9..9",
-                    4
-                  ]
-                ]
-              },
               "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-spark-fast. Base: the v1 total (95,205,780,480 B) less 2,097,152 FP8 KV tokens at 5,985 B/tok.",
-              "serve": {
-                "guided": true,
-                "head_dtype": "fp8_g128",
-                "max_batch_rows": 8192,
-                "moe": "tp",
-                "sum_wire": "bf16",
-                "sums": "arx",
-                "weight_dtype": "mxfp8"
-              },
               "size": {
                 "device_bytes": 82654325760,
                 "disk_bytes": 280158257585
               }
             },
             {
-              "config": {
-                "draft/config.json": {
-                  "dflash_config": {
-                    "quant": "int4_all"
-                  }
-                },
-                "generation_config.json": {
-                  "min_p": 0,
-                  "temperature": 0.8,
-                  "top_k": 20
-                }
-              },
+              "default_variant": "bit248",
               "for": {
-                "nodes": 2,
-                "variant": "bit429-bf16-kv"
+                "memory_gb": 128,
+                "nodes": 1
               },
-              "lower": {
-                "barred": [
-                  "tiled_32x32_w16_mxfp8",
-                  "bf16_64x64_mxfp8"
-                ],
-                "pins": {
-                  "activations": "bf16"
-                },
-                "shape": [
-                  [
-                    "picked_trellis_moe_prefill:bm,rows=2048..65536",
-                    128
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_acc,rows=128..65536",
-                    2
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:fused_cast",
-                    1
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:min_rows_per_expert,rows=33..127",
-                    1
-                  ],
-                  [
-                    "mhc_post_rms:enable,rows=1..255",
-                    0
-                  ],
-                  [
-                    "ranks:own_rows",
-                    256
-                  ],
-                  [
-                    "ranks:split_rows",
-                    2048
-                  ],
-                  [
-                    "fast_mla_attend:fp8_q,rows=128..65536",
-                    1
-                  ],
-                  [
-                    "fast_mla_attend_64:fp8_q,rows=128..65536",
-                    1
-                  ],
-                  [
-                    "fast_group_index:score_batch,rows=128..65536",
-                    512
-                  ],
-                  [
-                    "fast_group_index:tile_groups,rows=128..65536",
-                    256
-                  ],
-                  [
-                    "batch:prefill_rows",
-                    4096
-                  ],
-                  [
-                    "spec:gumbel_coupled",
-                    1
-                  ],
-                  [
-                    "spec:draft_temp_cap",
-                    400
-                  ],
-                  [
-                    "picked_trellis_decode:fc1_split_k,rows=9..9",
-                    4
-                  ]
-                ]
+              "note": "Both variants have tested KV settings. bit248 was already the default."
+            },
+            {
+              "default_variant": "bit429",
+              "for": {
+                "memory_gb": 128,
+                "nodes": 2
               },
-              "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-spark-bf16-kv. Base: the v1 total (110,497,808,912 B) less 1,048,576 BF16 KV tokens at 11,969 B/tok.",
+              "note": "Both variants have tested KV settings. bit429 was already the default."
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 1,
+                "variant": "bit248"
+              },
+              "note": "Run glm53f-20261213-spark1x-v075-bit248 used 8 sessions. Lowered to 4 so each gets 128K.",
               "serve": {
-                "guided": true,
-                "head_dtype": "fp8_g128",
-                "max_batch_rows": 8192,
-                "moe": "tp",
-                "sum_wire": "bf16",
-                "sums": "arx",
-                "weight_dtype": "mxfp8"
-              },
-              "size": {
-                "device_bytes": 97947402768,
-                "disk_bytes": 183207266321
+                "kv_cache_tokens": 524288,
+                "kv_dtype": "fp8",
+                "max_model_len": 524288,
+                "slots": 4
               }
             },
             {
-              "config": {
-                "draft/config.json": {
-                  "dflash_config": {
-                    "quant": "int4_all"
-                  }
-                },
-                "generation_config.json": {
-                  "min_p": 0,
-                  "temperature": 0.8,
-                  "top_k": 20
-                }
-              },
               "for": {
-                "nodes": 2,
-                "variant": "bit429-int4-kv"
+                "memory_gb": 128,
+                "nodes": 1,
+                "variant": "bit201"
               },
-              "lower": {
-                "barred": [
-                  "tiled_32x32_w16_mxfp8",
-                  "bf16_64x64_mxfp8"
-                ],
-                "pins": {
-                  "activations": "bf16"
-                },
-                "shape": [
-                  [
-                    "picked_trellis_moe_prefill:bm,rows=2048..65536",
-                    128
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:down_acc,rows=128..65536",
-                    2
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:fused_cast",
-                    1
-                  ],
-                  [
-                    "picked_trellis_moe_prefill:min_rows_per_expert,rows=33..127",
-                    1
-                  ],
-                  [
-                    "mhc_post_rms:enable,rows=1..255",
-                    0
-                  ],
-                  [
-                    "ranks:own_rows",
-                    256
-                  ],
-                  [
-                    "ranks:split_rows",
-                    2048
-                  ],
-                  [
-                    "fast_mla_attend:fp8_q,rows=128..65536",
-                    1
-                  ],
-                  [
-                    "fast_mla_attend_64:fp8_q,rows=128..65536",
-                    1
-                  ],
-                  [
-                    "fast_group_index:score_batch,rows=128..65536",
-                    512
-                  ],
-                  [
-                    "fast_group_index:tile_groups,rows=128..65536",
-                    256
-                  ],
-                  [
-                    "batch:prefill_rows",
-                    4096
-                  ],
-                  [
-                    "spec:gumbel_coupled",
-                    1
-                  ],
-                  [
-                    "spec:draft_temp_cap",
-                    400
-                  ],
-                  [
-                    "picked_trellis_decode:fc1_split_k,rows=9..9",
-                    4
-                  ]
+              "note": "Run glm53f-20261213-spark1x-v075-fast.",
+              "serve": {
+                "kv_cache_tokens": 2097152,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 8
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 2,
+                "variant": [
+                  "bit429",
+                  "bit349"
                 ]
               },
-              "note": "v1 id glm-5.3-flash-exlr8-tessera-2x-spark-int4-kv. Base: the v1 total (112,544,629,264 B) less 4,194,304 INT4 KV tokens at 3,521 B/tok.",
+              "note": "Run glm53f-20261216-spark2x-6671fd614.",
               "serve": {
-                "guided": true,
-                "head_dtype": "fp8_g128",
-                "max_batch_rows": 8192,
-                "moe": "tp",
-                "sum_wire": "bf16",
-                "sums": "arx",
-                "weight_dtype": "mxfp8"
-              },
-              "size": {
-                "device_bytes": 97776484880,
-                "disk_bytes": 183207266321
+                "kv_cache_tokens": 2097152,
+                "kv_dtype": "fp8",
+                "max_model_len": 1048576,
+                "slots": 8
               }
             }
           ]
         }
       },
       "scoped": [
-        {
-          "for": {
-            "variant": "bit429-bf16-kv"
-          },
-          "kv": {
-            "ladder": [
-              "bf16"
-            ],
-            "opt_in": []
-          },
-          "note": "This variant serves BF16 KV only."
-        },
-        {
-          "for": {
-            "variant": [
-              "bit429-int4-kv",
-              "bit414-int4-kv"
-            ]
-          },
-          "kv": {
-            "ladder": [
-              "int4"
-            ],
-            "opt_in": []
-          },
-          "note": "These variants serve INT4 KV only."
-        },
         {
           "config": {
             "draft/config.json": {
@@ -1182,7 +764,6 @@
           },
           "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-cuda-portable. Base: the v1 total (117,037,858,816 B) less 1,048,576 INT4 KV tokens at 3,521 B/tok.",
           "serve": {
-            "guided": true,
             "head_dtype": "fp8_g128"
           },
           "size": {
@@ -1197,33 +778,6 @@
       "note": "Intel backend root.",
       "scoped": [
         {
-          "for": {
-            "variant": "bit429-bf16-kv"
-          },
-          "kv": {
-            "ladder": [
-              "bf16"
-            ],
-            "opt_in": []
-          },
-          "note": "This variant serves BF16 KV only."
-        },
-        {
-          "for": {
-            "variant": [
-              "bit429-int4-kv",
-              "bit414-int4-kv"
-            ]
-          },
-          "kv": {
-            "ladder": [
-              "int4"
-            ],
-            "opt_in": []
-          },
-          "note": "These variants serve INT4 KV only."
-        },
-        {
           "config": {
             "generation_config.json": {
               "min_p": 0.05,
@@ -1237,7 +791,6 @@
           },
           "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-intel. Base: the v1 total (117,037,858,816 B) less 1,048,576 INT4 KV tokens at 3,521 B/tok.",
           "serve": {
-            "guided": true,
             "head_dtype": "fp8_g128"
           },
           "size": {
@@ -1248,153 +801,81 @@
       ]
     },
     "metal": {
+      "config": {
+        "generation_config.json": {
+          "min_p": 0.05,
+          "temperature": 0.8,
+          "top_k": 40
+        }
+      },
+      "lower": {
+        "barred": [
+          "lanes_bf16"
+        ]
+      },
       "min_tesserax": ">=0.7.4",
       "note": "Metal backend root: Mac Studio recipes by weight size.",
       "scoped": [
         {
           "for": {
-            "variant": "bit429-bf16-kv"
-          },
-          "kv": {
-            "ladder": [
-              "bf16"
-            ],
-            "opt_in": []
-          },
-          "note": "This variant serves BF16 KV only."
-        },
-        {
-          "for": {
-            "variant": [
-              "bit429-int4-kv",
-              "bit414-int4-kv"
-            ]
-          },
-          "kv": {
-            "ladder": [
-              "int4"
-            ],
-            "opt_in": []
-          },
-          "note": "These variants serve INT4 KV only."
-        },
-        {
-          "config": {
-            "generation_config.json": {
-              "min_p": 0.05,
-              "temperature": 0.8,
-              "top_k": 40
-            }
-          },
-          "for": {
             "nodes": 1,
             "variant": "bit248"
           },
-          "lower": {
-            "barred": [
-              "lanes_bf16"
-            ]
-          },
           "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-metal. Base: the v1 total (116,830,779,424 B) less 1,048,576 INT4 KV tokens at 3,521 B/tok.",
-          "serve": {
-            "guided": true,
-            "head_dtype": "fp8_g128",
-            "max_batch_rows": 2048
-          },
           "size": {
             "device_bytes": 113138743328,
             "disk_bytes": 109000000000
           }
         },
         {
-          "config": {
-            "generation_config.json": {
-              "min_p": 0.05,
-              "temperature": 0.8,
-              "top_k": 40
-            }
-          },
           "for": {
             "nodes": 1,
             "variant": "bit349"
           },
-          "lower": {
-            "barred": [
-              "lanes_bf16"
-            ]
-          },
           "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-mac-studio-256gb. Base: the v1 total (177,420,000,000 B) less 2,097,152 BF16 KV tokens at 11,969 B/tok.",
-          "serve": {
-            "guided": true,
-            "head_dtype": "fp8_g128",
-            "max_batch_rows": 2048
-          },
           "size": {
             "device_bytes": 152319187712,
             "disk_bytes": 148000000000
           }
         },
         {
-          "config": {
-            "generation_config.json": {
-              "min_p": 0.05,
-              "temperature": 0.8,
-              "top_k": 40
-            }
-          },
           "for": {
             "nodes": 1,
             "variant": "bit429"
           },
-          "lower": {
-            "barred": [
-              "lanes_bf16"
-            ]
-          },
           "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-mac-studio-512gb. Base: the v1 total (212,920,000,000 B) less 2,097,152 BF16 KV tokens at 11,969 B/tok.",
           "serve": {
-            "guided": true,
-            "head_dtype": "fp8_g128",
             "max_batch_rows": 4096
           },
           "size": {
             "device_bytes": 187819187712,
             "disk_bytes": 181000000000
           }
+        },
+        {
+          "for": {
+            "memory_gb": 256,
+            "nodes": 1,
+            "variant": "bit349"
+          },
+          "note": "Run glm53f-20261213-kv-mac1x (256 GB Mac Studio).",
+          "serve": {
+            "kv_cache_tokens": 2097152,
+            "kv_dtype": "bf16",
+            "max_model_len": 1048576,
+            "slots": 8
+          }
         }
-      ]
+      ],
+      "serve": {
+        "head_dtype": "fp8_g128",
+        "max_batch_rows": 2048
+      }
     },
     "rocm": {
       "min_tesserax": ">=0.7.3",
       "note": "ROCm backend root.",
       "scoped": [
-        {
-          "for": {
-            "variant": "bit429-bf16-kv"
-          },
-          "kv": {
-            "ladder": [
-              "bf16"
-            ],
-            "opt_in": []
-          },
-          "note": "This variant serves BF16 KV only."
-        },
-        {
-          "for": {
-            "variant": [
-              "bit429-int4-kv",
-              "bit414-int4-kv"
-            ]
-          },
-          "kv": {
-            "ladder": [
-              "int4"
-            ],
-            "opt_in": []
-          },
-          "note": "These variants serve INT4 KV only."
-        },
         {
           "config": {
             "generation_config.json": {
@@ -1409,7 +890,6 @@
           },
           "note": "v1 id glm-5.3-flash-exlr8-tessera-1x-rocm. Base: the v1 total (117,037,858,816 B) less 1,048,576 INT4 KV tokens at 3,521 B/tok.",
           "serve": {
-            "guided": true,
             "head_dtype": "fp8_g128"
           },
           "size": {
@@ -1420,5 +900,5 @@
       ]
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }

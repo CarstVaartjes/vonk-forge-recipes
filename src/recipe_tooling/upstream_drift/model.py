@@ -56,6 +56,7 @@ LABELS = {
     "supersession": "upstream-superseded",
     "new-repo": "upstream-new-repo",
     "renamed": "upstream-renamed",
+    "pin-gone": "upstream-pin-gone",
     "kit-moved": "upstream-kit-moved",
 }
 DEDUPE_MARKER = "<!-- dedupe-key: {key} -->"
@@ -111,6 +112,10 @@ class Observation:
     upstream_url: str | None
     status: str
     detail: str | None
+    # Why a source is missing, when the provider said so: the repository's new name,
+    # or a pinned revision, release or asset that no longer exists.
+    renamed_to: str | None = None
+    pin_gone: bool = False
 
 
 class _Finding(BaseModel):
@@ -125,21 +130,26 @@ class CreatorFinding(_Finding):
     new-repo: linked_repo is a recent repository of a followed creator that names
     a carried model family in the repository name, or in the description with a
     version or size closely after it; recipe_slugs are the recipes whose model is in it.
-    renamed: GitHub answers source_repo under the name linked_repo (renamed or
-    transferred); recipe_slugs are the recipes pinned to source_repo.
+    renamed: the provider answers a Model's source_repo under the name linked_repo
+    (renamed or transferred); recipe_slugs are the recipes that use the Model.
+    pin-gone: source_repo no longer has source_commit, the revision or release a Model
+    pins; linked_commit is its head; recipe_slugs are the recipes that use the Model.
     kit-moved: the kit repository a recipe is built from differs at linked_commit (its
     default branch head) from source_commit (our pin) in deployment files or files an
     adapter uses; changed_files lists them, readme_added the README lines it added,
     judged one digest per flagged file, head blob and pin blob it differs from,
     uncapped (what closing judged).
+    excludes_claude: the licence of source_repo or linked_repo excludes Claude, so the
+    record holds no upstream text (``signals.own_facts``).
     """
 
-    kind: Literal["supersession", "new-repo", "kit-moved", "renamed"]
+    kind: Literal["supersession", "new-repo", "kit-moved", "renamed", "pin-gone"]
     label: Literal[
         "upstream-superseded",
         "upstream-new-repo",
         "upstream-kit-moved",
         "upstream-renamed",
+        "upstream-pin-gone",
     ]
     dedupe_key: str
     source_repo: str | None
@@ -152,6 +162,7 @@ class CreatorFinding(_Finding):
     changed_files: list[str] = []
     readme_added: list[str] = []
     judged: list[str] = []
+    excludes_claude: bool = False
 
     @model_validator(mode="before")
     @classmethod

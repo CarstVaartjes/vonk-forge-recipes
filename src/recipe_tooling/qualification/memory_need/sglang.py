@@ -89,7 +89,7 @@ def sglang_static_need(
     capped = mn_args.argument_value(recipe, "max-total-tokens") is not None
     tokens = mn_args.positive_argument(recipe, "max-total-tokens") if capped else 0
     need = mn_args.rank_weight_bytes(recipe, models, inputs)
-    for selection in recipe.models:
+    for selection in mn_args.running_models(recipe, models, inputs):
         model = models[selection.model.content_sha256]
         geometry = (
             mn_args.pinned_geometry(
@@ -151,7 +151,7 @@ def sglang_capped_static_need(
     if mn_args.argument_value(recipe, "max-total-tokens") is None:
         return None
     mamba_capped = mn_args.argument_value(recipe, "max-mamba-cache-size") is not None
-    for selection in recipe.models:
+    for selection in mn_args.running_models(recipe, models, inputs):
         model = models[selection.model.content_sha256]
         geometry = mn_args.applicable_geometry(
             recipe, selection.model.slug, model, inputs
@@ -298,7 +298,7 @@ def sglang_startup_rest(
             else 1
         )
     minimum = Decimal(0)
-    for index, selection in enumerate(recipe.models):
+    for index, selection in enumerate(mn_args.running_models(recipe, models, inputs)):
         model = models[selection.model.content_sha256]
         geometry = (
             mn_args.pinned_geometry(

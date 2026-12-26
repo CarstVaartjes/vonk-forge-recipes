@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:970ed99c193651b8507e4caa21baa1af6ef5fa05e74eaaa52ececfa263d9d53e",
+      "kind": "tag",
+      "ref": "nightly-eff4de9be3c901c6ad12cb651de64e4b10ced219",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cbea2ab5feb82efd3488f2e0b3045929c5ad2ab8",
+      "repo": "Tech2wild/Ling-3.2-flash-NVFP4",
+      "revision": "cbea2ab5feb82efd3488f2e0b3045929c5ad2ab8"
+    },
+    "sparknet": {
+      "commit": "b01f350d061a6434c2186df73fa568ab4a9e4aa0",
+      "datasource": "git-ref",
+      "kind": "tag",
+      "ref": "v0.6.0",
+      "repo": "christopherowen/dgx-spark-networking"
+    }
+  },
+  "kit": {
+    "commit": "acdac024f29293dfac5fea0af3273ef56d40b02c",
+    "repo": "1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned"
+  }
+}

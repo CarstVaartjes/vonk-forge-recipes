@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/hy4-1-flash-nvfp4-engram-fp8-atakann-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "c6b5eb7b45735bdf3b074a52512c82b6a545b8a9dddee07e9a6a6751a76fffaa",
+        "source_bundle_sha256": "62d71dabf47f2d7716166c57a002c91f505515f6572334a0ad2b831a5bcd0ffe",
+        "runtime_image": {
+          "build_key": "c7c1d51e5a588b52af15615fcdea115001a4c61824fd668a7b32ccf59311bad1",
+          "image_digest": "sha256:8ab4b397a46d7ceeb769d0ed2a1ba8a0cdff979a188e5f3e90976d80f121a552"
+        },
+        "model_digests": [
+          "ce3b5e2fecb65e9eca67808c5e833bed9f85372c835e3b9ab3ab2c75b3e94adb"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "2aff64fd81e5a1738f7066d1dc65bb78db753383b0ebaaba944eb5c750faacd4"
+      ],
+      "tested_at": "2026-12-26T18:28:33.373600Z",
+      "platform": {
+        "controller_source_sha": "ef23559635dcddac6184defee0fc11185ae4648b",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "c6b5eb7b45735bdf3b074a52512c82b6a545b8a9dddee07e9a6a6751a76fffaa",
+      "role": "entrypoint",
+      "steady_bytes": 117317533696
+    },
+    {
+      "content_sha256": "c6b5eb7b45735bdf3b074a52512c82b6a545b8a9dddee07e9a6a6751a76fffaa",
+      "role": "worker",
+      "steady_bytes": 113477603328
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "c6b5eb7b45735bdf3b074a52512c82b6a545b8a9dddee07e9a6a6751a76fffaa",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-26T18:30:14.477904Z",
+      "cold_first_request_ms": 594.0,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 1415.2,
+            "tokens_per_second": 38.48,
+            "last_token_ms": 14695.6,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 1863.5,
+            "tokens_per_second": 24.73,
+            "last_token_ms": 22528.0,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 8019,
+            "ttft_ms": 4235.6,
+            "prefill_tokens_per_second": 1893.26,
+            "replay_ttft_ms": 235.5,
+            "replay_speedup": 17.98
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 32116,
+            "ttft_ms": 13010.1,
+            "prefill_tokens_per_second": 2468.54,
+            "replay_ttft_ms": 1432.9,
+            "replay_speedup": 9.08
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 13085.0
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 1024,
+            "aggregate_tokens_per_second": 56.81,
+            "max_gap_ms": 2408.0,
+            "last_token_ms": 18023.7
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 512.5
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 306.9,
+            "output_tokens": 2
+          }
+        }
+      ]
+    }
+  ]
+}

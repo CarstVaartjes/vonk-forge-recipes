@@ -22,6 +22,7 @@ from typing import Any, Literal
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.catalog_source import current_catalog_package_tree
 from recipe_tooling.qualification.coverage_identity import execution_stack_identity
+from recipe_tooling.qualification.definitions_loader import MAX_NODES
 from recipe_tooling.qualification.sweep_settings import SETTINGS
 from vonk_forge_contracts import (
     RecipeDefinition,
@@ -424,7 +425,7 @@ def build(catalog_root: Path = ROOT) -> dict[str, bytes]:
         node_count = topology.get("node_count")
         if not isinstance(node_count, int):
             raise TypeError(f"catalog topology node count is malformed: {key}")
-        if node_count > 2:
+        if node_count > MAX_NODES:
             out_of_scope.append(key)
             continue
         if node_count not in (1, 2):

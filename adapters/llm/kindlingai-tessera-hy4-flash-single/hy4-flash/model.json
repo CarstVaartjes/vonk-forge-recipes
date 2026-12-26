@@ -34,15 +34,16 @@
   },
   "model": {
     "available": true,
+    "capabilities": [
+      "vision"
+    ],
     "default_model_name": "hy4-flash",
     "gated": false,
     "id": "hy4-flash",
     "max_slots": 16,
     "min_context": 131072,
     "native_max_model_len": 1048576,
-    "owner": 4,
     "params": "220B-A12B",
-    "sort": 60,
     "summary": "220B-A12B vision-language model with 1M context.",
     "target_context": 262144,
     "title": "Hy4-Flash",

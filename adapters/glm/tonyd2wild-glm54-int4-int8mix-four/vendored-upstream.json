@@ -1,0 +1,13 @@
+{
+  "ours": [
+    "cap-vllm-media.py",
+    "peer_watch.py",
+    "verify-runtime.py",
+    "vllm-wrapper.py"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "04bb5b33f3b938543df8bd6b8ddaa27d54b23eb3",
+    "repo": "tonyd2wild/GLM-5.4-Int4-Int8Mix-4x-DGX-Spark"
+  }
+}
