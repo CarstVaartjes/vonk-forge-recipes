@@ -1561,7 +1561,9 @@ falls back to) and the 36 ALDRISE sidecar files of the default `osaq295` pair at
 socket, exports `unified_decode.env` with `/release/` rewritten to the sidecars plus start.sh's `Q4_RC20_FP8_QSA=0` and
 `Q4_W82_FUSED_SHORTLIST=1` to the engine only, waits for the socket (the platform's start-stall window bounds the load), then serves
 `q4_http`; either process exiting ends the other (TERM, then KILL after `STOP_GRACE`, 10 s, as the kit's
-`stop.sh`). The vision profile (`server_ipc.py`) is not offered.
+`stop.sh`). `q4_http` takes images; `patches/no-local-media-files.diff` removes its `file://` and bare-path sources at build
+time (the same security edge as in the next recipe) and the image carries `curl`, which it runs for a web link (100 MiB at most).
+The vision profile (`server_ipc.py`) is not offered.
 
 Blackwellboy's The Italian Job recipe (`runtime.engine: aldrise`, `adapters/qwen/blackwellboy-italian-job-aldrise-single`,
 `tests/recipes/test_italian_job_aldrise_serve_launcher.py`) runs the kit's K4 profile with vision: `q4_engine` and
