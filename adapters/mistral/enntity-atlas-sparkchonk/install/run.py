@@ -30,16 +30,34 @@ def answer(tokenizer, ids):
             thinking = True
         elif token == 35:
             thinking = False
-        elif not thinking:
+        elif not thinking and token != 2:
             visible.append(token)
     return tokenizer.decode(visible).strip()
+
+
+def thought(tokenizer, ids):
+    # Extract internal reasoning between Tekken [THINK] (34) and [/THINK] (35).
+    hidden = []
+    thinking = False
+    for token in ids:
+        if token == 34:
+            thinking = True
+        elif token == 35:
+            thinking = False
+        elif thinking and token != 2:
+            hidden.append(token)
+    return tokenizer.decode(hidden).strip() if hidden else ""
 
 
 class Runner:
     model = MODEL
 
     def __init__(self, args):
+        self._encode_cache = {}
+        self._encode_order = []
+        self._rust_vision_hashes = set()
         self.tok = MistralTokenizer.from_file(args.weights / "tekken.json")
+        self._image_cache = vision.install_encoder_cache(self.tok)
         self.eos = self.tok.instruct_tokenizer.tokenizer.eos_id
         self.args = args
         profile = "draft" if args.mtp else "screen" if args.screen else "full"
@@ -49,6 +67,11 @@ class Runner:
             env["NANO_PREFILL"] = str(args.prefill)
         env["NANO_W8A8"] = "0"
         env.pop("NANO_TILED", None)
+        drafter = getattr(args, "drafter", None)
+        if drafter is not None and args.mtp:
+            env["NANO_DFLASH2"] = str(drafter)
+        else:
+            env.pop("NANO_DFLASH2", None)
         sessions.configure(env, args)
         self.child = subprocess.Popen(
             [args.binary, args.weights, str(args.context), args.engine_mode, profile],
@@ -69,6 +92,7 @@ class Runner:
             instance=str(os.getpid()),
             mode=args.mode,
             vision=args.vision,
+            drafter=bool(env.get("NANO_DFLASH2")),
             engine_mode=self.info["mode"],
             port=args.port,
         )
@@ -82,6 +106,22 @@ class Runner:
             self.child.terminate()
             self.child.wait()
 
+    def sync_vision_cache(self, event):
+        if not isinstance(event, dict):
+            return
+        hashes = getattr(self, "_rust_vision_hashes", None)
+        if hashes is None:
+            return
+        for h in event.pop("vision_evicted", ()):
+            hashes.discard(h)
+        for h in event.pop("vision_cached", ()):
+            hashes.add(h)
+
+    def reset_vision_cache(self):
+        hashes = getattr(self, "_rust_vision_hashes", None)
+        if hashes is not None:
+            hashes.clear()
+
     def read(self):
         line = self.child.stdout.readline()
         if not line:
@@ -92,8 +132,25 @@ class Runner:
         return result
 
     def encode(self, messages, effort):
+        if all(
+            isinstance(m, dict)
+            and set(m) <= {"role", "content"}
+            and isinstance(m.get("content"), str)
+            for m in messages
+        ):
+            key = (effort, tuple((m.get("role"), m.get("content")) for m in messages))
+        else:
+            key = (effort, json.dumps(messages, sort_keys=True, separators=(",", ":")))
+        cached = self._encode_cache.get(key)
+        if cached is not None:
+            return list(cached)
         req = ChatCompletionRequest(messages=messages, reasoning_effort=effort)
-        return self.tok.encode_chat_completion(req).tokens
+        tokens = self.tok.encode_chat_completion(req).tokens
+        if len(self._encode_order) >= 64:
+            self._encode_cache.pop(self._encode_order.pop(0), None)
+        self._encode_cache[key] = tuple(tokens)
+        self._encode_order.append(key)
+        return tokens
 
     def infer(self, ids, n, *, screen=False, cache=False, serial=False, mtp=False):
         if type(n) is not int or n < 1 or len(ids) + n > self.args.context:
@@ -157,6 +214,7 @@ class Runner:
             "chat_template_kwargs",
             "session_id",
             "cache_salt",
+            "prompt_cache_key",
         }:
             raise ValueError("Unsupported request fields")
         if request.get("model", MODEL) not in (MODEL, "nemochonk-nano"):
@@ -193,13 +251,13 @@ class Runner:
             "tool_choice" in request and not tools
         ):
             raise ValueError("Only automatic tool choice is supported")
+        vision_enabled = getattr(self.args, "vision", True)
         if tools is not None:
             if not isinstance(tools, list) or not tools:
                 raise ValueError("Supply a nonempty tool list")
-            tool_calls.messages_ok(messages)
-            count = 0
+            count = tool_calls.messages_ok(messages, vision_enabled=vision_enabled)
         else:
-            count = vision.validate(messages, getattr(self.args, "vision", True))
+            count = vision.validate(messages, vision_enabled)
         kwargs = request.get("chat_template_kwargs", {})
         if (
             not isinstance(kwargs, dict)
@@ -210,24 +268,58 @@ class Runner:
         effort = request.get("reasoning_effort", self.args.effort)
         if effort not in ("low", "high", "max"):
             raise ValueError("Invalid reasoning_effort")
-        normalized = [
-            {**m, "content": " "}
-            if m.get("role") == "assistant" and not m.get("tool_calls") and m.get("content") == ""
-            else m
-            for m in messages
-        ]
+        normalized = []
+        for m in messages:
+            if m.get("role") == "assistant":
+                m = {
+                    k: v
+                    for k, v in m.items()
+                    if k not in ("reasoning", "reasoning_content")
+                }
+                if not m.get("tool_calls") and (
+                    m.get("content") == ""
+                    or (
+                        isinstance(m.get("content"), list)
+                        and all(
+                            p.get("type") == "text" and p.get("text") == ""
+                            for p in m["content"]
+                        )
+                    )
+                ):
+                    m = {**m, "content": " "}
+            normalized.append(m)
+        packed_images = []
+        image_cache = getattr(self, "_image_cache", None)
         try:
             if tools:
                 req = ChatCompletionRequest(
                     messages=normalized, tools=tools, reasoning_effort=effort
                 )
-                ids = self.tok.encode_chat_completion(req).tokens
+                ctx = image_cache.capture() if count and image_cache else contextlib.nullcontext()
+                with ctx as captured:
+                    encoded = self.tok.encode_chat_completion(req)
+                ids = encoded.tokens
+                if count:
+                    if len(encoded.images) != count:
+                        raise ValueError("Inconsistent image count")
+                    packed_images = (
+                        list(captured)
+                        if captured is not None and len(captured) == count
+                        else [vision.pack_b64(image) for image in encoded.images]
+                    )
             elif count:
                 req = ChatCompletionRequest(messages=normalized, reasoning_effort=effort)
-                encoded = self.tok.encode_chat_completion(req)
+                ctx = image_cache.capture() if image_cache else contextlib.nullcontext()
+                with ctx as captured:
+                    encoded = self.tok.encode_chat_completion(req)
                 ids = encoded.tokens
                 if len(encoded.images) != count:
                     raise ValueError("Inconsistent image count")
+                packed_images = (
+                    list(captured)
+                    if captured is not None and len(captured) == count
+                    else [vision.pack_b64(image) for image in encoded.images]
+                )
             else:
                 ids = self.encode(normalized, effort)
         except Exception as e:
@@ -250,19 +342,20 @@ class Runner:
             "mtp": False if temp else self.args.mtp,
             "stream": stream,
         }
-        if "session_id" in request and "cache_salt" in request:
-            raise ValueError("Use either session_id or cache_salt")
-        if "session_id" in request or "cache_salt" in request:
-            scope = request.get("session_id", request.get("cache_salt"))
+        scope_keys = [
+            k for k in ("session_id", "cache_salt", "prompt_cache_key") if k in request
+        ]
+        if len(scope_keys) > 1:
+            raise ValueError("Use one session identifier")
+        if scope_keys:
+            scope = request[scope_keys[0]]
             if not isinstance(scope, str) or not 1 <= len(scope.encode()) <= 256:
                 raise ValueError("Session key must contain 1 to 256 UTF-8 bytes")
             if not getattr(self.args, "sessions", False):
                 raise ValueError("Session caching requires the Spark session profile")
-            if not count:
-                body["scope"] = scope
+            body["scope"] = scope
         if count and not tokenize:
-            body["cache"] = False
-            body["images"] = [vision.pack(image) for image in encoded.images]
+            body["images"] = packed_images
         if temp:
             body["sample"] = [temp, minimum]
         return body
@@ -273,15 +366,27 @@ class Runner:
         body = self.prepare(request)
         if "scope" in body:
             raise ValueError("Use the HTTP session dispatcher for scoped requests")
-        self.child.stdin.write(json.dumps(body) + "\n")
-        self.child.stdin.flush()
-        return self.response(self.read(), request.get("model", MODEL), request)
+        from serving import encode_wire
+
+        wire = encode_wire(body, getattr(self, "_rust_vision_hashes", None))
+        try:
+            self.child.stdin.write(json.dumps(wire, separators=(",", ":")) + "\n")
+            self.child.stdin.flush()
+            result = self.read()
+        except Exception:
+            self.reset_vision_cache()
+            raise
+        self.sync_vision_cache(result)
+        return self.response(result, request.get("model", MODEL), request)
 
     def response(self, result, model, request=None):
         ids = result["prompt"]
         tokens = result.pop("ids")
         request = request or {}
         message = {"role": "assistant", "content": answer(self.tok, tokens)}
+        reasoning = thought(self.tok, tokens)
+        if reasoning:
+            message["reasoning"] = reasoning
         reason = (
             "stop"
             if not request.get("ignore_eos") and tokens[-1] == self.eos
@@ -339,6 +444,17 @@ def arguments():
     p.add_argument("--max-tokens", type=int, default=256)
     p.add_argument("--screen", action=argparse.BooleanOptionalAction)
     p.add_argument("--mtp", action=argparse.BooleanOptionalAction)
+    p.add_argument(
+        "--drafter",
+        type=Path,
+        default=os.getenv("SPARKCHONK_DRAFTER") or None,
+        help="DFlash2 drafter directory (auto-detected beside --weights by default)",
+    )
+    p.add_argument(
+        "--no-drafter",
+        action="store_true",
+        help="Disable DFlash2 speculative drafting and use built-in MTP only",
+    )
     p.add_argument("--vision", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--image", type=Path, action="append")
     p.add_argument("--cache", action="store_true")
@@ -394,11 +510,25 @@ def arguments():
     if args.lanes > 1 and not (args.mtp and args.screen and args.context >= 8):
         p.error("multiple lanes require MTP and screened head")
     if args.prefill is None:
-        args.prefill = 16384 if args.context > 131072 else 32768
+        args.prefill = 32768 if spark or args.context <= 131072 else 16384
     if args.prefill != 8 and not 128 <= args.prefill <= 32768:
         p.error("--prefill must be 8 or between 128 and 32768")
     if args.mtp and args.cache:
         p.error("--mtp cannot be combined with --cache")
+    if args.no_drafter:
+        args.drafter = None
+    elif args.drafter is not None:
+        if not (args.drafter / "model.safetensors").is_file():
+            p.error(f"Missing DFlash2 drafter weights in {args.drafter}")
+    elif args.mtp:
+        for name in (
+            "NemoChonk-Nano-95B-A7B-DFlash2-tlwu",
+            "NemoChonk-Nano-95B-A7B-DFlash2",
+        ):
+            default_drafter = args.weights.parent / name
+            if (default_drafter / "model.safetensors").is_file():
+                args.drafter = default_drafter
+                break
     args.sessions = compatible and args.context >= 8
     if args.session_slots is None:
         args.session_slots = (
@@ -423,8 +553,10 @@ def arguments():
             p.error("NVMe offload requires session mode and 1 to 1024 GiB")
     elif args.prefix_cache_gb is not None:
         p.error("--prefix-cache-gb requires --prefix-cache-dir")
-    if args.image and (not args.vision or args.prompt is None or len(args.image) > 4):
-        p.error("--image requires ask with vision and up to four images")
+    if args.image and (
+        not args.vision or args.prompt is None or len(args.image) > vision.MAX_IMAGES
+    ):
+        p.error(f"--image requires ask with vision and up to {vision.MAX_IMAGES} images")
     return args
 
 

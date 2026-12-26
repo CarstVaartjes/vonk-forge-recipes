@@ -1,6 +1,13 @@
 {
   "kit": {
     "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "install/fetch.py",
+        "pattern": "^DRAFTER_REV = \"(?P<version>[0-9a-f]{40})\"$",
+        "repo_pattern": "^DRAFTER_MODEL = \"(?P<repo>[\\w.-]+/[\\w.-]+)\"$"
+      },
       "engine": {
         "datasource": "git-ref",
         "file": "install/atlas-source.json",
@@ -21,7 +28,7 @@
     "requirements.lock"
   ],
   "source": {
-    "commit": "1805bce46f15a46df0238631e1f2b8bff2a8f06e",
+    "commit": "b02b1c1996332ad7747dcd572c83961927ebd31d",
     "repo": "Enntity/sparkchonk"
   }
 }
