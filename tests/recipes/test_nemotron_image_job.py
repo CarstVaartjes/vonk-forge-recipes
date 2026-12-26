@@ -104,6 +104,8 @@ def run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         (inputs / "prompt.txt").write_bytes(payload)
         (inputs / "manifest.json").write_text(json.dumps(manifest))
         monkeypatch.setenv("STAND_IN", mode)
+        if mode == "hangs":  # it never listens: no test can answer on a privileged port
+            monkeypatch.setattr(job, "PORT", 1)
         monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", str(timeout))
         settings = {**document.settings.knobs}
         argv = ["job.py", "--output-dir", str(outputs)]

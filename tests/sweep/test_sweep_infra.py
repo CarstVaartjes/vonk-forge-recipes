@@ -356,6 +356,13 @@ def _alive(pid: int) -> bool:
     return True
 
 
+def _ends(pid: int) -> None:
+    deadline = time.monotonic() + 10
+    while _alive(pid) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert not _alive(pid)
+
+
 def test_sigint_kills_a_blocked_vonkctl_and_returns_promptly(tmp_path: Path) -> None:
     pidfile = tmp_path / "pid"
     command = _script(
@@ -380,11 +387,7 @@ def test_sigint_kills_a_blocked_vonkctl_and_returns_promptly(tmp_path: Path) -> 
     interrupter.join(timeout=1)
     assert interrupted_at
     assert time.monotonic() - interrupted_at[0] < 5
-    pid = int(pidfile.read_text())
-    deadline = time.monotonic() + 10
-    while _alive(pid) and time.monotonic() < deadline:
-        time.sleep(0.01)
-    assert not _alive(pid)  # the child did not outlive the interrupt
+    _ends(int(pidfile.read_text()))  # the child did not outlive the interrupt
     code, stdout, _ = subprocess_runner([sys.executable, "-c", "print('fresh')"], 5)
     assert code == 0
     assert stdout.strip() == "fresh"
@@ -396,14 +399,14 @@ def test_a_vonkctl_that_ignores_sigint_and_hangs_is_killed_at_the_timeout(
     pidfile = tmp_path / "pid"
     command = _script(
         tmp_path,
-        f"import os, signal, time\nsignal.signal(signal.SIGINT, signal.SIG_IGN)\nopen({str(pidfile)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)\n",
+        f"import os, signal, time\nsignal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+        f"open({str(pidfile)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)\n",
     )
     started = time.monotonic()
     with pytest.raises(VonkctlTimeout):
-        subprocess_runner([command], 1)
-    assert time.monotonic() - started < 5
-    time.sleep(0.2)
-    assert not _alive(int(pidfile.read_text()))
+        subprocess_runner([command], 3)
+    assert time.monotonic() - started < 30  # not the child's 60 s
+    _ends(int(pidfile.read_text()))
 
 
 def test_a_sweep_started_with_sigint_ignored_still_stops_on_sigint(

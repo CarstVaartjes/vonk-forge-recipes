@@ -25,7 +25,7 @@ from test_dsgb10_launcher import (
 # Like the kit's encoder: it listens at once and answers a ping frame only once it is warm. It logs its arguments and the
 # malloc settings it was started with.
 FAKE_VISION = """import json, os, signal, socketserver, struct, sys, threading, time
-signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
 def log(line):
     with open(os.environ["LOG"], "a") as out:
         out.write(line + "\\n")

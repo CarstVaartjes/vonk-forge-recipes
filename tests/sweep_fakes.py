@@ -2256,12 +2256,18 @@ def make_definitions(recipes: list[FakeRecipe]) -> Any:
     return Definitions(document, ROOT / "qualification")
 
 
-class ImmediateCatalogExecutor(DaemonExecutor):
-    """Instant fake CLI reads are deterministic; blocking-read tests use the real executor."""
+class ImmediateExecutor(DaemonExecutor):
+    """Runs the work in the caller's thread, so the fake clock never races it.
+
+    A test about work that is still going sets ``DaemonExecutor`` itself.
+    """
 
     def submit(self, fn, *args):
         future = Future()
-        future.set_result(fn(*args))
+        try:
+            future.set_result(fn(*args))
+        except BaseException as error:  # noqa: BLE001 - delivered through the future, as the real one does
+            future.set_exception(error)
         return future
 
 
@@ -2316,9 +2322,10 @@ def make_sweep(
         ResultsLog(tmp_path / "results.jsonl", "test-authority"),
         make_definitions(recipes),
         clock,
+        executor=ImmediateExecutor(),
         authored=authored,
     )
-    sweep.catalog_executor = ImmediateCatalogExecutor()
+    sweep.catalog_executor = ImmediateExecutor()
     return sweep, fleet, clock
 
 

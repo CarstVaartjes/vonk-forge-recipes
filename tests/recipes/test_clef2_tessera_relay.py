@@ -85,12 +85,6 @@ class Tessera(BaseHTTPRequestHandler):
         pass
 
 
-def _free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
-
-
 @pytest.fixture
 def front(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[ModuleType, int]]:
     # The front imports the shared completion by name, as it does in the image.
@@ -100,7 +94,7 @@ def front(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[ModuleType, int]]:
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    monkeypatch.setattr(module.TesseraRelay, "upstream", ("127.0.0.1", _free_port()))
+    monkeypatch.setattr(module.TesseraRelay, "upstream", ("127.0.0.1", 1))
     server = sys.modules["systemone_relay"].Front(("127.0.0.1", 0), module.TesseraRelay)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield module, server.server_address[1]
@@ -119,12 +113,13 @@ def _post(port: int, body: dict[str, object]) -> tuple[int, bytes]:
 
 
 def test_relay_completes_decisions_relays_refusals_and_waits_for_tessera(
-    front: tuple[ModuleType, int],
+    front: tuple[ModuleType, int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     module, port = front
-    assert _post(port, REQUEST)[0] == 503
+    assert _post(port, REQUEST)[0] == 503  # nothing answers on a privileged port
 
-    tessera = ThreadingHTTPServer(module.TesseraRelay.upstream, Tessera)
+    tessera = ThreadingHTTPServer(("127.0.0.1", 0), Tessera)
+    monkeypatch.setattr(module.TesseraRelay, "upstream", tessera.server_address)
     threading.Thread(target=tessera.serve_forever, daemon=True).start()
     try:
         status, body = _post(port, REQUEST)
