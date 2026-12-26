@@ -1177,6 +1177,19 @@
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.tensorfold",
       "adapters/qwen/sfxnz-flash-next-tensorfold-dual/licenses/LICENSE.tensorfold"
     ],
+    "adapters/_shared/comfyui_job.py": [
+      "adapters/media/comfyui-core/comfyui_job.py",
+      "adapters/media/comfyui-qwen-image-2512-bf16/comfyui_job.py",
+      "adapters/media/comfyui-qwen-image-2512-fp8-lightning/comfyui_job.py",
+      "adapters/media/comfyui-qwen-image-edit-2511-int8-convrot/comfyui_job.py"
+    ],
+    "adapters/_shared/comfyui_runtime_smoke.py": [
+      "adapters/media/comfyui-core/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-image-controls/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-qwen-image-2512-bf16/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-qwen-image-2512-fp8-lightning/comfyui_runtime_smoke.py",
+      "adapters/media/comfyui-qwen-image-edit-2511-int8-convrot/comfyui_runtime_smoke.py"
+    ],
     "adapters/_shared/d1a7d615-LICENSE": [
       "adapters/three-d/gem-x-motion/LICENSE",
       "adapters/three-d/kimodo/LICENSE"
@@ -1355,6 +1368,31 @@
     "adapters/_shared/fbed13ee-q2_head.py": [
       "adapters/mistral/sojufx-nemochonk-nano-lean-single/q2head/q2_head.py",
       "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/q2head/q2_head.py"
+    ],
+    "adapters/_shared/glb_validation.py": [
+      "adapters/three-d/bpt/glb_validation.py",
+      "adapters/three-d/hunyuan3d-2-1/glb_validation.py",
+      "adapters/three-d/hunyuan3d-omni/glb_validation.py",
+      "adapters/three-d/partcrafter/glb_validation.py",
+      "adapters/three-d/skintokens/glb_validation.py",
+      "adapters/three-d/step1x-3d/glb_validation.py",
+      "adapters/three-d/trellis2-native/glb_validation.py",
+      "adapters/three-d/triposg/glb_validation.py"
+    ],
+    "adapters/_shared/inkling-forced-tool-grammar.py": [
+      "adapters/inkling/atakann-inkling2-mini-sglang-single/inkling-forced-tool-grammar.py",
+      "adapters/inkling/drowzeys-kvquant-dual/inkling-forced-tool-grammar.py",
+      "adapters/inkling/knapcio-single/inkling-forced-tool-grammar.py",
+      "adapters/inkling/knapcio-tp4/inkling-forced-tool-grammar.py",
+      "adapters/inkling/mia-dual/inkling-forced-tool-grammar.py",
+      "adapters/inkling/small-dual/inkling-forced-tool-grammar.py",
+      "adapters/llm/inkling-sglang-eight/inkling-forced-tool-grammar.py",
+      "adapters/nvidia/inkling-2-mini-nvfp4-dspark-nvidia-sglang-single/inkling-forced-tool-grammar.py"
+    ],
+    "adapters/_shared/install-nccl.py": [
+      "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/install-nccl.py",
+      "adapters/glm/tonyd2wild-glm52-quanttrio-four/install-nccl.py",
+      "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/install-nccl.py"
     ],
     "adapters/_shared/launch.sh": [
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/launch.sh",
