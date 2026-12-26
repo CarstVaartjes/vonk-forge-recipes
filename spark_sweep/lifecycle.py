@@ -80,13 +80,7 @@ class ReconciliationStatus(StrEnum):
 class SkipReasonKind(StrEnum):
     FLEET = "fleet"
     CATALOG = "catalog"
-    PLATFORM = "platform"
 
 
 class ReleaseAuthority(StrEnum):
     DEPLOYED_CONTROLLER = "deployed-controller"
-
-
-class DownloadIntentKind(StrEnum):
-    SELECTOR = "selector"
-    RETRY = "retry"

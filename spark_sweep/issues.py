@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from .evidence_contract import QualityNote, read_result
-from .record_contract import RecipeVerdict
+from .lifecycle import RecipeStatus
 from .smoke import STRUCTURED_OUTPUT_CASE
 
 LABEL = "hardware-test"
@@ -51,10 +51,7 @@ def body_for(key: str, entry: Mapping[str, Any]) -> str:
             "",
             f"Not attempted separately: it shares a model with `{entry['inherited_from']}`, whose download failed.",
         ]
-    bundle = entry.get("evidence_bundle") or (
-        entry["evidence"] if isinstance(entry.get("evidence"), str) else None
-    )
-    if bundle:
+    if bundle := entry.get("evidence_bundle"):
         lines += [
             "",
             f"Diagnostics bundle (local, from `vonkctl fleet evidence`): `{bundle}`",
@@ -112,7 +109,7 @@ def structured_output_issue(
         entry.pop("structured_output_issue", None)
         done.append({"recipe": key, "url": url, "action": "closed"})
     missed = [n for n in checks if n.ok is False]
-    if result.core.status is not RecipeVerdict.PASSED or not missed:
+    if result.core.status is not RecipeStatus.PASSED or not missed:
         return done
     title = structured_output_title(key, content)
     if dry_run:

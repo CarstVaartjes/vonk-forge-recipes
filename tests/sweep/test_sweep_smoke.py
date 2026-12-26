@@ -37,7 +37,6 @@ from recipe_tooling.qualification.case_assertions import invalid_case_assertions
 from recipe_tooling.qualification.documents import recipe, recipe_api
 from spark_sweep import (
     memory,
-    policy,
     recovery,
     run,
     smoke,
@@ -984,48 +983,13 @@ def test_history_evidence_keeps_the_quality_notes(
     )
 
 
-def test_a_recipe_that_failed_on_an_answer_under_the_old_rules_is_requeued(
-    tmp_path: Path, gateway: Gateway
-) -> None:
-    gateway.messages["a"] = {"content": "305"}
-    recipe = FakeRecipe("a")
-    sweep, fleet, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], gateway=gateway)
-    sweep.run()
-    # As the old sweep left it: the exact answer failed the smoke case.
-    entry = _entry(sweep)
-    entry.update(
-        status="failed",
-        phase="smoke",
-        failure_class="smoke-assertion",
-        error="path.regex failed at choices.0.message.content: got '305'",
-    )
-    entry.pop("smoke_rules", None)
-    entry.pop("quality", None)
-    sweep.state.data["schema"] = 1
-    sweep.state.save()
-    again, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], fleet=fleet)
-    assert again.run() == 0
-    assert _entry(again)["status"] == "passed"
-    assert _entry(again)["quality"][0]["got"] == "305"
-    assert any(
-        "adopted " in row["message"]
-        and "smoke rules changed: answer quality no longer fails a recipe"
-        in row["message"]
-        for row in again.state.data["events"]
-    )
-    rows = [row for row in again.log.entries() if row.get("step") == "requeue"]
-    assert len(rows) == 1
-    assert rows[0]["previous"]["status"] == "failed"
-
-
-def test_a_functional_failure_under_the_new_rules_is_not_requeued_again(
+def test_a_functional_failure_is_not_requeued_by_a_restart(
     tmp_path: Path, gateway: Gateway
 ) -> None:
     gateway.messages["a"] = {"content": ""}
     recipe = FakeRecipe("a")
     sweep, fleet, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], gateway=gateway)
     sweep.run()
-    assert _entry(sweep)["smoke_rules"] == policy.SMOKE_RULES
     again, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("m1")], fleet=fleet)
     again.run()
     assert not [

@@ -26,6 +26,7 @@ from .sweep_contract import (
     SweepSlotPhase,
 )
 from .sweep_support import (
+    FAILURE_FIELDS,
     INFRA_BASE,
     selects,
 )
@@ -376,14 +377,8 @@ class SweepPlatform:
         entry["previous"] = {"status": entry.get("status"), **previous}
         entry.update(status="pending", attempts=0, requeued_because=why)
         for stale in (
-            "phase",
-            "failure_class",
-            "code",
+            *FAILURE_FIELDS,
             "error",
-            "signature",
-            "cluster",
-            "evidence",
-            "evidence_bundle",
             "inherited_from",
             "not_before",
             "defer_until",
