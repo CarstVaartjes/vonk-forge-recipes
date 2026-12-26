@@ -108,10 +108,9 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     manifest_path.read_text(encoding="utf-8")
                 )
                 if manifest.kit is not None:
-                    owns = (
-                        manifest.source is not None
-                        and manifest.source.repo.lower() == repo.lower()
-                    )
+                    # The refresh's own question (``catalog_view.adapter_pin``).
+                    pin = vendored._source(adapter, manifest)
+                    owns = pin is not None and pin[0].lower() == repo.lower()
                     if judges_whole_kit(
                         kit_citation_scope(adapter, repo),
                         owns_adapter=owns,
@@ -119,7 +118,7 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     ):
                         kits[repo.lower()].whole.add(commit)
                     used |= {d.file for d in manifest.kit.dependencies.values()}
-                used |= _vendored_paths(adapter, manifest, repo)
+                used |= vendored.vendored_paths(adapter, manifest, repo)
                 _add_successor(kits[repo.lower()], commit, manifest)
             name = adapter.relative_to(root).as_posix()
             texts.setdefault(repo.lower(), {}).update(
@@ -172,7 +171,7 @@ def _add_vendored_tiers(
             return
         repo = manifest.source.repo
         kits[repo.lower()].pins.setdefault(manifest.source.commit, set()).update(
-            _vendored_paths(adapter, manifest, repo)
+            vendored.vendored_paths(adapter, manifest, repo)
         )
         _add_successor(kits[repo.lower()], manifest.source.commit, manifest)
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -194,26 +193,6 @@ class Tree(BaseModel):
 
     tree: list[TreeEntry] = []
     truncated: bool = False
-
-
-def _vendored_paths(adapter: Path, manifest: VendoredManifest, repo: str) -> set[str]:
-    """The upstream paths of ``repo`` that the adapter's files are copies of.
-
-    An ``also`` file keeps its path; a source file maps through the manifest's renames
-    (the mapping ``check-vendored-upstream`` verifies the bytes with).
-    """
-    paths: set[str] = set()
-    for source, files in vendored.vendored_files(adapter, manifest).items():
-        if source.lower() != repo.lower():
-            continue
-        for rel in files:
-            if any(rel.startswith(tuple(e.files)) for e in manifest.also):
-                paths.add(rel)
-            else:
-                paths.update(
-                    vendored.candidates(rel, manifest.renamed, manifest.renamed_dirs)
-                )
-    return paths
 
 
 def readme_path(files: dict[str, str]) -> str | None:
@@ -280,10 +259,12 @@ def match_kit_move(
     # path, status, blob, used, the blobs of the pins it differs from
     flagged: list[tuple[str, str, str, bool, tuple[str, ...]]] = []
     differs = dict.fromkeys(known, 0)
-    # A pin's scope: the directories of the files its adapters use ("" is the root);
-    # a whole-kit pin's scope is the root.
+    # A pin's scope: the directories of the files its adapters use ("" is the root); a
+    # copied README says nothing about its directory. A whole-kit pin's is the root.
     scopes = {
-        pin: {""} if pin in kit.whole else {p.rpartition("/")[0] for p in paths}
+        pin: {""}
+        if pin in kit.whole
+        else {p.rpartition("/")[0] for p in paths if not refresh_model.documentation(p)}
         for pin, paths in kit.pins.items()
     }
 

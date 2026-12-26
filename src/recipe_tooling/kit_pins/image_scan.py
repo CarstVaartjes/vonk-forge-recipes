@@ -225,13 +225,14 @@ def kit_images(
 
 
 def kit_scope(recipe: dict[str, Any]) -> str:
-    """The directory of a monorepo kit: where the recipe's citation of a file points."""
+    """The directory of a monorepo kit: what the recipe cites, or where that file is."""
     reference = str(recipe.get("provenance", {}).get("source_reference", ""))
     match = re.match(
-        r"^https://github\.com/[^/]+/[^/]+/blob/[0-9a-f]{40}/(?P<dir>.+)/[^/]+$",
+        r"^https://github\.com/[^/]+/[^/]+/"
+        r"(?:blob/[0-9a-f]{40}/(?P<dir>.+)/[^/]+|tree/[0-9a-f]{40}/(?P<tree>.+?)/?)$",
         reference,
     )
-    return f"{match['dir']}/" if match else ""
+    return f"{match['dir'] or match['tree']}/" if match else ""
 
 
 def dockerfile_images(adapter: Path, recipe: dict[str, Any]) -> set[str]:

@@ -28,6 +28,7 @@ from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import github_facts, vendored_upstream
 from recipe_tooling.checks import image_provenance
 from recipe_tooling.kit_pins import consumers as kit_consumers
+from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -451,6 +452,14 @@ class RefreshTests(unittest.TestCase):
             )[0]
             == "0.6.8"
         )
+
+    def test_a_tag_that_is_gone_is_a_review_not_an_unanswered_read(self) -> None:
+        with patch.object(
+            kit_upstream.Registry, "resolve", side_effect=kit_model.NotServed("404")
+        ):
+            result = self.assess(eugr_registry(), self.identical)
+        assert result.reasons
+        assert not result.unreachable
 
     def test_a_tag_naming_an_older_build_never_downgrades_the_pin(self) -> None:
         # A promoted release (:latest) behind a pin taken from a newer main image.

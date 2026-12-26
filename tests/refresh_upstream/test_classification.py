@@ -7,15 +7,19 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
+import pytest
 from documents import tensorfold_document
 from refresh_helpers import (
     NEW,
     OLD,
+    NoReleases,
     classify,
     comparison,
+    head_facts,
     model_with,
     single_recipe_catalog,
 )
@@ -34,6 +38,7 @@ from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
+from recipe_tooling.upstream_http import UpstreamUnanswered
 from vonk_forge_contracts import (
     QualificationIdentity,
     QualificationMeasuredRoleMemory,
@@ -200,6 +205,7 @@ class NothingRunsTests(unittest.TestCase):
         patched=None,
         adapter=Path("missing"),
         tree=None,
+        http=None,
     ):
         catalog = single_recipe_catalog(f"https://github.com/example/recipe/tree/{OLD}")
         if document is not None:
@@ -208,7 +214,7 @@ class NothingRunsTests(unittest.TestCase):
             recipe = catalog.recipes["recipe"]
             recipe["runtime"] = {"engine": engine}
             recipe["topology"] = {"roles": []}
-        assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+        assessor = refresh_assessment.Assessor(catalog, http or NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
         assessor.target = lambda _provider, _repo: self.TARGET  # pyright: ignore[reportAttributeAccessIssue]
         patches = [
             patch(
@@ -249,6 +255,43 @@ class NothingRunsTests(unittest.TestCase):
             active.start()
             self.addCleanup(active.stop)
         return assessor.assess("recipe")
+
+    def test_a_version_is_stepped_only_when_no_upstream_publishes_numbers(self) -> None:
+        # The new commit names no version: 1.0.1 would look like the creator's next one,
+        # also when the creator withdrew 1.0.0.
+        moved = comparison(files=("src/model.py",))
+        for tags, version in (
+            ((), "1.0.1"),
+            ((("kit-7", OLD),), "1.0.1"),
+            ((("v1.0.0", OLD),), "1.0.0"),
+            ((("v0.9.0", OLD),), "1.0.0"),
+        ):
+            facts = head_facts("example/recipe", NEW, tags=tags)
+            http = SimpleNamespace(repo_facts=lambda _repo, facts=facts: facts)
+            result = self.assess(moved, http=http)
+            assert result.version is not None
+            assert result.version[0] == version
+
+    def test_a_version_the_dockerfile_states_is_not_stepped(self) -> None:
+        source = f"https://github.com/example/recipe/tree/{OLD}"
+        document = single_recipe_catalog(source).recipes["recipe"]
+        with tempfile.TemporaryDirectory() as directory:
+            label = 'LABEL org.opencontainers.image.version="engine v1.0.0"\n'
+            (Path(directory) / "Dockerfile").write_text("FROM x\n" + label)
+            document["execution"] = {"build": {"context": {"path": directory}}}
+            result = self.assess(comparison(files=("src/a.py",)), document=document)
+        assert result.version is not None
+        assert result.version[0] == "1.0.0"
+
+    def test_an_upstream_answered_in_part_is_not_checked_this_run(self) -> None:
+        def partial(_repo: str):
+            raise RuntimeError("GitHub GraphQL answered example/recipe in part")
+
+        with pytest.raises(UpstreamUnanswered):
+            self.assess(
+                comparison(files=("src/model.py",)),
+                http=SimpleNamespace(repo_facts=partial),
+            )
 
     def test_whole_repository_move_of_docs_and_benchmarks_is_current(self) -> None:
         result = self.assess(
@@ -522,7 +565,7 @@ class NothingRunsTests(unittest.TestCase):
         catalog = single_recipe_catalog(
             f"https://huggingface.co/example/model/tree/{OLD}"
         )
-        assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+        assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, {})  # pyright: ignore[reportArgumentType]
         assessor.target = lambda _provider, _repo: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
             "huggingface", "example/model", NEW, "2026-09-30", None, None, "u"
         )
@@ -788,7 +831,7 @@ class ArchiveLabelTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                NoReleases(),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -833,7 +876,7 @@ class ArchiveLabelTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                NoReleases(),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -956,7 +999,7 @@ class ReleaseAssetTests(unittest.TestCase):
             f"https://dl/v1.2.4/{self.asset('1.2.4')}.sha256": self.NEW_SHA256,
         }
 
-        class FakeHttp:
+        class FakeHttp(NoReleases):
             def github(self, path):
                 prefix = f"repos/{test.REPO}/releases/tags/"
                 if path.startswith(prefix):
@@ -1226,7 +1269,7 @@ class EnvelopeTests(unittest.TestCase):
         result = refresh_model.Assessment("recipe")
         assessor = refresh_assessment.Assessor(
             refresh_catalog_view.Catalog(Path()),
-            object(),  # pyright: ignore[reportArgumentType]
+            NoReleases(),  # pyright: ignore[reportArgumentType]
             None,
             {"recipes": []},
         )
@@ -1275,7 +1318,7 @@ class EnvelopeTests(unittest.TestCase):
         result = refresh_model.Assessment("recipe")
         assessor = refresh_assessment.Assessor(
             refresh_catalog_view.Catalog(Path()),
-            object(),  # pyright: ignore[reportArgumentType]
+            NoReleases(),  # pyright: ignore[reportArgumentType]
             None,
             {"recipes": []},
         )

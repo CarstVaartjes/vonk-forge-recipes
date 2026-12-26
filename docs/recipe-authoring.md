@@ -114,7 +114,7 @@ The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue pe
 creator finding for the recipe agent, never changing a recipe itself:
 `upstream-superseded` (a pinned repository's README names its successor),
 `upstream-new-repo` (a followed creator's repository created in the last 30 days names a carried family in the repository name, or in the description with a version or size closely after it),
-`upstream-renamed` (GitHub answers a Model's repository under a new name; the Controller does not follow the redirect, so point the Model source at it; recipe and kit references are never fetched, so a rename there files nothing)
+`upstream-renamed` (GitHub answers a Model's repository under a new name; the Controller does not follow the redirect, so point the Model source at it; recipe and kit references are never fetched, so a rename there files nothing; a Model repository Hugging Face renamed is a `missing` observation)
 and `upstream-kit-moved`. The drift tool never closes these issues: a recipe PR that resolves one writes `Closes #N` for it in its description. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
@@ -133,8 +133,8 @@ tier, while any launch-named script, named by an adapter or not, is judged.
 An adapter without `kit-lock.json` whose `vendored-upstream.json` `source` repository an adapter's kit-lock names is carried at that `source` commit.
 And it lists every runtime file an adapter vendors
 or declares (marked "an adapter uses it", listed first) that differs from the pin of that
-adapter or went away. A pin's scope is the directories of the files its adapters use
-(the root when one is a top-level file, and for a pin whose adapter builds from the whole
+adapter or went away. A pin's scope is the directories of the files its adapters use, copied
+text files aside (the root when one is a top-level file, and for a pin whose adapter builds from the whole
 kit: `kit.whole` in its manifest, the default, and not scoped to a cited subdirectory, the
 refresh's `judges_whole_kit`): content a pin carries inside its scope was
 judged by that recipe's author and is not listed. So a tier added between two pins is
@@ -2059,7 +2059,10 @@ ineffective): leave it out and say so in the version note.
 the upstream project publishes versions (GitHub releases or tags at the pinned
 commit, or a versioned changelog entry), use the upstream version as upstream
 spells it, without a leading `v`, and its release date. Otherwise keep the
-recipe's own semantic version and bump it with each change. The recipe
+recipe's own semantic version and bump it with each change. Beside an
+upstream that publishes numbers (a version tag, or the version the Dockerfile's
+`org.opencontainers.image.version` states) the refresh never steps one, as it would read as
+that upstream's next release: the recipe keeps its version until upstream names another. The recipe
 document carries no release history; the Git history and the pull request
 hold it.
 
@@ -2100,11 +2103,13 @@ implement automatic selection (`tests/tools/test_check_upstream_drift.py`,
 `tests/refresh_upstream/`): newest release/tag or head, preserving inferred
 non-default branches and declared release lines. Never downgrade an ahead pin: a pin
 already past the newest release/tag (ahead of it, or diverged and committed later, as
-with a release cut from a release branch) follows its branch head instead.
+with a release cut from a release branch) follows its branch head instead. A recipe whose
+`release.version` is a tag of a named series (`spark-ds41f-1221`) then follows the series tag
+with the newest commit, not the head (`pinning.newest_in_series`).
 Both scanners read providers through `src/recipe_tooling/upstream_http.py`, which classifies
 every failed read once (`Failure`). A rate limit (429, 503, or GitHub's 403 rate limit:
 `x-ratelimit-remaining: 0`, `Retry-After`, or a "rate limit" message) is retried with
-backoff and jitter, honouring `Retry-After` (seconds or date) or `x-ratelimit-reset`; if it
+backoff and jitter, honouring `Retry-After` (seconds or date) or a future `x-ratelimit-reset`; if it
 persists it marks that quota pool busy for the advised time (the rest of the run does not
 ask it; pools are GitHub REST and GraphQL, the Hugging Face API and its resolver, each with
 and without a credential)
@@ -2284,10 +2289,12 @@ line opens its own comment line; `FROM` and `LABEL` own the identity. A header
 without that line is kept and, like kit image pins, keeps the manual header review.
 A followed image sets the recipe's `release.version` and `released_at` to the upstream
 version (the highest plain version tag) at the build commit the image records, and that tag
-commit's date, as section 4 says; a commit no version tag names steps the recipe's own version.
+commit's date, as section 4 says; for a commit no version tag names, section 4 also says whether the
+recipe's own version steps.
 A recipe whose image is unchanged keeps its label until something else moves the recipe
 (a wrong label alone opens no pull request: it would cost the recipe its proven status); that
-move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback.
+move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback;
+a followed tag the registry no longer serves is a review.
 
 ### Kit-built recipes: the kit declares what it builds on
 
@@ -2419,14 +2426,13 @@ repository's newest revision or an image repository's newest tag.
   `refresh_model.never_runs` excludes (the rule the kit-moved signal uses too, e.g.
   `experiments/`, `systemd/`, `scripts/port*.sh`, other-hardware tiers). Runtime, so a review: patches, launch
   scripts (`*.sh`, `start`/`serve`/`run` Python), configuration and dependency files,
-  Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
-  comparison is never trusted, nor a truncated one: GitHub lists every changed file of a
-  comparison (up to 300) whatever the number of commits, so only a list of 300 files is
-  truncated; a long range with fewer files is judged file by file. A kit scoped to the
-  subdirectories it cites is complete despite a truncated list when each subdirectory's git
-  tree is the same at both commits (`catalog_view.scoped`): nothing it runs changed, so
-  the move is a no-op and an open review issue closes as current; a changed tree stays
-  truncated, a review.
+  Dockerfiles, and any file the adapter ships a copy of, at the same path, at its path below the
+  cited directory or under the name the manifest's renames give it (`catalog_view.mirrored_paths`). A diverged
+  comparison is never trusted. GitHub's list of changed files stops at 300 and is absent for
+  a rewritten history; the refresh then takes every changed file from the two commits' git
+  trees (`items.completed`), so a review is about those files and a new head that leaves them
+  alone does not reopen it. When a tree cannot be read whole, or holds submodules, the list
+  stays incomplete, which is a review.
 - **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
   is not a kit (an engine it builds or installs) is judged by every changed file too. A changed
   `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name, and a
@@ -2447,8 +2453,8 @@ repository's newest revision or an image repository's newest tag.
   reasons it lists without the pins' own commits. That content is the blobs of the changed files
   judged: of a whole repository or a kit's tier subfolder only the blocking ones (the files that
   make the move need review, `classification.blocking_paths`, the same predicate as the reasons)
-  plus a patch's target files, and the files an adapter uses or vendors; the subfolder's tree, or
-  else the head, when GitHub cannot list the comparison; and a Model revision. An image digest
+  plus a patch's target files, and the files an adapter uses or vendors; the head when
+  the changed files are not all known; and every file of a Model repository but its metadata. An image digest
   is not in that content: it is part of the held text the finding already covers. A head that
   moves without changing that content keeps it closed; a changed judged file, a moved pin, or a
   new reason or id in one (an image digest, a kit's declared commit) reopens it.

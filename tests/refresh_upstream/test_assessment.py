@@ -24,7 +24,15 @@ from urllib.request import Request
 import documents
 import pytest
 from catalog_documents import catalog_models
-from refresh_helpers import NEW, OLD, OLD_YAML, comparison, head_facts, model_with
+from refresh_helpers import (
+    NEW,
+    OLD,
+    OLD_YAML,
+    NoReleases,
+    comparison,
+    head_facts,
+    model_with,
+)
 from repo_root import ROOT
 from warning_asserts import assert_not_warns, assert_warns
 
@@ -118,7 +126,7 @@ class EmbeddedSourceReviewTests(unittest.TestCase):
                 }
             },
         )
-        assessor = refresh_assessment.Assessor(catalog, object(), None, embedded)  # pyright: ignore[reportArgumentType]
+        assessor = refresh_assessment.Assessor(catalog, NoReleases(), None, embedded)  # pyright: ignore[reportArgumentType]
         target = refresh_model.Target(
             "github",
             "example/recipe",
@@ -1153,7 +1161,7 @@ class WholeFalseKitMoveTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                NoReleases(),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )

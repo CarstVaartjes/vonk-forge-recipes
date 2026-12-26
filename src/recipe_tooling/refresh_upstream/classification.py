@@ -406,8 +406,7 @@ def classify_changes(
     Otherwise it lists the used files that differ between the two commits, and nothing
     else upstream matters: unrelated changes, a truncated comparison and a diverged
     history (the caller has rejected a pin that is ahead) are not reasons. A kit's
-    comparison arrives scoped (``catalog_view.scoped``): it is truncated only when a
-    scope directory's tree changed and GitHub's 300-file list may have left its files out.
+    comparison arrives scoped (``catalog_view.scoped``).
     ``unrun`` names the blocking shell scripts and Makefiles the adapter never runs
     (``catalog_view.unrun_build_files``); their change is not a reason. The Assessor
     passes it only to decide whether a move is a no-op: a move that happens is
@@ -453,7 +452,7 @@ def classify_changes(
             )
     elif comparison.status not in {"ahead", "identical"}:
         reasons.append(f"upstream comparison reported '{comparison.status}'")
-    if comparison.truncated:
+    if comparison.truncated and not rewritten:
         reasons.append("too many upstream changes to inspect (300+ files)")
     changed = changed_paths(comparison)
     blocking = blocking_paths(comparison, mirrored, harmless, unrun)
@@ -697,9 +696,16 @@ def refreshed_model(
 
 
 def released(
-    recipe: dict[str, Any], items: list[refresh_model.Item]
+    recipe: dict[str, Any],
+    items: list[refresh_model.Item],
+    *,
+    upstream_is_numbered: bool = False,
 ) -> tuple[str, str]:
-    """``(version, released_at)`` for a refreshed recipe (docs/recipe-authoring.md section 4)."""
+    """``(version, released_at)`` for a refreshed recipe (docs/recipe-authoring.md section 4).
+
+    A recipe's own number is stepped. Beside an upstream that publishes numbers it stays
+    until that upstream names another: a stepped one would read as its release.
+    """
     current = recipe["release"]["version"]
     published = next(
         (i for i in items if i.kind in {"source", "adapter"} and i.target.version), None
@@ -715,7 +721,7 @@ def released(
         except ValueError:
             pass
     match = refresh_model.OWN_VERSION.match(current)
-    if match is None:
+    if match is None or upstream_is_numbered:
         return current, max(date, recipe["release"]["released_at"])
     major, minor, patch = (int(part) for part in match.groups())
     return f"{major}.{minor}.{patch + 1}", max(date, recipe["release"]["released_at"])
