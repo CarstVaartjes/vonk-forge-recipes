@@ -5,7 +5,7 @@
   "note": "Hardware overlays for Amazon Ergo on 4x DGX Spark (sm_121) EP=4, measured on tesserax v0.6.6.",
   "overlays": {
     "cuda": {
-      "min_tesserax": ">=0.6.6",
+      "min_tesserax": ">=0.8.2",
       "note": "CUDA backend root.",
       "overlays": {
         "sm_121": {
@@ -31,6 +31,20 @@
               "size": {
                 "device_bytes": 97312897680
               }
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 4,
+                "variant": "exlr8-2p5"
+              },
+              "note": "kindlingai/recipes@aaf4705 stated 10 sessions of 131,072 tokens and no pool.",
+              "serve": {
+                "kv_cache_tokens": 1310720,
+                "kv_dtype": "fp8",
+                "max_model_len": 131072,
+                "slots": 10
+              }
             }
           ],
           "source": "hand",
@@ -39,5 +53,5 @@
       }
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }

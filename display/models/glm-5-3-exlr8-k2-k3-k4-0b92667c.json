@@ -6,11 +6,11 @@
     "text-generation",
     "tool-use"
   ],
-  "description": "Exact public KindlingAI GLM 5.3 exlr8 release (0.7: K2, K3 and K4 expert widths, width manifests including bit387, dense files) at revision 8e56f83c, as pinned by KindlingAI's EXLR8 tessera recipe for four Sparks. Each recipe selects the width files its manifest reads.",
+  "description": "Exact public KindlingAI GLM 5.3 exlr8 release (1.0: K2, K3 and K4 expert widths, width manifests including bit387, dense files re-encoded at trellis K6) at revision 0b92667c, as pinned by KindlingAI's EXLR8 tessera recipe for four Sparks. Each recipe selects the width files its manifest reads.",
   "family_title": "GLM 5.3 EXLR8",
   "identity": {
     "publisher": "kindlingai",
-    "slug": "glm-5-3-exlr8-k2-k3-k4-8e56f83c"
+    "slug": "glm-5-3-exlr8-k2-k3-k4-0b92667c"
   },
   "kind": "model-display",
   "license": {
@@ -19,7 +19,7 @@
       "Z.AI"
     ],
     "spdx": "LicenseRef-GLM-5.3",
-    "url": "https://huggingface.co/kindlingai/glm-5.3-exlr8-k2-k3-k4/blob/8e56f83ceae3a35cc465c544f5fbaf71e8a6c789/LICENSE"
+    "url": "https://huggingface.co/kindlingai/glm-5.3-exlr8-k2-k3-k4/blob/0b92667c2f9ecf5b685d707f1f66b1ac772d6683/LICENSE"
   },
   "lineage": {
     "base_model": "zai-org/GLM-5.3-BF16",
