@@ -1521,6 +1521,17 @@ the creator's launcher wants available for its 8,192-token chunk, which covers w
 0.4 GB on rank 0, an estimate from the creator's reading. It is above the admission maximum, so the recipe runs on otherwise
 idle Sparks.
 
+1890peachypeachy's Ling 3.3 Flash recipe (`adapters/ling/1890peachypeachy-ling33-flash-four`,
+`tests/recipes/test_ling33_hybrid_checkpoint.py`) serves a checkpoint nobody publishes: Xylolabs' NVFP4 experts with the
+block-FP8 trunk of inclusionAI's release, joined by the kit's `merge_fp8_trunk.py`. The recipe binds both Models and selects
+only the files that step reads (the trunk Model is a component binding). `prepare_checkpoint.py` runs the vendored script on
+each Spark's first start with its fixed directory moved to `$XDG_CACHE_HOME/ling33-nvfp4-fp8t` and `os.link` replaced by a
+symlink (`/models` is a read-only mount on another device), in a staging directory renamed into place, and builds again when
+`VONK_MODEL_REVISION`, `VONK_TRUNK_REVISION` or the script changes; `working_bytes` covers the trunk shards it writes. The
+kit's image is a local tag, so the Dockerfile builds its runtime from what `docs/HILLCLIMB.md` names, both `git-ref`
+dependencies of the kit: vLLM's own wheel of that commit over the nearest nightly image, and SparkNet with the vLLM plugin of
+the creator's Ling 3.2 Flash kit. A refresh that moves either commit also moves its digest `ARG` by hand.
+
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,
 `q4_http` and `libdual_sam_v2.so` from the engine commit the kit's `profiles.sh` declares (`FORK_COMMIT`, a `git-ref`
