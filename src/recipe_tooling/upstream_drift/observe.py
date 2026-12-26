@@ -219,9 +219,10 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
     try:
         observed_version: str | None = None
         if watch.release_source is not None:
+            # The repository first: one missing as a whole is not a gone pin.
+            latest = watch_facts(client, watch).latest_release
             if not _pinned_exists(client, watch):
                 raise PinGone("pinned release or selected assets are missing")
-            latest = watch_facts(client, watch).latest_release
             if latest is None:
                 raise RemoteNotFound("the repository has no latest release")
             if latest.id <= 0:

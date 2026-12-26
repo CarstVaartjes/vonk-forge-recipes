@@ -653,6 +653,9 @@ class ReleaseAssetWatchTests(unittest.TestCase):
         )
         gone = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
         assert (gone.status, gone.pin_gone) == ("missing", True)
+        del client.facts.facts["valeoai/NAF"]  # the whole repository, not the pin
+        away = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert (away.status, away.pin_gone) == ("missing", False)
 
 
 MIA_BANNER = """# 🚨 NEW, BETTER RECIPE AVAILABLE — EVERYONE SHOULD USE IT 🚨

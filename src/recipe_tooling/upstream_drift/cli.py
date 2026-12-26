@@ -254,7 +254,8 @@ GUIDANCE = {
         "new name now.\n\n"
     ),
     "pin-gone": (
-        "The listed recipes no longer install. Bind them to a Model of a revision the "
+        "With no recipe listed, remove the Model. A listed recipe no longer installs: "
+        "bind it to a Model of a revision the "
         "repository still has and compare its files by sha256: with identical bytes "
         "nothing else changes, with other bytes it is a refresh of the recipe; when "
         "neither runs, remove the recipe.\n\n"
