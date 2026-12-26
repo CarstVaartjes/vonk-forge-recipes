@@ -50,8 +50,8 @@ a Renovate regex manager::
   ``case`` on the model id). The lock records the repository with the value, and a kit
   that moves to another repository is a review like a moved ref.
 * ``override`` is the only way to deviate from the kit (a known-bad upstream, a security
-  fix). It needs a reason, replaces the declaration (``ref``, ``revision`` or ``digest``,
-  and ``repo`` when it is another repository); refresh reports it as overridden and
+  fix). It needs a reason, replaces the declaration (``ref``, ``commit``,
+  ``revision`` or ``digest``, plus ``repo`` when that value is of another repository); refresh reports it as overridden and
   proposes nothing.
 
 ``kit-lock.json`` is the derived, committed result::
@@ -92,7 +92,7 @@ documentation, tests, evidence and CI files are not scanned, a README only for i
 creator image the kit references must be one the recipe's Dockerfile builds ``FROM``, or be
 recorded for that recipe in ``policy/kit-image-exceptions.json`` with a reason::
 
-    {"<recipe id>": {"ghcr.io/owner/name": "why the recipe does not run it"}}
+    {"<recipe id>": "why the recipe does not run the image"}
 
 The check also reads the TensorFold version each recipe runs, whatever form its pin has, and fails
 when the launcher lacks what that version requires (``recipe_tooling.tensorfold``).

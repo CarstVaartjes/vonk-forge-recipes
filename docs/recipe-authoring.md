@@ -648,9 +648,9 @@ credential requirements and report provider access errors accurately.
 
 Reference exact validated Model documents by the `document_sha256` of their
 published JSON (written as `models[].model.content_sha256`), and their file IDs
-(`file_id`); do not duplicate their manifests. Mount the selected files for the
-required topology roles: a selector's `roles` are `topology.roles[].name`
-values, not the Model file's roles. Model mounts are always read-only.
+(`file_id`); do not duplicate their manifests. Every file names every role of the
+recipe in `roles`, because each Spark gets the whole model; the values are
+`topology.roles[].name`, not the Model file's roles. Model mounts are always read-only.
 
 A selection that mounts every file of its Model, in the Model's order, with one
 mount and one `roles` list, is authored as a rule instead of a list:
@@ -666,8 +666,8 @@ is authoring shorthand only: the build expands it against `models/<slug>.json`
 `files`, is the published Recipe whose digest is the `content_sha256`. Tools read a
 recipe through `read_recipe_document` (or `qualification/documents.py`), never raw,
 when they hash it, validate it or read `models[].files`; writers pass the result
-through `authored_recipe`. A subset, a different order, or per-file mounts or
-roles stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
+through `authored_recipe`. A subset, a different order or per-file mounts
+stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
 rule-shaped list; run `tools/recipes-cli compact-recipe-files` to rewrite it (the published
 document cannot change).
 
@@ -888,7 +888,12 @@ role measured above the admission maximum, a row measured under a larger vLLM bu
 the new recipe's, and content that ran other model digests (a weight switch) carry nothing.
 The whole-catalog run (no `--base`) lists a lower peak as a `WARNING` and stays advisory
 permanently. It is checked for admissibility
-on an idle Spark. An honest peak that is not admissible is an estimate; the
+on an idle Spark.
+A creator's lowest MemAvailable is subtracted from the total memory that creator reports, and from a Spark's
+130,663,231,488 bytes only when it reports none. An engine that sizes itself to the free memory declares the
+creator's measured peak, not the ceiling it may grow to. A job recipe whose request sets the resolution or length
+declares the peak of the creator's documented default until the try measures it.
+An honest peak that is not admissible is an estimate; the
 try decides, so it warns and never blocks. Never shave the number. Before the
 first try, compare selected weights per rank plus loading overhead with usable
 memory (`per_rank_need`) and record the predicted outcome, and any creator
@@ -1661,7 +1666,7 @@ serves the Controller's `--host`/`--port`, a worker's own listener stays on loop
 one of the tokens it replaces refuses, and the image build runs `atlas-serve --check` (the creator's `launch()` for
 both ranks of every two-Spark profile in the image), so a creator interface change fails the build, not the hardware
 start. The creator's `docker run` host settings are left out: `--ipc host`, `IPC_LOCK` and `SYS_NICE` (nothing in the
-engine needs them) and `--memory 114g` (the platform sets no container memory limit). The engine's whole footprint is
+engine needs them) and `--memory 114g` (the platform sets no container memory limit). SparkGLM's whole footprint is
 bounded by the profile's `--gpu-memory-utilization` of the device total (Atlas sizes its KV pool to that ceiling,
 lowered, never raised, by free memory: `crates/spark-model/src/factory/build/kv_budget.rs`), a fixed amount on a Spark.
 A two-Spark recipe owns its Sparks, so it takes the creator's dedicated-node value through the creator's own switch
@@ -1823,8 +1828,8 @@ environment is every value of the kit's `tools/engine.env` (`HIBANA_COPY_DEPTH=1
 the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
 creator's measurement at the kit's first release: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the
-peak is the node's memory, minus 12 GiB and 2 GiB); the creator reports 109 GiB for
-kit 1.2.0, and the recipe keeps the higher figure until a hardware try measures the new one.
+peak is the node's memory, minus 12 GiB and 2 GiB); the kit's current README reports
+109 GiB, and the recipe keeps the higher figure.
 
 prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
 seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
@@ -1957,8 +1962,8 @@ disagree with its launch. The same test checks each smoke case's request
 function; `auto` for `T_PRODUCT`, `NEM_TOOL` and `LOW_T_WEATHER`; a case with tools and no
 `tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
 list is non-empty it must hold the case's class (`auto` and `none` are always
-honoured; a route with tools `none` takes no tool case), or the engine refuses the forced choice with HTTP 400 (TensorFold has
-no grammar). Use a case that sends a listed choice, or list the choice only when
+honoured; a route with tools `none` takes no tool case), or the engine refuses the forced choice with HTTP 400 (a TensorFold
+backend without a grammar does). Use a case that sends a listed choice, or list the choice only when
 the engine enforces it. An SGLang recipe with `--reasoning-parser inkling`
 copies and runs the shared `inkling-forced-tool-grammar.py` build patch, so a
 required or named tool choice is one call; without it the reasoning wrapper
@@ -2026,8 +2031,8 @@ build anything.
 **Memory per choice.** When a choice changes what a role uses (a smaller pool for
 sharing the Spark, wider weights, a longer context), give it that role's own
 `memory` block, sourced like any peak (memory section): the creator's lowest
-MemAvailable for that preset, or the creator's stated total as an estimate until
-the hardware try. It replaces the role's whole block for that choice
+MemAvailable for that preset, or the creator's stated total. It stays an estimate: the sweep
+measures the default launch only. It replaces the role's whole block for that choice
 (`with_option_choices` merges it into `topology.roles`), so admission, the fleet
 profile capacity and every offline memory check judge that choice on it. The
 role's own block stays the default launch's, which is what the sweep measures:
@@ -2291,7 +2296,8 @@ image's repository (`provenance.source_reference`, the `org.opencontainers.image
 label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer
 the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
-tag such as `main`, so recipes follow releases. `tools/recipes-cli check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
+tag such as `main`, so recipes follow releases. A kit that needs a newer engine than the promoted tag
+(a pre-release, a commit build) wins: pin what the kit runs. `tools/recipes-cli check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
 An unavailable recorded commit needs the explicit unverified provenance mark
 and review; do not claim a byte comparison that could not run. An unreadable
 provider (registry, GitHub; `check-image-provenance`, `kit-pins check`,
@@ -2371,7 +2377,7 @@ repository's newest revision or an image repository's newest tag.
   Dockerfile's `FROM` or `base_image` for an `oci-image` is not the locked digest.
 - **Override.** A recipe may deliberately deviate (a known-bad upstream, a mutable alias the
   kit names, a security fix) with `"override": {"ref": ..., "reason": ...}` on the
-  dependency (`revision`, `digest` and `repo` are accepted where they apply). The lock records
+  dependency (one of `ref`, `commit`, `revision` or `digest`; `repo` only beside one of them). The lock records
   it, refresh reports it as overridden and proposes nothing.
 - **Monorepo kits.** A kit that is one directory of a creator's repository, of which the
   recipe uses only the declared values (NVIDIA's playbooks name their TensorRT-LLM image in a
@@ -2474,8 +2480,7 @@ repository's newest revision or an image repository's newest tag.
   is not in that content: it is part of the held text the finding already covers. A head that
   moves without changing that content keeps it closed; a changed judged file, a moved pin, or a
   new reason or id in one (an image digest, a kit's declared commit) reopens it.
-  The kit-moved signal keys on blobs too; one shared helper (`refresh_model.content_digest`)
-  follows once PR #4416 lands.
+  The kit-moved signal keys on blobs too.
 
 ## 5. Validate and exercise the result
 
