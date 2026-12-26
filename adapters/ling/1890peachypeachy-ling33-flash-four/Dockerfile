@@ -29,6 +29,20 @@ RUN wheel="vllm-${VLLM_VERSION}-cp311-abi3-manylinux_2_28_aarch64.whl" \
     && python3 -m pip install --no-cache-dir --no-index --no-deps --force-reinstall "/tmp/$wheel" \
     && rm "/tmp/$wheel"
 
+# Build-time sm_121 kernel scan (scan-sm121.py; rules in docs/recipe-authoring.md) over every native extension of the wheel.
+# Required to carry a loadable image are the ones this launch runs: _C, _flashkda_C (the KDA layers' prefill) and _vllm_fa2_C
+# (the vision encoder's attention). Left out are the ones the wheel ships without code for the Spark, which vLLM does not
+# choose on it: _flashmla_C and _deepselect_C (sm_100f at most) and _vllm_fa3_C (sm_90a). A new extension is scanned too.
+# Humming, TileLang and DeepGEMM kernels compile at run time and are not covered.
+COPY scan-sm121.py /tmp/scan-sm121.py
+RUN set -eu; \
+    vllm="$(python3 -c 'import importlib.util as u; print(u.find_spec("vllm").submodule_search_locations[0])')"; \
+    others="$(find "$vllm" -name '*.so' ! -name '_C.abi3.so' ! -name '_flashkda_C.*' ! -name '_vllm_fa2_C.*' \
+        ! -name '_flashmla_C.*' ! -name '_deepselect_C.*' ! -name '_vllm_fa3_C.*')"; \
+    python3 /tmp/scan-sm121.py --require "$vllm/_C.abi3.so" --require "$vllm/_flashkda_C.abi3.so" \
+        --require "$vllm/vllm_flash_attn/_vllm_fa2_C.abi3.so" $others; \
+    rm /tmp/scan-sm121.py
+
 COPY patches/patch_fp8.py /opt/vonk/build/patch_fp8.py
 RUN fp8="$(python3 -c 'import importlib.util as u; print(u.find_spec("vllm").submodule_search_locations[0])')/model_executor/layers/quantization/fp8.py" \
     && python3 /opt/vonk/build/patch_fp8.py "$fp8" /tmp/fp8.py \

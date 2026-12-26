@@ -29,6 +29,7 @@
     "licenses/",
     "peer_watch.py",
     "prepare_checkpoint.py",
+    "scan-sm121.py",
     "verify-runtime.py",
     "vllm-wrapper"
   ],
