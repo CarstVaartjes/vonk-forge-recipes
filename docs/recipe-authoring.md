@@ -1725,7 +1725,8 @@ the creator's Mistral 5 Nano one, and its reader compiles `engram_disk.c` with t
 recipe (`adapters/hy4/atakann-hy41-vllm-dual`) serves the whole `atakans` Model with the tables in memory.
 aakaash9's four-Spark recipe (`adapters/hy4/aakaash9-tensorfold-four`, `runtime.engine: tensorfold`) builds the source tree the kit's `build.sh`
 checks and leaves out what describes the creator's switchless ring (the relay, per-cable subnets, the NCCL patch), as our other recipes from ring
-kits do; it uses the launcher of `adapters/glm/bizuayeu-sage-tensorfold-dual`.
+kits do; it uses the launcher of `adapters/glm/bizuayeu-sage-tensorfold-dual`. That launcher names the ports in `TF_ROCE_HCA` only, where the kit
+sets `TF_TP_ROCE_HCA`, so the engine picks its own ports for the all-gather; the kit's `NCCL_CROSS_NIC=1` is not set either.
 
 vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
 `tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged

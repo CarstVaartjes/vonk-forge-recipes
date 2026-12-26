@@ -76,6 +76,12 @@ EXEMPT = {
         "decodes audio. The Dockerfile pins torchaudio as the kit's "
         "docker/Dockerfile does, beside the torch it installs."
     ),
+    "hy4/sojufx-hy41-vllm-single": (
+        "Serves Hy4.1 flash, text and image input only "
+        "(models/hy4-1-flash-nvfp4-*.json: modalities text, image), so vLLM never "
+        "decodes audio. The Dockerfile pins torchaudio as the kit's "
+        "docker/Dockerfile does, beside the torch it installs."
+    ),
     "minimax/a3refaat-m3-b12x-dual": (
         "Serves MiniMax-M3, a text-only model (models/minimax-m3-*.json: "
         "modalities text), so vLLM never decodes audio."

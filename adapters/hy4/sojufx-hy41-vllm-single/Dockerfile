@@ -52,6 +52,16 @@ ENV CUDA_HOME=/usr/local/cuda-13.0 TORCH_CUDA_ARCH_LIST=12.1 FLASHINFER_CUDA_ARC
 RUN python /opt/vonk/build/patch-flashinfer.py \
     && python /opt/vonk/build/prebuild-moe.py \
     && python /opt/vonk/build/scan-sm121.py --require "$(cat /opt/vonk/build/moe-module-path)"
+# The same scan over every native extension of the vLLM wheel. Required to carry a loadable image are the ones this launch runs:
+# _C_stable_libtorch, _moe_C_stable_libtorch (the experts' router) and _vllm_fa2_C (the vision encoder's attention). Left out are the
+# ones the wheel ships without code for the Spark, which Hy4.1 flash does not use on it: _flashmla_C, _flashmla_extension_C and
+# _deepselect_C (sm_100a at most), _vllm_fa3_C (sm_90a) and _flashkda_C (sm_120a at most). A new extension is scanned too.
+RUN set -eu; \
+    vllm="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/vllm"; \
+    others="$(find "$vllm" -name '*.so' ! -name '_C_stable_libtorch.*' ! -name '_moe_C_stable_libtorch.*' ! -name '_vllm_fa2_C.*' \
+        ! -name '_flashmla_C.*' ! -name '_flashmla_extension_C.*' ! -name '_deepselect_C.*' ! -name '_vllm_fa3_C.*' ! -name '_flashkda_C.*')"; \
+    python /opt/vonk/build/scan-sm121.py --require "$vllm/_C_stable_libtorch.abi3.so" --require "$vllm/_moe_C_stable_libtorch.abi3.so" \
+        --require "$vllm/vllm_flash_attn/_vllm_fa2_C.abi3.so" $others
 COPY cap-vllm-media.py /opt/vonk/build/cap-vllm-media.py
 RUN python /opt/vonk/build/cap-vllm-media.py
 
@@ -64,5 +74,7 @@ RUN python /opt/vonk/build/verify-runtime.py \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home --shell /usr/sbin/nologin vonk; fi
 
+# The kit's start.sh sets this folder; the platform refuses the name in a Recipe.
+ENV VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR=/outputs/cache/autotune
 USER 10001:10001
 ENTRYPOINT []

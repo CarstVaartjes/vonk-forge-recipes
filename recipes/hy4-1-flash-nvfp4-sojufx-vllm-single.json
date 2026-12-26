@@ -192,10 +192,6 @@
     ],
     "environment": [
       {
-        "name": "VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR",
-        "value": "/outputs/cache/autotune"
-      },
-      {
         "name": "PYTORCH_CUDA_ALLOC_CONF",
         "value": "expandable_segments:True"
       },

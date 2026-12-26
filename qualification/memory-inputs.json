@@ -985,6 +985,36 @@
         "nvfp4_ds_mla": 31698
       },
       "value_dim": 64
+    },
+    "hy4-1-flash-nvfp4-1e84bce5": {
+      "architecture": "HYV4FlashForConditionalGeneration",
+      "configuration_sha256": "6cad4a67b0643a502e40c739256cb03be516b7ebddd650e2b0757c7b42abd932",
+      "key_dim": 576,
+      "kv_heads": 1,
+      "layers": 42,
+      "max_context_tokens": 1048576,
+      "replicated_token_bytes": 396,
+      "sliding_layers": 30,
+      "sliding_window": 512,
+      "source": "https://huggingface.co/RadixArk/Hy4.1-flash-NVFP4/resolve/1e84bce5843fd80cb48d9bc0c8cfe9bc1b543be9/config.json (sha256 6cad4a67b0643a502e40c739256cb03be516b7ebddd650e2b0757c7b42abd932). 42 layers: 12 deepseek_sparse_attention and 30 sliding_attention with sliding_window 512. vLLM layout, read at mistral/Mistral5-NemoChonk-Preview 16916ca8 (vllm/models/hy_v4_flash): one replicated latent record per layer and token, kv_lora_rank 512 + qk_rope_head_dim 64 = 576 elements (nvidia/attention.py); the 12 sparse layers add an index state of 132 bytes per 4 tokens, 396 bytes per token together (common/indexpool_cache.py). State per request: one 256-token block more in every layer and the index (256 x (42 x 1152 + 396) bytes) plus the index tail rings (12 x 16 x 131 x 4 bytes). The DFly2.1 drafter reads the target's cache (dfly_target_kv_layers) and holds none. Allocation estimate, not hardware proof.",
+      "state_bytes_per_request": 12588288,
+      "tensor_replicated": true,
+      "value_dim": 0
+    },
+    "hy4-1-flash-nvfp4-engram-fp8-d0d80495": {
+      "architecture": "HYV4FlashForConditionalGeneration",
+      "configuration_sha256": "bb22b0652463bce8640ecbde5ccfb1cd4d65f5fee2c6e768cf04d4571b773fec",
+      "key_dim": 576,
+      "kv_heads": 1,
+      "layers": 42,
+      "max_context_tokens": 1048576,
+      "replicated_token_bytes": 396,
+      "sliding_layers": 30,
+      "sliding_window": 512,
+      "source": "https://huggingface.co/atakans/Hy4.1-flash-NVFP4-Engram-FP8/resolve/d0d804950c214b287dae1505ee2bc8f235dbb08f/config.json (sha256 bb22b0652463bce8640ecbde5ccfb1cd4d65f5fee2c6e768cf04d4571b773fec). The same text configuration as hy4-1-flash-nvfp4-1e84bce5 except engram_fp8_embedding. 42 layers: 12 deepseek_sparse_attention and 30 sliding_attention with sliding_window 512. vLLM layout, read at mistral/Mistral5-NemoChonk-Preview 16916ca8 (vllm/models/hy_v4_flash): one replicated latent record per layer and token, kv_lora_rank 512 + qk_rope_head_dim 64 = 576 elements (nvidia/attention.py); the 12 sparse layers add an index state of 132 bytes per 4 tokens, 396 bytes per token together (common/indexpool_cache.py). State per request: one 256-token block more in every layer and the index (256 x (42 x 1152 + 396) bytes) plus the index tail rings (12 x 16 x 131 x 4 bytes). The DFly2.1 drafter reads the target's cache (dfly_target_kv_layers) and holds none. Allocation estimate, not hardware proof.",
+      "state_bytes_per_request": 12588288,
+      "tensor_replicated": true,
+      "value_dim": 0
     }
   },
   "engram_files": {
