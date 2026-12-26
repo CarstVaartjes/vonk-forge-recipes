@@ -288,7 +288,7 @@ def test_a_controller_space_hold_longer_than_the_window_pauses_no_other_work(
         for w in watches
     )
     renewals = [e for e in sweep.state.data["events"] if "still waits" in e["message"]]
-    assert len(renewals) <= 1  # said once, not once per window
+    assert len(renewals) == 1  # said once, not once per window
     shown = [
         item["waiting_on"]
         for *_, in_flight in during

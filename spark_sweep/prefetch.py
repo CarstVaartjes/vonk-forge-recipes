@@ -375,7 +375,10 @@ class Prefetcher:
                 self._retire(key, record, "download.stalled")
             elif active(record["state"]):
                 total_rate += float(speed)
-                if signal.wait is None:
+                if (
+                    signal.wait is None
+                    or signal.wait.reason not in CONTROLLER_OWNED_WAITS
+                ):
                     record.pop("noted", None)  # it moves: a next wait is news again
             elif record["state"] == LifecycleState.FAILED:
                 self._failed(key, record, document)
@@ -724,7 +727,7 @@ class Prefetcher:
                     if accepted is not None:
                         downloading.update(accepted.recipe.model_digests)
                 else:
-                    image_ops += 1
+                    image_ops += _holds_slot(record, now)
         for (
             key,
             recipe,

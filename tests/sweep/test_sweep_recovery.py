@@ -182,6 +182,8 @@ def test_download_wait_preserves_owned_request_without_cancellation(
             clock.t += sweep.prefetcher.config.retry_cooldown
         # The typed state stays, holds no slot, survives a restart and is logged once.
         assert sweep.prefetcher._in_flight(sweep.recipes, {}) == (0, 0)
+        record["kind"] = "image"
+        assert sweep.prefetcher._in_flight(sweep.recipes, {}) == (0, 0)
         sweep.state.save()
         assert State.load(sweep.state.path).downloads[recipe.key]["state"] == reason
         events = [e["message"] for e in sweep.state.data["events"]]
