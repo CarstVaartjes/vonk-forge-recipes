@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "vcruz305's SAGE mixed-precision REXL3 (EXL3 trellis) quantization of Liquid AI's LFM3-VL-2B at 8 bits per weight (about 2.5 GiB), a small model that reads images, video and text, with a 128,000-token context. The creator measured the same first choice of word as the original in 99.7% of cases. It is served by REXL3's rexl3-serve with a DFlash-2 draft, and carries no validation receipt, so the server needs --allow-unvalidated-pack.",
+  "family_title": "LFM",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "lfm3-vl-2b-sage-rexl3-8-00bpw-1c528f74"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "LiquidAI"
+    ],
+    "spdx": "LicenseRef-LFM-1.0",
+    "url": "https://huggingface.co/vcruz305/LFM3-VL-2B-SAGE-REXL3-8.00bpw/blob/1c528f74795d94f059126e7396e22c4416e495c8/LICENSE"
+  },
+  "lineage": {
+    "base_model": "LiquidAI/LFM3-VL-2B",
+    "family": "lfm",
+    "generation": "LFM3",
+    "line": "lfm-vl-2b",
+    "model": "lfm3-vl-2b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "LFM3-VL 2B SAGE REXL3 8.00bpw",
+  "tags": [
+    "liquidai",
+    "lfm"
+  ]
+}

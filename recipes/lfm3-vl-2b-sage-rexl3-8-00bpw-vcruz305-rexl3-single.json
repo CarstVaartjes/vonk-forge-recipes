@@ -1,0 +1,324 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/llm/vcruz305-rexl3-lfm3"
+      },
+      "dockerfile": "adapters/llm/vcruz305-rexl3-lfm3/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "index.crates.io",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "static.crates.io"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "lfm3-vl-2b-sage-rexl3-8-00bpw-vcruz305-rexl3-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "LFM3-VL-2B-SAGE-REXL3-8.00bpw"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "28eaf4b651f6d74faa376ef1e74432a866d1c99294e799eee7a7690057eb7efb",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "lfm3-vl-2b-sage-rexl3-8-00bpw-1c528f74"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "draft-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "draft",
+      "model": {
+        "content_sha256": "30a4512196e418a5bf15a69d052e0d708fd4597544120d2abfad80f41d7e78b5",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "lfm3-vl-2b-dflash2-exl3-6bpw-0ba10c5c"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "vcruz305 (the LFM3-VL SAGE REXL3 pack, the DFlash-2 draft and the serving kit, LFM Open License weights, MIT kit)",
+      "REXL3 (the rexl3-serve engine, AGPL-3.0)",
+      "Liquid AI (LFM3-VL-2B, LFM Open License)"
+    ],
+    "source_reference": "https://github.com/vcruz305/TWOMODELS-ONESPARK-Muse-Glimmer-1.5-and-LFM3-REXL3/tree/2f71220590cfd9db6489440bfaca28783fdad6c5"
+  },
+  "release": {
+    "released_at": "2026-12-23",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "draft",
+        "setting": null,
+        "value": "/models/draft"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "allow-keyless-network-bind",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "LFM3-VL-2B-SAGE-REXL3-8.00bpw"
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "spec",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "default-thinking",
+        "setting": null,
+        "value": "template"
+      },
+      {
+        "name": "prefill-chunk",
+        "setting": null,
+        "value": 4096
+      },
+      {
+        "name": "prefix-cache",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "request-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "queue-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "allow-unvalidated-pack",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "vision-cache-mib",
+        "setting": null,
+        "value": 256
+      },
+      {
+        "name": "image-preparation-workers",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "max-images-per-request",
+        "setting": null,
+        "value": 4
+      }
+    ],
+    "engine": "rexl3",
+    "entrypoint": [
+      "/opt/vonk/bin/rexl3-serve"
+    ],
+    "environment": [
+      {
+        "name": "REXL3_LFM3_FP8_PREFILL",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 128000
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 3134931902,
+            "image_bytes": 6000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 33235628032,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "LFM3-VL-2B-SAGE-REXL3-8.00bpw"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "LFM3-VL-2B-SAGE-REXL3-8.00bpw"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
