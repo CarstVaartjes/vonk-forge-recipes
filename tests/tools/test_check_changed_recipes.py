@@ -43,14 +43,14 @@ def test_the_extracted_platform_is_kept_until_a_newer_release(
     tmp_path: Path, channel: FakeChannel
 ) -> None:
     def features() -> str:
-        bundle = changed_recipes.platform(tmp_path / "cache" / "dev")
+        bundle = recipe_tools.extracted("dev", tmp_path / "cache" / "dev")
         return (bundle / "platform-features.json").read_text()
 
     channel.publish("one")
     assert features() == "one"
-    (tmp_path / "cache/dev/platform/environment").write_text("kept")
+    (tmp_path / "cache/dev/bundle/environment").write_text("kept")
     assert features() == "one"
-    assert (tmp_path / "cache/dev/platform/environment").exists()
+    assert (tmp_path / "cache/dev/bundle/environment").exists()
     channel.publish("two", source="b" * 40)
     assert features() == "two"
 

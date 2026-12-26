@@ -21,9 +21,6 @@ or fetched. In CI the jobs themselves judge the whole library, so the phase leav
 from __future__ import annotations
 
 import argparse
-import fcntl
-import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -45,7 +42,6 @@ CHANNEL = "dev"
 LIBRARY = ("adapters/", "api/", "display/", "models/", "qualification/", "recipes/")
 #: The files a recipe owns, by its slug.
 OWNED = ("recipes", "display/recipes", "api/recipes", "qualification/recipes")
-VALIDATE_SECONDS = 600
 
 
 def is_touched(definition: RecipeDefinition, changed: Collection[str]) -> bool:
@@ -87,40 +83,6 @@ def build_library(directory: Path, changed: Collection[str]) -> list[str]:
     return slugs
 
 
-def platform(cache: Path) -> Path:
-    """The channel's newest verified bundle, extracted; a new release replaces both."""
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    with cache.with_name(f"{cache.name}.lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)  # held for one bounded fetch and extraction
-        got = recipe_tools.obtain(
-            CHANNEL,
-            recipe_tools.channel_fetch(CHANNEL),
-            recipe_tools.attestation_verify,
-            cache,
-        )
-        if got.pointer is None:
-            raise recipe_tools.Absent(f"the {CHANNEL} channel has no bundle")
-        extracted, partial = cache / "platform", cache / "platform.partial"
-        if not extracted.is_dir():
-            shutil.rmtree(partial, ignore_errors=True)
-            recipe_tools.extract(cache, got.pointer, partial)
-            partial.rename(extracted)
-        return extracted
-
-
-def validate(library: Path, bundle: Path) -> int:
-    """The bundle's validator over ``library``, as its ``validate-recipe-checkout`` runs it."""
-    environment = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-    environment["UV_PYTHON"] = (bundle / ".python-version").read_text().strip()
-    command = ["uv", "run", "--quiet", "--project", str(bundle / "control")]
-    command += ["--frozen", "--no-dev", "--with-editable", str(ROOT / "contracts")]
-    command += [str(bundle / "scripts" / "recipes" / "validate-recipe-library")]
-    command += ["--library-root", str(library), "--platform-root", str(bundle)]
-    return subprocess.run(
-        command, env=environment, check=False, timeout=VALIDATE_SECONDS
-    ).returncode
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--base", default="origin/main")
@@ -142,7 +104,9 @@ def main(argv: list[str] | None = None) -> int:
             print("The library builds; no recipe is changed.")
             return 0
         try:
-            bundle = platform(default_cache().with_name("recipe-tools") / CHANNEL)
+            bundle = recipe_tools.extracted(
+                CHANNEL, default_cache().with_name("recipe-tools") / CHANNEL
+            )
         except (
             recipe_tools.Absent,
             recipe_tools.Refused,
@@ -153,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(
                 f"not judged with the {CHANNEL} platform, which CI will do: {error}"
             ) from error
-        failed = validate(library, bundle) != 0
+        code = recipe_tools.validate_library(bundle, library, ROOT / "contracts")
     features = platform_contracts.read_features(
         (bundle / "platform-features.json").read_text(encoding="utf-8")
     )
@@ -161,4 +125,4 @@ def main(argv: list[str] | None = None) -> int:
     found = [major] if major else []
     found += platform_contracts.problems(ROOT, slugs, features)
     print("\n".join(found), file=sys.stderr, end="\n" if found else "")
-    return 1 if failed or found else 0
+    return 1 if code != 0 or found else 0

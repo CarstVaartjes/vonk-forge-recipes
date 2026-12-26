@@ -25,6 +25,7 @@ skip.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -49,6 +50,7 @@ CHANNELS = ("dev", "stable")
 # Until the first stable release carries a bundle, its pointer is absent.
 ABSENT_SKIPS = frozenset({"stable"})
 ATTESTATION_SECONDS = 120
+VALIDATE_SECONDS = 600
 
 _SHA1 = re.compile(r"^[0-9a-f]{40}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -215,6 +217,39 @@ def attestation_verify(path: Path, pointer: Pointer) -> None:
         check=True,
         timeout=ATTESTATION_SECONDS,
     )
+
+
+def extracted(channel: str, cache: Path) -> Path:
+    """The channel's newest verified bundle, extracted and kept in ``cache`` until a newer
+    release replaces both: the platform of a developer's checks."""
+
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with cache.with_name(f"{cache.name}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # held for one bounded fetch and extraction
+        got = obtain(channel, channel_fetch(channel), attestation_verify, cache)
+        if got.pointer is None:
+            raise Absent(f"the {channel} channel has no bundle")
+        bundle, partial = cache / "bundle", cache / "bundle.partial"
+        if not bundle.is_dir():
+            shutil.rmtree(partial, ignore_errors=True)
+            extract(cache, got.pointer, partial)
+            partial.rename(bundle)
+        return bundle
+
+
+def validate_library(bundle: Path, library: Path, contracts: Path) -> int:
+    """The bundle's validator over a built ``library``: the last step of its own
+    ``validate-recipe-checkout``. Returns its exit code."""
+
+    environment = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
+    environment["UV_PYTHON"] = (bundle / ".python-version").read_text().strip()
+    command = ["uv", "run", "--quiet", "--project", str(bundle / "control")]
+    command += ["--frozen", "--no-dev", "--with-editable", str(contracts)]
+    command += [str(bundle / "scripts/recipes/validate-recipe-library")]
+    command += ["--library-root", str(library), "--platform-root", str(bundle)]
+    return subprocess.run(
+        command, env=environment, check=False, timeout=VALIDATE_SECONDS
+    ).returncode
 
 
 SUMMARY = {
