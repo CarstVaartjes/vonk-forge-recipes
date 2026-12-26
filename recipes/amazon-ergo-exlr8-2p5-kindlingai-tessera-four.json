@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
+        "digest": "f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -45,10 +45,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "697b842d6550e0dc254cc5c774239b3af721308961cdd41eda4a0372b4add0b3",
+        "content_sha256": "af21938cbaa35af79f4cbb2b6d781bc93df6b66ea2e0f2a621d80890a8d23911",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "amazon-ergo-exlr8-2p5-a721509a"
+        "slug": "amazon-ergo-exlr8-2p5-02d6989b"
       }
     }
   ],
@@ -57,11 +57,11 @@
       "Amazon",
       "KindlingAI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/amazon-ergo"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/amazon-ergo"
   },
   "release": {
-    "released_at": "2026-12-20",
-    "version": "0.8.14"
+    "released_at": "2026-12-24",
+    "version": "0.8.23"
   },
   "runtime": {
     "arguments": [
@@ -149,7 +149,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 368890202084,
+            "artifact_bytes": 368890202566,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
@@ -166,7 +166,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 368890202084,
+            "artifact_bytes": 368890202566,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000

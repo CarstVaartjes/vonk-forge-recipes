@@ -2,28 +2,137 @@
   "$schema": "../schema/model.v2.json",
   "kind": "overlays",
   "model_id": "glm-5.3",
-  "note": "Hardware overlays for GLM-5.3 on 4x DGX Spark (sm_121) TP=4, measured on tesserax >=0.6.12.",
+  "note": "Hardware overlays for GLM-5.3 across 2x, 4x, and 6x DGX Spark (sm_121) TP clusters. 3x and 5x are left out until they have been tested on Tessera.",
   "overlays": {
     "cuda": {
-      "min_tesserax": ">=0.6.12",
+      "min_tesserax": ">=0.8.2",
       "note": "CUDA backend root.",
       "overlays": {
         "sm_121": {
-          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): GB10 mx8_f16 and fp8_q kernel shapes, 4x TP=4 over dual-rail ConnectX-7 RoCEv2 with ARX sums and an FP8 wire.",
+          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): GB10 mx8_f16 and fp8_q kernel shapes with TP over ConnectX-7 RoCEv2 (ARX sums, FP8 wire).",
           "scoped": [
             {
               "for": {
-                "nodes": 4,
-                "variant": "bit387"
+                "nodes": [
+                  2,
+                  4,
+                  6
+                ]
               },
-              "note": "Per-rank base 105,184,109,696 B: the public 4x Spark per-rank memory (112,985,678,976 B) less 163,840 FP8 KV tokens at 47,617 B/tok. MLA KV is not split across ranks (tesserax size v0.8.2, rank 0 of 4).",
+              "note": "Shared multi-node DGX Spark TP flags over RoCEv2.",
               "serve": {
                 "moe": "tp",
                 "sum_wire": "fp8",
                 "sums": "arx"
+              }
+            },
+            {
+              "for": {
+                "nodes": 2,
+                "variant": "bit225"
               },
+              "note": "2x DGX Spark TP=2 per-rank base memory for bit225 (calibrated from measured 4x bit387).",
+              "size": {
+                "device_bytes": 117582305560
+              }
+            },
+            {
+              "for": {
+                "nodes": 4,
+                "variant": "bit400"
+              },
+              "note": "4x DGX Spark TP=4 per-rank base memory for bit400.",
+              "size": {
+                "device_bytes": 108214728842
+              }
+            },
+            {
+              "for": {
+                "nodes": 4,
+                "variant": [
+                  "qh387",
+                  "bit387"
+                ]
+              },
+              "note": "Per-rank base 105,184,109,696 B: the public 4x Spark per-rank memory (112,985,678,976 B) less 163,840 FP8 KV tokens at 47,617 B/tok. MLA KV is not split across ranks (tesserax size v0.8.2, rank 0 of 4).",
               "size": {
                 "device_bytes": 105184109696
+              }
+            },
+            {
+              "for": {
+                "nodes": 4,
+                "variant": [
+                  "qh322",
+                  "bit322"
+                ]
+              },
+              "note": "4x DGX Spark TP=4 per-rank base memory for qh322/bit322.",
+              "size": {
+                "device_bytes": 88665073431
+              }
+            },
+            {
+              "for": {
+                "nodes": 4,
+                "variant": [
+                  "qh280",
+                  "bit280"
+                ]
+              },
+              "note": "4x DGX Spark TP=4 per-rank base memory for qh280/bit280.",
+              "size": {
+                "device_bytes": 79515147887
+              }
+            },
+            {
+              "for": {
+                "nodes": 6,
+                "variant": "bit400"
+              },
+              "note": "6x DGX Spark TP=6 per-rank base memory for bit400.",
+              "size": {
+                "device_bytes": 77605060555
+              }
+            },
+            {
+              "for": {
+                "nodes": 6,
+                "variant": [
+                  "qh387",
+                  "bit387"
+                ]
+              },
+              "note": "6x DGX Spark TP=6 per-rank base memory for qh387/bit387.",
+              "size": {
+                "device_bytes": 75584647791
+              }
+            },
+            {
+              "for": {
+                "nodes": 6,
+                "variant": [
+                  "qh322",
+                  "bit322"
+                ]
+              },
+              "note": "6x DGX Spark TP=6 per-rank base memory for qh322/bit322.",
+              "size": {
+                "device_bytes": 64571956948
+              }
+            },
+            {
+              "for": {
+                "memory_gb": 128,
+                "nodes": 4,
+                "variant": "qh387"
+              },
+              "note": "Run glm53-20261213-kv-c319-fp8 used 8 sessions on 163,840 tokens. Lowered to a 128K step.",
+              "serve": {
+                "kv_cache_tokens": 131072,
+                "kv_dtype": "fp8",
+                "max_model_len": 131072,
+                "slots": 1
               }
             }
           ],
@@ -42,5 +151,5 @@
       }
     }
   },
-  "schema": "2.0.0"
+  "schema": "2.0.1"
 }

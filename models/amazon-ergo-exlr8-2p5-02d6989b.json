@@ -20,13 +20,13 @@
       "size_bytes": 6416
     },
     {
-      "id": "readme-35edc5b68cf5-b335630551",
+      "id": "readme-b40a0bb93140-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "35edc5b68cf5f30cf2d0ed9899f31bcf8f62c250324efd523275d9d1ff0867b3",
-      "size_bytes": 2299
+      "sha256": "b40a0bb93140e61480427f7399678a3adfa69df5f6fcd30fe0d646307d8d6d26",
+      "size_bytes": 2781
     },
     {
       "id": "chat-template-e97f1384e4a5-00824420d1",
@@ -2856,13 +2856,13 @@
       "slug": "amazon-ergo"
     },
     "publisher": "kindlingai",
-    "slug": "amazon-ergo-exlr8-2p5-a721509a",
-    "variant": "EXLR8 2.5 a721509a",
-    "version": "EXLR8 2.5 a721509a"
+    "slug": "amazon-ergo-exlr8-2p5-02d6989b",
+    "variant": "EXLR8 2.5 02d6989b",
+    "version": "EXLR8 2.5 02d6989b"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/kindlingai/amazon-ergo-exlr8-k2-k3-k4",
-    "revision": "a721509ad2bd0180d6727d3f7552eb4549ddaa24"
+    "revision": "02d6989b85d5835592ac0fc741dcbdd8a0ae5805"
   }
 }
