@@ -2447,8 +2447,8 @@ repository's newest revision or an image repository's newest tag.
   reasons it lists without the pins' own commits. That content is the blobs of the changed files
   judged: of a whole repository or a kit's tier subfolder only the blocking ones (the files that
   make the move need review, `classification.blocking_paths`, the same predicate as the reasons)
-  plus a patch's target files, and the files an adapter uses or vendors; the subfolder's tree, or
-  else the head, when GitHub cannot list the comparison; and a Model revision. An image digest
+  plus a patch's target files, and the files an adapter uses or vendors; the head when
+  the changed files are not all known; and every file of a Model repository but its metadata. An image digest
   is not in that content: it is part of the held text the finding already covers. A head that
   moves without changing that content keeps it closed; a changed judged file, a moved pin, or a
   new reason or id in one (an image digest, a kit's declared commit) reopens it.
