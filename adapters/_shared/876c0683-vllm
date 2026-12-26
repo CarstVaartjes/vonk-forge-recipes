@@ -4,7 +4,6 @@
 # The creator's start.sh builds the 2-bit head screen from the checkpoint once (make_q2_head.py, about a minute) before
 # the first start. Here the file lives under /outputs/cache, which /tuning/q2-head-g64-v1.pt links to. The file is built
 # under another name, synced and renamed, so a first start that stopped half way leaves no file and the next builds it.
-# start.sh keeps FlashInfer's autotune results in a directory it makes first; the recipe's environment names it.
 set -eu
 
 python=/opt/sglang/bin/python
@@ -16,5 +15,4 @@ if [ "${NEMO_Q2_HEAD:-}" = 1 ] && [ ! -s "$q2" ]; then
   sync
   mv "$q2.build" "$q2"
 fi
-if [ -n "${VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR:-}" ]; then mkdir -p "$VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR"; fi
 exec "$python" -m vllm.entrypoints.cli.main "$@"

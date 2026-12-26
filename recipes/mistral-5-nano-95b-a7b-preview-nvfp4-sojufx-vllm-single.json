@@ -241,10 +241,6 @@
         "value": "experts"
       },
       {
-        "name": "VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR",
-        "value": "/outputs/cache/nemochonk/autotune"
-      },
-      {
         "name": "NEMO_DRAFT_VOCAB",
         "value": "/tuning/draft-vocab-32768.json"
       },

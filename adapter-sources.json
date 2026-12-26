@@ -773,10 +773,6 @@
       "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/decode-router.diff",
       "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/decode-router.diff"
     ],
-    "adapters/_shared/6ee80247-vllm": [
-      "adapters/mistral/sojufx-nemochonk-nano-lean-single/vllm",
-      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/vllm"
-    ],
     "adapters/_shared/79a126d3-nemochonk-sm121.diff": [
       "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/nemochonk-sm121.diff",
       "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/nemochonk-sm121.diff"
@@ -792,6 +788,10 @@
       "adapters/eugr/gemma4-26b-a4b-nvfp4/vllm-wrapper.py",
       "adapters/eugr/nemotron-3-nano-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-int4-autoround/vllm-wrapper.py"
+    ],
+    "adapters/_shared/876c0683-vllm": [
+      "adapters/mistral/sojufx-nemochonk-nano-lean-single/vllm",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/vllm"
     ],
     "adapters/_shared/88cd4c0a-gdp-adaptive-experts.diff": [
       "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/gdp-adaptive-experts.diff",
