@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "6392786",
+      "repo": "kindlingai/glm-5.3-kfly",
+      "revision": "6392786fb596d94af7b4241b1d969dc74f10313b"
+    },
     "image": {
       "datasource": "oci-image",
       "digest": "sha256:b9d4e020c0a7e71e512d237857a86b488e7f529bac8362dd0e0f6f8420cd7208",
@@ -14,6 +21,13 @@
       "ref": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683",
       "repo": "kindlingai/glm-5.3-exlr8-k2-k3-k4",
       "revision": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683"
+    },
+    "vision": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "e480535",
+      "repo": "kindlingai/glm-5.3-vision",
+      "revision": "e480535d39975357ccbb7a4398707363ca4b0c5a"
     }
   },
   "kit": {

@@ -1,6 +1,12 @@
 {
   "kit": {
     "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "README.md",
+        "pattern": "^- Drafter: `(?P<repo>[\\w.-]+/[\\w.-]+)` \\(`(?P<version>[0-9a-f]{7})`\\)"
+      },
       "image": {
         "datasource": "oci-image",
         "file": "README.md",
@@ -16,11 +22,17 @@
           "ref": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683"
         },
         "pattern": "^- Weights: `(?P<repo>[\\w.-]+/[\\w.-]+)` tag \\*\\*(?P<version>v[0-9.]+)\\*\\*"
+      },
+      "vision": {
+        "binds": "vision",
+        "datasource": "hf-revision",
+        "file": "README.md",
+        "pattern": "^- Vision: `(?P<repo>[\\w.-]+/[\\w.-]+)` \\(`(?P<version>[0-9a-f]{7})`\\)"
       }
     }
   },
   "ours": [
-    "tessera-serve",
+    "tessera-spine-serve",
     "licenses/LICENSE.tessera"
   ]
 }

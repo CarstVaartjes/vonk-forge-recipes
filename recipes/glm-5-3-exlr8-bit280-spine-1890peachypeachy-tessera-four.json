@@ -3521,8 +3521,129 @@
           ]
         },
         {
+          "file_id": "exlr8-manifest-bit200-4eca1b9e6834-8a326cee9e",
+          "id": "primary-exlr8-manifest-bit200-4eca1b9e6834-8a326cee9e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit225-0bb91f03c443-e30242eef6",
+          "id": "primary-exlr8-manifest-bit225-0bb91f03c443-e30242eef6",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit227-0e011e9b4991-5554588113",
+          "id": "primary-exlr8-manifest-bit227-0e011e9b4991-5554588113",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit240-b11afa06fa7a-0daf02dee0",
+          "id": "primary-exlr8-manifest-bit240-b11afa06fa7a-0daf02dee0",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit262-19293b2e967d-8f941bad80",
+          "id": "primary-exlr8-manifest-bit262-19293b2e967d-8f941bad80",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit271-28bc5da07cbf-8c4fbcc37c",
+          "id": "primary-exlr8-manifest-bit271-28bc5da07cbf-8c4fbcc37c",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
           "file_id": "exlr8-manifest-bit280-b721251aa490-aa235adf3a",
           "id": "primary-exlr8-manifest-bit280-b721251aa490-aa235adf3a",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit300-46db426f1066-24e445fa0b",
+          "id": "primary-exlr8-manifest-bit300-46db426f1066-24e445fa0b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit322-4b8802bb963b-8607ed939d",
+          "id": "primary-exlr8-manifest-bit322-4b8802bb963b-8607ed939d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit340-b25d8e219280-e754a0ed4e",
+          "id": "primary-exlr8-manifest-bit340-b25d8e219280-e754a0ed4e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit387-ec816078f288-6ac7dbdc21",
+          "id": "primary-exlr8-manifest-bit387-ec816078f288-6ac7dbdc21",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-manifest-bit400-0444f7cfc3a7-57bf5b113d",
+          "id": "primary-exlr8-manifest-bit400-0444f7cfc3a7-57bf5b113d",
           "mount": {
             "target": "/models/target"
           },
@@ -3811,7 +3932,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 650742917674,
+            "artifact_bytes": 650758025376,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
@@ -3828,7 +3949,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 650742917674,
+            "artifact_bytes": 650758025376,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000

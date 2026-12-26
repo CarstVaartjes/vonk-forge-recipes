@@ -12,7 +12,7 @@ LABEL org.opencontainers.image.source="https://github.com/1890peachypeachy/glm-5
 
 USER 0:0
 COPY licenses /opt/vonk/licenses
-COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
+COPY --chmod=0755 tessera-spine-serve /opt/vonk/bin/tessera-serve
 RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then \

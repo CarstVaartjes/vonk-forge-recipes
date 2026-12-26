@@ -9,7 +9,7 @@ from pathlib import Path
 
 from repo_root import ROOT
 
-WRAPPER = ROOT / "adapters/glm/1890peachypeachy-tessera-glm53-four/tessera-serve"
+WRAPPER = ROOT / "adapters/glm/1890peachypeachy-tessera-glm53-four/tessera-spine-serve"
 
 
 def _write(path: Path, text: str) -> None:
@@ -42,6 +42,7 @@ def test_a_rank_serves_the_paired_view_again_after_a_restart(tmp_path: Path) -> 
         "NCCL_IB_HCA": "=rocep1s0f1:1,roceP2p1s0f1:1",
     }
 
+    words: list[str] = []
     for _start in range(2):
         words = subprocess.run(
             ["bash", str(wrapper), "--max-model-len", "786432"],
