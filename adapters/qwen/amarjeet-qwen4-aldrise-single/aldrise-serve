@@ -1,8 +1,9 @@
 #!/bin/bash
-# Entrypoint of amarjeet's Qwen4-35B-A3B-Aldrise recipe, native (text) profile: the ALDRISE engine (q4_engine) and its
+# Entrypoint of amarjeet's Qwen4-35B-A3B-Aldrise recipe, native profile: the ALDRISE engine (q4_engine) and its
 # C++ OpenAI server (q4_http) as two processes, as recipes/Qwen4-35B-A3B-Aldrise/start.sh starts them. The engine flags,
 # the CPU set and the settings file handling are that start.sh's and profiles.sh's defaults
-# (MOE_VARIANT osaq295, KV_DTYPE fp8, MOE_DECODE_TOPK 12 with --moe-decode-thinking-only, DENSE_KEEP_OUT 0, MIRROR 0).
+# (MOE_VARIANT osaq295, KV_DTYPE fp8, MOE_DECODE_TOPK 12 with --moe-decode-thinking-only, DENSE_KEEP_OUT 0, MIRROR 0,
+# HOT32K 1, BATCH_ECAP 36, BATCH_ECAP_OUTER 4).
 # The recipe passes --served-model-name, --host, --port, --max-ctx and --max-batch.
 #
 # The engine writes its cuBLASLt plan table, so a copy of the sidecar's q4_lt_algos_sm121.bin goes into a run directory
@@ -67,6 +68,7 @@ engine=(taskset -c "${CPUS}" "${BIN}/q4_engine"
   --gdn-treewy --ple-4bit "${CAL}/q4_ple_4bit_tp1.bin" --disagg-nvfp4-prefill --moe-qtip-safe25b
   --moe-qtip-w13 "${CAL}/q4_qtip_w13_osaq295_tp1.bin" --moe-qtip-w2 "${CAL}/q4_qtip_w2_osaq295_tp1.bin"
   --judge-max-bridges 0 --l2-pin --cuda-graph --rsm standard
+  --batch-ecap 36 --batch-ecap-outer 4
   --dspark16-3bit --dspark-bs 24 --tree-mode dtfork
   --sam-lib "${BIN}/libdual_sam_v2.so" --sam-bypass-m 160 --sam-min-match 9
   --template-sam-corpus "${CAL}/q4_slot_sam_corpus_v4_clean.ssam3"
@@ -76,6 +78,7 @@ engine=(taskset -c "${CPUS}" "${BIN}/q4_engine"
   --dspark-pool "cpp=${D}_deep_98k_q3,web=${D}_webpy_98k_q3,py=${D}_webpy_98k_q3,prose=${D}_think_98k_q3,go=${D}_go_98k_q3"
   --tree-m 16 --sam-graft-min-match 3 --template-sam-bypass-run 10 --template-sam-bypass-m 24
   --moe-decode-thinking-only
+  --lm-pass1-1bit --lm-hot-vocab "${CAL}/vocab_q4_32768_hot.bin"
   --ipc-sock "${sock}")
 http=(taskset -c "${CPUS}" "${BIN}/q4_http"
   --ipc-sock "${sock}" --tokenizer "${MODEL}" --max-ctx "${max_ctx}"
