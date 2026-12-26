@@ -1568,12 +1568,16 @@ def test_changed_smoke_cases_ask_a_failed_recipe_again_once_and_never_a_passed_o
     entry = second.state.entry(bad.key)
     assert entry["requeued_because"] == RetestReason.FAILED_OLDER_SMOKE
     assert second.state.entry(good.key)["status"] == RecipeStatus.PASSED
+    gateway.broken.add("bad")  # this time every request is refused: a deferral
     second.run()
     second.refresh_catalog()
-    assert second.state.entry(bad.key)["status"] == RecipeStatus.FAILED
+    assert second.state.entry(bad.key)["status"] == RecipeStatus.DEFERRED
+    assert second.state.entry(bad.key)["phase"] == "smoke"
     assert due(second) == set()  # once per change, never a loop
 
+    gateway.broken.clear()
     fixed = process("391")
+    assert due(fixed) == {bad.key}
     fixed.run()
     assert fixed.state.entry(bad.key)["status"] == RecipeStatus.PASSED
 
