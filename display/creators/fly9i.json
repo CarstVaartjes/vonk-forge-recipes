@@ -3,9 +3,10 @@
     "differs": "fly9i's recipes run the creator's own engine program rather than a general-purpose engine, so the models and features available are the ones spark-engine itself implements.",
     "sources": [
       "https://github.com/fly9i",
-      "https://github.com/fly9i/spark-engine"
+      "https://github.com/fly9i/spark-engine",
+      "https://github.com/fly9i/spark-engine/blob/main/LICENSE"
     ],
-    "summary": "fly9i publishes spark-engine, an inference engine written specifically for NVIDIA DGX Spark instead of being built on an existing serving framework. One program serves a small set of large mixture-of-experts language models (only part of the model works on each word) through an OpenAI-compatible API, on one Spark or spread across two or three linked Sparks, with speculative decoding (a cheaper draft proposes words that the full model then checks). The README says the parts that matter for speed, such as the kernels for quantised weights and attention, the communication between machines and a prefix cache on NVMe storage, are the project's own code, with PyTorch's library used for basic tensor handling."
+    "summary": "fly9i publishes spark-engine, an inference engine written specifically for NVIDIA DGX Spark instead of being built on an existing serving framework. One program serves a small set of large mixture-of-experts language models (only part of the model works on each word) through an OpenAI-compatible API, on one Spark or spread across two or three linked Sparks, with speculative decoding (a cheaper draft proposes words that the full model then checks). The v0.4.x line is pure Rust and CUDA 13.5 without PyTorch or LibTorch, covering DeepSeek-V4.1-Flash, Qwen4-35B-A3B and Qwen3.8-Flash-Next; the v0.3.32 line also serves GLM-5.3-Flash on CUDA 13.0 with LibTorch. From v0.4.1 onward fly9i licenses spark-engine under the MIT + NO CLAUDE License (LicenseRef-MITNC-1.0, a source-available licence excluding Anthropic/Claude); earlier releases up to v0.4.0 were MIT."
   },
   "homepage": "https://github.com/fly9i",
   "kind": "creator-display",

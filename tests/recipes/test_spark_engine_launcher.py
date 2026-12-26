@@ -1,10 +1,11 @@
-"""fly9i's spark-engine launcher, run with a fake release tree on the recipes' own arguments.
+"""fly9i's spark-engine launchers, run with a fake release tree on the recipes' own arguments.
 
 ``spark-engine-launch`` writes the creator's spark.env into the cache, prepares a DeepSeek rank's shard and Engram
 hash once (staging renamed into place), passes the start gate, and execs the creator's rank script on a worker; rank 0
-runs its rank script and front end and writes start-ds41.sh's ready file; Qwen4 overlay recipes are assembled with the
-creator's script, symbolic links standing in for its hard links; one Spark runs start-qwen.sh and stops when the
-engine or front end it started ends.
+runs its rank script and front end (pure-Rust ``ds41-http`` on v0.4.4, ``ds41_server.py`` / ``openai_server.py`` on
+v0.3.32) and writes start-ds41.sh's ready file; Qwen4 overlay recipes are assembled with the creator's script,
+symbolic links standing in for its hard links; one Spark runs start-qwen.sh and stops when the engine or front end it
+started ends.
 """
 
 import os
@@ -19,10 +20,19 @@ from repo_root import ROOT
 
 from recipe_tooling.qualification.documents import recipe
 
-ADAPTER = ROOT / "adapters/llm/fly9i-spark-engine"
 ADDRS = ["192.168.100.11", "192.168.100.12", "192.168.100.13"]
 # Each fake appends one line to $LOG.
 FAKE_ENGINE = """#!/bin/bash
+if [ "$1" = ds41-http ]; then
+  ready=''
+  args=("$@")
+  for ((i = 0; i < ${#args[@]}; i++)); do
+    if [ "${args[$i]}" = --ready-file ]; then ready=${args[$((i + 1))]}; fi
+  done
+  while [ ! -f "$ready" ]; do sleep 0.05; done
+  echo "spark-engine $* ready=$(cat "$ready")" >> "$LOG"
+  exit 0
+fi
 echo "spark-engine $*" >> "$LOG"
 case "$1" in
   ds41-shard) mkdir -p "$3" ;;
@@ -159,20 +169,6 @@ def launch(tmp_path: Path) -> Launch:
         (mounts / path).write_text(path)
     run = tmp_path / "run"
     run.mkdir()
-    launch_text = (ADAPTER / "spark-engine-launch").read_text()
-    launcher = tmp_path / "spark-engine-launch"
-    launcher.write_text(
-        _moved(
-            launch_text,
-            {
-                # First: the places below are under the system temp directory (/tmp on Linux).
-                "/tmp/": f"{run}/",
-                "/opt/spark-engine": home,
-                "/opt/vonk/bin/start_gate.py": gate,
-                "/models/": f"{mounts}/",
-            },
-        )
-    )
     bin_dir = tmp_path / "bin"
     _fake(bin_dir / "python3", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
     log = tmp_path / "log"
@@ -181,7 +177,20 @@ def launch(tmp_path: Path) -> Launch:
         slug: str, rank: int, env: dict[str, str]
     ) -> tuple[list[str], dict[str, str]]:
         log.write_text("")
-        world = recipe(slug).topology.node_count
+        definition = recipe(slug)
+        adapter = ROOT / definition.execution.build.context.path
+        launch_text = (adapter / "spark-engine-launch").read_text()
+        launcher = tmp_path / f"{adapter.name}-launch"
+        world = definition.topology.node_count
+        moves: dict[str, Path | str] = {
+            # First: the places below are under the system temp directory (/tmp on Linux).
+            "/tmp/": f"{run}/",
+            "/opt/spark-engine": home,
+            "/models/": f"{mounts}/",
+        }
+        if world > 1:
+            moves["/opt/vonk/bin/start_gate.py"] = gate
+        launcher.write_text(_moved(launch_text, moves))
         return ["bash", str(launcher), *_recipe_argv(slug)], {
             "PATH": f"{bin_dir}:{os.environ['PATH']}",
             "LOG": str(log),
