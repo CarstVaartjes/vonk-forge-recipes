@@ -3,7 +3,7 @@
     "build": {
       "base_image": {
         "digest": "578fb70d19dc760c9f8ac402b7881f2f5960f5e46115f95e0b2d81d3c804dff1",
-        "repository": "docker.io/myllmbox/hy41-flash-nvfp4-vllm"
+        "repository": "myllmbox/hy41-flash-nvfp4-vllm"
       },
       "context": {
         "path": "adapters/hy4/myllmbox-hy41-vllm-single"

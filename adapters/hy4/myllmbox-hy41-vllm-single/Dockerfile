@@ -1,4 +1,4 @@
-FROM docker.io/myllmbox/hy41-flash-nvfp4-vllm@sha256:578fb70d19dc760c9f8ac402b7881f2f5960f5e46115f95e0b2d81d3c804dff1
+FROM myllmbox/hy41-flash-nvfp4-vllm@sha256:578fb70d19dc760c9f8ac402b7881f2f5960f5e46115f95e0b2d81d3c804dff1
 
 # myllmbox's Hy4.1-flash-NVFP4-recipe runs its own public image (recipe.yaml, server.image): vLLM's public Hy4.1 flash image with the
 # creator's GB10 patches (reading the Engram tables from disk, dense-layer acceleration, draft-depth and kernel tuning), compiled into

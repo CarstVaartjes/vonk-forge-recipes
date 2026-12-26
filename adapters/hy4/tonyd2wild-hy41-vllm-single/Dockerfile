@@ -1,4 +1,4 @@
-FROM docker.io/vllm/vllm-openai@sha256:bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1
+FROM vllm/vllm-openai@sha256:bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1
 
 # tonyd2wild's Hy4.1-Flash-NVFP4-DGX-Spark kit runs vLLM's public Hy4.1 flash image (vllm/vllm-openai:hy41-flash-arm64-cu130, pinned
 # here by the same digest) with 11 of its Python files patched for one DGX Spark. The kit's scripts/build_patch.sh copies those files out

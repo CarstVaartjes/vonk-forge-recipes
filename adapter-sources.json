@@ -646,6 +646,10 @@
       "adapters/inkling/mia-tensorfold-single/tensorfold-serve",
       "adapters/inkling/sfxnz-tensorfold-single/tensorfold-serve"
     ],
+    "adapters/_shared/273b2125-vllm-wrapper.py": [
+      "adapters/hy4/atakann-hy41-vllm-dual/vllm-wrapper.py",
+      "adapters/hy4/atakann-nvfp4-vllm-dual/vllm-wrapper.py"
+    ],
     "adapters/_shared/29107e90-fetch-cuda-13-5.py": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/build/fetch-cuda-13-5.py",
       "adapters/mistral/lastingchild-spark-m5nano-dual/build/fetch-cuda-13-5.py"
@@ -1349,6 +1353,7 @@
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/peer_watch.py",
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/peer_watch.py",
       "adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py",
+      "adapters/hy4/atakann-hy41-vllm-dual/peer_watch.py",
       "adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py",
       "adapters/hy4/zacksample-fp8-vllm-dual/peer_watch.py",
       "adapters/inkling/tonyd2wild-dspark-dual/peer_watch.py",

@@ -3,7 +3,7 @@
     "build": {
       "base_image": {
         "digest": "bb5faa640fc35eaa108c1bf49c93d78a22e5274ff71e926c8e10bf93a9fac0a1",
-        "repository": "docker.io/vllm/vllm-openai"
+        "repository": "vllm/vllm-openai"
       },
       "context": {
         "path": "adapters/hy4/tonyd2wild-hy41-vllm-single"

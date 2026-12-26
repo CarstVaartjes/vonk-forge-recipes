@@ -1709,7 +1709,8 @@ takes `reasoning_effort` `high` or `no_think` only and raises on any other value
 cases `HY_A391_OFF`, `HY_TOOL` and `HY_V_RED` send `no_think` in `chat_template_kwargs`, which every one of them takes. tonyd2wild's kit converts the
 four table shards from BF16 to FP8 on the user's machine: the recipe binds RadixArk's Model without those four files and takes them from the Model
 `atakans/hy4-1-flash-nvfp4-engram-fp8-*` (binding `engram`, a component), both mounted at `/models`. sojufx's image shares its parts with
-the creator's Mistral 5 Nano one, and its reader compiles `engram_disk.c` with the image's gcc into `$TMPDIR` at every start.
+the creator's Mistral 5 Nano one, and its reader compiles `engram_disk.c` with the image's gcc into `$TMPDIR` at every start. atakann's two-Spark
+recipe (`adapters/hy4/atakann-hy41-vllm-dual`) serves the whole `atakans` Model with the tables in memory.
 
 vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
 `tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged
