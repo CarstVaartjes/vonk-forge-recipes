@@ -20,8 +20,8 @@ skips the node, it does not refuse). ``tests/tools/test_kindling_v2_resolve_vect
 the creator's own resolver vectors.
 
 ``unchanged`` (``identity`` and the gates by position) is what a refresh and the kit-moved signal judge: a change elsewhere in
-the two files (another variant, another machine, a size measurement, card text) leaves
-it, and the recipe, unchanged.
+the two files (another variant, another machine, a size measurement, the KV numbers a
+launch passes itself, card text) leaves it, and the recipe, unchanged.
 """
 
 from __future__ import annotations
@@ -40,6 +40,8 @@ BACKEND = "cuda"
 ARCH = "sm_121"
 MULTI_NODE_FABRIC = "mesh"
 PATCH_KEYS = ("weights", "lower", "draft", "serve", "config")
+#: The serve numbers every launch of a KV model passes itself, over the definition's.
+KV_NUMBERS = ("kv_dtype", "kv_cache_tokens", "max_model_len", "slots")
 MAIN_TARGET = "/models/target"
 
 
@@ -309,6 +311,8 @@ def identity(
     """What decides whether the selection still launches the same way on a Spark.
 
     The flat recipe (without its ``served_model_name``: the recipe serves its own alias;
+    without the KV numbers of a KV model (``kv``): every launch passes its own,
+    ``test_a_kv_launch_passes_every_kv_number``;
     a retired overlay node already ends its overlay path), whether the variant is retired
     or excludes the Spark (``requires``), the scoped
     component overrides that match the selection, and whether a measured size exists for
@@ -320,7 +324,9 @@ def identity(
         recipe = flat_recipe(model, overlays, successor)
     except DefinitionError as error:
         return json.dumps({"missing": str(error)})
-    (recipe.get("serve") or {}).pop("served_model_name", None)
+    kv = "kv" in model
+    for name in ("served_model_name", *(KV_NUMBERS if kv else ())):
+        (recipe.get("serve") or {}).pop(name, None)
     requires = variant.get("requires") or {}
     scoped = _scoped(overlays, successor)
     sized = successor.nodes == 1 or any(
@@ -331,6 +337,7 @@ def identity(
     return json.dumps(
         {
             "recipe": recipe,
+            "kv": kv,
             "retired": variant.get("status") == "retired",
             "excluded": requires.get("backend", BACKEND) != BACKEND
             or not _glob(str(requires.get("arch", ARCH)), ARCH),

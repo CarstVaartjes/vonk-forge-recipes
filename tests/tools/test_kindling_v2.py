@@ -96,6 +96,27 @@ class SelectionTests(unittest.TestCase):
         ):
             assert kindling_v2.identity(model, OVERLAYS, SELECTION) != before
 
+    def test_only_a_kv_models_own_numbers_leave_its_identity(self) -> None:
+        # A launch of a model with a KV pool passes these four itself; any other model runs them.
+        numbers = {
+            "kv_dtype": "bf16",
+            "kv_cache_tokens": 2048,
+            "max_model_len": 1024,
+            "slots": 2,
+        }
+        kv = {"kv": {"ladder": ["fp8"]}}
+        tuned = edited(k4={"serve": numbers})
+        before = kindling_v2.identity(MODEL | kv, OVERLAYS, SELECTION)
+        assert kindling_v2.identity(tuned | kv, OVERLAYS, SELECTION) == before
+        assert kindling_v2.identity(MODEL, OVERLAYS, SELECTION) != before
+        for name, value in numbers.items():
+            changed = edited(k4={"serve": {name: value}})
+            assert kindling_v2.identity(
+                changed, OVERLAYS, SELECTION
+            ) != kindling_v2.identity(MODEL, OVERLAYS, SELECTION)
+        faster = edited(k4={"serve": numbers | {"mtp": 4}}) | kv
+        assert kindling_v2.identity(faster, OVERLAYS, SELECTION) != before
+
     def test_gates_are_judged_by_position(self) -> None:
         def gated(base: str | None, variant: str | None, node: str | None) -> Any:
             model = copy.deepcopy(MODEL)
