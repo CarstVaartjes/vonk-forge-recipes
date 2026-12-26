@@ -90,11 +90,11 @@
       "Ivan Fioravanti",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/c2337bdf2ec5fbb9cf0401eb0d1a1e8255ea0d1f"
+    "source_reference": "https://github.com/antirez/ds4/tree/0636e2a22b7fe1af7e7dbfbe3feb4423b1d01010"
   },
   "release": {
-    "released_at": "2026-12-25",
-    "version": "1.0.11"
+    "released_at": "2026-12-26",
+    "version": "1.0.12"
   },
   "runtime": {
     "arguments": [
@@ -167,7 +167,7 @@
             "working_bytes": 18000000000
           },
           "memory": {
-            "peak_bytes": 86689624064,
+            "peak_bytes": 86734614528,
             "reserve_bytes": 8000000000
           }
         }
