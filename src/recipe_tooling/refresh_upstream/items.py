@@ -790,6 +790,7 @@ def collect_items(
 
     source = refresh_catalog_view.source_pin(recipe)
     context = catalog_.root / recipe["execution"]["build"]["context"]["path"]
+    result.adapter = context
     pin = refresh_catalog_view.adapter_pin(catalog_.root, recipe)
     line = (
         None

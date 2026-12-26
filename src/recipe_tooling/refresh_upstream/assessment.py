@@ -187,7 +187,7 @@ class Assessor:
             moves = [item for item in result.items if not item.unmark]
             if moves:  # dropping a provenance mark alone is no new release
                 version, date = refresh_classification.released(
-                    recipe, moves, self._published_versions(recipe)
+                    recipe, moves, self._published_versions(recipe, result.adapter)
                 )
                 new_recipe["release"] = {"version": version, "released_at": date}
                 result.version = (version, date)
@@ -222,10 +222,13 @@ class Assessor:
             result.edits = edits
         return result
 
-    def _published_versions(self, recipe: dict[str, Any]) -> set[str]:
+    def _published_versions(
+        self, recipe: dict[str, Any], directory: Path | None
+    ) -> set[str]:
         """The versions upstream publishes for what the recipe pins: the tags of its
         source, adapter and image repositories, and the version its Dockerfile states."""
-        directory = self.catalog.root / recipe["execution"]["build"]["context"]["path"]
+        if directory is None:
+            return set()
         source = refresh_catalog_view.source_pin(recipe)
         pin = refresh_catalog_view.adapter_pin(self.catalog.root, recipe)
         image = kit_consumers.followed_image(self.catalog.root, directory)
