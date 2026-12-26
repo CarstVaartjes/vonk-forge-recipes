@@ -1226,6 +1226,13 @@
         "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
       ]
     },
+    "sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/LICENSE",
+        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/NOTICE"
+      ]
+    },
     "sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [
