@@ -1448,6 +1448,18 @@ settings (`PICO_RANK`, `PICO_FLEET`, `PICO_TOKENIZER`, `PICO_MODEL_NAME`, `PICO_
 1-3 exec its `rank` step; rank 0 runs `rank` and `front` side by side, as its `serve` step does, with `front` also given a
 `--listen` for each host IPv4 address (`serve` passes only `PICO_LISTEN`), and exits 1 when either ends.
 
+tu95's sparking recipe (`runtime.engine: dsgb10`, `adapters/deepseek/tu95-sparking-four`,
+`tests/recipes/test_dsgb10_sparking_launcher.py`) installs the creator's prebuilt release bundle by sha256 (its
+`DEPLOY_AGENT.md`, whose `RELEASE_TAG` is the kit's `git-ref` dependency), laid out as the creator's git checkout so that its
+`engine/server/serve-tp4-ring-cu135.sh` (vendored; the Dockerfile compares it with the bundle's) runs unchanged and the shared
+`dsgb10-rank` stands at the path of its last step. `dsgb10-launch` does the preparation, fleet file and start gate of the
+other dsgb10 recipes and hands the script its settings (`DSGB10_SLOTS`, `DSGB10_BIG_SLOTS`, `EXTRA_ENGINE_ARGS`, whose `--max-ctx`
+comes last and wins). The binaries hold the CUDA 13.5 runtime and need libcuda 620 or newer: on an older host driver the launcher
+passes the `cuda-compat-13-5` of the image's CUDA 13.5.1 base as `DSGB10_CUDA_LIB`, as the creator does. The network-card hairpin and
+the root-only host tuning stay off. The peaks are estimates: rank 0's from the creator's lowest measured free memory (8.4 GiB, 40
+full-size images in one request) less the 4 GiB Engram cache; the workers' is a ceiling, not a measurement: the engine sizes its
+session store to leave 6.5 GiB free (`--session-margin-gib`).
+
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
 holding the whole model, behind the kit's default front door (its C++ router, with its Python router as the loopback

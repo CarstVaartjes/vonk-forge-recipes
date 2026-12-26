@@ -160,6 +160,12 @@ EXCEPTION_GROUPS: tuple[tuple[tuple[str, ...], str, tuple[str, ...], str], ...] 
         ("/models/drafter",),
         "Shared wrapper's LingSante branch (--model sante-air-vl), which borrows Ling's drafting layer; Ling has its own.",
     ),
+    (
+        ("deepseek-v4-1-flash-1214-tu95-sparking-four",),
+        "engine/server/serve-tp4-ring-cu135.sh",
+        ("/models/DeepSeek-V4.1-Flash",),
+        "Creator's list of places to look for a checkpoint when CKPT is empty; dsgb10-launch always sets CKPT=/models/target.",
+    ),
 )
 EXCEPTIONS = {
     (recipe, adapter, path): reason

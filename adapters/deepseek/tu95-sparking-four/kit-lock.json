@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "eb947764d6a36ea9c5244e6426547f12d99efd21",
+      "datasource": "git-ref",
+      "kind": "tag",
+      "ref": "v0.4.1",
+      "repo": "tu95/sparking"
+    }
+  },
+  "kit": {
+    "commit": "212d8f4ad0abf702a71fca9a5cc678c505b4bd9d",
+    "repo": "tu95/sparking"
+  }
+}
