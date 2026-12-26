@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/hy4-1-flash-nvfp4-aakaash9-tensorfold-four",
+  "service_recipes": {
+    "alias": "RadixArk/Hy4.1-flash-NVFP4",
+    "higher_tiers": {
+      "recovery": [
+        "Controller-only rank-loss and warm-cache recovery"
+      ],
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ]
+  }
+}

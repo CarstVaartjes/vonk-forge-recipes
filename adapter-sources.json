@@ -1066,6 +1066,10 @@
       "adapters/nemotron/zacksample-image-job-single/LICENSE",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38"
     ],
+    "adapters/_shared/c75de00c-tensorfold-serve": [
+      "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve",
+      "adapters/hy4/aakaash9-tensorfold-four/tensorfold-serve"
+    ],
     "adapters/_shared/c95bae1d-LICENSE": [
       "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE",
       "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE-APACHE-2.0",
@@ -1434,6 +1438,7 @@
       "adapters/glm/sfxnz-tensorfold-native-dual/scan-sm121.py",
       "adapters/glm/vcruz-sage-rexl3-vllm-single/scan-sm121.py",
       "adapters/glm/vcruz-sage-sglang-single/scan-sm121.py",
+      "adapters/hy4/aakaash9-tensorfold-four/scan-sm121.py",
       "adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py",
       "adapters/hy4/sojufx-hy41-vllm-single/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/scan-sm121.py",
@@ -1504,6 +1509,7 @@
     ],
     "adapters/_shared/tensorfold-loopback": [
       "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback",
+      "adapters/hy4/aakaash9-tensorfold-four/tensorfold-loopback",
       "adapters/llm/ashhart-tensorfold-single/tensorfold-loopback"
     ],
     "adapters/_shared/trtllm-serve": [
