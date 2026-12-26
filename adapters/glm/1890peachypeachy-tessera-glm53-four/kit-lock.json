@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:b9d4e020c0a7e71e512d237857a86b488e7f529bac8362dd0e0f6f8420cd7208",
+      "kind": "tag",
+      "ref": "v0.7.0",
+      "repo": "ghcr.io/kindlingai/tessera"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "overridden": "The kit names the tag v1.0; its 798 files are those of 0b92667c, the revision the catalog holds, with the same sha256.",
+      "ref": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683",
+      "repo": "kindlingai/glm-5.3-exlr8-k2-k3-k4",
+      "revision": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683"
+    }
+  },
+  "kit": {
+    "commit": "e1b22f3b5314b9b51671481ca0f78b13c6732ff5",
+    "repo": "1890peachypeachy/glm-5.3-tessera-4x-dgx-spark"
+  }
+}

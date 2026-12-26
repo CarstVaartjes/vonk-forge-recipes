@@ -234,6 +234,7 @@ secrets/
 /adapters/flint/atakann-llamacpp-single/scan-sm121.py
 /adapters/glm/0xsero-exl3-plain-sglang-single/LICENSE
 /adapters/glm/0xsero-nvfp4-sglang-dual/sglang-serve
+/adapters/glm/1890peachypeachy-tessera-glm53-four/licenses/LICENSE.tessera
 /adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE
 /adapters/glm/aakaash-tfq3-tensorfold-four/scan-sm121.py
 /adapters/glm/atakann-fp4-vllm-dual/LICENSE
