@@ -332,10 +332,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(usage())
         return 0 if arguments else 2
     command, rest = arguments[0], arguments[1:]
-    if command == "check":
-        return phase(rest)
-    if command not in COMMANDS:
+    if command != "check" and command not in COMMANDS:
         sys.stderr.write(f"recipes-cli: unknown command {command!r}\n\n{usage()}")
         return 2
-    code = COMMANDS[command](rest)
+    try:
+        code = phase(rest) if command == "check" else COMMANDS[command](rest)
+    except added_lines.ChangeError as error:
+        raise SystemExit(f"recipes-cli {command}: {error}") from error
     return 0 if code is None else code

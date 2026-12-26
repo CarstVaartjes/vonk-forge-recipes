@@ -5,18 +5,21 @@ The tools judge only lines a change adds. They take that change as diff text
 once, at the edge that calls the tool: ``tools/recipes-cli check`` (``--base REV``,
 or ``--cached`` for the staged change) takes the diff once for every check, and
 ``tools/recipes-cli added-lines`` writes it for a single check. This module is the one owner of the diff flags,
-the pathspec and the range (``change_range``): every check that diffs against a base
-uses it, so a local run and CI judge the same change. ``git_diff`` also backs the developer shortcut ``--base`` of the
+the pathspec and the change itself (``change_diff``, ``merge_base``): every check that diffs against a base
+uses them, so a local run and CI judge the same change. ``git_diff`` also backs the developer shortcut ``--base`` of the
 tools that still take it; tests never call it.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import shutil
 import subprocess
 import sys
-from collections.abc import Callable
+import tempfile
+from collections.abc import Callable, Mapping, Sequence
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -33,8 +36,7 @@ ADDED_PATHSPEC = (
 )
 # Explicit prefixes: a developer's diff.mnemonicPrefix or diff.noprefix must not
 # change how paths are parsed.
-DIFF_ARGUMENTS = (
-    "diff",
+DIFF_OPTIONS = (
     "-U0",
     "--no-color",
     "--src-prefix=a/",
@@ -206,64 +208,85 @@ def read_diff(source: str) -> str:
     return Path(source).read_text(encoding="utf-8")
 
 
-def change_range(base: str | None) -> list[str]:
-    """The ``git diff`` arguments that name the change, for every check.
+class ChangeError(RuntimeError):
+    """The change cannot be compared with its base; the message is git's reason."""
 
-    With a base: the working tree against the merge base with ``base``. Staged and
-    unstaged edits count, so a check run before the commit judges what the commit
-    will hold. On CI's clean checkout this is exactly the PR's change. ``git diff``
-    lists no untracked file. Without a base: the staged change (the pre-commit
-    hook).
+
+def _git(
+    root: Path,
+    *arguments: str,
+    given: str | None = None,
+    environment: Mapping[str, str] | None = None,
+) -> str:
+    completed = subprocess.run(
+        ["git", "-C", str(root), *arguments],
+        input=given,
+        env={**os.environ, **environment} if environment else None,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        reason = completed.stderr.strip() or f"exit {completed.returncode}"
+        raise ChangeError(f"git {' '.join(arguments)}: {reason}")
+    return completed.stdout
+
+
+def merge_base(root: Path, base: str) -> str:
+    """The commit the change is judged against. A criss-cross history has several merge
+    bases; git names one of them, as ``git diff base...HEAD`` picks one."""
+    return _git(root, "merge-base", base, "HEAD").strip()
+
+
+def change_diff(
+    root: Path, base: str | None, *options: str, paths: Sequence[str] = ()
+) -> str:
+    """``git diff`` of the change, for every check.
+
+    With a base: the working tree against the merge base with ``base``. Staged,
+    unstaged and untracked files (not the ignored ones) count, so a check run before
+    the commit judges what the commit will hold. On CI's clean checkout this is
+    exactly the PR's change. Without a base: the staged change (the pre-commit hook).
     """
-    return ["--merge-base", base] if base else ["--cached"]
+    if base is None:
+        return _git(root, "diff", *options, "--cached", "--", *paths)
+    diff = ("diff", *options, merge_base(root, base), "--", *paths)
+    listed = _git(
+        root, "ls-files", "-z", "--others", "--exclude-standard", "--", *paths
+    )
+    # A nested repository is listed as its directory; it is no file of the change.
+    untracked = [name for name in listed.split("\0") if name and name[-1] != "/"]
+    if not untracked:
+        return _git(root, *diff)
+    # git diff lists a new file once an index knows it: a copy, never the real one.
+    with tempfile.TemporaryDirectory(prefix="recipes-cli-index-") as scratch:
+        index = Path(scratch) / "index"
+        shutil.copyfile(
+            root / _git(root, "rev-parse", "--git-path", "index").strip(), index
+        )
+        environment = {"GIT_INDEX_FILE": str(index)}
+        _git(
+            root,
+            "--literal-pathspecs",
+            "add",
+            "--intent-to-add",
+            "--pathspec-from-file=-",
+            "--pathspec-file-nul",
+            given="\0".join(untracked),
+            environment=environment,
+        )
+        return _git(root, *diff, environment=environment)
 
 
 def git_diff(root: Path, base: str | None = None) -> str:
-    """The added-lines diff of the change (``change_range``).
-
-    The edge, never a test: it is the only place git runs for these tools.
-    """
-    range_arguments = change_range(base)
-    completed = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(root),
-            *DIFF_ARGUMENTS,
-            *range_arguments,
-            "--",
-            *ADDED_PATHSPEC,
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if completed.returncode != 0:
-        sys.exit(f"git diff {' '.join(range_arguments)}: {completed.stderr.strip()}")
-    return completed.stdout
+    """The added-lines diff of the change (``change_diff``)."""
+    return change_diff(root, base, *DIFF_OPTIONS, paths=ADDED_PATHSPEC)
 
 
 def changed_paths(root: Path, base: str | None = None) -> str:
-    """The added, modified and renamed paths of the change (``change_range``), one per
+    """The added, modified and renamed paths of the change (``change_diff``), one per
     line: the input of the checks that stat or read whole changed files."""
-    range_arguments = change_range(base)
-    completed = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(root),
-            "diff",
-            "--name-only",
-            "--diff-filter=AMR",
-            *range_arguments,
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if completed.returncode != 0:
-        sys.exit(f"git diff {' '.join(range_arguments)}: {completed.stderr.strip()}")
-    return completed.stdout
+    return change_diff(root, base, "--name-only", "--diff-filter=AMR")
 
 
 def main(argv: list[str] | None = None) -> int:
