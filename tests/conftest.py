@@ -9,6 +9,7 @@ import pytest
 from generated_catalog import generated_root
 from sweep_fakes import record_swallowed_pass_errors
 
+from recipe_tooling import adapter_sources
 from recipe_tooling.protocol_wheel import selection
 from recipe_tooling.qualification.evidence_store import read_evidence
 from recipe_tooling.qualification.memory_need import constants as mn_constants
@@ -45,6 +46,10 @@ def forbid_sweep_evidence_publication(request, monkeypatch):
 
 
 def pytest_configure(config):
+    # The shared adapter files (``adapters/_shared/``) are not committed at their adapter
+    # paths. Placing them needs no network, so a fresh checkout collects the same tests.
+    if not hasattr(config, "workerinput"):
+        adapter_sources.place_shared(ROOT, adapter_sources.load(ROOT))
     # Under xdist the controller builds the catalog once, before its workers start, so
     # every worker inherits it; a serial run builds lazily when a test first reads it.
     if config.getoption("numprocesses", None) and not hasattr(config, "workerinput"):

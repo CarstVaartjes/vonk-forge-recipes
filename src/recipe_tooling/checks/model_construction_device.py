@@ -8,9 +8,8 @@ constructor makes construction the process's first CUDA use. Wan-Dancer native
 ran out of memory exactly there on 2026-10-25. Build on meta and let the loader
 place the loaded model.
 
-Only code (never comments or string literals) on lines added since the merge
-base with ``--base`` is checked, working tree included, in adapter-authored
-Python. Vendored archives and files that ``vendored-upstream.json`` classifies
+Only code (never comments or string literals) on lines added by the diff
+given with ``--diff FILE|-`` is checked, in adapter-authored Python. Vendored archives and files that ``vendored-upstream.json`` classifies
 as verbatim creator copies are not checked. Upstream source that a patch script
 rewrites is text, not code here: each adapter's patched-source behaviour test
 covers it (for example ``WanDancerLoaderTests``).
@@ -26,12 +25,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from recipe_tooling.added_lines import (
-    ChangeError,
-    git_diff,
-    names_python,
-    parse_added,
-)
+from recipe_tooling.added_lines import names_python, parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.verbatim_copies import verbatim_copy
 
@@ -58,15 +52,9 @@ class Finding:
         return f"{self.path}:{self.line}: new {self.kind}; {ADVICE}"
 
 
-def added_lines(root: Path, base: str) -> dict[str, set[int]]:
-    """Adapter Python path -> lines added since the merge base with ``base``.
-
-    Compares the working tree, so uncommitted edits (the upstream refresh
-    verifies before committing) and untracked new files count as added.
-    """
-    parsed = parse_added(
-        git_diff(root, base), lambda name: _is_adapter_python(root, name)
-    )
+def added_lines(root: Path, diff: str) -> dict[str, set[int]]:
+    """Adapter Python path -> the lines ``diff`` adds to it."""
+    parsed = parse_added(diff, lambda name: _is_adapter_python(root, name))
     return {
         name: lines for name, lines in parsed.items() if _is_adapter_python(root, name)
     }
@@ -142,9 +130,9 @@ def findings(path: str, source: str, added: set[int]) -> Iterator[Finding]:
             yield Finding(path, line, kind)
 
 
-def violations(root: Path, base: str) -> list[Finding]:
+def violations(root: Path, diff: str) -> list[Finding]:
     result: list[Finding] = []
-    for path, added in sorted(added_lines(root, base).items()):
+    for path, added in sorted(added_lines(root, diff).items()):
         source = (root / path).read_text(encoding="utf-8")
         result.extend(findings(path, source, added))
     return result
@@ -153,18 +141,18 @@ def violations(root: Path, base: str) -> list[Finding]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--base", default="origin/main")
+    parser.add_argument(
+        "--diff",
+        required=True,
+        help="unified -U0 diff to judge: a file, or - for stdin",
+    )
     arguments = parser.parse_args(argv)
-    try:
-        problems = violations(arguments.root, arguments.base)
-    except ChangeError as error:
-        print(f"Cannot compare with {arguments.base}: {error}", file=sys.stderr)
-        return 2
+    problems = violations(arguments.root, read_diff(arguments.diff))
     in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
     for problem in problems:
         text = problem.message()
         print(f"::error::{text}" if in_actions else text, file=sys.stderr)
     if problems:
         return 1
-    print(f"No new eager or CUDA-pinned model construction against {arguments.base}.")
+    print("No new eager or CUDA-pinned model construction.")
     return 0

@@ -202,7 +202,7 @@ def _file_mode(path: Path) -> int:
     return 0o755 if path.stat().st_mode & 0o100 else 0o644
 
 
-def _place_shared(root: Path, sources: AdapterSources) -> int:
+def place_shared(root: Path, sources: AdapterSources) -> int:
     """Place every shared file at each of its paths that lacks its bytes or mode."""
     written = 0
     for shared, targets in sources.shared.items():
@@ -237,7 +237,7 @@ def materialize(
     even when the mirror is unreachable.
     """
     sources = load(root)
-    written = _place_shared(root, sources)
+    written = place_shared(root, sources)
     cache = default_cache() if cache is None else cache
     unplaced = {
         sha256: [

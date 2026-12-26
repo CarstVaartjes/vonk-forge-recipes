@@ -602,16 +602,13 @@ def test_a_drafter_without_geometry_is_one_unavailable_finding() -> None:
     document = read_recipe_document(
         ROOT / "recipes/inkling-2-mini-nvfp4-dflash2-knapcio-sglang-four.json"
     )
+    recipe = RecipeDefinition.model_validate(document)
     found = memory_estimate_findings(
-        RecipeDefinition.model_validate(document),
-        catalog_models(),
-        load_inputs(),
-        document_digest="",
+        recipe, catalog_models(), load_inputs(), document_digest=""
     )
     unavailable = [
         item.text for item in found if item.kind is EstimateFindingKind.UNAVAILABLE
     ]
-    drafter = [
-        item for item in unavailable if "inkling-2-mini-dflash2-incoai-4f9088ea" in item
-    ]
+    (slug,) = {m.model.slug for m in recipe.models if "-dflash2-" in m.model.slug}
+    drafter = [item for item in unavailable if slug in item]
     assert len(drafter) == 1, unavailable

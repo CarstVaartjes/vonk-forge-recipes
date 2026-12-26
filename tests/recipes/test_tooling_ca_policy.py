@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import subprocess
 import tomllib
 
 import pytest
@@ -51,19 +50,11 @@ def test_uv_has_one_exact_owner() -> None:
         map(int, version[0].split("."))
     )
     pin = "==" + version[0]
-    paths = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout.splitlines()
     sources = [
-        (name, (ROOT / name).read_text())
-        for name in paths
-        if name.startswith((".github/", "tools/", "scripts/", "contracts/", "deploy/"))
-        and (ROOT / name).is_file()
-        and (ROOT / name).suffix not in {".png", ".whl", ".pyc"}
+        (path.relative_to(ROOT).as_posix(), path.read_text())
+        for directory in (".github", "tools", "scripts", "contracts", "deploy")
+        for path in (ROOT / directory).rglob("*")
+        if path.is_file() and path.suffix not in {".png", ".whl", ".pyc"}
     ]
     assert not uv_pin_problems(sources, pin.removeprefix("=="))
     assert (ROOT / SETUP).is_file()

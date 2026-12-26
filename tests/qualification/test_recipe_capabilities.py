@@ -404,7 +404,7 @@ def test_a_component_models_image_modality_does_not_make_a_recipe_multimodal() -
         {"id": "primary", "model": {"slug": "text-model"}},
         {"id": "encoder", "model": {"slug": "vision-encoder"}},
     ]
-    seeing = MODEL_DISPLAYS["qwen-image-2512-comfyui-1f12b17b"]
+    seeing = next(iter(MODEL_DISPLAYS.values()))
     models = {
         "text-model": seeing.model_copy(update={"modalities": ["text"]}),
         "vision-encoder": seeing.model_copy(update={"modalities": ["image"]}),

@@ -326,8 +326,9 @@ class LtxSparkFitTests(unittest.TestCase):
 
     def test_fp4_snapshot_selects_exactly_the_runtime_inventory(self) -> None:
         recipe = read_recipe_document(ROOT / f"recipes/{FP4_SLUG}.json")
-        model = load(ROOT / "models/ltx-2-19b-dev-fp4-dfcc2108.json")
-        selected = recipe["models"][0]["files"]
+        selection = recipe["models"][0]
+        model = load(ROOT / f"models/{selection['model']['slug']}.json")
+        selected = selection["files"]
         runtime_files = [
             item for item in model["files"] if item["roles"] != ["metadata"]
         ]

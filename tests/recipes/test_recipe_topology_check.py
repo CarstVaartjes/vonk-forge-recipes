@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
+
+import pytest
 
 from recipe_tooling.checks import recipe_topology as topology
 
@@ -18,54 +19,35 @@ def _recipe(slug: str, nodes: int) -> str:
     )
 
 
-def _git(root: Path, *args: str) -> None:
-    subprocess.run(
-        ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-        check=True,
-        capture_output=True,
-    )
+BASE = {("vonk-forge", "glm-single"): 1}
 
 
-def _repo(tmp_path: Path) -> Path:
-    (tmp_path / "recipes").mkdir()
-    (tmp_path / "recipes/glm-single.json").write_text(_recipe("glm-single", 1))
-    _git(tmp_path, "init", "-q", "-b", "main")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "base")
-    return tmp_path
+@pytest.fixture
+def recipes(tmp_path: Path) -> Path:
+    directory = tmp_path / "recipes"
+    directory.mkdir()
+    return directory
 
 
-def test_rejects_a_changed_spark_count(tmp_path, capsys) -> None:
-    root = _repo(tmp_path)
-    (root / "recipes/glm-single.json").write_text(_recipe("glm-single", 2))
-
-    assert topology.main(["--root", str(root), "--base", "HEAD"]) == 1
-    error = capsys.readouterr().err
-    assert "glm-single" in error
-    assert "from 1 to 2" in error
+# The file name plays no part: a renamed file still holds the same recipe.
+@pytest.mark.parametrize("name", ["glm-single.json", "glm-renamed.json"])
+def test_rejects_a_changed_spark_count(recipes: Path, name: str) -> None:
+    (recipes / name).write_text(_recipe("glm-single", 2))
+    (problem,) = topology.violations(recipes.parent, BASE)
+    assert problem.startswith(f"recipes/{name}:")
 
 
-def test_rejects_the_change_even_when_the_file_is_renamed(tmp_path, capsys) -> None:
-    root = _repo(tmp_path)
-    (root / "recipes/glm-single.json").rename(root / "recipes/glm-renamed.json")
-    (root / "recipes/glm-renamed.json").write_text(_recipe("glm-single", 2))
-
-    assert topology.main(["--root", str(root), "--base", "HEAD"]) == 1
+def test_accepts_the_same_count_and_a_new_recipe_with_another(recipes: Path) -> None:
+    (recipes / "glm-single.json").write_text(_recipe("glm-single", 1))
+    (recipes / "glm-dual.json").write_text(_recipe("glm-dual", 2))
+    assert topology.violations(recipes.parent, BASE) == []
 
 
-def test_accepts_other_changes_and_new_recipes_with_another_spark_count(
-    tmp_path, capsys
+def test_an_unreadable_base_fails_closed(
+    recipes: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    root = _repo(tmp_path)
-    document = json.loads((root / "recipes/glm-single.json").read_text())
-    document["metadata"] = {"title": "GLM"}
-    (root / "recipes/glm-single.json").write_text(json.dumps(document))
-    (root / "recipes/glm-dual.json").write_text(_recipe("glm-dual", 2))
+    def unreadable(root: Path, base: str) -> dict[tuple[str, str], int]:
+        raise topology.TopologyCheckError(base)
 
-    assert topology.main(["--root", str(root), "--base", "HEAD"]) == 0
-
-
-def test_an_unreadable_base_fails_closed(tmp_path) -> None:
-    root = _repo(tmp_path)
-
-    assert topology.main(["--root", str(root), "--base", "no-such-ref"]) == 2
+    monkeypatch.setattr(topology, "base_recipes", unreadable)
+    assert topology.main(["--root", str(recipes.parent)]) == 2

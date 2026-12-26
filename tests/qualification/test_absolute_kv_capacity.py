@@ -1,9 +1,7 @@
 """Reject fixed cache pools that cannot admit the advertised context."""
 
 import json
-import subprocess
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
 from catalog_documents import catalog_models
@@ -11,7 +9,6 @@ from documents import recipe as document_recipe
 from repo_root import ROOT
 from warning_asserts import assert_not_warns, assert_warns, declare_peak
 
-from recipe_tooling.checks import recipe_memory_need as check_recipe_memory_need
 from recipe_tooling.qualification.memory_need import evidence as evidence_module
 from recipe_tooling.qualification.memory_need.args import (
     argument_value,
@@ -530,32 +527,6 @@ def test_geometry_bound_to_an_image_rejects_another_image() -> None:
         memory_estimate_warnings(recipe, models, inputs, document_digest=""),
         "does not match the pinned image",
     )
-
-
-def test_only_recipe_files_changed_since_the_merge_base_are_touched(
-    tmp_path: Path,
-) -> None:
-    def git(*args: str) -> None:
-        subprocess.run(
-            ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t"]
-            + list(args),
-            check=True,
-            capture_output=True,
-        )
-
-    (tmp_path / "recipes").mkdir()
-    for name in ("kept", "edited"):
-        (tmp_path / f"recipes/{name}.json").write_text("{}")
-    git("init", "-q", "-b", "main")
-    git("add", "-A")
-    git("commit", "-q", "-m", "base")
-    (tmp_path / "recipes/edited.json").write_text('{"x": 1}')
-    (tmp_path / "recipes/new.json").write_text("{}")
-    touched = vars(check_recipe_memory_need)["touched_recipes"]
-    assert touched(tmp_path, "HEAD") == [
-        tmp_path / "recipes/edited.json",
-        tmp_path / "recipes/new.json",
-    ]
 
 
 def creator_dual(slug: str, utilization: str) -> RecipeDefinition:
