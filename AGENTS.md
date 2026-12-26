@@ -188,9 +188,8 @@ Producer tools, contracts and tests use Python **3.14**. The catalog build that 
 **3.12-compatible** because they overlay upstream images. Everything under
 `adapters/` follows upstream style and is excluded from Ruff and Pyright;
 functional tests still validate its behaviour, pins and executability.
-`adapters/_shared/glb_validation.py` holds the same GLB rules as the platform's
-`vonk_qualification.glb_validation`; no test compares them, so compare the sources
-when changing it.
+No test compares `adapters/_shared/glb_validation.py` with the platform's
+`vonk_qualification.glb_validation`; compare the sources when changing it.
 A tessera adapter that runs a vendored `recipe.toml` carries `adapters/_shared/d969ab4b-tessera-serve` byte for byte (it reads the inline extra and the `[weights.extra]`
 and `[profile.NAME.weights.extra]` tables); it forwards no KV pool or dtype, so such a recipe passes neither;
 `tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes or such an argument.

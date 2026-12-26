@@ -1380,7 +1380,6 @@
       "adapters/nvidia/inkling-2-mini-nvfp4-dspark-nvidia-sglang-single/inkling-forced-tool-grammar.py"
     ],
     "adapters/_shared/install-nccl.py": [
-      "adapters/glm/eugr-four/install-nccl.py",
       "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/install-nccl.py",
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/install-nccl.py",
       "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/install-nccl.py"
