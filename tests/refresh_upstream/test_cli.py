@@ -154,25 +154,6 @@ class PerRecipeFaultTests(unittest.TestCase):
         (summary,) = written
         return code, summary
 
-    def test_a_group_deferred_while_main_is_broken_files_no_issue(self) -> None:
-        def unpublished(healthy: bool):
-            def publish(_root, _assessment, summary) -> None:
-                summary.healthy = healthy
-
-            members = {
-                name: self.drifted(name, edits={f"recipes/{name}.json": b"{}"})
-                for name in ("a", "b")
-            }
-            self.run_refresh(
-                members,
-                publish_mechanical=publish,
-                sharing_groups=lambda *_arguments: {m: [*members] for m in members},
-            )
-            return self.synced
-
-        assert unpublished(healthy=True) == ["a", "b"]
-        assert unpublished(healthy=False) == []
-
     def test_an_error_in_a_recipe_step_does_not_starve_the_next(self) -> None:
         published: list[str] = []
 
@@ -235,6 +216,25 @@ class PerRecipeFaultTests(unittest.TestCase):
             ),
         )
         return reopened
+
+    def test_a_group_deferred_while_main_is_broken_files_no_issue(self) -> None:
+        def unpublished(healthy: bool):
+            def publish(_root, _assessment, summary) -> None:
+                summary.healthy = healthy
+
+            members = {
+                name: self.drifted(name, edits={f"recipes/{name}.json": b"{}"})
+                for name in ("a", "b")
+            }
+            self.run_refresh(
+                members,
+                publish_mechanical=publish,
+                sharing_groups=lambda *_arguments: {m: [*members] for m in members},
+            )
+            return self.synced
+
+        assert unpublished(healthy=True) == ["a", "b"]
+        assert unpublished(healthy=False) == []
 
     def test_a_fix_merged_during_the_run_leaves_its_issue_closed(self) -> None:
         # A two-hour run assessed main before the recipe's fix merged; at its end it
