@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/lfm3-vl-2b-sage-rexl3-8-00bpw-vcruz305-rexl3-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "c8faf67397db2bf0dbcb06a5f4b68c2c19270464327714ef5c22b35543071d31",
+        "source_bundle_sha256": "9810f7b946e1b5f176dbcf5255ea818614c09be0eae9d62d39f19b0911314c71",
+        "runtime_image": {
+          "build_key": "56b525b3643e207d6e6077d4af80d89445a9ffdfcba7070f5c394c5360595f5f",
+          "image_digest": "sha256:8f75b37589c5adcecfb4e2224173f3aa6a579efeab1406c4217e1fb33cadc4d0"
+        },
+        "model_digests": [
+          "28eaf4b651f6d74faa376ef1e74432a866d1c99294e799eee7a7690057eb7efb",
+          "30a4512196e418a5bf15a69d052e0d708fd4597544120d2abfad80f41d7e78b5"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "f92fa0ce8483304ff10d2e1e58a6a8abc3cdf5f400b371c51ebaa7185c8cd37b"
+      ],
+      "tested_at": "2026-12-26T13:58:29.837473Z",
+      "platform": {
+        "controller_source_sha": "4494db1c8667951788f549657e42664ee14661d9",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": [
+        "Model output differed from the expected answer"
+      ]
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "c8faf67397db2bf0dbcb06a5f4b68c2c19270464327714ef5c22b35543071d31",
+      "role": "entrypoint",
+      "steady_bytes": 21857124352
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "c8faf67397db2bf0dbcb06a5f4b68c2c19270464327714ef5c22b35543071d31",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-26T13:58:44.771596Z",
+      "cold_first_request_ms": 648.3,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 80.8,
+            "tokens_per_second": 362.55,
+            "last_token_ms": 1490.3,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 44.2,
+            "tokens_per_second": 346.08,
+            "last_token_ms": 1520.8,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 8370,
+            "ttft_ms": 457.8,
+            "prefill_tokens_per_second": 18283.23,
+            "replay_ttft_ms": 72.0,
+            "replay_speedup": 6.36
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 33715,
+            "ttft_ms": 1802.2,
+            "prefill_tokens_per_second": 18707.78,
+            "replay_ttft_ms": 87.9,
+            "replay_speedup": 20.51
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 1829.8
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 1024,
+            "aggregate_tokens_per_second": 281.9,
+            "max_gap_ms": 208.3,
+            "last_token_ms": 3632.5
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 153.5
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 78.9,
+            "output_tokens": 2
+          }
+        }
+      ]
+    }
+  ]
+}
