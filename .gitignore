@@ -47,6 +47,9 @@ secrets/
 /adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/tensorfold-serve
+/adapters/deepseek/bertholomus-tessera-ds41f-1214-four/licenses/LICENSE.recipes
+/adapters/deepseek/bertholomus-tessera-ds41f-1214-four/licenses/LICENSE.tessera
+/adapters/deepseek/bertholomus-tessera-ds41f-1214-four/tessera-serve
 /adapters/deepseek/blackfold-1017-tensorfold-tp2/tensorfold-serve
 /adapters/deepseek/blackwellboy-janght-dual/scan-sm121.py
 /adapters/deepseek/blackwellboy-oceans14-aldrise-four/peer_watch.py
