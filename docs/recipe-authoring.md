@@ -2225,6 +2225,8 @@ copies differ at the new commit (a README, or a model definition that launches t
 copy. The refresh never leaves a declared
 `source.line`; it only notes that a newer line exists. Moving to another line is a
 hand change (engine work) with its own hardware proof.
+Before it pushes, the refresh runs what its pull request will run: `tools/recipes-cli check` against main
+(`--fail-fast`: the review issue then ends with the failing check's output) and the full suite.
 A proven recipe moves too: the refresh rewrites its entry in
 `tests/fixtures/proven-recipe-bytes.json` and the sweep re-checks it. A refresh
 branch only moves forward (never force-pushed); a PR whose checks failed on an

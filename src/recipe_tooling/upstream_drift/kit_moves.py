@@ -13,7 +13,6 @@ are no tier), and every file an adapter vendors or declares that changed or went
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -218,12 +217,6 @@ def readme_added(target: str, pins: list[str]) -> list[str]:
     return added[:README_LINES]
 
 
-def _file_identity(path: str, blob: str, *old: str) -> str:
-    """One flagged file: its path and head blob, and in ``judged`` the blob of one pin
-    it differs from (none in the issue key, which predates it)."""
-    return "\0".join((path, blob, *old))
-
-
 def match_kit_move(
     kit: KitPins,
     head: str,
@@ -335,15 +328,14 @@ def match_kit_move(
     # differs from, so a finding whose every file the closed issues of the kit
     # together already judged (a narrower rule, a pin that caught up) files nothing
     # (``file_issues``), while a creator revert to a judged blob past a newer pin does.
-    identity = "\n".join(_file_identity(f[0], f[2]) for f in sorted(flagged))
-    digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    digest = refresh_model.content_digest((f[0], f[2]) for f in flagged)[:12]
     # One entry per stale pin blob, so a pin that catches up or a new pin with a judged
     # blob leaves a subset.
     judged = sorted(
         {
-            hashlib.sha256(_file_identity(path, blob, *old).encode()).hexdigest()[:16]
+            refresh_model.content_digest([(path, identity)])[:16]
             for path, _, blob, _, olds in flagged
-            for old in ([(o,) for o in olds] or [()])
+            for identity in ([f"{blob}\0{old}" for old in olds] or [blob])
         }
     )
     # What an adapter uses first, so the cap never hides it.
