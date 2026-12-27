@@ -2981,8 +2981,8 @@
     "source_reference": "https://huggingface.co/MiniMaxAI/MiniMax-H3/tree/42ed227ee7df40d41602854ae760620d6eb651fe"
   },
   "release": {
-    "released_at": "2026-11-19",
-    "version": "3.1.0"
+    "released_at": "2026-12-27",
+    "version": "3.2.0"
   },
   "runtime": {
     "arguments": [
@@ -2998,8 +2998,8 @@
       },
       {
         "name": "seed",
-        "setting": null,
-        "value": 0
+        "setting": "seed",
+        "value": null
       },
       {
         "name": "num-inference-steps",
@@ -3063,6 +3063,12 @@
         "maximum": 51,
         "minimum": 2,
         "value": 31
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 0
       },
       "width": {
         "change_effect": "none",

@@ -14,6 +14,7 @@ from repo_root import ROOT
 ADAPTER_ROOT = ROOT / "adapters/video/minimax-h3-modular-diffusers"
 ADAPTER_PATH = ADAPTER_ROOT / "minimax_h3.py"
 RECIPE_PATH = ROOT / "recipes/minimax-h3-diffusers-single.json"
+FL2VA_RECIPE_PATH = ROOT / "recipes/minimax-h3-fl2va-diffusers-single.json"
 DIFFUSERS_REVISION = "efabd60d61c2b7aabf9f182bee6b5b6058980304"
 MODEL_REVISION = "42ed227ee7df40d41602854ae760620d6eb651fe"
 
@@ -112,16 +113,28 @@ class MiniMaxH3AuthorityTests(unittest.TestCase):
             )
 
     def test_recipe_binds_each_option_to_a_typed_knob(self) -> None:
-        recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
-        arguments = {
-            argument["name"]: argument["setting"]
-            for argument in recipe["runtime"]["arguments"]
-        }
-        knobs = recipe["settings"]["knobs"]
-        for name in ("num-frames", "width", "height", "num-inference-steps"):
-            assert arguments[name] == name
-        assert "profile" not in knobs
-        assert knobs["num-inference-steps"]["value"] == 31
+        for path in (RECIPE_PATH, FL2VA_RECIPE_PATH):
+            with self.subTest(recipe=path.stem):
+                recipe = json.loads(path.read_text(encoding="utf-8"))
+                arguments = {
+                    argument["name"]: argument["setting"]
+                    for argument in recipe["runtime"]["arguments"]
+                }
+                knobs = recipe["settings"]["knobs"]
+                for name in (
+                    "seed",
+                    "num-frames",
+                    "width",
+                    "height",
+                    "num-inference-steps",
+                ):
+                    assert arguments[name] == name
+                    assert name in knobs
+                assert "profile" not in knobs
+                assert knobs["num-inference-steps"]["value"] == 31
+                seed = knobs["seed"]
+                assert (seed["minimum"], seed["maximum"]) == (0, 2**31 - 1)
+                assert seed["value"] == 0
 
 
 class MiniMaxH3InputContractTests(unittest.TestCase):
