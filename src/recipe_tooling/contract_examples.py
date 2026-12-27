@@ -829,19 +829,216 @@ def _realtime_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
 
 
 def _job_api_examples(build: dict[str, Any], seed: dict[str, Any]) -> None:
-    """Synthetic ``video_generation`` and ``image_generation`` job API documents."""
+    """Synthetic ``video_generation`` and ``image_generation`` job pairs."""
+
+    video_recipe = copy.deepcopy(build)
+    video_recipe["identity"]["slug"] = "synthetic-video-job"
+    video_recipe["interfaces"] = [
+        {
+            "adapter": "video-job",
+            "input": {
+                "required": True,
+                "media_types": ["image/png", "text/plain"],
+                "max_bytes": 1048576,
+                "slots": [
+                    {
+                        "id": "prompt",
+                        "label": "Prompt",
+                        "description": "Text prompt",
+                        "media_types": ["text/plain"],
+                        "extensions": [".txt"],
+                        "min_files": 1,
+                        "max_files": 1,
+                        "max_file_bytes": 16384,
+                        "max_total_bytes": 16384,
+                    },
+                    {
+                        "id": "first-image",
+                        "label": "First frame",
+                        "description": "Optional first frame",
+                        "media_types": ["image/png"],
+                        "extensions": [".png"],
+                        "min_files": 0,
+                        "max_files": 1,
+                        "max_file_bytes": 524288,
+                        "max_total_bytes": 524288,
+                    },
+                    {
+                        "id": "last-image",
+                        "label": "Last frame",
+                        "description": "Optional last frame",
+                        "media_types": ["image/png"],
+                        "extensions": [".png"],
+                        "min_files": 0,
+                        "max_files": 1,
+                        "max_file_bytes": 524288,
+                        "max_total_bytes": 524288,
+                    },
+                    {
+                        "id": "references",
+                        "label": "References",
+                        "description": "Optional references",
+                        "media_types": ["image/png"],
+                        "extensions": [".png"],
+                        "min_files": 0,
+                        "max_files": 4,
+                        "max_file_bytes": 524288,
+                        "max_total_bytes": 1048576,
+                    },
+                ],
+            },
+            "output": {
+                "max_total_bytes": 1048576,
+                "slots": [
+                    {
+                        "id": "video",
+                        "label": "Video",
+                        "description": "MP4 output",
+                        "media_types": ["video/mp4"],
+                        "extensions": [".mp4"],
+                        "min_files": 1,
+                        "max_files": 1,
+                        "max_file_bytes": 1048576,
+                        "max_total_bytes": 1048576,
+                    }
+                ],
+            },
+        }
+    ]
+    video_recipe["validation"] = {
+        "serving": {
+            "interface": "video-job",
+            "checks": [
+                {
+                    "name": "video",
+                    "kind": "video-job.output",
+                    "request": {
+                        "transport": "job",
+                        "fixture": "prompt.txt",
+                        "input_slots": {"prompt": "prompt.txt"},
+                        "output_slot": "video",
+                    },
+                    "assertions": ["inference.completed", "artifact.output"],
+                }
+            ],
+        }
+    }
+    video_recipe["settings"] = {
+        "kind": "job",
+        "knobs": {
+            "width": {
+                "value": 960,
+                "change_effect": "none",
+                "minimum": 64,
+                "maximum": 2048,
+                "step": 32,
+            },
+            "height": {
+                "value": 544,
+                "change_effect": "none",
+                "minimum": 64,
+                "maximum": 2048,
+                "step": 32,
+            },
+            "num-frames": {
+                "value": 124,
+                "change_effect": "none",
+                "minimum": 124,
+                "maximum": 345,
+                "step": 17,
+            },
+            "seed": {
+                "value": 0,
+                "change_effect": "none",
+                "minimum": 0,
+                "maximum": 2147483647,
+            },
+        },
+    }
+    video_recipe["runtime"]["engine"] = "diffusers"
+    video_recipe["runtime"]["arguments"] = [
+        {"name": "width", "setting": "width", "value": None},
+        {"name": "height", "setting": "height", "value": None},
+        {"name": "num-frames", "setting": "num-frames", "value": None},
+        {"name": "seed", "setting": "seed", "value": None},
+    ]
+
+    image_recipe = copy.deepcopy(build)
+    image_recipe["identity"]["slug"] = "synthetic-image-generation-job"
+    image_recipe["interfaces"] = [
+        {
+            "adapter": "image-job",
+            "input": {
+                "required": True,
+                "media_types": ["image/png", "text/plain"],
+                "max_bytes": 1048576,
+                "slots": [
+                    {
+                        "id": "prompt",
+                        "label": "Prompt",
+                        "description": "Text prompt",
+                        "media_types": ["text/plain"],
+                        "extensions": [".txt"],
+                        "min_files": 1,
+                        "max_files": 1,
+                        "max_file_bytes": 16384,
+                        "max_total_bytes": 16384,
+                    },
+                    {
+                        "id": "image",
+                        "label": "Reference image",
+                        "description": "Optional edit input",
+                        "media_types": ["image/png"],
+                        "extensions": [".png"],
+                        "min_files": 0,
+                        "max_files": 2,
+                        "max_file_bytes": 524288,
+                        "max_total_bytes": 1048576,
+                    },
+                ],
+            },
+            "output": {
+                "max_total_bytes": 1048576,
+                "slots": [
+                    {
+                        "id": "image",
+                        "label": "Image",
+                        "description": "PNG output",
+                        "media_types": ["image/png"],
+                        "extensions": [".png"],
+                        "min_files": 1,
+                        "max_files": 1,
+                        "max_file_bytes": 1048576,
+                        "max_total_bytes": 1048576,
+                    }
+                ],
+            },
+        }
+    ]
+    image_recipe["validation"] = {
+        "serving": {
+            "interface": "image-job",
+            "checks": [
+                {
+                    "name": "image",
+                    "kind": "image-job.output",
+                    "request": {
+                        "transport": "job",
+                        "fixture": "prompt.txt",
+                        "input_slots": {"prompt": "prompt.txt"},
+                        "output_slot": "image",
+                    },
+                    "assertions": ["inference.completed", "artifact.output"],
+                }
+            ],
+        }
+    }
+    image_recipe["settings"] = {"kind": "job", "knobs": {}}
+    image_recipe["runtime"]["engine"] = "image-job"
+    image_recipe["runtime"]["arguments"] = []
 
     video_api = {
-        **_api_for(
-            {
-                **build,
-                "identity": {
-                    **build["identity"],
-                    "slug": "synthetic-video-job",
-                },
-            },
-            seed,
-        ),
+        **_api_for(video_recipe, seed),
         "api": {
             "mode": "video_generation",
             "prompt_slot": "prompt",
@@ -860,16 +1057,7 @@ def _job_api_examples(build: dict[str, Any], seed: dict[str, Any]) -> None:
         },
     }
     image_api = {
-        **_api_for(
-            {
-                **build,
-                "identity": {
-                    **build["identity"],
-                    "slug": "synthetic-image-generation-job",
-                },
-            },
-            seed,
-        ),
+        **_api_for(image_recipe, seed),
         "api": {
             "mode": "image_generation",
             "prompt_slot": "prompt",
@@ -879,8 +1067,16 @@ def _job_api_examples(build: dict[str, Any], seed: dict[str, Any]) -> None:
             "seed_knob": None,
         },
     }
-    RecipeApi.model_validate(video_api)
-    RecipeApi.model_validate(image_api)
+    check_recipe_api(
+        RecipeDefinition.model_validate(video_recipe),
+        RecipeApi.model_validate(video_api),
+    )
+    check_recipe_api(
+        RecipeDefinition.model_validate(image_recipe),
+        RecipeApi.model_validate(image_api),
+    )
+    _write("recipe-video-generation.json", video_recipe)
+    _write("recipe-image-generation.json", image_recipe)
     _write("recipe-api-video-generation.json", video_api)
     _write("recipe-api-image-generation.json", image_api)
     _invalid(
