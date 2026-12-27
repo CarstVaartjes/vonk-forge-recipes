@@ -22,6 +22,10 @@
       "label": "Denoising steps",
       "unit": "steps"
     },
+    "seed": {
+      "description": "Seed of the generation noise. Change it for another take of the same inputs. The recipe default is 0.",
+      "label": "Seed"
+    },
     "width": {
       "description": "Output width, a multiple of 32.",
       "label": "Width",
