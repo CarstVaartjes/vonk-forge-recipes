@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "386566308632d3792a366b4201ac2926b17b214b0dbb9fb6105bd5c2b27d0498",
-        "source_bundle_sha256": "127b3c4e2e6e15f6f2fd3831745100d197ae42e281091673962cd707cef9cb7b",
+        "content_sha256": "72415d6c87a3efd29e993f10de7b94b1f363c161fc05c3321590129c89e5ec34",
+        "source_bundle_sha256": "b9efff60ae3bf1e45a6b0d1100b9623b55d501a5a92683ef5cd6fcc30c7f63bc",
         "runtime_image": {
-          "build_key": "a1115a248fe8865f7e10cab140d50cdb5bf1486865e0426d07d22ccc17c8ea33",
-          "image_digest": "sha256:b8ae04d95970e2694ee5096aa189925ecce16b34737c91785fa6ae6fcb3ea338"
+          "build_key": "d79e8d4eb341678c6606926cb2223f31c7bb6e7284129b67908d50a490c19e95",
+          "image_digest": "sha256:ff7393663181e4cefe672932bdebfa8c6878a84a82342ee91384f04f51fd55f9"
         },
         "model_digests": [
           "525cb1a2301a61fa32452008b14223acb2356e2dd302eacdcdf046558d4715c4",
@@ -22,11 +22,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "1f8367d8ed3d837421391243b7df0f137620b4bd41d4624c163e86c9a71ab85e"
+        "d980eb359e05b7fe9f9e2fa639c0b6225215257336601f960feea80db0e7f10e"
       ],
-      "tested_at": "2026-12-26T15:57:01.138363Z",
+      "tested_at": "2026-12-27T04:58:24.618339Z",
       "platform": {
-        "controller_source_sha": "35955e87f15210df4140d39299488a3946e998b1",
+        "controller_source_sha": "73bd75b9ac66e7ca4340ca726b5be45b310f80cd",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -38,9 +38,9 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "386566308632d3792a366b4201ac2926b17b214b0dbb9fb6105bd5c2b27d0498",
+      "content_sha256": "72415d6c87a3efd29e993f10de7b94b1f363c161fc05c3321590129c89e5ec34",
       "role": "entrypoint",
-      "steady_bytes": 73408659456
+      "steady_bytes": 72567443456
     }
   ]
 }
