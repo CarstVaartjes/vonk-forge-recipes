@@ -574,6 +574,15 @@ def test_two_exhausted_cancels_ask_again_and_the_third_defers(tmp_path: Path) ->
     assert len(_requests(fleet)) == 3
 
 
+def test_a_count_saved_without_the_execution_digest_goes_on(tmp_path: Path) -> None:
+    sweep, fleet, clock, key, _mode = _setup(tmp_path)
+    for _ in range(2):
+        _cycle(sweep, fleet, clock, key)
+    sweep.recipes[key] = replace(sweep.recipes[key], execution_sha256="e" * 64)
+    _cycle(sweep, fleet, clock, key)
+    assert sweep.state.entry(key)["status"] == "deferred"
+
+
 def test_a_content_change_reopens_the_deferral_and_a_new_request_is_admitted(
     tmp_path: Path,
 ) -> None:

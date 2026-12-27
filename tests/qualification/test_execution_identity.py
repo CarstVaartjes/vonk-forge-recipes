@@ -104,6 +104,7 @@ def test_any_other_change_asks_for_a_new_run(name):
     [
         {"model_digests": ("0" * 64,)},
         {"required_sparks": 2},
+        {"source_bundle_sha256": "6" * 64},
         {
             "runtime_image": QualificationRuntimeImage(
                 build_key="b" * 64, image_digest="sha256:" + "0" * 64
@@ -115,20 +116,6 @@ def test_what_the_document_does_not_decide_is_still_compared(update):
     current = identity(DOCUMENT, **update)
     view = published_status(evidence(record(identity(DOCUMENT))), current)
     assert view.status == QualificationStatus.RECHECK
-
-
-def test_the_image_stands_for_its_build_inputs_only_when_the_record_names_one():
-    current = identity(DOCUMENT, source_bundle_sha256="6" * 64)
-    passed = record(identity(DOCUMENT))
-    assert (
-        published_status(evidence(passed), current).status
-        == QualificationStatus.WORKING
-    )
-    unbound = record(identity(DOCUMENT, runtime_image=None))
-    assert (
-        published_status(evidence(unbound), current).status
-        == QualificationStatus.RECHECK
-    )
 
 
 def test_a_recipe_failure_after_the_pass_counts_over_a_text_change():

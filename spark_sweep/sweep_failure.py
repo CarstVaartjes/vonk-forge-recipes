@@ -549,7 +549,11 @@ class SweepFailure:
         else:
             entry.pop("exit_repeat", None)
             return failure
-        key = {"identity": content_identity(recipe).model_dump(mode="json"), **facts}
+        # Without the execution digest, as ``execution_key``: a count saved before it goes on.
+        identity = content_identity(recipe).model_dump(
+            mode="json", exclude={"execution_sha256"}
+        )
+        key = {"identity": identity, **facts}
         seen = entry.get("exit_repeat") or {}
         count = int(seen.get("count", 0)) + 1 if seen.get("key") == key else 1
         if count < IDENTICAL_EXIT_LIMIT:

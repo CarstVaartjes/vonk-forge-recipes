@@ -56,26 +56,6 @@ def same_recipe(
     return previous.execution_sha256 == current.execution_sha256
 
 
-def _same_source(
-    previous: QualificationIdentity, current: QualificationIdentity
-) -> bool:
-    """Whether the build inputs match; an unknown source on the record is no change.
-
-    Two execution digests leave this to the image digest: the image is what the
-    build inputs became. A record without an image keeps the source comparison.
-    """
-
-    return (
-        previous.source_bundle_sha256 is None
-        or previous.source_bundle_sha256 == current.source_bundle_sha256
-        or (
-            previous.execution_sha256 is not None
-            and current.execution_sha256 is not None
-            and previous.runtime_image is not None
-        )
-    )
-
-
 def same_execution(
     previous: QualificationIdentity, current: QualificationIdentity
 ) -> bool:
@@ -88,7 +68,10 @@ def same_execution(
 
     return (
         same_recipe(previous, current)
-        and _same_source(previous, current)
+        and (
+            previous.source_bundle_sha256 is None
+            or previous.source_bundle_sha256 == current.source_bundle_sha256
+        )
         and previous.model_digests == current.model_digests
         and previous.models_resolved == current.models_resolved
         and previous.required_sparks in (None, current.required_sparks)

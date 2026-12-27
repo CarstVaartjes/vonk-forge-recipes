@@ -107,8 +107,8 @@ verify after a recipe failure), never restored from old evidence. A change of te
 (`provenance.source_reference`, `provenance.attribution`, `release.version`, `release.released_at`)
 keeps a pass whose record carries `execution_sha256`: the digest of the published recipe document
 without those fields (`recipe_tooling.qualification.identity.execution_sha256`, the one owner). With it on
-the record and the current identity, it replaces the content digest, and the image digest replaces
-the source bundle; a record without it is judged by its content digest. The sweep records it only for
+the record and the current identity, it replaces the content digest; the source bundle, image digest
+and Models are compared as ever. A record without it is judged by its content digest. The sweep records it only for
 content its own source authored. Only
 hardware recipe failures count against recipes; platform faults remain separate.
 Schedule Fix to verify, Untested, platform-blocked work after its fix is observed,
