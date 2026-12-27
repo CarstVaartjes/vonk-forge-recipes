@@ -1,5 +1,5 @@
 # KindlingAI's Amazon Ergo EXLR8 2.5 recipe for four DGX Sparks (kindlingai/recipes at commit f2b41746, MIT, the
-# directory https://github.com/kindlingai/recipes/tree/72d52c9671e3ab4cba99667090f2bc8f6c7c6bf2/amazon-ergo) runs
+# directory https://github.com/kindlingai/recipes/tree/12c829d641f03c3fe69a2ffdaab239027aed13af/amazon-ergo) runs
 # tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on
 # KindlingAI's exlr8 release of Amazon Ergo at its exlr8-2p5 manifest (the k2.5 release, promoted to main) with the
 # co-located DFlash drafter of the same repository, expert-parallel over four Sparks (--moe ep --sums arx --sum-wire
@@ -11,10 +11,10 @@
 # the selection the recipe pins, its variant and components, into a recipe and serves it with the recipe's KV
 # numbers), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:94e330903fdfa32d1450bdf57199ed60696b54fa6caa033f98c12765da360cd0
+FROM ghcr.io/kindlingai/tessera@sha256:e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="72d52c9671e3ab4cba99667090f2bc8f6c7c6bf2" \
+      org.opencontainers.image.revision="12c829d641f03c3fe69a2ffdaab239027aed13af" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
