@@ -17,12 +17,16 @@ applies it to every variant from ``api_variants``.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable, Mapping
 
 from vonk_forge_contracts.api import (
     MAX_AUDIO_FILE_BYTES,
     ApiBlock,
     ApiInputModalities,
+    ApiJobSize,
+    ApiJobSizeKnob,
+    ApiJobSizeWidthHeight,
     ApiReasoningAlwaysOn,
     ApiReasoningEffortLevels,
     ApiRemainingContext,
@@ -30,15 +34,19 @@ from vonk_forge_contracts.api import (
     ApiTokenSetting,
     ApiTokenValue,
     ApiToolsSupported,
+    ApiVideoLengthFrames,
+    ApiVideoLengthSeconds,
     AudioSpeechApi,
     AudioTranscriptionApi,
     ChatApi,
     DecisionApi,
     DetectionApi,
     EmbeddingApi,
+    ImageGenerationApi,
     RealtimeApi,
     RecipeApi,
     UnrecognisedApiBlock,
+    VideoGenerationApi,
     require_api_of,
 )
 from vonk_forge_contracts.display import ModelDisplay, RecipeDisplay
@@ -47,6 +55,9 @@ from vonk_forge_contracts.recipe import (
     RecipeDefinition,
     RecipeGenerationSettings,
     RecipeHttpServingRequest,
+    RecipeJobInterface,
+    RecipeJobKnob,
+    RecipeJobSettings,
 )
 from vonk_forge_contracts.shown import CapabilityName
 from vonk_forge_contracts.systemone import SystemOneRequest
@@ -192,9 +203,13 @@ def served_capabilities(
     if len(known) != len(blocks):
         return tuple(sorted(capabilities))  # a newer mode: no usable facts
     blocks = known
-    # A detection route's image is its task's input, not understanding: what it
-    # finds is the Models' own detection capability.
-    understood = [block for block in blocks if not isinstance(block, DetectionApi)]
+    # A detection or job-generation route's image/video is its task's input,
+    # not understanding: what it serves is the Models' own capability.
+    understood = [
+        block
+        for block in blocks
+        if not isinstance(block, DetectionApi | VideoGenerationApi | ImageGenerationApi)
+    ]
     for modality, capability in INPUT_MODALITY_CAPABILITIES.items():
         capabilities.discard(capability)
         if any(getattr(accepted_modalities(block), modality) for block in understood):
@@ -221,6 +236,7 @@ KIND_MODES: dict[str, frozenset[str]] = {
     "decision": frozenset({"decision"}),
     "embedding": frozenset({"embedding"}),
     "detection": frozenset({"detection"}),
+    "job": frozenset({"video_generation", "image_generation"}),
 }
 # The capability a Model needs for each detection task its route serves.
 DETECTION_TASK_CAPABILITIES: dict[str, CapabilityName] = {
@@ -263,7 +279,7 @@ def accepted_modalities(block: ApiBlock) -> ApiInputModalities:
         return _IMAGE_IN
     if isinstance(block, RealtimeApi):
         return _AUDIO_TEXT_IN if block.conversation else _AUDIO_IN
-    if isinstance(block, AudioSpeechApi):
+    if isinstance(block, AudioSpeechApi | VideoGenerationApi | ImageGenerationApi):
         return _TEXT_IN
     return block.input_modalities
 
@@ -524,7 +540,7 @@ def _problems(
     modes = KIND_MODES.get(settings.kind)
     if modes is None:
         return [
-            "the recipe does not serve a generation, decision, embedding or detection route"
+            "the recipe does not serve a generation, decision, embedding, detection or job route"
         ]
     if block.mode not in modes:
         return [f"a {settings.kind} recipe cannot serve a {block.mode} block"]
@@ -532,6 +548,10 @@ def _problems(
         return _audio_problems(recipe, block)
     if isinstance(block, EmbeddingApi | DetectionApi):
         return []
+    if isinstance(block, VideoGenerationApi):
+        return _video_job_problems(recipe, block)
+    if isinstance(block, ImageGenerationApi):
+        return _image_job_problems(recipe, block)
     if isinstance(block, RealtimeApi):
         return _realtime_problems(authored, recipe, block)
     if not isinstance(settings, RecipeGenerationSettings | RecipeDecisionSettings):
@@ -645,6 +665,134 @@ def _unserved_choices(block: ChatApi) -> list[str]:
         found.append("always-on reasoning has no effort level 'none'")
     if isinstance(block.tools, ApiToolsSupported) and "none" in block.tools.tool_choice:
         found.append("tool_choice 'none' is implied: do not list it")
+    return found
+
+
+_SIZE_VALUE = re.compile(r"^[1-9][0-9]*x[1-9][0-9]*$")
+
+
+def _is_int_knob(knob: RecipeJobKnob | None) -> bool:
+    return knob is not None and type(knob.value) is int and knob.allowed_values is None
+
+
+def _job_size_problems(
+    knobs: Mapping[str, RecipeJobKnob], size: ApiJobSize
+) -> list[str]:
+    if isinstance(size, ApiJobSizeWidthHeight):
+        found: list[str] = []
+        for label, name in (
+            ("width_knob", size.width_knob),
+            ("height_knob", size.height_knob),
+        ):
+            if not _is_int_knob(knobs.get(name)):
+                found.append(f"{label} {name!r} must name an integer job knob")
+        return found
+    if isinstance(size, ApiJobSizeKnob):
+        knob = knobs.get(size.knob)
+        if (
+            knob is None
+            or knob.allowed_values is None
+            or not all(
+                isinstance(item, str) and _SIZE_VALUE.fullmatch(item) is not None
+                for item in knob.allowed_values
+            )
+        ):
+            return [
+                f"size knob {size.knob!r} must name a string enum knob of WxH values"
+            ]
+    return []
+
+
+def _video_job_problems(
+    recipe: RecipeDefinition, block: VideoGenerationApi
+) -> list[str]:
+    interface = recipe.interfaces[0]
+    if (
+        not isinstance(interface, RecipeJobInterface)
+        or interface.adapter != "video-job"
+    ):
+        return ["a video_generation block requires a video-job interface"]
+    if not isinstance(recipe.settings, RecipeJobSettings):
+        return ["a video_generation block requires job settings"]
+    found: list[str] = []
+    in_slots = {
+        slot.id: slot
+        for slot in (
+            interface.input.slots if interface.input and interface.input.slots else ()
+        )
+    }
+    out_slots = {slot.id: slot for slot in interface.output.slots}
+    prompt = in_slots.get(block.prompt_slot)
+    if prompt is None or "text/plain" not in prompt.media_types:
+        found.append(
+            f"prompt_slot {block.prompt_slot!r} must name a text/plain input slot"
+        )
+    output = out_slots.get(block.output_slot)
+    if output is None or not any(m.startswith("video/") for m in output.media_types):
+        found.append(
+            f"output_slot {block.output_slot!r} must name a video/* output slot"
+        )
+    for label, slot_id in (
+        ("first_frame_slot", block.first_frame_slot),
+        ("last_frame_slot", block.last_frame_slot),
+    ):
+        if slot_id is None:
+            continue
+        slot = in_slots.get(slot_id)
+        if slot is None or not any(m.startswith("image/") for m in slot.media_types):
+            found.append(f"{label} {slot_id!r} must name an image/* input slot")
+    if block.reference_slot is not None and block.reference_slot not in in_slots:
+        found.append(f"reference_slot {block.reference_slot!r} must name an input slot")
+    knobs = recipe.settings.knobs
+    found.extend(_job_size_problems(knobs, block.size))
+    if isinstance(
+        block.length, ApiVideoLengthFrames | ApiVideoLengthSeconds
+    ) and not _is_int_knob(knobs.get(block.length.knob)):
+        found.append(f"length knob {block.length.knob!r} must name an integer job knob")
+    if block.seed_knob is not None and not _is_int_knob(knobs.get(block.seed_knob)):
+        found.append(f"seed_knob {block.seed_knob!r} must name an integer job knob")
+    return found
+
+
+def _image_job_problems(
+    recipe: RecipeDefinition, block: ImageGenerationApi
+) -> list[str]:
+    interface = recipe.interfaces[0]
+    if (
+        not isinstance(interface, RecipeJobInterface)
+        or interface.adapter != "image-job"
+    ):
+        return ["an image_generation block requires an image-job interface"]
+    if not isinstance(recipe.settings, RecipeJobSettings):
+        return ["an image_generation block requires job settings"]
+    found: list[str] = []
+    in_slots = {
+        slot.id: slot
+        for slot in (
+            interface.input.slots if interface.input and interface.input.slots else ()
+        )
+    }
+    out_slots = {slot.id: slot for slot in interface.output.slots}
+    prompt = in_slots.get(block.prompt_slot)
+    if prompt is None or "text/plain" not in prompt.media_types:
+        found.append(
+            f"prompt_slot {block.prompt_slot!r} must name a text/plain input slot"
+        )
+    if block.image_slot is not None:
+        slot = in_slots.get(block.image_slot)
+        if slot is None or not any(m.startswith("image/") for m in slot.media_types):
+            found.append(
+                f"image_slot {block.image_slot!r} must name an image/* input slot"
+            )
+    output = out_slots.get(block.output_slot)
+    if output is None or not any(m.startswith("image/") for m in output.media_types):
+        found.append(
+            f"output_slot {block.output_slot!r} must name an image/* output slot"
+        )
+    knobs = recipe.settings.knobs
+    found.extend(_job_size_problems(knobs, block.size))
+    if block.seed_knob is not None and not _is_int_knob(knobs.get(block.seed_knob)):
+        found.append(f"seed_knob {block.seed_knob!r} must name an integer job knob")
     return found
 
 
@@ -789,6 +937,45 @@ def check_api_models(
                         f"{capability} capability",
                         [],
                     ).append(label)
+        if isinstance(block, VideoGenerationApi):
+            if not any(
+                "video" in m.modalities
+                and CapabilityName.VIDEO_GENERATION in m.capabilities
+                for m in selected
+            ):
+                found.setdefault(
+                    "a video_generation route needs a Model with the video "
+                    f"modality and the {CapabilityName.VIDEO_GENERATION} capability",
+                    [],
+                ).append(label)
+            continue
+        if isinstance(block, ImageGenerationApi):
+            interface = effective.interfaces[0]
+            in_slots = (
+                {slot.id: slot for slot in interface.input.slots}
+                if isinstance(interface, RecipeJobInterface)
+                and interface.input
+                and interface.input.slots
+                else {}
+            )
+            image_slot = (
+                in_slots.get(block.image_slot) if block.image_slot is not None else None
+            )
+            needed_caps: list[CapabilityName] = []
+            if image_slot is None or image_slot.min_files == 0:
+                needed_caps.append(CapabilityName.IMAGE_GENERATION)
+            if image_slot is not None:
+                needed_caps.append(CapabilityName.IMAGE_EDITING)
+            for cap in needed_caps:
+                if not any(
+                    "image" in m.modalities and cap in m.capabilities for m in selected
+                ):
+                    found.setdefault(
+                        "an image_generation route needs a Model with the image "
+                        f"modality and the {cap} capability",
+                        [],
+                    ).append(label)
+            continue
         if isinstance(block, DetectionApi):
             wanted_capability = DETECTION_TASK_CAPABILITIES[block.task]
             if not any(
