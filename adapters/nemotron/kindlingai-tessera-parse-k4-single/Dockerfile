@@ -1,5 +1,5 @@
 # KindlingAI's Nemotron-3.5-Parse EXLR8 K4 recipe for one DGX Spark (kindlingai/recipes at commit f2b41746, MIT, the
-# directory https://github.com/kindlingai/recipes/tree/23168e7c27880539e25fa09080a18f7ed8b4df79/nemotron-3.5-parse)
+# directory https://github.com/kindlingai/recipes/tree/12c829d641f03c3fe69a2ffdaab239027aed13af/nemotron-3.5-parse)
 # runs tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on
 # KindlingAI's exlr8 K4 release of NVIDIA's Nemotron-3.5-Parse (document parsing: layout classes, bounding boxes and
 # markdown text from a page image). The kit needs tesserax 0.7.1 or newer and patches nothing. This pins tessera's
@@ -10,10 +10,10 @@
 # to adapters/_shared/ef2273c2-tessera-serve: tesserax renders the selection the recipe pins, its variant and
 # components, into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:94e330903fdfa32d1450bdf57199ed60696b54fa6caa033f98c12765da360cd0
+FROM ghcr.io/kindlingai/tessera@sha256:e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="23168e7c27880539e25fa09080a18f7ed8b4df79" \
+      org.opencontainers.image.revision="12c829d641f03c3fe69a2ffdaab239027aed13af" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
