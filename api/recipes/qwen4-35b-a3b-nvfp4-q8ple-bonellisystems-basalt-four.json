@@ -14,7 +14,7 @@
       "image": true,
       "pdf": true,
       "text": true,
-      "video": true
+      "video": false
     },
     "max_input_tokens": null,
     "max_output_tokens": {
@@ -24,7 +24,7 @@
     "reasoning": {
       "default": "on",
       "effort": {
-        "default": "xhigh",
+        "default": "high",
         "key": "reasoning_effort",
         "kind": "levels",
         "levels": [

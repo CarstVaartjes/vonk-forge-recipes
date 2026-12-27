@@ -5,7 +5,8 @@
       "value": 65536
     },
     "endpoints": [
-      "/v1/chat/completions"
+      "/v1/chat/completions",
+      "/v1/completions"
     ],
     "input_modalities": {
       "audio": false,

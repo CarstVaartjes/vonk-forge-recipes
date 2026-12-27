@@ -189,6 +189,12 @@
         "licenses/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark/NOTICE"
       ]
     },
+    "bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark": {
+      "license": "LicenseRef-MITNC-1.0",
+      "texts": [
+        "licenses/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/LICENSE"
+      ]
+    },
     "christopherowen/spark-ds41f": {
       "license": "Apache-2.0",
       "texts": [
@@ -334,9 +340,10 @@
       ]
     },
     "fly9i/spark-engine": {
-      "license": "MIT",
+      "license": "LicenseRef-MITNC-1.0",
       "texts": [
         "licenses/fly9i/spark-engine/LICENSE",
+        "licenses/fly9i/spark-engine/LICENSE-MIT-v0.3.32",
         "licenses/fly9i/spark-engine/THIRD_PARTY.md"
       ]
     },

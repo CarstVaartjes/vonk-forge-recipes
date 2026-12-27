@@ -1,10 +1,11 @@
-"""fly9i's spark-engine launcher, run with a fake release tree on the recipes' own arguments.
+"""fly9i's spark-engine launchers, run with a fake release tree on the recipes' own arguments.
 
 ``spark-engine-launch`` writes the creator's spark.env into the cache, prepares a DeepSeek rank's shard and Engram
 hash once (staging renamed into place), passes the start gate, and execs the creator's rank script on a worker; rank 0
-runs its rank script and front end and writes start-ds41.sh's ready file; Qwen4 overlay recipes are assembled with the
-creator's script, symbolic links standing in for its hard links; one Spark runs start-qwen.sh and stops when the
-engine or front end it started ends.
+runs its rank script and front end (pure-Rust ``ds41-http`` on v0.4.4, ``ds41_server.py`` / ``openai_server.py`` on
+v0.3.32) and writes start-ds41.sh's ready file; Qwen4 overlay recipes are assembled with the creator's script,
+symbolic links standing in for its hard links; one Spark runs start-qwen.sh and stops when the engine or front end it
+started ends.
 """
 
 import os
@@ -19,13 +20,23 @@ from repo_root import ROOT
 
 from recipe_tooling.qualification.documents import recipe
 
-ADAPTER = ROOT / "adapters/llm/fly9i-spark-engine"
 ADDRS = ["192.168.100.11", "192.168.100.12", "192.168.100.13"]
 # Each fake appends one line to $LOG.
 FAKE_ENGINE = """#!/bin/bash
+if [ "$1" = ds41-http ]; then
+  ready=''
+  args=("$@")
+  for ((i = 0; i < ${#args[@]}; i++)); do
+    if [ "${args[$i]}" = --ready-file ]; then ready=${args[$((i + 1))]}; fi
+  done
+  while [ ! -f "$ready" ]; do sleep 0.05; done
+  echo "spark-engine $* ready=$(cat "$ready")" >> "$LOG"
+  exit 0
+fi
 echo "spark-engine $*" >> "$LOG"
 case "$1" in
   ds41-shard) mkdir -p "$3" ;;
+  ds41-shard-mtp) if [ -n "${MTP_DIES:-}" ]; then echo '{}' > "$3/mtp.partial"; exit 9; fi ;;
   ds41-shard-pack) [ -z "${PACK_DIES:-}" ] || exit 9; echo '{}' > "$2/model.safetensors.index.json" ;;
 esac
 """
@@ -41,14 +52,6 @@ open(sys.argv[sys.argv.index("--out") + 1], "w").write("{}")
 FAKE_RANK = """#!/bin/bash
 echo "$(basename "$0") $*" >> "$LOG"
 [ "$1" != 0 ] || { echo "[ds41-serve] ready on $2 (max context 1048576)"; sleep 5; }
-"""
-FAKE_FRONT = """import os, sys, time
-ready = sys.argv[sys.argv.index("--ready-file") + 1]
-while not os.path.exists(ready):
-    time.sleep(0.05)
-with open(os.environ["LOG"], "a") as log:
-    log.write("ds41_server " + " ".join(sys.argv[1:]) + " ready=" + open(ready).read().strip()
-              + " seqs=" + os.environ["GLM53_SERVE_MAX_SEQS"] + "\\n")
 """
 FAKE_STOP = """#!/bin/bash
 echo "$(basename "$0") $*" >> "$LOG"
@@ -147,7 +150,6 @@ def launch(tmp_path: Path) -> Launch:
     _fake(home / "engine-rs/serve/start-qwen.sh", FAKE_START_QWEN)
     for name in ("stop-ds41.sh", "stop-glm.sh", "stop-qwen.sh"):
         _fake(home / "engine-rs/serve" / name, FAKE_STOP)
-    _fake(home / "engine-rs/serve/ds41_server.py", FAKE_FRONT)
     gate = tmp_path / "start_gate.py"
     _fake(gate, FAKE_GATE)
     mounts = tmp_path / "mnt"
@@ -159,20 +161,6 @@ def launch(tmp_path: Path) -> Launch:
         (mounts / path).write_text(path)
     run = tmp_path / "run"
     run.mkdir()
-    launch_text = (ADAPTER / "spark-engine-launch").read_text()
-    launcher = tmp_path / "spark-engine-launch"
-    launcher.write_text(
-        _moved(
-            launch_text,
-            {
-                # First: the places below are under the system temp directory (/tmp on Linux).
-                "/tmp/": f"{run}/",
-                "/opt/spark-engine": home,
-                "/opt/vonk/bin/start_gate.py": gate,
-                "/models/": f"{mounts}/",
-            },
-        )
-    )
     bin_dir = tmp_path / "bin"
     _fake(bin_dir / "python3", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
     log = tmp_path / "log"
@@ -181,7 +169,20 @@ def launch(tmp_path: Path) -> Launch:
         slug: str, rank: int, env: dict[str, str]
     ) -> tuple[list[str], dict[str, str]]:
         log.write_text("")
-        world = recipe(slug).topology.node_count
+        definition = recipe(slug)
+        adapter = ROOT / definition.execution.build.context.path
+        launch_text = (adapter / "spark-engine-launch").read_text()
+        launcher = tmp_path / f"{adapter.name}-launch"
+        world = definition.topology.node_count
+        moves: dict[str, Path | str] = {
+            # First: the places below are under the system temp directory (/tmp on Linux).
+            "/tmp/": f"{run}/",
+            "/opt/spark-engine": home,
+            "/models/": f"{mounts}/",
+        }
+        if world > 1:
+            moves["/opt/vonk/bin/start_gate.py"] = gate
+        launcher.write_text(_moved(launch_text, moves))
         return ["bash", str(launcher), *_recipe_argv(slug)], {
             "PATH": f"{bin_dir}:{os.environ['PATH']}",
             "LOG": str(log),
@@ -222,7 +223,9 @@ def test_a_tp2_worker_prepares_its_shard_once_then_runs_the_creators_rank_script
         f"start_gate wait 29501 {ADDRS[0]} {ADDRS[1]}",
     ]
     settings = launch.spark_env()
+    assert settings["SPARK_TP_WORLD"] == "2"
     assert settings["DS41_SHARDS_TP2"] == f"{launch.cache}/ds41-tp2"
+    assert settings["SPARK_MASTER_PORT"] == "29500"
     assert settings["DS41_MASTER_PORT"] == "29500"
     assert settings["DS41_PCACHE_DIR"] == f"{launch.cache}/ds41-prefix-cache"
     assert not any(name.startswith("NCCL_") for name in settings)
@@ -250,6 +253,17 @@ def test_a_failed_preparation_starts_nothing_and_is_redone(launch) -> None:
     )
 
 
+def test_an_earlier_preparation_failure_with_partial_file_fails_the_start(
+    launch,
+) -> None:
+    done, log = launch(DS41_TRIPLE, 2, {"MTP_DIES": "1"})
+    assert done.returncode == 9
+    assert (launch.cache / "ds41-tp3/.rank2.partial/mtp.partial").exists()
+    assert not any("ds41-shard-pack" in line for line in log)
+    assert not any(line.startswith(("start_gate", "ds41-rank.sh")) for line in log)
+    assert not (launch.cache / "ds41-tp3/rank2").exists()
+
+
 def test_rank_0_writes_the_ready_file_from_the_engine_and_stops_when_the_front_end_ends(
     launch,
 ) -> None:
@@ -258,13 +272,14 @@ def test_rank_0_writes_the_ready_file_from_the_engine_and_stops_when_the_front_e
     (launch.cache / "ds41-engram-hash.json").write_text("{}")
     done, log = launch(DS41_TRIPLE, 0)
     assert done.returncode == 1
-    front = next(line for line in log if line.startswith("ds41_server"))
+    front = next(line for line in log if line.startswith("spark-engine ds41-http"))
     assert "--port 8888" in front
-    assert front.endswith("ready=1048576 seqs=8")
+    assert front.endswith("ready=1048576")
+    assert launch.spark_env()["SPARK_TP_WORLD"] == "3"
     assert log[-1].strip() == "stop-ds41.sh"
 
 
-def test_the_front_end_serves_the_creators_default_sequences_per_topology(
+def test_tp2_rank_0_starts_ds41_http_with_tp2_world_settings(
     launch,
 ) -> None:
     (launch.cache / "ds41-tp2/rank0").mkdir(parents=True)
@@ -272,8 +287,10 @@ def test_the_front_end_serves_the_creators_default_sequences_per_topology(
     (launch.cache / "ds41-engram-hash.json").write_text("{}")
     done, log = launch(DS41_DUAL, 0)
     assert done.returncode == 1
-    front = next(line for line in log if line.startswith("ds41_server"))
-    assert front.endswith("ready=1048576 seqs=4")
+    front = next(line for line in log if line.startswith("spark-engine ds41-http"))
+    assert "--port 8888" in front
+    assert front.endswith("ready=1048576")
+    assert launch.spark_env()["SPARK_TP_WORLD"] == "2"
 
 
 @pytest.mark.parametrize(
