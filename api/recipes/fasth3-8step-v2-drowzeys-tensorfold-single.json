@@ -1,0 +1,28 @@
+{
+  "api": {
+    "first_frame_slot": null,
+    "last_frame_slot": null,
+    "length": {
+      "fps": 24,
+      "kind": "frames_knob",
+      "knob": "num-frames"
+    },
+    "mode": "video_generation",
+    "output_slot": "video",
+    "prompt_slot": "prompt",
+    "reference_slot": null,
+    "references_exclude_frames": false,
+    "seed_knob": null,
+    "size": {
+      "height": 480,
+      "kind": "fixed",
+      "width": 864
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "fasth3-8step-v2-drowzeys-tensorfold-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}
