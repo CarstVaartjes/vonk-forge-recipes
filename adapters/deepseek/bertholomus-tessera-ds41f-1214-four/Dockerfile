@@ -11,7 +11,7 @@
 # (byte-identical to adapters/_shared/d969ab4b-tessera-serve: a flat recipe.toml states its own KV pool and dtype, so
 # nothing is rendered), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328
+FROM ghcr.io/kindlingai/tessera@sha256:94e330903fdfa32d1450bdf57199ed60696b54fa6caa033f98c12765da360cd0
 
 LABEL org.opencontainers.image.source="https://github.com/bertholomus/deepseek-v4.1-flash-tessera" \
       org.opencontainers.image.revision="59d2cfa499ef98995a7eca110a86bf7d03b2ab65" \
