@@ -4,11 +4,10 @@
     "mode": "image_generation",
     "output_slot": "image",
     "prompt_slot": "prompt",
-    "seed_knob": null,
+    "seed_knob": "seed",
     "size": {
-      "height": 2048,
-      "kind": "fixed",
-      "width": 2048
+      "kind": "size_knob",
+      "knob": "size"
     }
   },
   "identity": {
