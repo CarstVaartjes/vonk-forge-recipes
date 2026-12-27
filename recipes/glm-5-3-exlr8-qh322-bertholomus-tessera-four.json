@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328",
+        "digest": "94e330903fdfa32d1450bdf57199ed60696b54fa6caa033f98c12765da360cd0",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -3759,8 +3759,8 @@
     "source_reference": "https://github.com/bertholomus/glm-5.3-exlr8-tessera/tree/a1fcbf372decc0bb7e38250c0b5caed91ab71ec5/dgx-spark-4x"
   },
   "release": {
-    "released_at": "2026-12-24",
-    "version": "0.8.23"
+    "released_at": "2026-12-26",
+    "version": "0.8.24"
   },
   "runtime": {
     "arguments": [
