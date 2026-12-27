@@ -11,6 +11,12 @@ from types import SimpleNamespace
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.documents import recipe as load_recipe
+from recipe_tooling.qualification.documents import recipe_api as load_recipe_api
+from vonk_forge_contracts import ImageGenerationApi
+from vonk_forge_contracts.api import ApiJobSizeKnob
+from vonk_forge_contracts.recipe import RecipeJobSettings
+
 CONTEXT = ROOT / "adapters/image/minimax-h3-image-sglang"
 
 
@@ -85,3 +91,20 @@ def test_a_server_that_died_fails_the_job_instead_of_waiting(job):
     dead = SimpleNamespace(poll=lambda: 1, returncode=1)
     with pytest.raises(SystemExit, match="exited with 1"):
         module.wait_healthy(dead, deadline=module.time.monotonic() + 3600)
+
+
+def test_recipe_binds_size_and_seed_knobs_matching_api_facts():
+    recipe = load_recipe("minimax-h3-image-sglang-single")
+    api = load_recipe_api("minimax-h3-image-sglang-single")
+    assert api is not None
+    assert isinstance(recipe.settings, RecipeJobSettings)
+    assert recipe.settings.knobs["seed"].value == 42
+    assert recipe.settings.knobs["size"].value == "2048x2048"
+    assert "1024x1024" in (recipe.settings.knobs["size"].allowed_values or [])
+    args = {arg.name: arg.setting for arg in recipe.runtime.arguments}
+    assert args["size"] == "size"
+    assert args["seed"] == "seed"
+    assert isinstance(api.api, ImageGenerationApi)
+    assert api.api.seed_knob == "seed"
+    assert isinstance(api.api.size, ApiJobSizeKnob)
+    assert api.api.size.knob == "size"
