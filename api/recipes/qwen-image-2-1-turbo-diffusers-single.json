@@ -1,0 +1,20 @@
+{
+  "api": {
+    "image_slot": null,
+    "mode": "image_generation",
+    "output_slot": "image",
+    "prompt_slot": "prompt",
+    "seed_knob": "seed",
+    "size": {
+      "height_knob": "height",
+      "kind": "width_height_knobs",
+      "width_knob": "width"
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen-image-2-1-turbo-diffusers-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

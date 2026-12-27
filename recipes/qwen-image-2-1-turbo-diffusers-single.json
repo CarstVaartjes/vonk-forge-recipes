@@ -280,8 +280,8 @@
     "source_reference": "https://github.com/huggingface/diffusers/tree/2a1433913c7044f34fa4767dd84b28bba0bb0ecf"
   },
   "release": {
-    "released_at": "2026-10-27",
-    "version": "0.42.1"
+    "released_at": "2026-12-28",
+    "version": "0.43.0"
   },
   "runtime": {
     "arguments": [
@@ -297,18 +297,18 @@
       },
       {
         "name": "width",
-        "setting": null,
-        "value": 1024
+        "setting": "width",
+        "value": null
       },
       {
         "name": "height",
-        "setting": null,
-        "value": 1024
+        "setting": "height",
+        "value": null
       },
       {
         "name": "seed",
-        "setting": null,
-        "value": 0
+        "setting": "seed",
+        "value": null
       }
     ],
     "engine": "diffusers",
@@ -332,7 +332,28 @@
   "settings": {
     "concurrency": null,
     "kind": "job",
-    "knobs": {}
+    "knobs": {
+      "height": {
+        "change_effect": "none",
+        "maximum": 2048,
+        "minimum": 64,
+        "step": 32,
+        "value": 1024
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 0
+      },
+      "width": {
+        "change_effect": "none",
+        "maximum": 2048,
+        "minimum": 64,
+        "step": 32,
+        "value": 1024
+      }
+    }
   },
   "topology": {
     "name": "solo",

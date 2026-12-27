@@ -6,6 +6,22 @@
     "slug": "qwen-image-2-1-turbo-diffusers-single"
   },
   "kind": "recipe-display",
+  "knobs": {
+    "height": {
+      "description": "Output height in pixels, a multiple of 32 from 64 to 2048. Defaults to 1024.",
+      "label": "Height",
+      "unit": "px"
+    },
+    "seed": {
+      "description": "Seed of the generation noise. Change it for another take of the same prompt. Defaults to 0.",
+      "label": "Seed"
+    },
+    "width": {
+      "description": "Output width in pixels, a multiple of 32 from 64 to 2048. Defaults to 1024.",
+      "label": "Width",
+      "unit": "px"
+    }
+  },
   "tags": [
     "executable",
     "spark",
