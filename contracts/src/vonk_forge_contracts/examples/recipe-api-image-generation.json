@@ -13,7 +13,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "synthetic-image-job"
+    "slug": "synthetic-image-generation-job"
   },
   "kind": "recipe-api",
   "option_choices": []

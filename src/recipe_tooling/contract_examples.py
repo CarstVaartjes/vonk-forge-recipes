@@ -865,7 +865,7 @@ def _job_api_examples(build: dict[str, Any], seed: dict[str, Any]) -> None:
                 **build,
                 "identity": {
                     **build["identity"],
-                    "slug": "synthetic-image-job",
+                    "slug": "synthetic-image-generation-job",
                 },
             },
             seed,

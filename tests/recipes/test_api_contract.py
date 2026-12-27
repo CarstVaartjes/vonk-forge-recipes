@@ -153,6 +153,8 @@ def test_there_are_invalid_vectors_for_each_named_failure() -> None:
         "recipe-api-transcription-duplicate-format",
         "recipe-api-transcription-file-limit-differs",
         "recipe-api-two-options-carry-blocks",
+        "recipe-api-video-duplicate-slots",
+        "recipe-api-video-exclude-without-references",
     }
 
 
