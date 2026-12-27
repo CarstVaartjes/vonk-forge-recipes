@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "94e330903fdfa32d1450bdf57199ed60696b54fa6caa033f98c12765da360cd0",
+        "digest": "e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -59,8 +59,8 @@
     "source_reference": "https://github.com/kindlingai/recipes/tree/23168e7c27880539e25fa09080a18f7ed8b4df79/mistral-5-nano"
   },
   "release": {
-    "released_at": "2026-12-26",
-    "version": "0.8.24"
+    "released_at": "2026-12-27",
+    "version": "0.8.25"
   },
   "runtime": {
     "arguments": [
