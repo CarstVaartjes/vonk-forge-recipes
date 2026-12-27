@@ -3,9 +3,8 @@
     "first_frame_slot": null,
     "last_frame_slot": null,
     "length": {
-      "fps": 24,
-      "kind": "frames_knob",
-      "knob": "num-frames"
+      "kind": "fixed_seconds",
+      "seconds": 5
     },
     "mode": "video_generation",
     "output_slot": "video",
