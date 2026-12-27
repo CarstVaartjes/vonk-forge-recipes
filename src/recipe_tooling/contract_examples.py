@@ -828,6 +828,81 @@ def _realtime_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
     )
 
 
+def _job_api_examples(build: dict[str, Any], seed: dict[str, Any]) -> None:
+    """Synthetic ``video_generation`` and ``image_generation`` job API documents."""
+
+    video_api = {
+        **_api_for(
+            {
+                **build,
+                "identity": {
+                    **build["identity"],
+                    "slug": "synthetic-video-job",
+                },
+            },
+            seed,
+        ),
+        "api": {
+            "mode": "video_generation",
+            "prompt_slot": "prompt",
+            "output_slot": "video",
+            "first_frame_slot": "first-image",
+            "last_frame_slot": "last-image",
+            "reference_slot": "references",
+            "references_exclude_frames": True,
+            "size": {
+                "kind": "width_height_knobs",
+                "width_knob": "width",
+                "height_knob": "height",
+            },
+            "length": {"kind": "frames_knob", "knob": "num-frames", "fps": 24},
+            "seed_knob": "seed",
+        },
+    }
+    image_api = {
+        **_api_for(
+            {
+                **build,
+                "identity": {
+                    **build["identity"],
+                    "slug": "synthetic-image-job",
+                },
+            },
+            seed,
+        ),
+        "api": {
+            "mode": "image_generation",
+            "prompt_slot": "prompt",
+            "image_slot": "image",
+            "output_slot": "image",
+            "size": {"kind": "fixed", "width": 1024, "height": 1024},
+            "seed_knob": None,
+        },
+    }
+    RecipeApi.model_validate(video_api)
+    RecipeApi.model_validate(image_api)
+    _write("recipe-api-video-generation.json", video_api)
+    _write("recipe-api-image-generation.json", image_api)
+    _invalid(
+        "recipe-api-video-duplicate-slots",
+        "RecipeApi",
+        "input slots must be unique",
+        {
+            **video_api,
+            "api": {**video_api["api"], "last_frame_slot": "first-image"},
+        },
+    )
+    _invalid(
+        "recipe-api-video-exclude-without-references",
+        "RecipeApi",
+        "references_exclude_frames needs both reference_slot and a frame slot",
+        {
+            **video_api,
+            "api": {**video_api["api"], "reference_slot": None},
+        },
+    )
+
+
 def _api_vectors(
     build: dict[str, Any], options: dict[str, Any], seed: dict[str, Any]
 ) -> None:
@@ -854,6 +929,7 @@ def _api_vectors(
     _embedding_example(build, seed)
     _detection_example(build, seed)
     _realtime_example(build, seed)
+    _job_api_examples(build, seed)
     options_model = RecipeDefinition.model_validate(options)
     options_api = RecipeApi.model_validate(api_options)
     vectors = []

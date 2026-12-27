@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeApi",
+  "error_contains": "input slots must be unique"
+}

@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeApi",
+  "error_contains": "references_exclude_frames needs both reference_slot and a frame slot"
+}
