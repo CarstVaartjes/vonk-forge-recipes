@@ -16,7 +16,7 @@
 # /opt/vonk/libexec/tessera-serve. The image has no Python, so Ubuntu's python3 is added (the front uses its standard
 # library only).
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:94e330903fdfa32d1450bdf57199ed60696b54fa6caa033f98c12765da360cd0
+FROM ghcr.io/kindlingai/tessera@sha256:e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
       org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
