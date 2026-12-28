@@ -69,11 +69,11 @@
       "DeepSeek-AI",
       "fly9i (zhengfei)"
     ],
-    "source_reference": "https://github.com/fly9i/spark-engine/tree/87873707eaa1499b28ac139c473c9a7e07e5d871"
+    "source_reference": "https://github.com/fly9i/spark-engine/tree/4b7c008e2e409e19679b83fa6a26863ca1740536"
   },
   "release": {
-    "released_at": "2026-12-27",
-    "version": "0.4.5"
+    "released_at": "2026-12-28",
+    "version": "0.4.6"
   },
   "runtime": {
     "arguments": [
