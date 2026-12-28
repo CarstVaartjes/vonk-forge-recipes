@@ -69,9 +69,12 @@ def metadata_layer(text: str) -> bytes:
 class FakeRegistry:
     """Anonymous registry: ``latest`` and every manifest and blob by digest."""
 
-    def __init__(self, labels: dict[str, str], layer: bytes | None) -> None:
+    def __init__(
+        self, labels: dict[str, str], layer: bytes | None, later: tuple[bytes, ...] = ()
+    ) -> None:
         config = json.dumps({"config": {"Labels": labels}}).encode()
-        layers = [] if layer is None else [{"digest": sha(layer), "size": len(layer)}]
+        blobs = [*([] if layer is None else [layer]), *later]
+        layers = [{"digest": sha(blob), "size": len(blob)} for blob in blobs]
         manifest = json.dumps(
             {"schemaVersion": 2, "config": {"digest": sha(config)}, "layers": layers}
         ).encode()
@@ -82,8 +85,7 @@ class FakeRegistry:
             self.digest: manifest,
             sha(config): config,
         }
-        if layer is not None:
-            self.objects[sha(layer)] = layer
+        self.objects |= {sha(blob): blob for blob in blobs}
 
     def __call__(self, url: str, _headers: dict[str, str]):
         self.calls += 1
@@ -115,6 +117,19 @@ class ProvenanceTests(unittest.TestCase):
         registry.provenance(IMAGE, fake.digest, SOURCE)
         registry.resolve(IMAGE, fake.digest)
         assert fake.calls == calls
+
+    def test_build_metadata_is_found_below_later_layers(self) -> None:
+        # eugr's Dockerfile refreshes the system packages after it adds the file.
+        upgrade = b"\0" * (kit_model.MAX_METADATA_LAYER + 1)
+        fake = FakeRegistry(
+            {},
+            metadata_layer(
+                f"build_date: 2026-12-23T13:23:55Z\nbuild_script_commit: {BUILT}\n"
+            ),
+            later=(b"not a metadata layer", upgrade),
+        )
+        found = kit_upstream.Registry(fake).provenance(IMAGE, fake.digest, SOURCE)
+        assert found == (BUILT, "2026-12-23")
 
     def test_an_oci_revision_label_of_the_source_names_the_commit(self) -> None:
         fake = FakeRegistry(
