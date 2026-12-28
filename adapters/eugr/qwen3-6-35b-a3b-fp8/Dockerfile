@@ -1,7 +1,7 @@
-FROM docker.io/eugr/spark-vllm@sha256:b6feb776cb084bd87e27514c51f8933dcf9140c8f796ea7b21eca982904744f4
+FROM docker.io/eugr/spark-vllm@sha256:05b8e920f8b684682179e149824a54bdbafb1673e8120aa7dacf167ddbc0cc93
 
 LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker" \
-      org.opencontainers.image.revision="e635a90df74b2aeb86ee548beb31413c89a2be96" \
+      org.opencontainers.image.revision="640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 # The published docker.io/eugr/spark-vllm image, built from the revision above; the digest is what runs.
@@ -32,5 +32,8 @@ ENV HF_HUB_OFFLINE=1 \
     TORCH_EXTENSIONS_DIR=/outputs/cache/torch_extensions
 
 WORKDIR /state
+COPY cap-vllm-media.py /tmp/cap-vllm-media.py
+RUN python3 /tmp/cap-vllm-media.py && rm /tmp/cap-vllm-media.py
+
 USER 10001:10001
 ENTRYPOINT []
