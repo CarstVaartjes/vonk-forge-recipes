@@ -9,15 +9,15 @@
 # arch=compute_121a,code=sm_121a) and `cargo build --locked --release --manifest-path front/Cargo.toml` (the front end has no
 # crates, so it needs no network). The toolkit is CUDA 13.0.2, whose nvcc is 13.0.88 (NVIDIA's redistrib_13.0.2.json): the
 # creator's verified stack is CUDA 13.0.88 and rustc 1.100.0, and the build checks both versions. The driver library comes
-# from the host at run time (the engine dlopens libcuda.so.1). The commit (tag v0.19.0) is pinned by full sha and by the
+# from the host at run time (the engine dlopens libcuda.so.1). The commit (tag v0.20.2) is pinned by full sha and by the
 # sha256 of its codeload archive; the build fails closed if either differs. The creator's packers (pack/ and
 # tools/golden_teacher_1214.py, which the Engram hash exporter imports) run at the first start of each rank, in a venv from a
 # hash lock (requirements.lock: numpy, torch (CPU), safetensors and tokenizers, the packages docs/running.md installs).
 # Bases: rust:1.100.0-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (ds41-fast-serve, ds41-fast-launch), the start gate, the peer watchdog, the licence text and the non-root user.
-ARG DS41_FAST_COMMIT=471610fe77aff7ff2f3ef688c1e1d73629370e08
-ARG DS41_FAST_ARCHIVE_SHA256=926482a6317d71d212e501cc6090b71434f5f4662ab3130287595ae68bef565f
+ARG DS41_FAST_COMMIT=329734c7e8132c1db2000a86f826eac54fe3931b
+ARG DS41_FAST_ARCHIVE_SHA256=5d2c39a3e1ab8c7465cdd910a239b17ab60e3e4dd8ad274b63745664b8446ed9
 
 FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS sources
 ARG DS41_FAST_COMMIT
