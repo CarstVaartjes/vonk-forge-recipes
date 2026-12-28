@@ -1,9 +1,10 @@
 {
   "ours": [
-    "vllm-wrapper.py"
+    "vllm-wrapper.py",
+    "cap-vllm-media.py"
   ],
   "source": {
-    "commit": "e635a90df74b2aeb86ee548beb31413c89a2be96",
+    "commit": "640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3",
     "repo": "eugr/spark-vllm-docker"
   }
 }
