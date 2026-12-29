@@ -860,6 +860,16 @@
           "minItems": 1,
           "title": "Endpoints",
           "type": "array"
+        },
+        "refused_request_parameters": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Refused Request Parameters",
+          "type": "array"
         }
       },
       "required": [
