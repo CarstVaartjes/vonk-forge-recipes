@@ -140,6 +140,7 @@ class Sweep(
         self.log = log
         self.defs = definitions
         self.clock = clock or RealClock()
+        self._models_done_times()
         self.executor = executor or DaemonExecutor()
         self.futures: dict[str, Future[SmokeResult]] = {}
         # The owner's window (soak or fault trials) and its saved progress, if one runs.
