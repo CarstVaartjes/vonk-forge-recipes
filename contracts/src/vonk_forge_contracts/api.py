@@ -99,6 +99,12 @@ MAX_AUDIO_FILE_BYTES = 268_435_456
 Iso639_1 = Annotated[StrictStr, Field(pattern=r"^[a-z]{2}$")]
 VoiceName = Annotated[StrictStr, Field(min_length=1, max_length=64)]
 _Key = Annotated[StrictStr, Field(min_length=1, max_length=64)]
+# An OpenAI request parameter name the route refuses: a non-empty, stripped
+# ASCII identifier (``max_completion_tokens``, ``top_p``, ...).
+_ParameterWord = Annotated[
+    StrictStr,
+    Field(min_length=1, max_length=64, pattern=r"^[A-Za-z_][A-Za-z0-9_.-]*$"),
+]
 # A word a newer minor may add: a consumer reader keeps it (``UnrecognisedWord``)
 # and does not act on it. Discriminators (``kind``) stay closed; a reader keeps an
 # unknown API ``mode`` as an ``UnrecognisedApiBlock`` marker. Lists
@@ -290,6 +296,9 @@ class ChatApi(_ApiContract):
     system_messages: StrictBool
     streaming: StrictBool
     endpoints: list[_EndpointWord] = Field(min_length=1)
+    # Request parameters this route refuses (HTTP 400); the gateway leaves them
+    # out of ``supported_openai_params``. Absent or empty: none are declared.
+    refused_request_parameters: list[_ParameterWord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def text_in_and_unique_endpoints(self) -> ChatApi:
@@ -297,6 +306,7 @@ class ChatApi(_ApiContract):
             raise ValueError("a chat route takes text input")
         if len(self.endpoints) != len(set(self.endpoints)):
             raise ValueError("endpoints must be unique")
+        _unique(list(self.refused_request_parameters), "refused_request_parameters")
         return self
 
 
