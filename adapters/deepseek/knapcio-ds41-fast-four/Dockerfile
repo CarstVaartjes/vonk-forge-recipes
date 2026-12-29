@@ -1,6 +1,6 @@
-# knapcio/ds41-fast (MIT): knapcio's own engine for DeepSeek-V4.1-Flash-1214 on two or four DGX Sparks (one image,
+# knapcio/ds41-fast (MIT): knapcio's own engine for DeepSeek-V4.1-Flash-1214 on one, two or four DGX Sparks (one image,
 # the launcher reads the Spark count): a from-scratch C++17 / CUDA (sm_121a) / libibverbs library (libds41_fast.so) behind a zero-crate Rust front end (ds41-serve) that
-# speaks the OpenAI and Anthropic APIs, with the engine's own RoCE verbs mesh between the Sparks. On two Sparks the
+# speaks the OpenAI and Anthropic APIs, with the engine's own RoCE verbs mesh between the Sparks. On one and two Sparks the
 # engine keeps the most used experts in RAM and reads the others from the SSD with io_uring.
 # It is not a fork of christopherowen's spark-ds41f.
 #
@@ -9,15 +9,15 @@
 # arch=compute_121a,code=sm_121a) and `cargo build --locked --release --manifest-path front/Cargo.toml` (the front end has no
 # crates, so it needs no network). The toolkit is CUDA 13.0.2, whose nvcc is 13.0.88 (NVIDIA's redistrib_13.0.2.json): the
 # creator's verified stack is CUDA 13.0.88 and rustc 1.100.0, and the build checks both versions. The driver library comes
-# from the host at run time (the engine dlopens libcuda.so.1). The commit (tag v0.20.2) is pinned by full sha and by the
+# from the host at run time (the engine dlopens libcuda.so.1). The commit (tag v0.20.3) is pinned by full sha and by the
 # sha256 of its codeload archive; the build fails closed if either differs. The creator's packers (pack/ and
 # tools/golden_teacher_1214.py, which the Engram hash exporter imports) run at the first start of each rank, in a venv from a
 # hash lock (requirements.lock: numpy, torch (CPU), safetensors and tokenizers, the packages docs/running.md installs).
 # Bases: rust:1.100.0-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (ds41-fast-serve, ds41-fast-launch), the start gate, the peer watchdog, the licence text and the non-root user.
-ARG DS41_FAST_COMMIT=329734c7e8132c1db2000a86f826eac54fe3931b
-ARG DS41_FAST_ARCHIVE_SHA256=5d2c39a3e1ab8c7465cdd910a239b17ab60e3e4dd8ad274b63745664b8446ed9
+ARG DS41_FAST_COMMIT=41d62cd9e425e62bd2451160ff98dc830745b694
+ARG DS41_FAST_ARCHIVE_SHA256=622b170dd14e9d6a5d01fdb657ff5f149c4fff4e46fcef325648a29359070ab3
 
 FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS sources
 ARG DS41_FAST_COMMIT

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Entrypoint of the knapcio ds41-fast recipes: the launcher (ds41-fast-launch) runs under the peer watchdog. Rank 0 ends
 # ds41-serve and exits 1 when another rank is lost (the platform restarts the group); the other ranks hold the beacons rank 0
-# watches.
+# watches. On one Spark the watchdog runs the launcher directly.
 set -eu
 exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/ds41-fast-launch "$@"
