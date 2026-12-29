@@ -33,6 +33,12 @@ HOST = "127.0.0.1"
 PORT = 30000
 HEALTH_POLL_SECONDS = 5
 STOP_GRACE_SECONDS = 30
+# MiniMax H3 Image patchifies each 16px VAE cell 2x2, so one token is 32px;
+# the creator's request validation accepts 32px-aligned sizes from 32x32. The
+# recipe caps each side at 2048px to stay within its declared memory envelope.
+MIN_DIMENSION = 32
+MAX_DIMENSION = 2048
+DIMENSION_STEP = 32
 
 
 def load_inputs() -> tuple[str, list[Path]]:
@@ -53,12 +59,25 @@ def load_inputs() -> tuple[str, list[Path]]:
     return prompt, [INPUT_ROOT / item.name for item in images]
 
 
+def canvas_size(width: int, height: int) -> str:
+    """The creator's 32px-aligned WxH size, within the recipe's bounds."""
+    if not all(
+        MIN_DIMENSION <= side <= MAX_DIMENSION and side % DIMENSION_STEP == 0
+        for side in (width, height)
+    ):
+        raise SystemExit(
+            f"canvas dimensions must be multiples of {DIMENSION_STEP} "
+            f"in {MIN_DIMENSION}..{MAX_DIMENSION}"
+        )
+    return f"{width}x{height}"
+
+
 def request_fields(args: argparse.Namespace, prompt: str) -> dict[str, str]:
     """The picker's request fields; strings because the edit request is a form."""
     return {
         "model": MODEL_NAME,
         "prompt": prompt,
-        "size": args.size,
+        "size": canvas_size(args.width, args.height),
         "quality": args.quality,
         "seed": str(args.seed),
         "generator_device": "cpu",
@@ -159,7 +178,8 @@ def stop(server: subprocess.Popen[bytes]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-mime", choices=["image/png"], required=True)
-    parser.add_argument("--size", required=True)
+    parser.add_argument("--width", type=int, required=True)
+    parser.add_argument("--height", type=int, required=True)
     parser.add_argument("--quality", choices=["lossless", "exact"], required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
