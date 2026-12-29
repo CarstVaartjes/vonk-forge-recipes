@@ -6,8 +6,9 @@
     "prompt_slot": "prompt",
     "seed_knob": "seed",
     "size": {
-      "kind": "size_knob",
-      "knob": "size"
+      "height_knob": "height",
+      "kind": "width_height_knobs",
+      "width_knob": "width"
     }
   },
   "identity": {

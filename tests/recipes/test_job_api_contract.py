@@ -78,8 +78,12 @@ def _minimax_image_api() -> dict[str, Any]:
             "prompt_slot": "prompt",
             "image_slot": "image",
             "output_slot": "image",
-            "size": {"kind": "fixed", "width": 2048, "height": 2048},
-            "seed_knob": None,
+            "size": {
+                "kind": "width_height_knobs",
+                "width_knob": "width",
+                "height_knob": "height",
+            },
+            "seed_knob": "seed",
         },
         "option_choices": [],
     }

@@ -703,8 +703,8 @@
     "source_reference": "https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1"
   },
   "release": {
-    "released_at": "2026-12-27",
-    "version": "1.1.0"
+    "released_at": "2026-12-29",
+    "version": "1.2.0"
   },
   "runtime": {
     "arguments": [
@@ -714,8 +714,13 @@
         "value": "image/png"
       },
       {
-        "name": "size",
-        "setting": "size",
+        "name": "width",
+        "setting": "width",
+        "value": null
+      },
+      {
+        "name": "height",
+        "setting": "height",
         "value": null
       },
       {
@@ -751,28 +756,25 @@
     "concurrency": null,
     "kind": "job",
     "knobs": {
+      "height": {
+        "change_effect": "none",
+        "maximum": 2048,
+        "minimum": 32,
+        "step": 32,
+        "value": 2048
+      },
       "seed": {
         "change_effect": "none",
         "maximum": 2147483647,
         "minimum": 0,
         "value": 42
       },
-      "size": {
-        "allowed_values": [
-          "512x512",
-          "768x768",
-          "1024x1024",
-          "1536x1024",
-          "1024x1536",
-          "1280x704",
-          "704x1280",
-          "1344x768",
-          "768x1344",
-          "1536x1536",
-          "2048x2048"
-        ],
+      "width": {
         "change_effect": "none",
-        "value": "2048x2048"
+        "maximum": 2048,
+        "minimum": 32,
+        "step": 32,
+        "value": 2048
       }
     }
   },
