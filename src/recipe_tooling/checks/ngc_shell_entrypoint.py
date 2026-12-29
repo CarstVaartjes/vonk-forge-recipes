@@ -80,8 +80,8 @@ def check(root: Path, diff: str) -> list[str]:
         problems.extend(
             f"{source}: {path.name}: {ADVICE}"
             for source in sources
-            if not is_shell(root / source)
-            and decides(root, changed, build.dockerfile, source)
+            if decides(root, changed, build.dockerfile, source)
+            and not is_shell(root / source)
         )
     return problems
 
