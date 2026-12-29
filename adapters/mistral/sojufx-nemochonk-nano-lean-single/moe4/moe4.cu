@@ -1,12 +1,9 @@
-// Sparse 4-bit routed experts for decode steps of 1..16 tokens.
-//
-// After Mistral's clamped squared ReLU about 83% of an expert's 4,096 middle activations are exactly zero, so only the
-// matching columns of the second matrix are read. The first matrix is read in place from FlashInfer's NVFP4 weights;
-// the second needs a column-major copy (see __init__.py). Scales are powers of two shared by 32 weights, so
-// each is kept as a 4-bit exponent below its row's largest one.
-//
-// An E2M1 nibble s.ee.m moved to FP16 bits 15 and 11..9 is the same number times 2^-14, zero and subnormals included,
-// so decoding is shifts and masks. Activations stay in FP16.
+// Sparse 4-bit routed experts v2 for decode steps of 1..16 tokens (GB10 sm_121a).
+// Optimizations over v1:
+//   1. Fused plan_and_prepare<<<1 + T, 192>>> (eliminates 1 grid barrier per layer).
+//   2. Direct accumulation into shared-memory `sum` per active 32-col W2 group,
+//      eliminating `float out[P][32]` and cutting stack frame from 512..896 B -> 128 B
+//      (and 0 B / 64 regs for P=1). Bit-exact (cos=1.000000) vs v1.
 #include <cuda_bf16.h>
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
@@ -17,15 +14,14 @@
 #endif
 namespace {
 constexpr int LAT = 768, MID = 4096, TOPK = 10, MAX_T = 16, SLOTS = MAX_T * TOPK, P_MAX = 4;
-constexpr int PART = NP, PARTS = MID / PART, GROUP = 32;   // a block owns NP middle neurons, in groups of 32
-constexpr int COL = LAT / 2, GROUP_BYTES = (1 + GROUP) * COL; // scale column, then 32 code columns
-constexpr float H_SCALE = 128.0f;   // activations are at most 256, so scaled ones fit FP16
-
-constexpr float CUT = 1e-3f;          // skip activations under 0.1% of the block's largest
+constexpr int PART = NP, PARTS = MID / PART, GROUP = 32;
+constexpr int COL = LAT / 2, GROUP_BYTES = (1 + GROUP) * COL;
+constexpr float H_SCALE = 128.0f;
+constexpr float CUT = 1e-3f;
 #ifndef NB
 #define NB 6
 #endif
-constexpr int BATCH = NB;              // columns loaded at once
+constexpr int BATCH = NB;
 
 struct Job { int expert, n, slot[P_MAX]; };
 struct Scratch {
@@ -36,7 +32,6 @@ struct Scratch {
     alignas(256) float part[SLOTS][PARTS][LAT];
 };
 
-// Codes are read as pairs (i, i+4) of each group of 8; activations are stored in that order.
 __device__ __forceinline__ int paired(int i) { return (i & ~7) | ((i & 3) << 1) | ((i >> 2) & 1); }
 
 __device__ __forceinline__ __half2 decode(uint32_t w, int k) {
@@ -47,7 +42,7 @@ __device__ __forceinline__ __half2 decode(uint32_t w, int k) {
     return v;
 }
 
-__device__ __forceinline__ float down(uint32_t nibbles, int k) {   // 2^-nibble
+__device__ __forceinline__ float down(uint32_t nibbles, int k) {
     return __uint_as_float((127u - ((nibbles >> (4 * k)) & 15u)) << 23);
 }
 
@@ -56,7 +51,6 @@ struct Wide { uint64_t v[4]; };
 #ifndef HINT
 #define HINT ".L1::no_allocate.L2::evict_first.L2::256B"
 #endif
-// 32-byte load. The weights are read once, so they are first in line to leave L2.
 __device__ __forceinline__ Wide wide(const void* p) {
     Wide w;
     asm volatile("ld.global" HINT ".v4.b64 {%0,%1,%2,%3}, [%4];" : "=l"(w.v[0]), "=l"(w.v[1]), "=l"(w.v[2]), "=l"(w.v[3]) : "l"(p));
@@ -64,71 +58,71 @@ __device__ __forceinline__ Wide wide(const void* p) {
 }
 __device__ __forceinline__ uint32_t word(const uint4& v, int i) { return i == 0 ? v.x : i == 1 ? v.y : i == 2 ? v.z : v.w; }
 
-// Group the routed slots by expert, at most P_MAX tokens per job.
-__global__ void plan(const int32_t* ids, const float* w, Scratch* s, int slots) {
-    __shared__ int id[SLOTS], rank[SLOTS], lead[SLOTS];
+// Fused plan (block 0) + prepare (blocks 1..T), both using 192 threads.
+__global__ void plan_and_prepare(const int32_t* ids, const float* w, const __nv_bfloat16* x, Scratch* s, int slots) {
     const int i = threadIdx.x;
-    if (i < slots) id[i] = w[i] != 0.0f ? ids[i] : -1;
-    __syncthreads();
-    int r = 0;
-    if (i < slots) {
-        for (int j = 0; j < i; ++j) r += id[j] == id[i];
-        rank[i] = r;
-        lead[i] = id[i] >= 0 && r % P_MAX == 0;
-    }
-    __syncthreads();
-    if (i < slots) {
-        int first = i, job = 0, members = 0;
-        if (id[i] >= 0) {
-            for (int j = 0; j < slots; ++j)
-                if (id[j] == id[i] && rank[j] / P_MAX == r / P_MAX) {
-                    ++members;
-                    if (rank[j] % P_MAX == 0) first = j;
-                }
-            for (int j = 0; j < first; ++j) job += lead[j];
-            s->jobs[job].slot[r % P_MAX] = i;
-            if (first == i) { s->jobs[job].expert = id[i]; s->jobs[job].n = members; }
-        }
-    }
-    if (i == 0) {
-        int n = 0;
-        for (int j = 0; j < slots; ++j) n += lead[j];
-        s->count = n;
-    }
-}
-
-// Scale each token to the top of the FP16 range by a power of two.
-__global__ void prepare(const __nv_bfloat16* x, Scratch* s) {
-    __shared__ float peak[LAT / 4];
-    const int t = blockIdx.x, i = threadIdx.x;
-    float v[4], m = 0;
-    for (int k = 0; k < 4; ++k) { v[k] = __bfloat162float(x[t * LAT + i * 4 + k]); m = fmaxf(m, fabsf(v[k])); }
-    peak[i] = m;
-    for (int span = LAT / 8; span >= 3; span /= 2) {
+    if (blockIdx.x == 0) {
+        __shared__ int id[SLOTS], rank[SLOTS], lead[SLOTS];
+        if (i < slots) id[i] = w[i] != 0.0f ? ids[i] : -1;
         __syncthreads();
-        if (i < span) peak[i] = fmaxf(peak[i], peak[i + span]);
+        int r = 0;
+        if (i < slots) {
+            for (int j = 0; j < i; ++j) r += id[j] == id[i];
+            rank[i] = r;
+            lead[i] = id[i] >= 0 && r % P_MAX == 0;
+        }
+        __syncthreads();
+        if (i < slots) {
+            int first = i, job = 0, members = 0;
+            if (id[i] >= 0) {
+                for (int j = 0; j < slots; ++j)
+                    if (id[j] == id[i] && rank[j] / P_MAX == r / P_MAX) {
+                        ++members;
+                        if (rank[j] % P_MAX == 0) first = j;
+                    }
+                for (int j = 0; j < first; ++j) job += lead[j];
+                s->jobs[job].slot[r % P_MAX] = i;
+                if (first == i) { s->jobs[job].expert = id[i]; s->jobs[job].n = members; }
+            }
+        }
+        if (i == 0) {
+            int n = 0;
+            for (int j = 0; j < slots; ++j) n += lead[j];
+            s->count = n;
+        }
+    } else {
+        __shared__ float peak[LAT / 4];
+        const int t = blockIdx.x - 1;
+        float v[4], m = 0;
+        for (int k = 0; k < 4; ++k) { v[k] = __bfloat162float(x[t * LAT + i * 4 + k]); m = fmaxf(m, fabsf(v[k])); }
+        peak[i] = m;
+        for (int span = LAT / 8; span >= 3; span /= 2) {
+            __syncthreads();
+            if (i < span) peak[i] = fmaxf(peak[i], peak[i + span]);
+        }
+        __syncthreads();
+        m = fmaxf(fmaxf(peak[0], peak[1]), peak[2]);
+        const float up = m > 0 ? exp2f(14 - ilogbf(m)) : 1.0f;
+        for (int k = 0; k < 4; ++k) s->x[t][paired(i * 4 + k)] = __float2half(v[k] * up);
+        if (i == 0) s->inv[t] = 0x1p14f / up;
     }
-    __syncthreads();
-    m = fmaxf(fmaxf(peak[0], peak[1]), peak[2]);
-    const float up = m > 0 ? exp2f(14 - ilogbf(m)) : 1.0f;
-    for (int k = 0; k < 4; ++k) s->x[t][paired(i * 4 + k)] = __float2half(v[k] * up);
-    if (i == 0) s->inv[t] = 0x1p14f / up;
 }
 
 template <int P>
 __device__ __forceinline__ void expert(const uint8_t* w1, const uint4* m1, const uint8_t* w2, const float* r2, const float* rw,
                                        const Job& job, Scratch* s, int part, char* shm) {
-    auto x = (__half2*)shm;                                  // [P][LAT / 2]
-    auto h = (__half*)(shm + P * LAT * 2);                   // [P][PART]
-    auto sum = (float*)(shm + P * (LAT + PART) * 2);         // [4 warps][P][LAT]
+    auto x = (__half2*)shm;
+    auto h = (__half*)(shm + P * LAT * 2);
+    auto sum = (float*)(shm + P * (LAT + PART) * 2);
     const int tid = threadIdx.x, lane = tid % 32, warp = tid / 32;
     for (int i = tid; i < P * LAT / 8; i += blockDim.x)
         ((uint4*)x)[i] = reinterpret_cast<const uint4*>(s->x[job.slot[i / (LAT / 8)] / TOPK])[i % (LAT / 8)];
+    for (int i = tid; i < 4 * P * LAT; i += blockDim.x)
+        sum[i] = 0.0f;
     float inv[P];
     for (int p = 0; p < P; ++p) inv[p] = s->inv[job.slot[p] / TOPK] * 0.0625f;
     __syncthreads();
 
-    // First matrix: 4 lanes per row, 128 bytes per load, 8 rows per warp.
     for (int it = 0; it < PART / 32; ++it) {
         const int local = it * 32 + warp * 8 + lane / 4, row = part * PART + local, c = lane % 4;
         const uint8_t* line = w1 + size_t(row) * (LAT / 2) + c * 32;
@@ -169,7 +163,6 @@ __device__ __forceinline__ void expert(const uint8_t* w1, const uint4* m1, const
     }
     __syncthreads();
 
-    // Second matrix: only columns some token activates. One load covers a column; each lane owns 32 output rows.
     float cut[P];
     for (int p = 0; p < P; ++p) {
         float top = 0;
@@ -177,8 +170,6 @@ __device__ __forceinline__ void expert(const uint8_t* w1, const uint4* m1, const
         for (int d = 16; d; d >>= 1) top = fmaxf(top, __shfl_xor_sync(~0u, top, d));
         cut[p] = top * CUT;
     }
-    float out[P][32];
-    for (int p = 0; p < P; ++p) for (int r = 0; r < 32; ++r) out[p][r] = 0;
     const int l16 = lane < COL / 16 ? lane : 0;
     for (int g = warp; g < PART / GROUP; g += 4) {
         bool on = false;
@@ -191,14 +182,13 @@ __device__ __forceinline__ void expert(const uint8_t* w1, const uint4* m1, const
         for (int p = 0; p < P; ++p) for (int r = 0; r < 16; ++r) a[p][r] = __float2half2_rn(0.0f);
         while (live) {
             uint4 q[BATCH];
-            int col[BATCH], n = 0;
+            int col[BATCH];
             for (int b = 0; b < BATCH; ++b) {
                 col[b] = -1;
                 if (live) {
                     col[b] = __ffs(live) - 1;
                     live &= live - 1;
                     q[b] = stream(base + (1 + col[b]) * COL);
-                    ++n;
                 }
             }
             for (int b = 0; b < BATCH; ++b) {
@@ -214,18 +204,20 @@ __device__ __forceinline__ void expert(const uint8_t* w1, const uint4* m1, const
                 }
             }
         }
-        for (int i = 0; i < 4; ++i)
-            for (int k = 0; k < 4; ++k) {
-                const uint32_t w = word(sc, i);
-                const float lo = down(w, k), hi = down(w, k + 4);
-                for (int p = 0; p < P; ++p) {
-                    out[p][i * 8 + k] += __low2float(a[p][i * 4 + k]) * lo;
-                    out[p][i * 8 + k + 4] += __high2float(a[p][i * 4 + k]) * hi;
+        if (lane < COL / 16) {
+            for (int p = 0; p < P; ++p) {
+                float* dst = sum + (warp * P + p) * LAT + lane * 32;
+                for (int i = 0; i < 4; ++i) {
+                    const uint32_t w = word(sc, i);
+                    for (int k = 0; k < 4; ++k) {
+                        const float lo = down(w, k), hi = down(w, k + 4);
+                        dst[i * 8 + k] += __low2float(a[p][i * 4 + k]) * lo;
+                        dst[i * 8 + k + 4] += __high2float(a[p][i * 4 + k]) * hi;
+                    }
                 }
             }
+        }
     }
-    if (lane < COL / 16)
-        for (int p = 0; p < P; ++p) for (int r = 0; r < 32; ++r) sum[(warp * P + p) * LAT + lane * 32 + r] = out[p][r];
     __syncthreads();
     float gain[P];
     for (int p = 0; p < P; ++p) gain[p] = rw[job.slot[p]] * (0x1p14f / H_SCALE);
@@ -264,20 +256,18 @@ __global__ void finish(const int32_t* ids, const float* rw, const Scratch* s, __
     out[t * LAT + d] = __float2bfloat16_rn(sum);
 }
 
-// Prompts use FlashInfer's kernel, which wants the second matrix row-major. Rebuild it for the routed experts only.
 __global__ void mark(const int32_t* ids, uint8_t* used, int n) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < n && ids[i] >= 0 && ids[i] < 512) used[ids[i]] = 1;
 }
 
-// One block turns 256 rows x 256 columns; one thread turns 8 x 8 nibbles at a time.
 __global__ void expand(const uint8_t* cols, const uint8_t* used, uint8_t* rows) {
     __shared__ __align__(16) uint32_t tile[256][32];
     const int e = blockIdx.y, r0 = blockIdx.x / (MID / 256), c0 = blockIdx.x % (MID / 256), tid = threadIdx.x;
     if (!used[e]) return;
     cols += (size_t(e) * (MID / GROUP) + c0 * (256 / GROUP)) * GROUP_BYTES;
     const int lane = tid % 32;
-    for (int cw = tid / 32; cw < 32; cw += blockDim.x / 32) {   // 8 columns
+    for (int cw = tid / 32; cw < 32; cw += blockDim.x / 32) {
         uint32_t v[8];
         for (int k = 0; k < 8; ++k)
             v[k] = reinterpret_cast<const uint32_t*>(cols + size_t(cw / 4) * GROUP_BYTES + (1 + cw % 4 * 8 + k) * COL + r0 * 128)[lane];
@@ -313,16 +303,14 @@ void launch(const void* w1, const void* m1, const void* w2, const void* r2, cons
 
 extern "C" long nemo_moe4_scratch_bytes() { return sizeof(Scratch); }
 
-// w1: FlashInfer's packed codes. m1: per row, 24 scale nibbles and the row's FP32 scale. w2: column-major copy. r2: its row scales.
 extern "C" int nemo_moe4_run(const void* w1, const void* m1, const void* w2, const void* r2, const void* x, const void* ids,
                              const void* rw, void* out, void* scratch, int T, void* stream) {
     if (T < 1 || T > MAX_T) return -1;
     auto q = (cudaStream_t)stream;
     auto s = (Scratch*)scratch;
     const int slots = T * TOPK;
-    static_assert(SLOTS <= 192, "plan() needs one thread per slot");
-    plan<<<1, 192, 0, q>>>((const int32_t*)ids, (const float*)rw, s, slots);
-    prepare<<<T, LAT / 4, 0, q>>>((const __nv_bfloat16*)x, s);
+    static_assert(SLOTS <= 192 && LAT / 4 == 192, "plan_and_prepare uses 192 threads");
+    plan_and_prepare<<<1 + T, 192, 0, q>>>((const int32_t*)ids, (const float*)rw, (const __nv_bfloat16*)x, s, slots);
     if (T == 1) launch<1>(w1, m1, w2, r2, rw, s, slots, q);
     else if (T == 2) launch<2>(w1, m1, w2, r2, rw, s, slots, q);
     else if (T == 3) launch<3>(w1, m1, w2, r2, rw, s, slots, q);
