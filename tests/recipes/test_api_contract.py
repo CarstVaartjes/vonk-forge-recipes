@@ -514,6 +514,63 @@ def test_a_declared_layout_needs_a_serving_check_that_sends_it() -> None:
         check_recipe_api(RecipeDefinition.model_validate(document), api)
 
 
+def test_refused_request_parameters_are_optional_unique_and_ascii() -> None:
+    document = _json(EXAMPLES / "recipe-api-source-build.json")
+    default = RecipeApi.model_validate(document)
+    assert isinstance(default.api, ChatApi)
+    assert default.api.refused_request_parameters == []
+    default_api = published_json(default)["api"]
+    assert isinstance(default_api, dict)
+    assert "refused_request_parameters" not in default_api
+
+    listed = [
+        "max_completion_tokens",
+        "max_tokens",
+        "parallel_tool_calls",
+        "temperature",
+        "top_p",
+        "chat_template_kwargs",
+    ]
+    accepted_document = {
+        **document,
+        "api": {**document["api"], "refused_request_parameters": listed},
+    }
+    accepted = RecipeApi.model_validate(accepted_document)
+    assert isinstance(accepted.api, ChatApi)
+    assert accepted.api.refused_request_parameters == listed
+    Draft202012Validator(recipe_api_json_schema()).validate(published_json(accepted))
+
+    duplicate = {
+        **document,
+        "api": {
+            **document["api"],
+            "refused_request_parameters": ["temperature", "temperature"],
+        },
+    }
+    with pytest.raises(
+        ValidationError, match="refused_request_parameters must be unique"
+    ):
+        RecipeApi.model_validate(duplicate)
+
+    for invalid in (
+        "",
+        " temperature",
+        "temperature ",
+        "tem perature",
+        "temperature\n",
+        "temp\u00e9rature",
+        "temperature;",
+        "-temperature",
+        "9temperature",
+    ):
+        invalid_document = {
+            **document,
+            "api": {**document["api"], "refused_request_parameters": [invalid]},
+        }
+        with pytest.raises(ValidationError):
+            RecipeApi.model_validate(invalid_document)
+
+
 def test_the_default_layout_is_never_listed() -> None:
     api = _json(EXAMPLES / "recipe-api-decision.json")
     api["api"]["decision_attention_layouts"] = ["state_sees_own_question"]
