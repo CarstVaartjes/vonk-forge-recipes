@@ -6,7 +6,6 @@ import importlib.util
 import json
 import sys
 import wave
-from pathlib import Path
 
 import pytest
 from repo_root import ROOT
@@ -155,15 +154,20 @@ def test_out_of_range_sampling_is_refused_before_inputs_or_engine(
         JOB.run(tmp_path / "missing", tmp_path / "outputs", seconds, seed)
 
 
-def test_cli_defaults_match_recipe_and_explicit_arguments_reach_run(
-    tmp_path, monkeypatch
+def test_cli_defaults_match_recipe_and_explicit_arguments_reach_engine(
+    inputs, tmp_path, monkeypatch
 ):
-    calls = []
-    monkeypatch.setattr(
-        JOB,
-        "run",
-        lambda root, output, seconds, seed: calls.append((root, output, seconds, seed)),
-    )
+    calls: list[list[str]] = []
+
+    def engine(command, check):
+        assert check
+        calls.append(list(command))
+        with wave.open(command[command.index("--out") + 1], "wb") as audio:
+            audio.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+            audio.writeframes(b"\0" * 44100 * 4)
+
+    monkeypatch.setattr(JOB, "INPUTS", inputs)
+    monkeypatch.setattr(JOB.subprocess, "run", engine)
     monkeypatch.setattr(
         sys,
         "argv",
@@ -174,16 +178,30 @@ def test_cli_defaults_match_recipe_and_explicit_arguments_reach_run(
             "--output-mime",
             "audio/wav",
             "--output-dir",
-            str(tmp_path / "outputs"),
+            str(tmp_path / "outputs-default"),
         ],
     )
     JOB.main()
-    assert calls[-1] == (
-        Path("/inputs"),
-        tmp_path / "outputs",
-        JOB.DEFAULT_SECONDS,
-        JOB.DEFAULT_SEED,
+    assert calls[-1][calls[-1].index("--seconds") + 1] == str(JOB.DEFAULT_SECONDS)
+    assert calls[-1][calls[-1].index("--seed") + 1] == str(JOB.DEFAULT_SEED)
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "job.py",
+            "--pipeline",
+            "text-to-audio",
+            "--output-mime",
+            "audio/wav",
+            "--output-dir",
+            str(tmp_path / "outputs-explicit"),
+            "--seconds",
+            "300",
+            "--seed",
+            "2147483647",
+        ],
     )
-    sys.argv += ["--seconds", "300", "--seed", "2147483647"]
     JOB.main()
-    assert calls[-1][2:] == (300.0, 2147483647)
+    assert calls[-1][calls[-1].index("--seconds") + 1] == "300.0"
+    assert calls[-1][calls[-1].index("--seed") + 1] == "2147483647"

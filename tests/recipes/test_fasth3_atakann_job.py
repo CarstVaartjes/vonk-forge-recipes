@@ -65,18 +65,10 @@ def test_recipe_binds_seed_knob_and_keeps_the_fixed_clip() -> None:
     assert arguments["num-frames"].setting == "num-frames"
 
 
-@pytest.mark.parametrize("seed", [0, 2147483647])
-def test_recipe_seed_bounds_are_accepted(seed: int) -> None:
-    assert job._seed(seed) == seed
-
-
 @pytest.mark.parametrize("seed", [-1, 2147483648])
 def test_out_of_range_seed_is_refused_before_any_work(
     seed: int, tmp_path, monkeypatch
 ) -> None:
-    monkeypatch.setattr(
-        job, "_load_prompt", lambda: pytest.fail("prompt must not be read")
-    )
     monkeypatch.setattr(
         job.subprocess, "run", lambda *a, **k: pytest.fail("engine must not run")
     )

@@ -8,6 +8,7 @@ import wave
 
 from vonk_agent_protocol.job_inputs import RecipeJobInputManifest
 
+INPUTS = Path("/inputs")
 MIN_SECONDS = 10
 MAX_SECONDS = 300
 MAX_SEED = 2**31 - 1
@@ -83,7 +84,7 @@ def main():
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
-    run(Path("/inputs"), args.output_dir, args.seconds, args.seed)
+    run(INPUTS, args.output_dir, args.seconds, args.seed)
 
 
 if __name__ == "__main__":
