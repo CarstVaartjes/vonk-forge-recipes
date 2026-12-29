@@ -1532,8 +1532,10 @@ hash exporter imports the creator's `tools/golden_teacher_1214.py`, so `pack/` a
 the start gate sits at `VONK_MASTER_PORT + 4` (one Spark has no peers and no gate); `--verbs` is `dev0:gid,dev1:gid` from
 the first two `NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others
 `--worker`. The launcher exports the settings of the creator's `cluster_start.sh` and the `DS41_ENV` of his example for the
-Spark count; on one and two Sparks `DS41_TP2_AVG_CAP=auto` fills the memory that is free at the start with experts and the
-KV pool grows until 3.5 GiB are left, which is what those recipes declare as their peak. `DS41_PREBOOT_COMPACT` (it needs
+Spark count, with `DS41_MIN_FREE_MIB=3584` on every Spark count (his 3,072 watchdog floor plus the 512 MiB the engine keeps
+above it, also on four Sparks since v0.20.4); on one and two Sparks `DS41_TP2_AVG_CAP=auto` fills the memory that is free
+at the start with experts and the KV pool grows until 3.5 GiB are left, which is what those recipes declare as their peak,
+while the four-Spark recipe keeps the creator's worst reported 4.81 GiB free. `DS41_PREBOOT_COMPACT` (it needs
 sudo) and his MemAvailable watchdog are not offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are
 bound to the recipe's settings. The server answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes
 `tool_choice` only as prompt text and ignores `response_format`, so the API lists `auto` only and no structured output. Four

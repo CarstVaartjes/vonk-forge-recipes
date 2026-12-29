@@ -193,13 +193,14 @@ def test_a_rank_prepares_once_then_serves_the_creators_launch(launch) -> None:
     assert "--allow-remote-bind" in serve
     assert "--worker" not in serve
     # DS41_MAX_SLOTS, KV_TOKENS, MAX_MODEL_LEN, MIN_FREE_MIB, RANK, WORLD_SIZE, ENGRAM_SAFETY_FLOOR_MIB, SPEC_K,
-    # ENGRAM_CACHE_MIB, DRIVER_BURST_CAP_US, TP2_AVG_CAP (the creator's four-Spark example).
+    # ENGRAM_CACHE_MIB, DRIVER_BURST_CAP_US, TP2_AVG_CAP (the creator's four-Spark example, with the engine floor 512 MiB
+    # above the creator's 3072 watchdog floor).
     assert serve[serve.index("ENV") + 1 :] == (
         [
             "64",
             "20971520",
             "1048576",
-            "3072",
+            "3584",
             "0",
             "4",
             "4096",
@@ -250,7 +251,7 @@ def test_one_spark_streams_experts_and_needs_no_network(launch) -> None:
     assert "--verbs" not in flags
     assert flags["--world-size"] == "1"
     assert flags["--bind"] == "0.0.0.0:8199"
-    # The creator's one-Spark example, with the engine floor 512 MiB above the example's 3072.
+    # The creator's one-Spark example, with the engine floor 512 MiB above the creator's 3072 watchdog floor.
     assert serve[serve.index("ENV") + 1 :] == (
         ["16", "4194304", "1048576", "3584", "0", "1", "3072", "5", "384", "-", "auto"]
     )
