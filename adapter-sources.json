@@ -576,10 +576,6 @@
       "adapters/minimax/vcruz-m31-flash-exl3-single/LICENSE",
       "adapters/qwen/vcruz-fp4-local-vllm-single/LICENSE.upstream"
     ],
-    "adapters/_shared/0d46afd6-moe4.cu": [
-      "adapters/mistral/sojufx-nemochonk-nano-lean-single/moe4/moe4.cu",
-      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/moe4/moe4.cu"
-    ],
     "adapters/_shared/0d96a4ff-LICENSE.upstream": [
       "adapters/deepseek/mia-1017-sglang/LICENSE",
       "adapters/mimo/mia-sglang-dual/LICENSE.upstream",
@@ -829,10 +825,6 @@
     "adapters/_shared/8c9ccb96-LICENSE": [
       "adapters/inkling/tonyd2wild-dspark-dual/mods/inkling-sm12-paged-kv/vendor/inkling_sm120_fa4/LICENSE",
       "adapters/inkling/tonyd2wild-mtp-dual/mods/inkling-sm12-paged-kv/vendor/inkling_sm120_fa4/LICENSE"
-    ],
-    "adapters/_shared/962f3e33-__init__.py": [
-      "adapters/mistral/sojufx-nemochonk-nano-lean-single/moe4/__init__.py",
-      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/moe4/__init__.py"
     ],
     "adapters/_shared/97219741-exec-vllm": [
       "adapters/inkling/amarjeet-inkling2-mini-single/vllm",
@@ -1098,10 +1090,6 @@
       "adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
-    "adapters/_shared/b7087f6a-expert-overlap.diff": [
-      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/expert-overlap.diff",
-      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/expert-overlap.diff"
-    ],
     "adapters/_shared/b9fb387e-prompt-reading.diff": [
       "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/prompt-reading.diff",
       "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/prompt-reading.diff"
@@ -1357,10 +1345,6 @@
       "adapters/ernie/lastingchild-spark-ernie55-dual/vllm-wrapper.py",
       "adapters/hy4/lastingchild-spark-hy41-dual/vllm-wrapper.py",
       "adapters/mistral/lastingchild-spark-m5nano-dual/vllm-wrapper.py"
-    ],
-    "adapters/_shared/f320d119-sparse-experts.diff": [
-      "adapters/mistral/sojufx-nemochonk-nano-lean-single/patches/sparse-experts.diff",
-      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/patches/sparse-experts.diff"
     ],
     "adapters/_shared/fad7310e-requirements.in": [
       "adapters/llm/fly9i-spark-engine-ds41/requirements.in",
