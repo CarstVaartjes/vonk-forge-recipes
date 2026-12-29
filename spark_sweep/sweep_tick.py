@@ -347,27 +347,43 @@ class SweepTick:
         """
         done = self.state.data["models_done"]
         times = self.state.data.setdefault("models_done_at", {})
+        if not done:
+            if times:
+                times.clear()
+            return times
+        unique_done = list(dict.fromkeys(done))
+        saved_times: dict[str, float] = {}
+        missing: set[str] = set()
+        for digest in unique_done:
+            saved = times.get(digest)
+            if (
+                isinstance(saved, (int, float))
+                and not isinstance(saved, bool)
+                and float(saved) > 0.0
+            ):
+                saved_times[digest] = float(saved)
+            else:
+                missing.add(digest)
         latest: dict[str, float] = {}
-        for record in self.state.downloads.values():
-            if record.get("state") != LifecycleState.SUCCEEDED:
-                continue
-            accepted = AcceptedRequest.read(record)
-            if accepted is None:
-                continue
-            done_at = float(record.get("done_at") or 0.0)
-            for digest in accepted.recipe.model_digests:
-                latest[digest] = max(latest.get(digest, 0.0), done_at)
+        if missing:
+            for record in self.state.downloads.values():
+                if record.get("state") != LifecycleState.SUCCEEDED:
+                    continue
+                accepted = AcceptedRequest.read(record)
+                if accepted is None:
+                    continue
+                done_at = float(record.get("done_at") or 0.0)
+                for digest in accepted.recipe.model_digests:
+                    if digest in missing:
+                        latest[digest] = max(latest.get(digest, 0.0), done_at)
         now = self.clock.now()
         kept: dict[str, float] = {}
-        for digest in done:
-            saved = times.get(digest)
-            saved_at = (
-                float(saved)
-                if isinstance(saved, (int, float)) and not isinstance(saved, bool)
-                else 0.0
-            )
-            finished = max(saved_at, latest.get(digest, 0.0))
-            kept[digest] = finished if finished > 0.0 else now
+        for digest in unique_done:
+            if digest in saved_times:
+                kept[digest] = saved_times[digest]
+            else:
+                finished = latest.get(digest, 0.0)
+                kept[digest] = finished if finished > 0.0 else now
         if times != kept:
             times.clear()
             times.update(kept)
@@ -385,7 +401,7 @@ class SweepTick:
         times = self._models_done_times()
         complete = self.model_list.complete_started_at
         keep: list[str] = []
-        for digest in done:
+        for digest in dict.fromkeys(done):
             if complete <= times[digest]:
                 keep.append(digest)
                 continue
@@ -402,18 +418,7 @@ class SweepTick:
         recipe readiness (``ready``) and never fleet fit."""
         self._prune_models_done()
         cached = {d for d, m in self.models.items() if m.local == "cached"}
-        # Completion receipts bridge lagging catalog reads; a later complete
-        # model pass can prove eviction. History must not reserve absent bytes.
-        times = self._models_done_times()
-        cached |= {
-            digest
-            for digest in self.state.data["models_done"]
-            if not (
-                digest in self.models
-                and self.models[digest].local == "not_cached"
-                and self.model_list.complete_started_at > times[digest]
-            )
-        }
+        cached |= set(self.state.data["models_done"])
         return cached
 
     def _present(self: Sweep) -> set[str]:  # pyright: ignore[reportGeneralTypeIssues]
