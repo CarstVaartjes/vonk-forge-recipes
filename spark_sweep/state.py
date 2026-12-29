@@ -49,6 +49,7 @@ def _fresh() -> dict[str, Any]:
         "rate": {"ema": 0.0, "samples": 0},
         "owner": {"baseline": {}, "hold_until": 0.0},
         "models_done": [],  # digests whose download finished, whatever a lagging listing says
+        "models_done_at": {},  # digest -> when that download finished (pruning proof)
         "took_over": False,
         "model_failures": {},  # model digest -> failure cluster
         "release": {},  # authenticated deployed API identity; publication is separate

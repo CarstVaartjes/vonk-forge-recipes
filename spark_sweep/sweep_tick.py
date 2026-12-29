@@ -338,31 +338,87 @@ class SweepTick:
             write_status(self)
         self.state.save()
 
+    def _models_done_times(self: Sweep) -> dict[str, float]:  # pyright: ignore[reportGeneralTypeIssues]
+        """When each ``models_done`` digest finished downloading: saved, receipt, or first sighting.
+
+        Legacy state files stored only the digest list: a digest without a saved time
+        takes its newest succeeded download receipt, or now. Never an older complete
+        pass, so it cannot be pruned until a pass that starts after it is observed.
+        """
+        done = self.state.data["models_done"]
+        times = self.state.data.setdefault("models_done_at", {})
+        if not done:
+            if times:
+                times.clear()
+            return times
+        unique_done = list(dict.fromkeys(done))
+        saved_times: dict[str, float] = {}
+        missing: set[str] = set()
+        for digest in unique_done:
+            saved = times.get(digest)
+            if (
+                isinstance(saved, (int, float))
+                and not isinstance(saved, bool)
+                and float(saved) > 0.0
+            ):
+                saved_times[digest] = float(saved)
+            else:
+                missing.add(digest)
+        latest: dict[str, float] = {}
+        if missing:
+            for record in self.state.downloads.values():
+                if record.get("state") != LifecycleState.SUCCEEDED:
+                    continue
+                accepted = AcceptedRequest.read(record)
+                if accepted is None:
+                    continue
+                done_at = float(record.get("done_at") or 0.0)
+                for digest in accepted.recipe.model_digests:
+                    if digest in missing:
+                        latest[digest] = max(latest.get(digest, 0.0), done_at)
+        now = self.clock.now()
+        kept: dict[str, float] = {}
+        for digest in unique_done:
+            if digest in saved_times:
+                kept[digest] = saved_times[digest]
+            else:
+                finished = latest.get(digest, 0.0)
+                kept[digest] = finished if finished > 0.0 else now
+        if times != kept:
+            times.clear()
+            times.update(kept)
+        return times
+
+    def _prune_models_done(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        """Retire completion hints a complete model pass has since settled.
+
+        A pass started after the download finished either confirms the model cached
+        (its row now says so), confirms it absent from the catalog, or confirms it
+        evicted. A pass that started earlier, or any partial/failed pass, proves
+        nothing and leaves every digest in place.
+        """
+        done = self.state.data["models_done"]
+        times = self._models_done_times()
+        complete = self.model_list.complete_started_at
+        keep: list[str] = []
+        for digest in dict.fromkeys(done):
+            if complete <= times[digest]:
+                keep.append(digest)
+                continue
+            model = self.models.get(digest)
+            if model is None or model.local in ("cached", "not_cached"):
+                del times[digest]
+                continue
+            keep.append(digest)
+        if keep != done:
+            self.state.data["models_done"] = keep
+
     def _cached_models(self: Sweep) -> set[str]:  # pyright: ignore[reportGeneralTypeIssues]
         """Models on the NAS: the library says so or a download of ours finished. Per model, never
         recipe readiness (``ready``) and never fleet fit."""
+        self._prune_models_done()
         cached = {d for d, m in self.models.items() if m.local == "cached"}
-        # Completion receipts bridge lagging catalog reads; a later complete
-        # model pass can prove eviction. History must not reserve absent bytes.
-        latest: dict[str, float] = {}
-        for record in self.state.downloads.values():
-            if record.get("state") != LifecycleState.SUCCEEDED:
-                continue
-            accepted = AcceptedRequest.read(record)
-            if accepted is not None:
-                for digest in accepted.recipe.model_digests:
-                    latest[digest] = max(
-                        latest.get(digest, 0.0), float(record.get("done_at") or 0.0)
-                    )
-        cached |= {
-            digest
-            for digest in self.state.data["models_done"]
-            if not (
-                digest in self.models
-                and self.models[digest].local == "not_cached"
-                and self.model_list.complete_started_at > latest.get(digest, 0.0)
-            )
-        }
+        cached |= set(self.state.data["models_done"])
         return cached
 
     def _present(self: Sweep) -> set[str]:  # pyright: ignore[reportGeneralTypeIssues]
@@ -374,11 +430,23 @@ class SweepTick:
         repeat = entry.get("exit_repeat") or {}
         if (repeat.get("key") or {}).get("klass") == CANCELLED_FAILURE:
             entry.pop("exit_repeat")  # a download that landed ends the run of cancels
-        accepted = AcceptedRequest.read(self.state.downloads.get(key))
+        record = self.state.downloads.get(key)
+        accepted = AcceptedRequest.read(record)
         if accepted is not None:
+            times = self.state.data.setdefault("models_done_at", {})
+            finished = float((record or {}).get("done_at") or self.clock.now())
             done = set(self.state.data["models_done"]) | set(
                 accepted.recipe.model_digests
             )
+            for digest in accepted.recipe.model_digests:
+                previous = times.get(digest)
+                saved = (
+                    float(previous)
+                    if isinstance(previous, (int, float))
+                    and not isinstance(previous, bool)
+                    else 0.0
+                )
+                times[digest] = max(saved, finished)
             self.state.data["models_done"] = sorted(done)
 
     def _deprioritised(self: Sweep, pending: Iterable[Recipe]) -> set[str]:  # pyright: ignore[reportGeneralTypeIssues]
