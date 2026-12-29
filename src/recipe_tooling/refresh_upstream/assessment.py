@@ -158,22 +158,12 @@ class Assessor:
             )
         if not result.drifted or result.unreachable:
             return result
-        if result.reasons:
-            for item in result.items:
-                if item.version_only:
-                    continue
-                result.evidence.append(
-                    f"### Held source candidate: {item.label}\n\n"
-                    f"- current pin: `{item.current}`\n"
-                    f"- proposed upstream pin: `{item.target.sha}` - {item.target.url}\n"
-                    "- no automatic retarget was prepared because this recipe has another review blocker.\n"
-                )
-            return result
         recipe = self.catalog.recipes[recipe_id]
-        edits: dict[str, bytes | None] = {}
-        new_recipe = json.loads(json.dumps(recipe))
         hold = base_holds.holds(self.catalog.root).get(recipe_id)
         model_hold = model_holds.holds(self.catalog.root).get(recipe_id)
+        # Recognise a hold before any review reason: a held pin's newer upstream is not
+        # a review, whatever its image records (policy/base-image-holds.json,
+        # policy/model-revision-holds.json).
         for item in result.items:
             moved = item.image[0] if item.image else item.repo
             if (
@@ -202,7 +192,21 @@ class Assessor:
                     f"### {item.label}\n\n- newest `{item.target.sha}` is not followed: "
                     f"{model_holds.describe(model_hold)}\n"  # pyright: ignore[reportArgumentType]
                 )
-                continue
+        result.items = [item for item in result.items if not item.noop]
+        if result.reasons:
+            for item in result.items:
+                if item.version_only:
+                    continue
+                result.evidence.append(
+                    f"### Held source candidate: {item.label}\n\n"
+                    f"- current pin: `{item.current}`\n"
+                    f"- proposed upstream pin: `{item.target.sha}` - {item.target.url}\n"
+                    "- no automatic retarget was prepared because this recipe has another review blocker.\n"
+                )
+            return result
+        edits: dict[str, bytes | None] = {}
+        new_recipe = json.loads(json.dumps(recipe))
+        for item in result.items:
             if item.version_only:
                 continue  # nothing is retargeted: only the release label below
             try:

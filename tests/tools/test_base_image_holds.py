@@ -167,6 +167,41 @@ class RefreshSkipsHeldTests(unittest.TestCase):
         assert not result.edits
         assert "is held" in "".join(result.evidence)
 
+    def test_held_image_is_declined_before_another_review_reason_returns(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            catalog(root, HELD)
+            catalog_ = refresh_catalog_view.Catalog(
+                root, recipes={"held": recipe(HELD)}
+            )
+            target = refresh_model.Target(
+                "oci", REPOSITORY, f"sha256:{NEWER}", "2026-10-16", None, None, "u"
+            )
+            item = refresh_model.Item(
+                "image", "oci", REPOSITORY, f"sha256:{HELD}", target
+            )
+            assessment = refresh_model.Assessment(
+                "held", items=[item], reasons=["another review blocker"]
+            )
+            assessor = refresh_assessment.Assessor(
+                catalog_,
+                NoReleases(),  # pyright: ignore[reportArgumentType]
+                None,
+                {},
+            )
+            with (
+                patch(
+                    "recipe_tooling.refresh_upstream.items.collect_items",
+                    return_value=assessment,
+                ),
+                patch.object(refresh_assessment.Assessor, "_image") as image_move,
+            ):
+                result = assessor.assess("held")
+        image_move.assert_not_called()
+        assert result.declined
+        assert result.items == []
+        assert "is held" in "".join(result.evidence)
+
     def test_other_image_still_moves(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

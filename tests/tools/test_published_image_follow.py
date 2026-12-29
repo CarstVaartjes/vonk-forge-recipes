@@ -325,6 +325,26 @@ class RefreshTests(unittest.TestCase):
         assert not result.reasons
         assert not result.drifted
 
+    def test_a_held_image_that_records_no_commit_declines_but_an_unheld_one_reviews(
+        self,
+    ) -> None:
+        fake = FakeRegistry({}, None)
+        hold = base_holds.BaseImageHold.model_validate(
+            {
+                "base_image": {"repository": IMAGE, "digest": PINNED[7:]},
+                "reason": "why",
+                "upstream": "https://example.invalid/x",
+            }
+        )
+        with patch.object(base_holds, "holds", lambda _root: {"recipe": hold}):
+            held = self.assess(fake, self.identical)
+        unheld = self.assess(fake, self.identical)
+        assert not held.reasons
+        assert not held.drifted
+        assert held.declined
+        assert not unheld.mechanical
+        assert "records no build commit" in unheld.reasons[0]
+
     def test_github_not_answering_for_the_version_is_unreachable_not_a_fallback(
         self,
     ) -> None:
