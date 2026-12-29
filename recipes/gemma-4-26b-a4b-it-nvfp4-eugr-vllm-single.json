@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "b6feb776cb084bd87e27514c51f8933dcf9140c8f796ea7b21eca982904744f4",
+        "digest": "05b8e920f8b684682179e149824a54bdbafb1673e8120aa7dacf167ddbc0cc93",
         "repository": "docker.io/eugr/spark-vllm"
       },
       "context": {
@@ -77,10 +77,10 @@
       "Google DeepMind (Apache-2.0)",
       "vLLM contributors (Apache-2.0)"
     ],
-    "source_reference": "https://github.com/eugr/spark-vllm-docker/tree/e635a90df74b2aeb86ee548beb31413c89a2be96"
+    "source_reference": "https://github.com/eugr/spark-vllm-docker/tree/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3"
   },
   "release": {
-    "released_at": "2026-12-18",
+    "released_at": "2026-12-23",
     "version": "prebuilt-vllm-current"
   },
   "runtime": {

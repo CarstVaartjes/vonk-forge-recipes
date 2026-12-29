@@ -1,0 +1,20 @@
+{
+  "api": {
+    "image_slot": "image",
+    "mode": "image_generation",
+    "output_slot": "image",
+    "prompt_slot": "prompt",
+    "seed_knob": null,
+    "size": {
+      "height": 1024,
+      "kind": "fixed",
+      "width": 1024
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "synthetic-image-generation-job"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

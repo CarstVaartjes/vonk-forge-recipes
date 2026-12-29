@@ -36,6 +36,90 @@
       "title": "ApiInputModalities",
       "type": "object"
     },
+    "ApiJobSizeFixed": {
+      "additionalProperties": false,
+      "description": "The job recipe produces one fixed width and height.",
+      "properties": {
+        "kind": {
+          "const": "fixed",
+          "title": "Kind",
+          "type": "string"
+        },
+        "width": {
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "width",
+        "height"
+      ],
+      "title": "ApiJobSizeFixed",
+      "type": "object"
+    },
+    "ApiJobSizeKnob": {
+      "additionalProperties": false,
+      "description": "Size comes from one string enum knob of ``WxH`` values on the job recipe.",
+      "properties": {
+        "kind": {
+          "const": "size_knob",
+          "title": "Kind",
+          "type": "string"
+        },
+        "knob": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Knob",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "knob"
+      ],
+      "title": "ApiJobSizeKnob",
+      "type": "object"
+    },
+    "ApiJobSizeWidthHeight": {
+      "additionalProperties": false,
+      "description": "Width and height come from two integer knobs on the job recipe.",
+      "properties": {
+        "kind": {
+          "const": "width_height_knobs",
+          "title": "Kind",
+          "type": "string"
+        },
+        "width_knob": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Width Knob",
+          "type": "string"
+        },
+        "height_knob": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Height Knob",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "width_knob",
+        "height_knob"
+      ],
+      "title": "ApiJobSizeWidthHeight",
+      "type": "object"
+    },
     "ApiReasoningAlwaysOn": {
       "additionalProperties": false,
       "description": "No request turns reasoning off; the checkpoint may still skip it on a turn.",
@@ -415,6 +499,83 @@
       "title": "ApiToolsSupported",
       "type": "object"
     },
+    "ApiVideoLengthFixed": {
+      "additionalProperties": false,
+      "description": "The job recipe produces one fixed clip duration in seconds.",
+      "properties": {
+        "kind": {
+          "const": "fixed_seconds",
+          "title": "Kind",
+          "type": "string"
+        },
+        "seconds": {
+          "minimum": 1,
+          "title": "Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "seconds"
+      ],
+      "title": "ApiVideoLengthFixed",
+      "type": "object"
+    },
+    "ApiVideoLengthFrames": {
+      "additionalProperties": false,
+      "description": "Clip length comes from an integer frame-count knob at a fixed ``fps``.",
+      "properties": {
+        "kind": {
+          "const": "frames_knob",
+          "title": "Kind",
+          "type": "string"
+        },
+        "knob": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Knob",
+          "type": "string"
+        },
+        "fps": {
+          "maximum": 240,
+          "minimum": 1,
+          "title": "Fps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "knob",
+        "fps"
+      ],
+      "title": "ApiVideoLengthFrames",
+      "type": "object"
+    },
+    "ApiVideoLengthSeconds": {
+      "additionalProperties": false,
+      "description": "Clip length comes directly from an integer duration knob in seconds.",
+      "properties": {
+        "kind": {
+          "const": "seconds_knob",
+          "title": "Kind",
+          "type": "string"
+        },
+        "knob": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Knob",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "knob"
+      ],
+      "title": "ApiVideoLengthSeconds",
+      "type": "object"
+    },
     "AudioSpeechApi": {
       "additionalProperties": false,
       "description": "A route serving ``POST /v1/audio/speech``: text in, audio bytes out.\n\n``voices`` are the values of OpenAI's ``voice`` parameter; the first is the\nroute's health-check voice. ``instructions`` and ``speed`` say whether the\nengine honours those OpenAI parameters. ``max_input_chars`` bounds ``input``.",
@@ -699,6 +860,16 @@
           "minItems": 1,
           "title": "Endpoints",
           "type": "array"
+        },
+        "refused_request_parameters": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Refused Request Parameters",
+          "type": "array"
         }
       },
       "required": [
@@ -877,6 +1048,91 @@
       "title": "EmbeddingApi",
       "type": "object"
     },
+    "ImageGenerationApi": {
+      "additionalProperties": false,
+      "description": "An ``image-job`` recipe served through ``/v1/images/*`` on the gateway.\n\nWhether ``/v1/images/generations`` or ``/v1/images/edits`` is admitted\ncomes from ``image_slot`` and its ``min_files`` on the recipe; output\nformats come from ``output_slot.media_types``.",
+      "properties": {
+        "mode": {
+          "const": "image_generation",
+          "title": "Mode",
+          "type": "string"
+        },
+        "prompt_slot": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Prompt Slot",
+          "type": "string"
+        },
+        "image_slot": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Image Slot"
+        },
+        "output_slot": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Output Slot",
+          "type": "string"
+        },
+        "size": {
+          "discriminator": {
+            "mapping": {
+              "fixed": "#/$defs/ApiJobSizeFixed",
+              "size_knob": "#/$defs/ApiJobSizeKnob",
+              "width_height_knobs": "#/$defs/ApiJobSizeWidthHeight"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ApiJobSizeWidthHeight"
+            },
+            {
+              "$ref": "#/$defs/ApiJobSizeKnob"
+            },
+            {
+              "$ref": "#/$defs/ApiJobSizeFixed"
+            }
+          ],
+          "title": "Size"
+        },
+        "seed_knob": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seed Knob"
+        }
+      },
+      "required": [
+        "mode",
+        "prompt_slot",
+        "image_slot",
+        "output_slot",
+        "size",
+        "seed_knob"
+      ],
+      "title": "ImageGenerationApi",
+      "type": "object"
+    },
     "RealtimeApi": {
       "additionalProperties": false,
       "description": "A route serving the OpenAI Realtime WebSocket at ``GET /v1/realtime``.\n\nThe mode fixes the endpoint, so the block has no ``endpoints``. The session\ncount is the recipe's ``concurrency`` setting and is not copied here. A\nmanual ``input_audio_buffer.commit`` is always served; ``turn_detection``\nlists the server-side kinds. ``conversation`` false: transcription sessions\nonly (no replies, so no audio output and no tools). ``input_formats`` and\n``output_formats`` are OpenAI's names: ``pcm16`` is 24 kHz PCM16LE mono.\n``voices`` hold the ``voice`` values, the first the default. Reasoning is a\nper-request choice, not a fact of the route. ``echo_cancellation`` is a\npublished fact for clients and never gates the recipe.",
@@ -1032,7 +1288,9 @@
               "decision": "#/$defs/DecisionApi",
               "detection": "#/$defs/DetectionApi",
               "embedding": "#/$defs/EmbeddingApi",
-              "realtime": "#/$defs/RealtimeApi"
+              "image_generation": "#/$defs/ImageGenerationApi",
+              "realtime": "#/$defs/RealtimeApi",
+              "video_generation": "#/$defs/VideoGenerationApi"
             },
             "propertyName": "mode"
           },
@@ -1057,6 +1315,12 @@
             },
             {
               "$ref": "#/$defs/RealtimeApi"
+            },
+            {
+              "$ref": "#/$defs/VideoGenerationApi"
+            },
+            {
+              "$ref": "#/$defs/ImageGenerationApi"
             }
           ],
           "title": "Api"
@@ -1094,6 +1358,149 @@
       ],
       "title": "RecipeIdentity",
       "type": "object"
+    },
+    "VideoGenerationApi": {
+      "additionalProperties": false,
+      "description": "A ``video-job`` recipe served through ``/v1/videos*`` on the gateway.\n\nSlot limits, media types, knob ranges and defaults live on the recipe\nitself and are never copied here: this block names only the semantic\nmapping from standard video requests onto those slots and knobs.",
+      "properties": {
+        "mode": {
+          "const": "video_generation",
+          "title": "Mode",
+          "type": "string"
+        },
+        "prompt_slot": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Prompt Slot",
+          "type": "string"
+        },
+        "output_slot": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Output Slot",
+          "type": "string"
+        },
+        "first_frame_slot": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Frame Slot"
+        },
+        "last_frame_slot": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Frame Slot"
+        },
+        "reference_slot": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reference Slot"
+        },
+        "references_exclude_frames": {
+          "title": "References Exclude Frames",
+          "type": "boolean"
+        },
+        "size": {
+          "discriminator": {
+            "mapping": {
+              "fixed": "#/$defs/ApiJobSizeFixed",
+              "size_knob": "#/$defs/ApiJobSizeKnob",
+              "width_height_knobs": "#/$defs/ApiJobSizeWidthHeight"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ApiJobSizeWidthHeight"
+            },
+            {
+              "$ref": "#/$defs/ApiJobSizeKnob"
+            },
+            {
+              "$ref": "#/$defs/ApiJobSizeFixed"
+            }
+          ],
+          "title": "Size"
+        },
+        "length": {
+          "discriminator": {
+            "mapping": {
+              "fixed_seconds": "#/$defs/ApiVideoLengthFixed",
+              "frames_knob": "#/$defs/ApiVideoLengthFrames",
+              "seconds_knob": "#/$defs/ApiVideoLengthSeconds"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ApiVideoLengthFrames"
+            },
+            {
+              "$ref": "#/$defs/ApiVideoLengthSeconds"
+            },
+            {
+              "$ref": "#/$defs/ApiVideoLengthFixed"
+            }
+          ],
+          "title": "Length"
+        },
+        "seed_knob": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seed Knob"
+        }
+      },
+      "required": [
+        "mode",
+        "prompt_slot",
+        "output_slot",
+        "first_frame_slot",
+        "last_frame_slot",
+        "reference_slot",
+        "references_exclude_frames",
+        "size",
+        "length",
+        "seed_knob"
+      ],
+      "title": "VideoGenerationApi",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -1116,7 +1523,9 @@
           "decision": "#/$defs/DecisionApi",
           "detection": "#/$defs/DetectionApi",
           "embedding": "#/$defs/EmbeddingApi",
-          "realtime": "#/$defs/RealtimeApi"
+          "image_generation": "#/$defs/ImageGenerationApi",
+          "realtime": "#/$defs/RealtimeApi",
+          "video_generation": "#/$defs/VideoGenerationApi"
         },
         "propertyName": "mode"
       },
@@ -1141,6 +1550,12 @@
         },
         {
           "$ref": "#/$defs/RealtimeApi"
+        },
+        {
+          "$ref": "#/$defs/VideoGenerationApi"
+        },
+        {
+          "$ref": "#/$defs/ImageGenerationApi"
         }
       ],
       "title": "Api"

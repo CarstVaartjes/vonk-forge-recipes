@@ -13,10 +13,10 @@ a route without one publishes no gateway facts.
 
 A block is named by the LiteLLM ``model_info.mode`` its route publishes
 (``chat``, ``audio_transcription``, ``audio_speech``, ``embedding``,
-``realtime``; ``decision`` and ``detection`` are ours, as LiteLLM has no
-equivalent). An audio, embedding, detection or realtime mode has exactly one
-endpoint, so its block carries no ``endpoints`` field: the consumer derives it
-from the mode.
+``realtime``, ``video_generation``, ``image_generation``; ``decision`` and
+``detection`` are ours, as LiteLLM has no equivalent). An audio, embedding,
+detection, realtime, video or image mode has its endpoint(s) fixed by mode, so
+its block carries no ``endpoints`` field: the consumer derives it from the mode.
 
 Every field a block was born with is required: "not applicable" is written down
 (``false``, ``{"kind": "none"}``, ``null``), never left out. A field added later is
@@ -99,6 +99,12 @@ MAX_AUDIO_FILE_BYTES = 268_435_456
 Iso639_1 = Annotated[StrictStr, Field(pattern=r"^[a-z]{2}$")]
 VoiceName = Annotated[StrictStr, Field(min_length=1, max_length=64)]
 _Key = Annotated[StrictStr, Field(min_length=1, max_length=64)]
+# An OpenAI request parameter name the route refuses: a non-empty, stripped
+# ASCII identifier (``max_completion_tokens``, ``top_p``, ...).
+_ParameterWord = Annotated[
+    StrictStr,
+    Field(min_length=1, max_length=64, pattern=r"^[A-Za-z_][A-Za-z0-9_.-]*$"),
+]
 # A word a newer minor may add: a consumer reader keeps it (``UnrecognisedWord``)
 # and does not act on it. Discriminators (``kind``) stay closed; a reader keeps an
 # unknown API ``mode`` as an ``UnrecognisedApiBlock`` marker. Lists
@@ -290,6 +296,9 @@ class ChatApi(_ApiContract):
     system_messages: StrictBool
     streaming: StrictBool
     endpoints: list[_EndpointWord] = Field(min_length=1)
+    # Request parameters this route refuses (HTTP 400); the gateway leaves them
+    # out of ``supported_openai_params``. Absent or empty: none are declared.
+    refused_request_parameters: list[_ParameterWord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def text_in_and_unique_endpoints(self) -> ChatApi:
@@ -297,6 +306,7 @@ class ChatApi(_ApiContract):
             raise ValueError("a chat route takes text input")
         if len(self.endpoints) != len(set(self.endpoints)):
             raise ValueError("endpoints must be unique")
+        _unique(list(self.refused_request_parameters), "refused_request_parameters")
         return self
 
 
@@ -491,6 +501,158 @@ class RealtimeApi(_ApiContract):
         return self
 
 
+class ApiJobSizeWidthHeight(_ApiContract):
+    """Width and height come from two integer knobs on the job recipe."""
+
+    kind: Literal["width_height_knobs"]
+    width_knob: Identifier
+    height_knob: Identifier
+
+    @model_validator(mode="after")
+    def distinct_knobs(self) -> ApiJobSizeWidthHeight:
+        if self.width_knob == self.height_knob:
+            raise ValueError("width_knob and height_knob must differ")
+        return self
+
+
+class ApiJobSizeKnob(_ApiContract):
+    """Size comes from one string enum knob of ``WxH`` values on the job recipe."""
+
+    kind: Literal["size_knob"]
+    knob: Identifier
+
+
+class ApiJobSizeFixed(_ApiContract):
+    """The job recipe produces one fixed width and height."""
+
+    kind: Literal["fixed"]
+    width: StrictInt = Field(ge=1)
+    height: StrictInt = Field(ge=1)
+
+
+ApiJobSize = Annotated[
+    ApiJobSizeWidthHeight | ApiJobSizeKnob | ApiJobSizeFixed,
+    Field(discriminator="kind"),
+]
+
+
+class ApiVideoLengthFrames(_ApiContract):
+    """Clip length comes from an integer frame-count knob at a fixed ``fps``."""
+
+    kind: Literal["frames_knob"]
+    knob: Identifier
+    fps: StrictInt = Field(ge=1, le=240)
+
+
+class ApiVideoLengthSeconds(_ApiContract):
+    """Clip length comes directly from an integer duration knob in seconds."""
+
+    kind: Literal["seconds_knob"]
+    knob: Identifier
+
+
+class ApiVideoLengthFixed(_ApiContract):
+    """The job recipe produces one fixed clip duration in seconds."""
+
+    kind: Literal["fixed_seconds"]
+    seconds: StrictInt = Field(ge=1)
+
+
+ApiVideoLength = Annotated[
+    ApiVideoLengthFrames | ApiVideoLengthSeconds | ApiVideoLengthFixed,
+    Field(discriminator="kind"),
+]
+
+
+def _size_knobs(size: ApiJobSize) -> list[str]:
+    if isinstance(size, ApiJobSizeWidthHeight):
+        return [size.width_knob, size.height_knob]
+    if isinstance(size, ApiJobSizeKnob):
+        return [size.knob]
+    return []
+
+
+def _length_knobs(length: ApiVideoLength) -> list[str]:
+    if isinstance(length, ApiVideoLengthFrames | ApiVideoLengthSeconds):
+        return [length.knob]
+    return []
+
+
+class VideoGenerationApi(_ApiContract):
+    """A ``video-job`` recipe served through ``/v1/videos*`` on the gateway.
+
+    Slot limits, media types, knob ranges and defaults live on the recipe
+    itself and are never copied here: this block names only the semantic
+    mapping from standard video requests onto those slots and knobs.
+    """
+
+    mode: Literal["video_generation"]
+    prompt_slot: Identifier
+    output_slot: Identifier
+    first_frame_slot: Identifier | None
+    last_frame_slot: Identifier | None
+    reference_slot: Identifier | None
+    references_exclude_frames: StrictBool
+    size: ApiJobSize
+    length: ApiVideoLength
+    seed_knob: Identifier | None
+
+    @model_validator(mode="after")
+    def consistent(self) -> VideoGenerationApi:
+        slots = [
+            slot
+            for slot in (
+                self.prompt_slot,
+                self.first_frame_slot,
+                self.last_frame_slot,
+                self.reference_slot,
+            )
+            if slot is not None
+        ]
+        _unique(slots, "input slots")
+        if self.references_exclude_frames and (
+            self.reference_slot is None
+            or (self.first_frame_slot is None and self.last_frame_slot is None)
+        ):
+            raise ValueError(
+                "references_exclude_frames needs both reference_slot and a frame slot"
+            )
+        knobs = [
+            *_size_knobs(self.size),
+            *_length_knobs(self.length),
+            *([self.seed_knob] if self.seed_knob is not None else []),
+        ]
+        _unique(knobs, "knobs")
+        return self
+
+
+class ImageGenerationApi(_ApiContract):
+    """An ``image-job`` recipe served through ``/v1/images/*`` on the gateway.
+
+    Whether ``/v1/images/generations`` or ``/v1/images/edits`` is admitted
+    comes from ``image_slot`` and its ``min_files`` on the recipe; output
+    formats come from ``output_slot.media_types``.
+    """
+
+    mode: Literal["image_generation"]
+    prompt_slot: Identifier
+    image_slot: Identifier | None
+    output_slot: Identifier
+    size: ApiJobSize
+    seed_knob: Identifier | None
+
+    @model_validator(mode="after")
+    def consistent(self) -> ImageGenerationApi:
+        if self.image_slot is not None and self.image_slot == self.prompt_slot:
+            raise ValueError("image_slot and prompt_slot must differ")
+        knobs = [
+            *_size_knobs(self.size),
+            *([self.seed_knob] if self.seed_knob is not None else []),
+        ]
+        _unique(knobs, "knobs")
+        return self
+
+
 ApiBlock = Annotated[
     ChatApi
     | DecisionApi
@@ -498,7 +660,9 @@ ApiBlock = Annotated[
     | AudioSpeechApi
     | EmbeddingApi
     | DetectionApi
-    | RealtimeApi,
+    | RealtimeApi
+    | VideoGenerationApi
+    | ImageGenerationApi,
     Field(discriminator="mode"),
 ]
 
@@ -587,6 +751,8 @@ ReadApiBlock = Annotated[
     | Annotated[EmbeddingApi, Tag(_mode_of(EmbeddingApi))]
     | Annotated[DetectionApi, Tag(_mode_of(DetectionApi))]
     | Annotated[RealtimeApi, Tag(_mode_of(RealtimeApi))]
+    | Annotated[VideoGenerationApi, Tag(_mode_of(VideoGenerationApi))]
+    | Annotated[ImageGenerationApi, Tag(_mode_of(ImageGenerationApi))]
     | Annotated[UnrecognisedApiBlock, Tag("unrecognised")],
     Discriminator(_mode_tag),
     _PublishedAsKnownModes(),

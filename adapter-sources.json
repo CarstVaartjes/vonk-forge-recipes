@@ -1218,6 +1218,7 @@
       "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/tuning/fp4-modules.json"
     ],
     "adapters/_shared/dacf4766-spark-engine-serve": [
+      "adapters/llm/fly9i-spark-engine-ds41-v04/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
     ],
@@ -1502,6 +1503,7 @@
       "adapters/ling/1890peachypeachy-ling32-flash-four/peer_watch.py",
       "adapters/ling/1890peachypeachy-ling33-flash-four/peer_watch.py",
       "adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py",
+      "adapters/llm/fly9i-spark-engine-ds41-v04/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-ds41/peer_watch.py",
       "adapters/llm/fly9i-spark-engine/peer_watch.py",
       "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/peer_watch.py",
@@ -1570,6 +1572,7 @@
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/tu95-sparking-four/scan-sm121.py",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py",
+      "adapters/deepseek/vcruz305-rexl3-1214-dual/scan-sm121.py",
       "adapters/deepseek/vcruz305-rexl3-1214-single/scan-sm121.py",
       "adapters/ernie/lastingchild-spark-ernie55-dual/scan-sm121.py",
       "adapters/flint/atakann-llamacpp-single/scan-sm121.py",
@@ -1601,6 +1604,7 @@
       "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/ajensenwaud-muspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
+      "adapters/llm/fly9i-spark-engine-ds41-v04/scan-sm121.py",
       "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-lfm3/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",
@@ -1650,6 +1654,7 @@
       "adapters/deepseek/tu95-sparking-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-six/start_gate.py",
+      "adapters/llm/fly9i-spark-engine-ds41-v04/start_gate.py",
       "adapters/llm/fly9i-spark-engine-ds41/start_gate.py",
       "adapters/llm/fly9i-spark-engine/start_gate.py"
     ],

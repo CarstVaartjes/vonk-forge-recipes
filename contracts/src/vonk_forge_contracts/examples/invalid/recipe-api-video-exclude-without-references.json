@@ -1,0 +1,28 @@
+{
+  "api": {
+    "first_frame_slot": "first-image",
+    "last_frame_slot": "last-image",
+    "length": {
+      "fps": 24,
+      "kind": "frames_knob",
+      "knob": "num-frames"
+    },
+    "mode": "video_generation",
+    "output_slot": "video",
+    "prompt_slot": "prompt",
+    "reference_slot": null,
+    "references_exclude_frames": true,
+    "seed_knob": "seed",
+    "size": {
+      "height_knob": "height",
+      "kind": "width_height_knobs",
+      "width_knob": "width"
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "synthetic-video-job"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

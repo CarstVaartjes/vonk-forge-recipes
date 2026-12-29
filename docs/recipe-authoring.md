@@ -1638,25 +1638,28 @@ The engine reads a rank's rows of the whole expert files, so nothing is prepared
 Every rank then waits at `start_gate.py` on `VONK_MASTER_PORT` (the engine's connect timeout is 300 s), and rank 0
 starts the kit's front end once its engine logs that it serves, ending both when either ends.
 
-fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine` and `-ds41`,
-`tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release archive (one Rust binary for
-GLM-5.3-Flash, DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next and Qwen4-35B-A3B, plus its serve scripts and Python front
-ends) at `/opt/spark-engine`, pinned by the SHA-256 of the release's `.sha256` asset, with the creator's torch cu130
-venv from a hash lock. The adapter serves every model except DeepSeek-V4.1-Flash-1214, which has its own `adapters/llm/fly9i-spark-engine-ds41` (the v0.3.32
-archive, which carries the 1214 scripts itself; it shares the launcher, serve wrapper and requirements byte for byte, so the others'
-identity does not move), so each adapter's pins are its Dockerfile's version and
-digest and the Models (no kit lock). The recipe's `--mode` is the creator's `start.sh` mode. `spark-engine-launch`
-writes the creator's `spark.env` into `$XDG_CACHE_HOME/spark-engine` (model mounts, derived files and the prefix
-caches the creator keeps in the read-only `$SPARK_HOME/var` under the cache, `VONK_MASTER_PORT` as the engine's
-rendezvous port, no `NCCL_*`; GLM's RDMA all-reduce devices are the platform's `NCCL_IB_HCA` devices, single-rail when
-it names one). Workers exec the creator's `ds41-rank.sh` / `glm-rank.sh`; rank 0 runs its rank script and the front
-end with `start-ds41.sh`'s / `start-glm.sh`'s command lines and exits when either ends; one Spark runs `start-qwen.sh`
-byte for byte and watches the processes it leaves running. A stop runs the creator's stop script. DeepSeek ranks first
-cut their shard (`ds41-shard`, `-mtp`, `-pack`, and on two Sparks `ds41-shard-experts-mx` and `ds41_experts_s2`) and
-the Engram hash into the cache (staging renamed into place) and wait at `start_gate.py`. The Qwen4 overlay recipes run
-the creator's `qwen4_assemble_recipe.py` with symbolic links instead of hard links, because the mounts are read-only
-and on another file system. The front ends answer any request `model`, so the aliases need no flag; the launch fixes
-the window, so each API document states `max_input_tokens`.
+fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine`, `-ds41` and
+`-ds41-v04`, `tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release archive at
+`/opt/spark-engine`, pinned by the SHA-256 of the release's `.sha256` asset (no kit lock).
+`adapters/llm/fly9i-spark-engine` installs the v0.3.32 `cu130` archive (`libexllamav3_ext.so`, hash-locked `cu130`
+PyTorch venv, MIT) and serves GLM-5.3-Flash (because `v0.4.x` does not serve GLM), Qwen3.8-Flash-Next and
+Qwen4-35B-A3B; `adapters/llm/fly9i-spark-engine-ds41` keeps the matching v0.3.32 DeepSeek adapter for rollback.
+`adapters/llm/fly9i-spark-engine-ds41-v04` installs the v0.4.4 pure-Rust + CUDA 13.5 `cu135` archive
+(`LicenseRef-MITNC-1.0`, zero PyTorch/LibTorch/Python at serving time, scanned with `scan-sm121.py --require`) for
+DeepSeek-V4.1-Flash-1214, with a hash-locked CPU-only PyTorch venv strictly for the one-time first-start
+`export_engram.py` step. The recipe's `--mode` is the creator's `start.sh` mode. `spark-engine-launch` writes the
+creator's `spark.env` into `$XDG_CACHE_HOME/spark-engine` (model mounts, derived files and the prefix caches the
+creator keeps in the read-only `$SPARK_HOME/var` under the cache, `VONK_MASTER_PORT` as the engine's rendezvous port,
+no `NCCL_*`; GLM's RDMA all-reduce devices on v0.3.32 are the platform's `NCCL_IB_HCA` devices, single-rail when it
+names one). Workers exec the creator's `ds41-rank.sh` / `glm-rank.sh`; rank 0 runs its rank script and front end
+(`spark-engine ds41-http` on v0.4.4 DeepSeek, `openai_server.py` on v0.3.32 GLM) with the creator's start-script
+command lines and exits when either ends; one Spark runs `start-qwen.sh` byte for byte and watches the processes it
+leaves running. A stop runs the creator's stop script. DeepSeek ranks first cut their shard (`ds41-shard`, `-mtp`,
+`-pack`, and on two Sparks `ds41-shard-experts-mx` and `ds41_experts_s2`) and the Engram hash into the cache (staging
+renamed into place) and wait at `start_gate.py`. The Qwen4 overlay recipes run the creator's `qwen4_assemble_recipe.py`
+with symbolic links instead of hard links, because the mounts are read-only and on another file system. The front ends
+answer any request `model`, so the aliases need no flag; the launch fixes the window, so each API document states
+`max_input_tokens`.
 
 runtimenoteslabs' one-Spark DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: spark-engine`,
 `adapters/deepseek/runtimenoteslabs-ds41-one-box`, `tests/recipes/test_runtimenoteslabs_ds41_one_box_launcher.py`) runs the
@@ -1813,7 +1816,14 @@ setting needs one slot and is not offered). The creator's kit publishes no lowes
 as the lowest free memory of the lighter single-slot, no-vision profile at a full window, so it is the host's memory less that figure and 2 GiB (a lower bound for
 four slots and vision), and the display carries the notes' warning that free memory can fall below 1 GiB. The API declares structured output: the engine
 enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
-The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
+His two-Spark kit (`2x-dgx-spark`, the 2.84 bpw pack, an `hf-revision` of the kit) has its own adapter, `adapters/deepseek/vcruz305-rexl3-1214-dual`:
+the same release binary plus `libnccl2` (the version the engine's own two-Spark profile locks; the kit installs none) and the ibverbs libraries, which the
+engine opens by name at run time. Its `rexl3-serve` adds `--tp-ranks`, `--tp-rank` and `--tp-peer` from the platform's placement to the recipe's arguments;
+`--tp-peer` is rank 0's address on both ranks (`VONK_MASTER_ADDR:VONK_MASTER_PORT`), because rank 0 listens on it, although the kit's README gives rank 0 the other
+Spark's. `REXL3_TP_NCCL_PER_NODE` names the three `NCCL_*` variables the platform sets per Spark, which the engine would otherwise compare and refuse when they
+differ. The engine ends both ranks when the group is lost, so no peer watchdog is added. The routed experts are split and all other weights are on both
+Sparks, so a rank holds more than half of the pack's GPU weights (the pack's card divides them evenly). The creator publishes no lowest `MemAvailable`; the
+peak starts from the engine's own two-Spark reading of a smaller pack (one slot, no vision) and adds the extra weights, the image encoder and the 4,096-row prefill workspace.
 
 vcruz305's Hy4.1 flash recipe (`runtime.engine: rexl3`, `adapters/hy4/vcruz305-rexl3-hy41-single`, one Spark) is built like the Muse
 Glimmer image, from the kit's own `REXL3_COMMIT` (an unmerged pull request head). The model knows two efforts, `high` and `no_think`; the
@@ -1933,9 +1943,9 @@ cleanup, and any non-file entry left there fails output collection. Export only
 plain files matching signed output slots. Clean up only the scratch directory
 you created; preserve caches, other scratch and existing final output on failed
 generation, validation or rename. Retries may retain all those entries.
+`tools/recipes-cli check-job-scratch` refuses added output-root scratch and image working directories.
 `tests/recipes/test_adapter_output_staging.py` rejects output-root emptiness checks in our own adapter files and
-newly added output-root scratch or image working directories, and exercises
-atomic publication, killed jobs, failures and retries with retained entries.
+exercises atomic publication, killed jobs, failures and retries with retained entries.
 `tests/recipes/test_job_writable_paths.py` catches cache/lock/temp/workspace writes into image paths.
 For every adapter, `tools/recipes-cli check-writable-state-env` refuses an added Dockerfile `ENV` that points under `/state` (the image's read-only HOME) unless the platform owns that name; put writable state under `/outputs/cache` or `/tmp`.
 
@@ -2369,6 +2379,9 @@ repository's newest revision or an image repository's newest tag.
   - `git-ref`: a tag, branch or commit of a GitHub repository (`TF_VERSION=...`).
   - `hf-revision`: a revision of a Hugging Face model repository, for the model and for a
     drafter. `binds` names the recipe model (`models[].id`) it pins.
+    Declare every full revision the kit's launch files name for a mounted Model. The
+    declaration is part of the build context, so a proven recipe gets it with its next
+    image change.
   - `oci-image`: a tag (or digest) of a container image repository, locked as the digest of
     its `linux/arm64` manifest.
 - **Lock.** `tools/recipes-cli kit-pins lock <recipe>` derives `kit-lock.json` from the kit commit the
@@ -2715,7 +2728,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tests/recipes/test_recipe_build_inputs.py`, `tests/tools/test_build_network_hosts.py` | All external build stages are immutable and declared once; URL hosts are allowed. Pin every external base and declare real egress. |
 | `tools/recipes-cli check-vendored-upstream`, `tests/tools/test_check_vendored_upstream.py` | Declared vendored files match immutable upstream bytes. Re-vendor them; carry intentional changes as explicit patches/overlays. An adapter that also vendors a directory of a second upstream lists it under `also` (`repo`, `commit`, `files` prefixes). The manifest is the typed contract `recipe_tooling.vendored_manifest.VendoredManifest`: an unknown key or wrong type is a problem, not silently ignored. |
 | `tools/recipes-cli check-upstream-licences --base origin/main`, `tests/tools/test_check_upstream_licences.py` | Every upstream an adapter vendors files from (`check-vendored-upstream`'s own classification, `vendored_upstream.upstream_files`) has an entry in the root `upstream-licences.json`: its SPDX licence and licence-text paths (under `licenses/<owner>/<repo>/`, or a licence file the adapter already vendors), or `unlicensed-upstream` with the issue asking the creator for a licence. The file and `licenses/` sit outside every build context, so they never change a recipe's identity or image key; licences are informative and never gate a recipe. A missing entry fails only for an adapter directory the change adds; for an existing adapter (a refresh that moves its upstream) it is a note, so a refresh is never blocked. A named licence text that is missing follows the same rule, so removing an adapter that held a shared upstream's text is a note. |
-| `tools/recipes-cli check-model-construction-device --base origin/main`, `tests/tools/test_check_model_construction_device.py` | New adapter runtime code (added lines, code only; vendored archives and verbatim creator copies excluded, by the same `recipe_tooling.verbatim_copies` rule as `check-pickle-loads`) builds no full model as real CPU tensors (`init_weights_on_device(cpu)`, `low_cpu_mem_usage=False`) and puts no CUDA device in a model constructor. Build on meta, assign the checkpoint, fail on any parameter left on meta, then let the loader place the model. Upstream source a patch script rewrites is text to this guard: prove it with the adapter's patched-source behaviour test. |
+| `tools/recipes-cli check-model-construction-device`, `tests/tools/test_check_model_construction_device.py` | New adapter runtime code (added lines, code only; vendored archives and verbatim creator copies excluded, by the same `recipe_tooling.verbatim_copies` rule as `check-pickle-loads`) builds no full model as real CPU tensors (`init_weights_on_device(cpu)`, `low_cpu_mem_usage=False`) and puts no CUDA device in a model constructor. Build on meta, assign the checkpoint, fail on any parameter left on meta, then let the loader place the model. Upstream source a patch script rewrites is text to this guard: prove it with the adapter's patched-source behaviour test. |
 | `tools/recipes-cli kit-pins check`, `tests/tools/test_kit_pins.py`, `tests/tools/test_kit_prebuilt_images.py` | Kit declarations, lock, image/base/model consumers agree. Regenerate the lock; use a justified override/image exception only for an intentional deviation. |
 | `tools/recipes-cli check-image-provenance`, `tests/tools/test_published_image_follow.py` | Claimed build commit matches the selected source image. Fix provenance or supply the supported explicit unavailable-commit evidence. |
 | `tools/recipes-cli check-base-image-holds`, `tests/tools/test_base_image_holds.py` | A held digest stays consistent and a hold's `source` is followed by the recipe. Change/remove the hold only with replacement evidence. |
@@ -2724,7 +2737,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tests/qualification/test_recipe_capabilities.py`, `tests/recipes/test_chat_configuration.py`, `tests/recipes/test_served_model_name.py` | Served Model, parser flags, aliases (a vLLM `--lora-modules` name is a served name), tags and cases agree. A launch that declares tool flags in its runtime arguments is judged by them alone; a vendored start script counts only when the arguments declare none. Enable the real launch support or stop claiming the capability; use chat-trained weights or an explicit supported template. |
 | `tests/recipes/test_recipe_option_controls.py`, `tests/recipes/test_recipe_contracts.py` | Deployment choices and base defaults execute as declared. Bind actual runtime differences, keep request controls per request. |
 | `tests/recipes/test_recipe_releases.py`, `tests/recipes/test_recipe_refresh_repairs.py` | Current release metadata, valid dates/version shape and bounded source closure. Correct release data or repair the specific refresh regression. |
-| `tests/recipes/test_job_writable_paths.py`, `tests/recipes/test_adapter_output_staging.py`, `tests/recipes/test_local_media_path_exists.py` | Managed writable paths, atomic outputs, existing local media inputs. Fix path handling; do not add root/broad-write workarounds. |
+| `tools/recipes-cli check-job-scratch`, `tests/recipes/test_job_writable_paths.py`, `tests/recipes/test_adapter_output_staging.py`, `tests/recipes/test_local_media_path_exists.py` | Managed writable paths, atomic outputs, existing local media inputs. Fix path handling; do not add root/broad-write workarounds. |
 | `tests/recipes/test_job_runtime_toolchain.py`, `tests/recipes/test_cuda_extension_builds.py`, `tests/recipes/test_torchaudio_torchcodec.py` | Required compilers, ABI-compatible media/native dependencies and build flags exist. Fix the locked image environment and import/build smoke. |
 | `tools/prepare-remote-code-smoke`, `tests/recipes/test_remote_code_build_smoke.py` | Pinned selected remote Python modules that the recipe's engine imports pass check_imports in the installed image. Add hash-locked dependencies and build-time native import checks, not runtime installation. |
 | `tests/recipes/test_recipe_packages.py`, `tests/recipes/test_recipe_package_closure.py`, `tests/recipes/test_exact_model_file_closure.py`, `tests/recipes/test_explicit_hf_file_manifest_closure.py` | Self-contained source/fixture/Model closure, no weights/OCI payloads; deterministic bytes are the `catalog` job's double build in validate.yml. Include required local inputs and recalculate generated manifests through the builder. |

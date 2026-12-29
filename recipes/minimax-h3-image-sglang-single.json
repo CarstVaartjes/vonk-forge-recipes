@@ -703,8 +703,8 @@
     "source_reference": "https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1"
   },
   "release": {
-    "released_at": "2026-12-04",
-    "version": "1.0.0"
+    "released_at": "2026-12-27",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -715,8 +715,8 @@
       },
       {
         "name": "size",
-        "setting": null,
-        "value": "2048x2048"
+        "setting": "size",
+        "value": null
       },
       {
         "name": "quality",
@@ -725,8 +725,8 @@
       },
       {
         "name": "seed",
-        "setting": null,
-        "value": 42
+        "setting": "seed",
+        "value": null
       }
     ],
     "engine": "pytorch-pipeline",
@@ -750,7 +750,31 @@
   "settings": {
     "concurrency": null,
     "kind": "job",
-    "knobs": {}
+    "knobs": {
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 42
+      },
+      "size": {
+        "allowed_values": [
+          "512x512",
+          "768x768",
+          "1024x1024",
+          "1536x1024",
+          "1024x1536",
+          "1280x704",
+          "704x1280",
+          "1344x768",
+          "768x1344",
+          "1536x1536",
+          "2048x2048"
+        ],
+        "change_effect": "none",
+        "value": "2048x2048"
+      }
+    }
   },
   "topology": {
     "name": "solo",

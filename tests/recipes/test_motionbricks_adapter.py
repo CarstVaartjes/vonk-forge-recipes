@@ -27,7 +27,9 @@ from recipe_tooling.qualification.recipe_source import read_recipe_document
 ADAPTER = ROOT / "adapters/three-d/motionbricks"
 FIXTURE = ROOT / "qualification/fixtures/motionbricks-command.json"
 RECIPE = ROOT / "recipes/motionbricks-g1-pytorch-single.json"
-MODEL = ROOT / "models/motionbricks-g1-45c03fac.json"
+MODEL = (
+    ROOT / f"models/{read_recipe_document(RECIPE)['models'][0]['model']['slug']}.json"
+)
 QUALIFICATION = ROOT / "qualification/recipes/motionbricks-g1-pytorch-single.json"
 
 

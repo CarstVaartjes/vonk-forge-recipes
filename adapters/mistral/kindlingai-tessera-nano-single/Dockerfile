@@ -1,6 +1,6 @@
 # KindlingAI's Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) MXFP8 recipe for one DGX Spark (kindlingai/recipes,
 # MIT, the directory
-# https://github.com/kindlingai/recipes/tree/f2b41746894e24a83335baab3534cdefaf765624/mistral-5-nano) runs tesserax,
+# https://github.com/kindlingai/recipes/tree/23168e7c27880539e25fa09080a18f7ed8b4df79/mistral-5-nano) runs tesserax,
 # tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on Mistral AI's
 # NemoChonk-Nano-95B-A7B-Preview checkpoint (MXFP8 dense tier and head over the native MXFP4 experts, BF16 KV), one
 # rank, a 5,242,880-token BF16 KV pool shared by 16 slots of up to 1,048,576 tokens, prefix reuse and guided decoding.
@@ -13,10 +13,10 @@
 # the selection the recipe pins, its variant and components, into a recipe and serves it with the recipe's KV
 # numbers), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:f3fb1ba099db66ed9f3aa956be57da427d289cefeef28b1ddd78b4f7739a7328
+FROM ghcr.io/kindlingai/tessera@sha256:e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="f2b41746894e24a83335baab3534cdefaf765624" \
+      org.opencontainers.image.revision="23168e7c27880539e25fa09080a18f7ed8b4df79" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 

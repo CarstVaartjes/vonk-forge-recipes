@@ -1,0 +1,19 @@
+{
+  "api": {
+    "image_slot": "image",
+    "mode": "image_generation",
+    "output_slot": "image",
+    "prompt_slot": "prompt",
+    "seed_knob": "seed",
+    "size": {
+      "kind": "size_knob",
+      "knob": "size"
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minimax-h3-image-sglang-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

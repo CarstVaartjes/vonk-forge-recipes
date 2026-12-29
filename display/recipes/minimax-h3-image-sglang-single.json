@@ -6,6 +6,16 @@
     "slug": "minimax-h3-image-sglang-single"
   },
   "kind": "recipe-display",
+  "knobs": {
+    "seed": {
+      "description": "Seed of the generation noise. Change it for another take of the same inputs. The recipe default is 42.",
+      "label": "Seed"
+    },
+    "size": {
+      "description": "Output image dimensions (WxH, multiples of 32 up to 2048x2048). Defaults to 2048x2048.",
+      "label": "Size"
+    }
+  },
   "tags": [
     "executable",
     "minimax",

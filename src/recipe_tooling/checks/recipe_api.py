@@ -51,9 +51,11 @@ from recipe_tooling.qualification.documents import (
 )
 from vonk_forge_contracts import (
     ChatApi,
+    ImageGenerationApi,
     RecipeApi,
     RecipeDefinition,
     RecipeDisplay,
+    VideoGenerationApi,
 )
 from vonk_forge_contracts.api import (
     ApiReasoningEffortLevels,
@@ -63,7 +65,7 @@ from vonk_forge_contracts.api import (
 
 ROOT = REPO_ROOT
 
-SERVING_KINDS = frozenset(KIND_MODES)
+SERVING_KINDS = frozenset(KIND_MODES) - {"job"}
 # A template that compares the requested effort with a list; one that writes any
 # text into the prompt has no closed set of levels.
 _CLOSED_EFFORT = re.compile(r"effort\w*\s+(?:not\s+)?in\s*[\[(]")
@@ -104,7 +106,10 @@ def tag_problems(
 ) -> list[str]:
     """Tags naming an input that no option choice of the recipe accepts."""
 
-    accepted = [accepted_modalities(b) for _, _, b in api_variants(document, api)]
+    blocks = [b for _, _, b in api_variants(document, api)]
+    if all(isinstance(b, VideoGenerationApi | ImageGenerationApi) for b in blocks):
+        return []
+    accepted = [accepted_modalities(b) for b in blocks]
     return [
         f"tag {tag!r} names {modality} input, which no option choice accepts"
         for modality, names in INPUT_TAGS.items()
@@ -166,12 +171,15 @@ def problems(root: Path, slugs: list[str]) -> list[str]:
             document.interfaces[0].adapter == "openai"
             and document.settings.kind in SERVING_KINDS
         )
+        allows_api = serves or document.settings.kind == "job"
         if not has_recipe_api(slug, root):
             if serves:
                 found.append(f"{slug}: needs api/recipes/{slug}.json")
             continue
-        if not serves:
-            found.append(f"{slug}: api documents are for OpenAI-interface recipes")
+        if not allows_api:
+            found.append(
+                f"{slug}: api documents are for OpenAI-interface or job recipes"
+            )
             continue
         try:
             api = recipe_api(slug, root)
