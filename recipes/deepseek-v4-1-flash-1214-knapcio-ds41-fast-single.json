@@ -65,11 +65,11 @@
       "knapcio",
       "DeepSeek AI"
     ],
-    "source_reference": "https://github.com/knapcio/ds41-fast/blob/471610fe77aff7ff2f3ef688c1e1d73629370e08/docs/tp1.md"
+    "source_reference": "https://github.com/knapcio/ds41-fast/blob/41d62cd9e425e62bd2451160ff98dc830745b694/docs/tp1.md"
   },
   "release": {
-    "released_at": "2026-12-25",
-    "version": "0.19.0"
+    "released_at": "2026-12-28",
+    "version": "0.20.3"
   },
   "runtime": {
     "arguments": [
