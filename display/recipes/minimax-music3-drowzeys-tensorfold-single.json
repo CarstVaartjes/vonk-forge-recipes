@@ -1,11 +1,22 @@
 {
   "alignment": "unspecified",
-  "description": "Native TensorFold Music3 CUDA engine from drowzeys/Imagination Studio, pinned. Generates a bounded 60-second stereo 44.1 kHz WAV from a caption and optional lyrics. The three Comfy-Org checkpoint files stay immutable; the engine makes int8 autoregressive weights on the GPU at load. 30 DiT steps, AR guidance 1.5, DiT guidance 1.7, seed 0. Upstream measured about 18 GB; 32 GB peak is an unqualified planning estimate including load and workspace. MiniMax-Music3 Community License terms are included.",
+  "description": "Native TensorFold Music3 CUDA engine from drowzeys/Imagination Studio, pinned. Generates a stereo 44.1 kHz WAV from a caption and optional lyrics, from 10 to 300 seconds (default 60). The three Comfy-Org checkpoint files stay immutable; the engine makes int8 autoregressive weights on the GPU at load. 30 DiT steps, AR guidance 1.5, DiT guidance 1.7, seed 0 by default. Upstream measured about 18 GB at 60 s; at 300 s the creator's memory guard estimates about 25 GB, and the declared 32 GB peak is an unqualified planning estimate including load and workspace. MiniMax-Music3 Community License terms are included.",
   "identity": {
     "publisher": "vonk-forge",
     "slug": "minimax-music3-drowzeys-tensorfold-single"
   },
   "kind": "recipe-display",
+  "knobs": {
+    "seconds": {
+      "description": "Length of the song in seconds, from 10 to 300. Defaults to 60.",
+      "label": "Duration",
+      "unit": "s"
+    },
+    "seed": {
+      "description": "Seed of the generation noise. Change it for another take of the same inputs. The recipe default is 0.",
+      "label": "Seed"
+    }
+  },
   "tags": [
     "audio",
     "music",

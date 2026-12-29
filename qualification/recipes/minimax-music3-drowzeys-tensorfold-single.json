@@ -2,7 +2,9 @@
   "id": "vonk-forge/minimax-music3-drowzeys-tensorfold-single",
   "recipes": {
     "interface": "audio-job",
-    "parameters": {},
+    "parameters": {
+      "seconds": 10
+    },
     "inputs": [
       {
         "slot": "caption",
@@ -11,8 +13,8 @@
     ],
     "output_limits": {
       "max_files": 1,
-      "max_file_bytes": 11000000,
-      "max_total_bytes": 11000000,
+      "max_file_bytes": 52920044,
+      "max_total_bytes": 52920044,
       "allowed_media_types": [
         "audio/wav"
       ]
@@ -50,7 +52,7 @@
         "sample_rate": 44100,
         "sample_width_bytes": 2,
         "minimum_duration_seconds": 0.01,
-        "maximum_duration_seconds": 60.0
+        "maximum_duration_seconds": 10.0
       }
     ]
   }

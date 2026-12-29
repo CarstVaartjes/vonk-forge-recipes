@@ -4,7 +4,8 @@ The kit's script reads FastVideo's own DGX Spark config (basic_fasth3_spark_qad_
 model, the prompt and its clip (seed, 1344x768, 243 frames at the config's 24 fps), writes the config
 next to the output and runs ``fastvideo generate --config`` with the environment the config's header
 lists plus the model card's AdaLN table. Here the prompt comes from the job's declared prompt slot, the
-model is the mounted snapshot and the one MP4 goes to the output directory.
+model is the mounted snapshot, seed and num-frames come from the job's knobs and the one MP4 goes to
+the output directory.
 """
 
 from __future__ import annotations
@@ -23,6 +24,9 @@ from vonk_agent_protocol.job_inputs import RecipeJobInputManifest
 INPUT_ROOT = Path("/inputs")
 MODEL_DIR = Path("/models")
 MAX_PROMPT_BYTES = 16384
+MIN_SEED = 0
+MAX_SEED = 2**31 - 1
+DEFAULT_SEED = 0
 FASTVIDEO = Path("/opt/FastVideo")
 CONFIG = FASTVIDEO / "examples/inference/basic/basic_fasth3_spark_qad_v2_nvfp4.yaml"
 # the env vars the config's header lists: FP4 sparse attention, Triton VSA kernel, no FA4
@@ -73,15 +77,22 @@ def _load_prompt() -> str:
     return prompt
 
 
+def _seed(value: int) -> int:
+    if not MIN_SEED <= value <= MAX_SEED:
+        raise SystemExit(f"seed must be between {MIN_SEED} and {MAX_SEED}")
+    return value
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-mime", choices=["video/mp4"], required=True)
-    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--width", type=int, default=1344)
     parser.add_argument("--height", type=int, default=768)
     parser.add_argument("--num-frames", type=int, default=243)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
+    seed = _seed(args.seed)
     prompt = _load_prompt()
 
     cfg = yaml.safe_load(CONFIG.read_text())
@@ -89,7 +100,7 @@ def main() -> None:
     request = cfg["request"]
     request["prompt"] = prompt
     request["sampling"].update(
-        seed=args.seed, height=args.height, width=args.width, num_frames=args.num_frames
+        seed=seed, height=args.height, width=args.width, num_frames=args.num_frames
     )
     env = os.environ | ENV | {
         # the model card's AdaLN table replaces 26 GB of BF16 timestep layers

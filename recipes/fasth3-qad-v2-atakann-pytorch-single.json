@@ -61,7 +61,7 @@
         "max_total_bytes": 536870912,
         "slots": [
           {
-            "description": "Generated 1344x768 MP4 video with sound, 243 frames at 24 fps.",
+            "description": "Generated 1344x768 MP4 video with sound at 24 fps, 124 to 243 frames (default 243).",
             "extensions": [
               ".mp4"
             ],
@@ -562,8 +562,8 @@
     "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/01bddf1598726a643d8c211c0c75883372fd5214"
   },
   "release": {
-    "released_at": "2026-10-24",
-    "version": "1.0.0"
+    "released_at": "2026-12-29",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -574,8 +574,8 @@
       },
       {
         "name": "seed",
-        "setting": null,
-        "value": 0
+        "setting": "seed",
+        "value": null
       },
       {
         "name": "width",
@@ -621,6 +621,12 @@
         "minimum": 124,
         "step": 17,
         "value": 243
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 0
       }
     }
   },
