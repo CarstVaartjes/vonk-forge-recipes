@@ -53,6 +53,10 @@ def test_a_base_image_switch_is_judged_and_untouched_adapters_are_not(
     installs = added_diff({dockerfile: "\n\n"}, old_lines={dockerfile: 1})
     assert len(guard.check(ngc, installs)) == 1
     assert guard.check(ngc, added_diff({"adapters/z/Dockerfile": "FROM x\n"})) == []
+    # An untouched recipe whose shared launcher is not materialized on disk must
+    # not be opened when another adapter changes.
+    (ngc / LAUNCHER).unlink()
+    assert guard.check(ngc, added_diff({"adapters/z/Dockerfile": "FROM x\n"})) == []
     assert guard.check(other, added_diff({LAUNCHER: PYTHON, dockerfile: "x\n"})) == []
 
 
