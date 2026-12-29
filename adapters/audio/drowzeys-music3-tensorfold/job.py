@@ -8,6 +8,24 @@ import wave
 
 from vonk_agent_protocol.job_inputs import RecipeJobInputManifest
 
+MIN_SECONDS = 10
+MAX_SECONDS = 300
+MAX_SEED = 2**31 - 1
+DEFAULT_SECONDS = 60
+DEFAULT_SEED = 0
+
+
+def _sampling(seconds, seed):
+    if (
+        not math.isfinite(seconds)
+        or not MIN_SECONDS <= seconds <= MAX_SECONDS
+        or not 0 <= seed <= MAX_SEED
+    ):
+        raise ValueError(
+            f"duration must be {MIN_SECONDS}..{MAX_SECONDS} seconds and seed an integer in 0..{MAX_SEED}"
+        )
+    return seconds, seed
+
 
 def inputs(root):
     if root.is_symlink() or not root.is_dir():
@@ -40,8 +58,7 @@ def inputs(root):
 
 
 def run(root, output, seconds, seed, binary="/opt/tensorfold/music3-generate"):
-    if not math.isfinite(seconds) or not 1 <= seconds <= 60 or not 0 <= seed < 2**64:
-        raise ValueError("duration must be 1..60 seconds and seed an unsigned 64-bit integer")
+    seconds, seed = _sampling(seconds, seed)
     selected = inputs(root)
     output.mkdir(parents=True, exist_ok=True)
     destination = output / "song.wav"
@@ -54,7 +71,7 @@ def run(root, output, seconds, seed, binary="/opt/tensorfold/music3-generate"):
     with wave.open(str(destination), "rb") as audio:
         if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != (2, 2, 44100):
             raise ValueError("Music3 output is not PCM16 stereo at 44100 Hz")
-        if not 0 < audio.getnframes() <= 60 * 44100:
+        if not 0 < audio.getnframes() <= MAX_SECONDS * 44100:
             raise ValueError("Music3 output is empty or exceeds the recipe duration")
 
 
@@ -63,8 +80,8 @@ def main():
     parser.add_argument("--pipeline", choices=["text-to-audio"], required=True)
     parser.add_argument("--output-mime", choices=["audio/wav"], required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--seconds", type=float, default=60)
-    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
     run(Path("/inputs"), args.output_dir, args.seconds, args.seed)
 

@@ -110,8 +110,8 @@
     "source_reference": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx/tree/05ca3857881c94a2b84026b1111c537d78f5f9f0"
   },
   "release": {
-    "released_at": "2026-11-06",
-    "version": "1.0.0"
+    "released_at": "2026-12-29",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -123,6 +123,11 @@
       {
         "name": "duration-seconds",
         "setting": "duration-seconds",
+        "value": null
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
         "value": null
       }
     ],
@@ -146,7 +151,15 @@
     "knobs": {
       "duration-seconds": {
         "change_effect": "none",
+        "maximum": 120,
+        "minimum": 1,
         "value": 7
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": -1,
+        "value": -1
       }
     }
   },

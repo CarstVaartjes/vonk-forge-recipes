@@ -16,8 +16,10 @@ from pathlib import Path
 
 _WORKER = "/opt/vonk/source/pipelines/generate.py"
 _INPUT_ROOT = Path("/inputs")
-_MIN_SECONDS = 1.0
-_MAX_SECONDS = 120.0
+MIN_SECONDS = 1.0
+MAX_SECONDS = 120.0
+MIN_SEED = -1
+MAX_SEED = 2**31 - 1
 _OUTPUT_NAME = "sound.wav"
 
 
@@ -25,14 +27,17 @@ def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-mime", required=True)
     parser.add_argument("--duration-seconds", type=float, required=True)
+    parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
     if args.output_mime != "audio/wav":
         raise SystemExit("Stable Audio 3 small-sfx emits audio/wav only")
     if not math.isfinite(args.duration_seconds) or not (
-        _MIN_SECONDS <= args.duration_seconds <= _MAX_SECONDS
+        MIN_SECONDS <= args.duration_seconds <= MAX_SECONDS
     ):
         raise SystemExit("duration-seconds must be between 1 and 120")
+    if not MIN_SEED <= args.seed <= MAX_SEED:
+        raise SystemExit(f"seed must be between {MIN_SEED} and {MAX_SEED}")
     return args
 
 
@@ -96,6 +101,21 @@ def _generate(command: list[str], scratch: Path, deadline: float) -> None:
             raise SystemExit(f"sound generation failed with exit code {code}")
 
 
+def _command(prompt: Path, staged: Path, args: argparse.Namespace) -> list[str]:
+    return [
+        sys.executable,
+        _WORKER,
+        "--prompt-file",
+        str(prompt),
+        "--duration-seconds",
+        str(args.duration_seconds),
+        "--seed",
+        str(args.seed),
+        "--output",
+        str(staged),
+    ]
+
+
 def _validate_wav(path: Path, seconds: float) -> None:
     try:
         with wave.open(str(path), "rb") as audio:
@@ -117,28 +137,15 @@ def _validate_wav(path: Path, seconds: float) -> None:
 
 
 def main() -> None:
-    deadline = _job_deadline()
     args = _arguments()
+    deadline = _job_deadline()
     prompt = _prompt_file()
     # The platform owns tmp/ and cache/ under /outputs; only our workspace is fresh.
     scratch_root = args.output_dir / "tmp"
     scratch_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="vonk-sa3-", dir=scratch_root) as scratch:
         staged = Path(scratch) / _OUTPUT_NAME
-        _generate(
-            [
-                sys.executable,
-                _WORKER,
-                "--prompt-file",
-                str(prompt),
-                "--duration-seconds",
-                str(args.duration_seconds),
-                "--output",
-                str(staged),
-            ],
-            Path(scratch),
-            deadline,
-        )
+        _generate(_command(prompt, staged, args), Path(scratch), deadline)
         _validate_wav(staged, args.duration_seconds)
         _remaining(deadline)
         os.replace(staged, args.output_dir / _OUTPUT_NAME)
