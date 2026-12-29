@@ -4,7 +4,7 @@
     "tensorfold-serve"
   ],
   "source": {
-    "commit": "639320983c420aee853bdbc6d139e73675a6d1f4",
+    "commit": "2292f158e200fcb939c28efaadae8292eef9c95d",
     "line": "1",
     "repo": "ashhart/TensorFold"
   }
