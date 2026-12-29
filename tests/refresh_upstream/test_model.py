@@ -999,29 +999,59 @@ class KitScopeTests(unittest.TestCase):
     def cite(self, subdirectory: str = "") -> str:
         return f"Profiles from https://github.com/example/recipes/tree/{OLD}{subdirectory}\n"
 
+    def test_a_kit_website_change_is_not_a_refresh(self) -> None:
+        for path in (
+            "site/love.json",
+            "website/config.json",
+            "web/config.json",
+            "www/config.json",
+            "public/config.json",
+        ):
+            with self.subTest(path=path):
+                result = self.assess(
+                    (path,),
+                    dockerfile="RUN git clone https://github.com/example/recipes /opt/r\n",
+                )
+                assert not result.drifted, result.reasons
+
     def test_a_lock_that_moved_only_its_watch_list_is_not_a_refresh(self) -> None:
         def lock(revision: str, watched: str) -> bytes:
             return json.dumps(
                 {"sources": {"a": revision}, "references": {"b": watched}}
             ).encode()
 
-        def assess(new: bytes):
+        def assess(new: bytes, path: str = "upstreams.lock.json"):
             old = lock("1", "1")
             shas = [vendored_upstream.git_blob_sha(body) for body in (old, new)]
+            if "/" in path:
+                parent, name = path.split("/", 1)
+                old_tree, new_tree = "kit-old-tree", "kit-new-tree"
+                trees = {
+                    OLD: {parent: old_tree},
+                    NEW: {parent: new_tree},
+                    old_tree: {name: shas[0]},
+                    new_tree: {name: shas[1]},
+                }
+            else:
+                trees = {
+                    OLD: {path: shas[0]},
+                    NEW: {path: shas[1]},
+                }
             return self.assess(
-                ("upstreams.lock.json",),
+                (path,),
                 dockerfile="RUN git clone https://github.com/example/recipes /opt/r\n",
-                trees={
-                    OLD: {"upstreams.lock.json": shas[0]},
-                    NEW: {"upstreams.lock.json": shas[1]},
-                },
+                trees=trees,
                 blobs=dict(zip(shas, (old, new), strict=True)),
             )
 
-        watched = assess(lock("1", "2"))
-        assert not watched.drifted, watched.reasons
-        built = assess(lock("2", "2"))
-        assert "`upstreams.lock.json`" in " ".join(built.reasons)
+        for path in ("upstreams.lock.json", "kit/upstreams.lock.json"):
+            with self.subTest(path=path):
+                watched = assess(lock("1", "2"), path)
+                assert not watched.drifted, watched.reasons
+                built = assess(lock("2", "2"), path)
+                assert f"`{path}`" in " ".join(built.reasons)
+                mixed = assess(lock("2", "3"), path)
+                assert f"`{path}`" in " ".join(mixed.reasons)
 
     def test_a_citation_scopes_the_kit_to_its_subdirectory(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

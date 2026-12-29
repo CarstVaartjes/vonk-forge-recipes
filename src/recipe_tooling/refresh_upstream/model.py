@@ -95,7 +95,15 @@ HARMLESS_DIRS = {
     "img",
     "bench",
     "benchmarks",
+    # A kit's website: generated pages, assets and data no recipe builds or launches.
     "site",
+    "sites",
+    "website",
+    "websites",
+    "web",
+    "www",
+    "_site",
+    "public",
 }
 # Never what a recipe runs, at any depth: tests, measurements and their logs, a creator's
 # experiments, qualification runs, monitoring, receipts, host service units and Windows
@@ -185,8 +193,8 @@ def never_runs(path: str) -> bool:
     """The one noise rule of the refresh and the kit-moved signal.
 
     A path no recipe runs by where it sits or what it is: under a top-level docs, tests,
-    bench, CI or pictures directory, under a ``never_runs_dir`` at any depth, a porting
-    script, a performance record or a vectors.json test file.
+    bench, CI, pictures or website directory, under a ``never_runs_dir`` at any depth, a
+    porting script, a performance record or a vectors.json test file.
     """
     pure = PurePosixPath(path)
     return (

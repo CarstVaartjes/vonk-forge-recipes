@@ -167,7 +167,12 @@ class NothingRunsTests(unittest.TestCase):
             "models/q/rtx-spark/windows/llama.cpp/recipe.yaml",
             "scripts/port.sh",
             "qwen4-35b-a3b/vectors.json",
+            # A kit's website is not launch configuration.
             "site/love.json",
+            "website/config.json",
+            "web/config.json",
+            "www/config.json",
+            "public/config.json",
         ):
             with self.subTest(name=name):
                 assert not refresh_model.runs(name)

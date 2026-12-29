@@ -621,14 +621,13 @@ class Assessor:
         )
 
         # A changed lock that builds and launches the same is no reason at all.
-        unbuilt: frozenset[str] = (
-            frozenset({refresh_items.UPSTREAMS_LOCK})
-            if refresh_items.UPSTREAMS_LOCK
-            in refresh_classification.changed_paths(judged)
+        unbuilt: frozenset[str] = frozenset(
+            path
+            for path in refresh_classification.changed_paths(judged)
+            if refresh_items.is_upstreams_lock(path)
             and refresh_items.only_references_moved(
-                self.http, item.repo, item.current, item.target.sha
+                self.http, item.repo, item.current, item.target.sha, path
             )
-            else frozenset()
         )
 
         # What a reviewer judges, by content (the review issue's finding): the used

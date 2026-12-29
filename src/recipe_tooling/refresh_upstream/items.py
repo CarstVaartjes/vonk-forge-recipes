@@ -1028,17 +1028,31 @@ def tree_entry(
 
 
 # A kit's lock of what it builds from; its ``references`` is a watch list of other
-# projects that nothing builds or launches.
+# projects that nothing builds or launches. A kit may keep the lock at its root or in a
+# subdirectory, so every changed path with this file name is inspected by that name.
 UPSTREAMS_LOCK = "upstreams.lock.json"
 
 
+def is_upstreams_lock(path: str) -> bool:
+    """Whether ``path`` names a kit's upstream lock file."""
+    return PurePosixPath(path).name == UPSTREAMS_LOCK
+
+
 def only_references_moved(
-    http: refresh_http.Http, repo: str, old: str, new: str
+    http: refresh_http.Http,
+    repo: str,
+    old: str,
+    new: str,
+    path: str = UPSTREAMS_LOCK,
 ) -> bool:
-    """Whether the kit's lock differs between ``old`` and ``new`` in ``references`` only."""
+    """Whether the lock at ``path`` differs between ``old`` and ``new`` in ``references`` only.
+
+    ``references`` is a watch list, not a set of built or launched sources: a move that
+    changes only it changes nothing a recipe builds or runs.
+    """
     documents = []
     for commit in (old, new):
-        sha = tree_entry(http, repo, commit, UPSTREAMS_LOCK)
+        sha = tree_entry(http, repo, commit, path)
         if sha is None:
             return False
         try:
