@@ -4,7 +4,7 @@ FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90
 LABEL org.opencontainers.image.source="https://github.com/sfxnz/TensorFold" \
       org.opencontainers.image.revision="19f5478ba778531ffb9a1ebb9c1ca7e06b8ceacb" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      io.vonk.recipe.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-TensorFold-2x-DGX-Spark/tree/f7a2ad22db3a3ba20ecc109953e205e31d02364d"
+      io.vonk.recipe.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-TensorFold-2x-DGX-Spark/tree/02005d4faf9773121b25e49dedaab3bf7a9a8e15"
 
 # Install only the pinned engine; the creator verifies its dependencies are already in this base.
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONUNBUFFERED=1

@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "f7a2ad22db3a3ba20ecc109953e205e31d02364d",
+    "commit": "02005d4faf9773121b25e49dedaab3bf7a9a8e15",
     "repo": "sfxnz/DeepSeek-V4.1-Flash-EXL3-TensorFold-2x-DGX-Spark"
   }
 }
