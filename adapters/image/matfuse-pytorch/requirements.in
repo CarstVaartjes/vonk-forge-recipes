@@ -1,0 +1,24 @@
+# Torch stack: identical to the GB10-proven RGB-X / HunyuanVideo-Foley / CHORD images
+# (adapters/image/rgbx-pytorch/requirements.lock).
+torch==2.14.0
+torchvision==0.29.0
+# CUDA closure of that torch, held at the versions the Foley lock resolved.
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# MatFuse uses UNet2DConditionModel + DDIMScheduler from diffusers and CLIPModel /
+# CLIPTokenizer from transformers (avoiding online openai/CLIP git clone and
+# sentence-transformers runtime downloads).
+diffusers==0.39.0
+transformers==4.57.1
+tokenizers==0.22.1
+huggingface-hub==0.36.0
+accelerate==1.15.0
+safetensors==0.8.0
+numpy==2.2.6
+Pillow==12.3.0
+
+# vonk-agent-protocol 4.1.0 requirements (installed with --no-deps).
+pydantic==2.13.5
+jsonschema==4.26.0

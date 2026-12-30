@@ -1,0 +1,35 @@
+{
+  "capabilities": [
+    "image-generation"
+  ],
+  "description": "Immutable public snapshot of gvecchio/MatFuse at 5b8131f9: diffusers pipeline files and fp32 safetensors (UNet, multi-encoder VQ-VAE, MultiConditionEncoder, scheduler) plus Lightning checkpoints (not mounted by the recipe). MIT licence.",
+  "family_title": "MatFuse",
+  "identity": {
+    "publisher": "gvecchio",
+    "slug": "matfuse-5b8131f9"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "gvecchio"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/gvecchio/MatFuse/blob/5b8131f9559c5f35b52a5d4e49df380fa7cf3fd5/README.md"
+  },
+  "lineage": {
+    "family": "matfuse",
+    "generation": "MatFuse",
+    "line": "matfuse",
+    "model": "matfuse",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "MatFuse",
+  "tags": [
+    "gvecchio",
+    "matfuse"
+  ]
+}

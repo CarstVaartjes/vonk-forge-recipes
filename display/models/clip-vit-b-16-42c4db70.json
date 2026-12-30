@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "image-understanding"
+  ],
+  "description": "Immutable public snapshot of sentence-transformers/clip-ViT-B-16 at 42c4db70: CLIP ViT-B/16 vision and text encoder weights repackaged from openai/clip-vit-base-patch16 in fp32 safetensors (plus tokenizer and config files; the recipe mounts only the safetensors form, not pytorch_model.bin). Used offline as the image and text condition encoder for MatFuse.",
+  "family_title": "CLIP ViT-B/16",
+  "identity": {
+    "publisher": "sentence-transformers",
+    "slug": "clip-vit-b-16-42c4db70"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "sentence-transformers"
+    ],
+    "spdx": "NOASSERTION",
+    "url": "https://huggingface.co/sentence-transformers/clip-ViT-B-16/blob/42c4db70fce292a90130d00f1870933906461299/README.md"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "CLIP ViT-B/16 (sentence-transformers)",
+  "tags": [
+    "sentence-transformers",
+    "clip-vit-b-16"
+  ]
+}
