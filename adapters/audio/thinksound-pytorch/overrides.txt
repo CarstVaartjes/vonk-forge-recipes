@@ -1,0 +1,5 @@
+# descript-audiotools 0.7.2 pins protobuf<3.20,>=3.9.2, which lacks
+# google.protobuf.internal.builder required by sentencepiece's sentencepiece_model_pb2.py
+# (loaded by transformers' T5 slow tokenizer). descript-audiotools never imports
+# google.protobuf directly. Hold protobuf at the version hunyuan-video-foley-native pins.
+protobuf==4.25.8
