@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/thinksound-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "80ba659ec9de0f65af9bcfe82198f2eb94f0b973c8e475c057eef74da9334c7d",
+        "source_bundle_sha256": "26709158869108da0f824ed13b09a1a20278e9f214ed42eecd8e0f643f5ff356",
+        "runtime_image": {
+          "build_key": "8002e5a39736a0640b1279aa6d7a37656d682115173e5d5f008d667cbfeb25ff",
+          "image_digest": "sha256:015d35291e084f9fc93a2072e00b0c227430b429232f8762ca869aabed7e2fed"
+        },
+        "model_digests": [
+          "074c8ba9a96e64ac71c9beaff4c97dd515ff870051f5e8a04ad81877f4cf4ebc",
+          "64b357953d5b8678ff39051cdb93ccdf8897cdfa5eb6c7405462704b0d111086",
+          "712b3c7ee5518351e36a536a92d7eb536f1768e0e2a20fd38254714c8afd2881"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "74aebb34d1861d1d0fd4560a785c104c2cbb1b5a2b137cad5f1f63b384363106"
+      ],
+      "tested_at": "2026-12-30T20:50:03.781351Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
