@@ -18,7 +18,7 @@
     "licenses/LICENSE.recipes": "LICENSE"
   },
   "source": {
-    "commit": "59d2cfa499ef98995a7eca110a86bf7d03b2ab65",
+    "commit": "d98854f01d41552336c69d18eb8afa7c7a94933e",
     "repo": "bertholomus/deepseek-v4.1-flash-tessera"
   }
 }
