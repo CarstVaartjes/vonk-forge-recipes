@@ -1328,6 +1328,12 @@
         "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/LICENSE",
         "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/NOTICE"
       ]
+    },
+    "zheng95z/rgbx": {
+      "license": "LicenseRef-Adobe-Research-License",
+      "texts": [
+        "adapters/image/rgbx-pytorch/LICENSE"
+      ]
     }
   }
 }

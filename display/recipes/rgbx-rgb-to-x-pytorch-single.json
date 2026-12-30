@@ -1,0 +1,34 @@
+{
+  "alignment": "unspecified",
+  "description": "Intrinsic image decomposition on one Spark: RGB-X (zheng95z, ACM SIGGRAPH 2024) turns one photo or concept render into the per-pixel channels a renderer needs: albedo (surface colour without lighting), camera-space normal, roughness, metallic and irradiance (the diffuse light falling on each point). It runs through the creator's own diffusers pipeline, scheduler settings and prompts; the image is decoded to linear light and processed with its longer side at 1000 pixels, then each map is resampled back to the input's size. The channel knob picks all five maps or one; seed and steps control the diffusion. Each requested channel is a separate diffusion pass, so all five take five passes. The model was trained on indoor interior scenes; the outputs are estimates from a single image. The weights are under Adobe's research licence for noncommercial research use only; the licence is shown for information and nothing here gates on it. Memory is an estimate from the 5.2 GB of fp32 weights loaded as fp16 and the 1000-pixel denoising passes; the hardware try decides.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "rgbx-rgb-to-x-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "channel": {
+      "description": "Which intrinsic channel to predict: all five maps, or just albedo, normal, roughness, metallic or irradiance.",
+      "label": "Channel"
+    },
+    "seed": {
+      "description": "Noise seed; the same seed and input give the same maps.",
+      "label": "Seed"
+    },
+    "steps": {
+      "description": "Denoising steps per channel; the creator's demo default is 50 (1 to 100).",
+      "label": "Steps"
+    }
+  },
+  "tags": [
+    "executable",
+    "image",
+    "material-estimation",
+    "intrinsics",
+    "pbr",
+    "pytorch",
+    "single",
+    "spark"
+  ],
+  "title": "RGB-X RGB to X intrinsic decomposition PyTorch single Spark"
+}
