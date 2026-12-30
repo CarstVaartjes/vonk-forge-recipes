@@ -1,8 +1,9 @@
 """runtimenoteslabs' one-Spark DeepSeek-V4.1-Flash-1214 launcher, run with a fake engine tree on the recipe's own arguments.
 
 ``ds41-one-box-serve`` runs the creator's ``ds41-rank.sh`` (world 1) and ``ds41_server.py`` with the creator's one-box
-settings, the recipe's concurrency and context bound to ``DS41_SERVE_STORES`` and ``DS41_KV_TOKENS``, writes the ready file
-from the engine's ``max context`` line, and stops through the creator's stop script when either process ends.
+settings, the recipe's concurrency and context bound to ``DS41_SERVE_STORES`` and ``DS41_KV_TOKENS``, keeps the converted
+shards and the DeepSeek checkpoint (``DS41_CKPT``) on their mounts, writes the ready file from the engine's ``max context``
+line, and stops through the creator's stop script when either process ends.
 """
 
 import json
@@ -79,6 +80,7 @@ def launch(tmp_path: Path):
     ):
         (mounts / path).parent.mkdir(parents=True, exist_ok=True)
         (mounts / path).write_text("{}")
+    (mounts / "target/model.safetensors.index.json").write_text("{}")
     # The creator's shard index names its own machine's checkpoint folder; the checkpoint mount holds two of the 48 shards.
     foreign = "/home/creator/models/DeepSeek-V4.1-Flash-1214"
     (mounts / "shards/rank0/model.safetensors.index.json").write_text(
@@ -139,7 +141,8 @@ def test_one_request_runs_the_creators_settings_on_the_recipes_context(launch) -
     assert env["DS41_KV_TOKENS"] == "1048576"
     assert env["DS41_SERVE_STORES"] == "1"
     assert env["DS41_EXPERT_CACHE_HEADROOM_GB"] == "7.5"
-    assert env["DS41_SHARDS_TP1"] == f"{launch.cache}/shards"
+    assert env["DS41_SHARDS_TP1"] == f"{launch.mounts}/shards"
+    assert env["DS41_CKPT"] == f"{launch.mounts}/target"
     assert env["DS41_ENGRAM_HASH"] == f"{launch.mounts}/shards/engram.json"
     assert (
         env["DS41_EXPERT_EXL3"],
@@ -151,6 +154,13 @@ def test_one_request_runs_the_creators_settings_on_the_recipes_context(launch) -
         "0",
         "0",
     )
+    assert (
+        env["DS41_EXPERT_STAGED"],
+        env["DS41_EXPERT_GHOST"],
+        env["DS41_EXPERT_PRIOR"],
+        env["DS41_MARKOV_FP4"],
+    ) == ("1", "6000", "0.6", "1")
+    assert env["DS41_SPEC_CALIB"] == "1.04,0.11;1.10,0.11"
     assert env["SPARK_ENV"] == f"{launch.cache}/spark.env"
     front = next(line for line in log if line.startswith("ds41_server"))
     target = launch.mounts / "target"
@@ -164,30 +174,21 @@ def test_one_request_runs_the_creators_settings_on_the_recipes_context(launch) -
     assert log[-1] == "stop-ds41.sh"
 
 
-def test_the_creators_host_path_in_the_shard_index_points_at_the_mounted_engram_files(
-    launch,
-) -> None:
+def test_the_shards_and_the_deepseek_checkpoint_stay_on_their_mounts(launch) -> None:
     done, log = launch(_argv())
     assert done.returncode == 1
-    shards = Path(_env(log)["DS41_SHARDS_TP1"])
-    assert launch.cache in shards.parents
-    index = json.loads((shards / "rank0/model.safetensors.index.json").read_text())
-    source = Path(index["metadata"]["ds41_shard"]["source"])
-    assert launch.cache in source.parents
-    listed = json.loads((source / "model.safetensors.index.json").read_text())
-    assert sorted(listed["weight_map"]) == [
-        "model-00047-of-00048.safetensors",
-        "model-00048-of-00048.safetensors",
-    ]
-    for name in listed["weight_map"]:
-        assert (source / name).resolve() == (launch.mounts / "target" / name).resolve()
-    other = shards / "rank0/experts_exl3.json"
-    assert (
-        other.resolve() == (launch.mounts / "shards/rank0/experts_exl3.json").resolve()
+    env = _env(log)
+    assert env["DS41_SHARDS_TP1"] == f"{launch.mounts}/shards"
+    assert env["DS41_CKPT"] == f"{launch.mounts}/target"
+    assert not (launch.cache / "shards").exists()
+    assert not (launch.cache / "source").exists()
+    index = json.loads(
+        (launch.mounts / "shards/rank0/model.safetensors.index.json").read_text()
     )
-    assert (shards / "engram.json").resolve() == (
-        launch.mounts / "shards/engram.json"
-    ).resolve()
+    assert (
+        index["metadata"]["ds41_shard"]["source"]
+        == "/home/creator/models/DeepSeek-V4.1-Flash-1214"
+    )
 
 
 def test_several_requests_take_the_creators_larger_headroom_and_the_settings(
