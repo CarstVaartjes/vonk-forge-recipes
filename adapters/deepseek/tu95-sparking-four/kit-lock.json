@@ -1,15 +1,16 @@
 {
   "dependencies": {
     "engine": {
-      "commit": "eb947764d6a36ea9c5244e6426547f12d99efd21",
+      "commit": "b3d2ecf7f938d35c57b35163abf8801a684e0e1d",
       "datasource": "git-ref",
       "kind": "tag",
-      "ref": "v0.4.1",
+      "overridden": "The kit's DEPLOY_AGENT.md at b3d2ecf still names v0.4.1; the recipe installs the creator's v0.4.2 release asset (sha256 143e568c3713b79e263aa52074f3e4ac0d4dc1bad0195c14b72fa58d5ff6d16e), whose tag is b3d2ecf.",
+      "ref": "v0.4.2",
       "repo": "tu95/sparking"
     }
   },
   "kit": {
-    "commit": "212d8f4ad0abf702a71fca9a5cc678c505b4bd9d",
+    "commit": "b3d2ecf7f938d35c57b35163abf8801a684e0e1d",
     "repo": "tu95/sparking"
   }
 }

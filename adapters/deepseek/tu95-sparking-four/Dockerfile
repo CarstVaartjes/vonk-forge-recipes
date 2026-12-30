@@ -1,4 +1,4 @@
-# tu95/sparking (MIT), v0.4.1: a dsgb10 engine (blaesus/dsgx10 and Picom-code/pico-dgx-ds4 lineage) for DeepSeek-V4.1-Flash-1214 at
+# tu95/sparking (MIT), v0.4.2: a dsgb10 engine (blaesus/dsgx10 and Picom-code/pico-dgx-ds4 lineage) for DeepSeek-V4.1-Flash-1214 at
 # TP=4 on four DGX Sparks: dsgb10_rank with its weight converter and Engram packer, the Rust front end dsfront and the
 # checkpoint's vision side-encoder (tools/vision/vision_encoder.py).
 # The creator's DEPLOY_AGENT.md installs the prebuilt release bundle ("Zero Compilation"), so this does: the same asset, pinned by the
@@ -12,8 +12,8 @@
 # encoder and dsfront). The web console, the hairpin tools and the ring test of the bundle are left out.
 # The devel image has the cuobjdump the kernel scan reads the engine with.
 FROM nvcr.io/nvidia/cuda:13.5.1-devel-ubuntu24.04@sha256:0272b0308a214c7a8a10f8e99600122d56b65a819eb9c0aad94cafca90f7933e AS release
-ARG SPARKING_RELEASE_TAG=v0.4.1
-ARG SPARKING_ARCHIVE_SHA256=cd2b4349ad1861559eaa895ed6906e9b8e382e3e771713bb4b91d145b970dc76
+ARG SPARKING_RELEASE_TAG=v0.4.2
+ARG SPARKING_ARCHIVE_SHA256=143e568c3713b79e263aa52074f3e4ac0d4dc1bad0195c14b72fa58d5ff6d16e
 RUN apt-get update \
     && apt-get install --no-install-recommends --yes ca-certificates curl python3 \
     && rm -rf /var/lib/apt/lists/*
@@ -42,7 +42,7 @@ RUN python3 /opt/vonk-build/scan-sm121.py --require /opt/sparking/engine/build/s
 
 FROM nvcr.io/nvidia/cuda:13.5.1-base-ubuntu24.04@sha256:3ca97b8dafaeb223b037228fa786702255d73436aa60a2e0198b235d237eab94
 LABEL org.opencontainers.image.source="https://github.com/tu95/sparking" \
-      org.opencontainers.image.revision="eb947764d6a36ea9c5244e6426547f12d99efd21" \
+      org.opencontainers.image.revision="b3d2ecf7f938d35c57b35163abf8801a684e0e1d" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 ENV DEBIAN_FRONTEND=noninteractive \

@@ -72,11 +72,11 @@
       "Picom-code (Patrick Moorhead)",
       "bonellisystems"
     ],
-    "source_reference": "https://github.com/tu95/sparking/tree/212d8f4ad0abf702a71fca9a5cc678c505b4bd9d"
+    "source_reference": "https://github.com/tu95/sparking/tree/b3d2ecf7f938d35c57b35163abf8801a684e0e1d"
   },
   "release": {
-    "released_at": "2026-12-26",
-    "version": "0.4.1"
+    "released_at": "2026-12-29",
+    "version": "0.4.2"
   },
   "runtime": {
     "arguments": [
@@ -105,7 +105,24 @@
     "entrypoint": [
       "/opt/vonk/bin/dsgb10-serve"
     ],
-    "environment": [],
+    "environment": [
+      {
+        "name": "DSGB10_CANCEL_KEEP_MIN_TOK",
+        "value": "16384"
+      },
+      {
+        "name": "DSGB10_PF_YIELD_CHUNK",
+        "value": "16384"
+      },
+      {
+        "name": "DSGB10_PF_YIELD_STEPS",
+        "value": "2"
+      },
+      {
+        "name": "DSGB10_PF_YIELD_ADMIT_MAX_TOK",
+        "value": "4096"
+      }
+    ],
     "lifecycle": {
       "stop_timeout_seconds": 90
     }
