@@ -19,7 +19,7 @@
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "7dba77b3dd9f5dba95e454cd6335c7719c35642a",
+    "commit": "eebf9683b70d4590af64c2ae78bf6f4f76f86a3c",
     "repo": "lastingchild/spark-hy41"
   }
 }

@@ -527,6 +527,9 @@ secrets/
 /adapters/llm/fly9i-spark-engine-ds41/spark-engine-launch
 /adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve
 /adapters/llm/fly9i-spark-engine-ds41/start_gate.py
+/adapters/llm/fly9i-spark-engine-qwen-v04/peer_watch.py
+/adapters/llm/fly9i-spark-engine-qwen-v04/scan-sm121.py
+/adapters/llm/fly9i-spark-engine-qwen-v04/spark-engine-serve
 /adapters/llm/fly9i-spark-engine/peer_watch.py
 /adapters/llm/fly9i-spark-engine/requirements.in
 /adapters/llm/fly9i-spark-engine/requirements.lock

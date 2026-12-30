@@ -1,0 +1,14 @@
+{
+  "ours": [
+    "peer_watch.py",
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py",
+    "spark-engine-launch",
+    "spark-engine-serve"
+  ],
+  "source": {
+    "commit": "4b7c008e2e409e19679b83fa6a26863ca1740536",
+    "repo": "fly9i/spark-engine"
+  }
+}

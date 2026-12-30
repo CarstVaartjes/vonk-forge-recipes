@@ -66,11 +66,11 @@
       "Christopher Owen",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/lastingchild/spark-hy41/tree/7dba77b3dd9f5dba95e454cd6335c7719c35642a"
+    "source_reference": "https://github.com/lastingchild/spark-hy41/tree/eebf9683b70d4590af64c2ae78bf6f4f76f86a3c"
   },
   "release": {
-    "released_at": "2026-12-26",
-    "version": "0.1.0"
+    "released_at": "2026-12-28",
+    "version": "0.1.1"
   },
   "runtime": {
     "arguments": [
@@ -137,7 +137,7 @@
       {
         "name": "kv-cache-memory-bytes",
         "setting": null,
-        "value": 18253611008
+        "value": 16642998272
       },
       {
         "name": "limit-mm-per-prompt",
@@ -224,7 +224,7 @@
       },
       {
         "name": "PYTORCH_CUDA_ALLOC_CONF",
-        "value": "garbage_collection_threshold:0.85"
+        "value": "garbage_collection_threshold:0.80"
       },
       {
         "name": "VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS",
@@ -243,23 +243,7 @@
         "value": "1"
       },
       {
-        "name": "SPARK_HY41_DFLY_LM_HEAD_FP8",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_DFLY_LOCAL_ARGMAX",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_LATENT_UP_COMMUTATIVE",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_MLA_BMM_FP8",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_MLA_BMM_W8A16_MAX_M",
+        "name": "SPARK_HY41_DFLY_TOPK_PROB",
         "value": "0"
       },
       {
@@ -267,40 +251,12 @@
         "value": "1"
       },
       {
-        "name": "SPARK_HY41_INPLACE_MQA_Q_CAT",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_PF_DISCARD_L2",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_PROMPT_LOGPROB_CHUNK",
-        "value": "128"
-      },
-      {
         "name": "SPARK_HY41_SM121_MLA_EXTEND",
-        "value": "0"
-      },
-      {
-        "name": "SPARK_HY41_SM121_MLA_SWA_MIN_ROWS",
-        "value": "16"
-      },
-      {
-        "name": "SPARK_HY41_SM121_MLA_SPARSE_MIN_ROWS",
-        "value": "32"
+        "value": "2"
       },
       {
         "name": "SPARK_HY41_SM121_ONESHOT_NORM",
         "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_SM121_ROCE_SPLIT_PREFILL",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_SM121_ROCE_SPLIT_MIN_ROWS",
-        "value": "89"
       },
       {
         "name": "SPARK_HY41_SM121_ROUTER_TOPK",
@@ -315,80 +271,24 @@
         "value": "1"
       },
       {
-        "name": "SPARK_HY41_SM121_MOE_SWIGLU",
+        "name": "SPARK_HY41_SWA_SP_FULL_HEADS",
         "value": "1"
       },
       {
-        "name": "SPARK_HY41_SM121_IHC_BOUNDARY",
+        "name": "SPARK_HY41_SPARSE_SP_FULL_HEADS",
         "value": "1"
       },
       {
-        "name": "SPARK_HY41_SM121_IHC_INPLACE",
+        "name": "SPARK_HY41_MOE_SP_LOCAL_LATENT",
         "value": "1"
       },
       {
-        "name": "SPARK_HY41_SM121_IHC_MIN_ROWS",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_SM121_W8A16_BLOCK",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_SM121_W8A16_MAX_M",
-        "value": "64"
-      },
-      {
-        "name": "SPARK_HY41_SM121_MROPE_NORM",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_SM121_MOE_MUL_SUM",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_SM121_MOE_MUL_SUM_MAX_M",
-        "value": "0"
-      },
-      {
-        "name": "SPARK_HY41_SM121_SWA_MHA_PREFILL",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_SM121_SWA_MHA_MIN_M",
-        "value": "65"
-      },
-      {
-        "name": "SPARK_HY41_PREFILL_DENSE_W8A8",
-        "value": "0"
-      },
-      {
-        "name": "SPARK_HY41_PREFILL_W8A8_MIN_M",
-        "value": "129"
-      },
-      {
-        "name": "SPARK_HY41_PREFILL_W8A8_SUBCHUNK_M",
-        "value": "1024"
-      },
-      {
-        "name": "SPARK_HY41_PREFILL_SP",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_PREFILL_SP_MIN_M",
-        "value": "512"
-      },
-      {
-        "name": "SPARK_HY41_MOE_PREFILL_WIN_M",
-        "value": "16896"
+        "name": "SPARK_HY41_PREFILL_MOE_MODE",
+        "value": "w4a4"
       },
       {
         "name": "SPARK_HY41_FINE_DECODE_GRAPHS",
         "value": "0"
-      },
-      {
-        "name": "SPARK_HY41_AV_RANDOMIZE_PROFILE",
-        "value": "1"
       },
       {
         "name": "SPARK_HY41_AV_MIN_SURVIVAL",
@@ -399,44 +299,12 @@
         "value": "2.6"
       },
       {
-        "name": "SPARK_HY41_AV_MIN_DRAFTS",
+        "name": "SPARK_HY41_AV_RESPECT_CUDAGRAPH_CAP",
         "value": "0"
       },
       {
-        "name": "SPARK_HY41_YTREE",
+        "name": "SPARK_HY41_TARGET_LM_HEAD_FP8",
         "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_YTREE_TAU_SPLIT",
-        "value": "0.85"
-      },
-      {
-        "name": "SPARK_HY41_YTREE_MIN_ALT_UTILITY_T0",
-        "value": "0.075"
-      },
-      {
-        "name": "SPARK_HY41_YTREE_MIN_ALT_UTILITY_T1",
-        "value": "0.105"
-      },
-      {
-        "name": "SPARK_HY41_TARGET_LOCAL_GREEDY",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_COPY_DRAFTER",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_HY41_COPY_MIN_MATCH",
-        "value": "16"
-      },
-      {
-        "name": "SPARK_HY41_COPY_MAX_DRAFTS",
-        "value": "31"
-      },
-      {
-        "name": "SPARK_HY41_COPY_INITIAL_DRAFTS",
-        "value": "8"
       },
       {
         "name": "VLLM_DISABLE_PYNCCL",
@@ -472,11 +340,11 @@
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
-        "value": "67108864"
+        "value": "4194304"
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
-        "value": "67108864"
+        "value": "4194304"
       },
       {
         "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",

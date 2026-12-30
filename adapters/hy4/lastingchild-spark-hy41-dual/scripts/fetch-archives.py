@@ -15,8 +15,8 @@ WORK = Path("/work")
 # (url, expected_sha256, destination paths to unpack into)
 ARCHIVES: tuple[tuple[str, str, tuple[Path, ...]], ...] = (
     (
-        "https://codeload.github.com/lastingchild/spark-hy41/tar.gz/7dba77b3dd9f5dba95e454cd6335c7719c35642a",
-        "e2ccb168b72489ee6b3709a6aa130093b3f5b5e684268ffd9c7ea262cbba556f",
+        "https://codeload.github.com/lastingchild/spark-hy41/tar.gz/eebf9683b70d4590af64c2ae78bf6f4f76f86a3c",
+        "33c8efa646e4a56cae3f72c64a40dce92b00340283beb1ad01d4139946bc2d38",
         (WORK / "kit",),
     ),
     (

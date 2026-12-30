@@ -10,11 +10,13 @@
 #   - Patched TileLang 0.1.16 (with its pinned TVM, CUTLASS, TVM-FFI, dlpack and libbacktrace
 #     submodules), TileKernels 2.0.0 and dgx-spark-networking 0.9.4 wheels;
 #   - FlashInfer SM120 sparse MLA module patched if needed and rebuilt offline for SM121 (12.1a);
-#   - AOT SM121 native CUDA ops (hy41_sm121_ops.so) and the kit's Apache-2.0 vLLM overlay/hooks;
+#   - AOT SM121 native CUDA ops (hy41_sm121_ops.so) and the kit's vLLM overlay/hooks (first-party
+#     code under the MIT + NO CLAUDE License, LicenseRef-MITNC-1.0; upstream overlays and patches
+#     remain under their upstream licences);
 #   - Vonk Forge additions: build-time sm_121 kernel scan, media download cap, two-Spark
 #     rendezvous launcher with peer watchdog, read permissions and non-root user 10001:10001.
 
-ARG KIT_COMMIT=7dba77b3dd9f5dba95e454cd6335c7719c35642a
+ARG KIT_COMMIT=eebf9683b70d4590af64c2ae78bf6f4f76f86a3c
 ARG TILELANG_VERSION=0.1.16+snapshot.1e7d47837dc5bf181377bfacafa17f873293ffd0
 ARG TILE_KERNELS_VERSION=2.0.0
 ARG SPARKNET_VERSION=0.9.4

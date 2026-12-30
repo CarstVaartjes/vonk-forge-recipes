@@ -1647,28 +1647,31 @@ The engine reads a rank's rows of the whole expert files, so nothing is prepared
 Every rank then waits at `start_gate.py` on `VONK_MASTER_PORT` (the engine's connect timeout is 300 s), and rank 0
 starts the kit's front end once its engine logs that it serves, ending both when either ends.
 
-fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine`, `-ds41` and
-`-ds41-v04`, `tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release archive at
-`/opt/spark-engine`, pinned by the SHA-256 of the release's `.sha256` asset (no kit lock).
+fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine`, `-ds41`,
+`-ds41-v04` and `-qwen-v04`, `tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release
+archive at `/opt/spark-engine`, pinned by the SHA-256 of the release's `.sha256` asset (no kit lock).
 `adapters/llm/fly9i-spark-engine` installs the v0.3.32 `cu130` archive (`libexllamav3_ext.so`, hash-locked `cu130`
-PyTorch venv, MIT) and serves GLM-5.3-Flash (because `v0.4.x` does not serve GLM), Qwen3.8-Flash-Next and
-Qwen4-35B-A3B; `adapters/llm/fly9i-spark-engine-ds41` keeps the matching v0.3.32 DeepSeek adapter for rollback.
-`adapters/llm/fly9i-spark-engine-ds41-v04` installs the v0.4.4 pure-Rust + CUDA 13.5 `cu135` archive
-(`LicenseRef-MITNC-1.0`, zero PyTorch/LibTorch/Python at serving time, scanned with `scan-sm121.py --require`) for
+PyTorch venv, MIT) and serves GLM-5.3-Flash (the `v0.4.x` line no longer serves GLM);
+`adapters/llm/fly9i-spark-engine-ds41` keeps the matching v0.3.32 DeepSeek adapter for rollback.
+`adapters/llm/fly9i-spark-engine-ds41-v04` installs the v0.4.6 pure-Rust + CUDA 13.5 `cu135` archive
+(`LicenseRef-MITNC-1.0`, zero PyTorch/LibTorch at serving time, scanned with `scan-sm121.py --require`) for
 DeepSeek-V4.1-Flash-1214, with a hash-locked CPU-only PyTorch venv strictly for the one-time first-start
-`export_engram.py` step. The recipe's `--mode` is the creator's `start.sh` mode. `spark-engine-launch` writes the
-creator's `spark.env` into `$XDG_CACHE_HOME/spark-engine` (model mounts, derived files and the prefix caches the
-creator keeps in the read-only `$SPARK_HOME/var` under the cache, `VONK_MASTER_PORT` as the engine's rendezvous port,
-no `NCCL_*`; GLM's RDMA all-reduce devices on v0.3.32 are the platform's `NCCL_IB_HCA` devices, single-rail when it
-names one). Workers exec the creator's `ds41-rank.sh` / `glm-rank.sh`; rank 0 runs its rank script and front end
-(`spark-engine ds41-http` on v0.4.4 DeepSeek, `openai_server.py` on v0.3.32 GLM) with the creator's start-script
-command lines and exits when either ends; one Spark runs `start-qwen.sh` byte for byte and watches the processes it
-leaves running. A stop runs the creator's stop script. DeepSeek ranks first cut their shard (`ds41-shard`, `-mtp`,
-`-pack`, and on two Sparks `ds41-shard-experts-mx` and `ds41_experts_s2`) and the Engram hash into the cache (staging
-renamed into place) and wait at `start_gate.py`. The Qwen4 overlay recipes run the creator's `qwen4_assemble_recipe.py`
-with symbolic links instead of hard links, because the mounts are read-only and on another file system. The front ends
-answer any request `model`, so the aliases need no flag; the launch fixes the window, so each API document states
-`max_input_tokens`.
+`export_engram.py` step. `adapters/llm/fly9i-spark-engine-qwen-v04` installs the same v0.4.6 archive for
+Qwen3.8-Flash-Next and Qwen4-35B-A3B, with a hash-locked lightweight Python front-end venv (jinja2, tokenizers,
+numpy, pillow, av, tiktoken; no PyTorch, LibTorch or Triton). The recipe's `--mode` is the creator's `start.sh` mode
+(`qwen` / `qwen4` on `-qwen-v04`). `spark-engine-launch` writes the creator's `spark.env` into
+`$XDG_CACHE_HOME/spark-engine` (model mounts, derived files and the prefix caches the creator keeps in the read-only
+`$SPARK_HOME/var` under the cache, `VONK_MASTER_PORT` as the engine's rendezvous port, no `NCCL_*`; GLM's RDMA
+all-reduce devices on v0.3.32 are the platform's `NCCL_IB_HCA` devices, single-rail when it names one). Workers exec
+the creator's `ds41-rank.sh` / `glm-rank.sh`; rank 0 runs its rank script and front end
+(`spark-engine ds41-http` on v0.4.6 DeepSeek, `openai_server.py` on v0.3.32 GLM or Qwen3.8-Flash-Next,
+`qwen4_server.py` on Qwen4) with the creator's start-script command lines and exits when either ends; one Spark runs
+`start-qwen.sh` byte for byte and watches the processes it leaves running. A stop runs the creator's stop script. DeepSeek
+ranks first cut their shard (`ds41-shard`, `-mtp`, `-pack`, and on two Sparks `ds41-shard-experts-mx` and
+`ds41_experts_s2`) and the Engram hash into the cache (staging renamed into place) and wait at `start_gate.py`. The
+Qwen4 overlay recipes run the creator's `qwen4_assemble_recipe.py` with symbolic links instead of hard links, because
+the mounts are read-only and on another file system. The front ends answer any request `model`, so the aliases need
+no flag; the launch fixes the window, so each API document states `max_input_tokens`.
 
 runtimenoteslabs' one-Spark DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: spark-engine`,
 `adapters/deepseek/runtimenoteslabs-ds41-one-box`, `tests/recipes/test_runtimenoteslabs_ds41_one_box_launcher.py`) runs the
