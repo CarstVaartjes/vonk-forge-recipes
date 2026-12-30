@@ -45,6 +45,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/image/matfuse-pytorch",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/image/minimax-h3-image-sglang",
       "wheel_directory": ""
     },
@@ -98,6 +102,10 @@
     },
     {
       "context": "adapters/three-d/motionbricks",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/three-d/motiongpt3",
       "wheel_directory": ""
     },
     {

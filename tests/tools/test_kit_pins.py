@@ -798,6 +798,97 @@ class ApplyLockTests(unittest.TestCase):
                 "sources"
             ][sha256]["paths"]
 
+    def test_apply_lock_uses_declared_archive_digests_without_rehashing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = write_adapter(
+                root,
+                kit_commit=KIT_OLD,
+                base_commit=BASE_050,
+                base_ref="v0.5.0",
+                manifest=dict(MANIFEST, source={"repo": BASE, "commit": BASE_050}),
+                lock=False,
+            )
+            old_path = directory / "vendor" / f"tensorfold-{BASE_050}.tar.gz"
+            old_rel = old_path.relative_to(root).as_posix()
+            old_sha = hashlib.sha256(old_path.read_bytes()).hexdigest()
+            new_path = directory / "vendor" / f"tensorfold-{BASE_060}.tar.gz"
+            new_rel = new_path.relative_to(root).as_posix()
+            new_bytes = b"new archive"
+            new_sha = hashlib.sha256(new_bytes).hexdigest()
+            # Pre-populate the target archive on disk so apply_lock picks it without fetching,
+            # then corrupt both files: the declared digests in adapter-sources.json must win.
+            corrupt = b"corrupted-not-rehashed"
+            corrupt_sha = hashlib.sha256(corrupt).hexdigest()
+            old_path.write_bytes(corrupt)
+            new_path.write_bytes(corrupt)
+            (root / "adapter-sources.json").write_text(
+                json.dumps(
+                    {
+                        "mirror": "https://github.com/o/r/releases/download/t/",
+                        "sources": {
+                            old_sha: {
+                                "size_bytes": len(b"archive"),
+                                "origin": f"https://codeload.github.com/{BASE}/tar.gz/{BASE_050}",
+                                "paths": [old_rel],
+                            },
+                            new_sha: {
+                                "size_bytes": len(new_bytes),
+                                "origin": f"https://codeload.github.com/{BASE}/tar.gz/{BASE_060}",
+                                "paths": [new_rel],
+                            },
+                        },
+                    }
+                )
+            )
+            fetched: list[tuple[str, str]] = []
+            kit_write.apply_lock(
+                root,
+                "mia",
+                recipe_for(KIT_NEW),
+                upstream(FakeApi()),
+                lambda repo, commit: fetched.append((repo, commit)) or b"",
+            )
+            assert fetched == []
+            text = (directory / "Dockerfile").read_text()
+            assert old_sha not in text
+            assert corrupt_sha not in text
+            assert new_sha in text
+
+    def test_check_recipe_uses_declared_archive_digest_without_rehashing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = write_adapter(
+                root,
+                kit_commit=KIT_NEW,
+                base_commit=BASE_060,
+                base_ref="v0.6.0",
+            )
+            archive_path = directory / "vendor" / f"tensorfold-{BASE_060}.tar.gz"
+            archive_rel = archive_path.relative_to(root).as_posix()
+            declared_sha = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+            archive_path.write_bytes(b"corrupted-not-rehashed")
+            (root / "adapter-sources.json").write_text(
+                json.dumps(
+                    {
+                        "mirror": "https://github.com/o/r/releases/download/t/",
+                        "sources": {
+                            declared_sha: {
+                                "size_bytes": len(b"archive"),
+                                "origin": f"https://codeload.github.com/{BASE}/tar.gz/{BASE_060}",
+                                "paths": [archive_rel],
+                            }
+                        },
+                    }
+                )
+            )
+            assert (
+                kit_check.check_recipe(
+                    root, "mia", recipe_for(KIT_NEW), upstream(FakeApi())
+                )
+                == []
+            )
+
 
 def comparison(*names: str, status: str = "ahead", truncated: bool = False) -> Any:
     return refresh_model.Comparison(

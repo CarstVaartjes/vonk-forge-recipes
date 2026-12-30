@@ -98,6 +98,12 @@
         "licenses/Aldrise/aldrise-qwen4-spark/NOTICE"
       ]
     },
+    "Alssndr0/qwen4-35b-a3b-spark-sglang": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/alssndr0-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
     "Alssndr0/qwen4-35b-a3b-spark-vllm": {
       "license": "Apache-2.0",
       "texts": [
@@ -135,6 +141,12 @@
         "licenses/bertholomus/glm-5.3-flash-exlr8-tessera/LICENSE"
       ]
     },
+    "bertholomus/qwen4-35b-exlr8-tessera": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/bertholomus/qwen4-35b-exlr8-tessera/LICENSE"
+      ]
+    },
     "Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ": {
       "license": "Apache-2.0",
       "texts": [
@@ -149,6 +161,13 @@
         "licenses/Blackwellboy/DeepSeek-V4.1-Flash-1017-BLACKFOLD-TP2/NOTICE"
       ]
     },
+    "Blackwellboy/qwen4-be-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/Blackwellboy/qwen4-be-spark/LICENSE",
+        "licenses/Blackwellboy/qwen4-be-spark/LICENSE-basalt-MIT"
+      ]
+    },
     "Blackwellboy/qwen4-be-spark-multi": {
       "license": "Apache-2.0",
       "texts": [
@@ -161,25 +180,11 @@
         "licenses/Blackwellboy/qwen4-be-spark-tp2/LICENSE"
       ]
     },
-    "claidler/qwen4-35b-a3b-dgx-spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "licenses/claidler/qwen4-35b-a3b-dgx-spark/LICENSE",
-        "licenses/claidler/qwen4-35b-a3b-dgx-spark/NOTICE.md"
-      ]
-    },
     "Blackwellboy/qwen4-the-italian-job-release": {
       "license": "Apache-2.0",
       "texts": [
         "licenses/Blackwellboy/qwen4-the-italian-job-release/LICENSE-ALDRISE",
         "licenses/Blackwellboy/qwen4-the-italian-job-release/NOTICE-ALDRISE"
-      ]
-    },
-    "Blackwellboy/qwen4-be-spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "licenses/Blackwellboy/qwen4-be-spark/LICENSE",
-        "licenses/Blackwellboy/qwen4-be-spark/LICENSE-basalt-MIT"
       ]
     },
     "bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark": {
@@ -195,17 +200,23 @@
         "licenses/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/LICENSE"
       ]
     },
+    "castlenthesky/breeze-tts-server": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/castlenthesky/breeze-tts-server/LICENSE"
+      ]
+    },
     "christopherowen/spark-ds41f": {
       "license": "Apache-2.0",
       "texts": [
         "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE"
       ]
     },
-    "dilolabs/nosia-qwen4-spark": {
-      "license": "MIT",
+    "claidler/qwen4-35b-a3b-dgx-spark": {
+      "license": "Apache-2.0",
       "texts": [
-        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/LICENSE",
-        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/NOTICE"
+        "licenses/claidler/qwen4-35b-a3b-dgx-spark/LICENSE",
+        "licenses/claidler/qwen4-35b-a3b-dgx-spark/NOTICE.md"
       ]
     },
     "dilolabs/nosia-nano": {
@@ -215,6 +226,13 @@
         "licenses/dilolabs/nosia-nano/NOTICE",
         "licenses/dilolabs/nosia-nano/THIRD_PARTY_NOTICES.md",
         "licenses/dilolabs/nosia-nano/MODEL-LICENSE.md"
+      ]
+    },
+    "dilolabs/nosia-qwen4-spark": {
+      "license": "MIT",
+      "texts": [
+        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/LICENSE",
+        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/NOTICE"
       ]
     },
     "drowzeys/Imagination-Studio-by-keys-Wasserman": {
@@ -303,14 +321,6 @@
         "adapters/hunyuan/drowzeys-hy3-a4q-dual/LICENSE"
       ]
     },
-    "eugr/spark-vllm-docker": {
-      "license": "MIT",
-      "texts": [
-        "adapters/eugr/deepseek-v4-1-flash-four/LICENSE",
-        "adapters/eugr/deepseek-v4-1-flash-triple/LICENSE",
-        "adapters/eugr/deepseek-v4-flash/LICENSE"
-      ]
-    },
     "Enntity/sparkchonk": {
       "license": "AGPL-3.0",
       "texts": [
@@ -345,6 +355,14 @@
         "adapters/three-d/partuv/LICENSE"
       ]
     },
+    "eugr/spark-vllm-docker": {
+      "license": "MIT",
+      "texts": [
+        "adapters/eugr/deepseek-v4-1-flash-four/LICENSE",
+        "adapters/eugr/deepseek-v4-1-flash-triple/LICENSE",
+        "adapters/eugr/deepseek-v4-flash/LICENSE"
+      ]
+    },
     "fly9i/spark-engine": {
       "license": "LicenseRef-MITNC-1.0",
       "texts": [
@@ -357,6 +375,19 @@
       "license": "MIT",
       "texts": [
         "licenses/ggml-org/llama.cpp/LICENSE"
+      ]
+    },
+    "jakejharris/jjh-hy4-dgx-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
+        "adapters/hy4/jakejharris-tensorfold-four/licenses/NOTICE"
+      ]
+    },
+    "joeynyc/spark-voice": {
+      "license": "MIT",
+      "texts": [
+        "adapters/audio/joeynyc-ming-tts-single/LICENSE.spark-voice"
       ]
     },
     "kindlingai/recipes": {
@@ -449,18 +480,18 @@
         "licenses/MiaAI-Lab/DeepSeek-v4-Flash-One-DGX-Spark/LICENSE"
       ]
     },
-    "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE",
-        "adapters/deepseek/mia-1214-tensorfold-dual/licenses/NOTICE"
-      ]
-    },
     "MiaAI-Lab/DeepSeek-V4.1-Flash-1017-4x-DGX-Sparks-TensorFold": {
       "license": "Apache-2.0",
       "texts": [
         "adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE",
         "adapters/deepseek/mia-1017-tensorfold-four/licenses/NOTICE"
+      ]
+    },
+    "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE",
+        "adapters/deepseek/mia-1214-tensorfold-dual/licenses/NOTICE"
       ]
     },
     "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks": {
@@ -493,6 +524,13 @@
         "adapters/stepfun/mia-vllm-dual/LICENSE"
       ]
     },
+    "MiaAI-Lab/Ergo-1.1T-DGX-Sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE",
+        "adapters/amazon/mia-ergo-tensorfold-four/licenses/NOTICE.md"
+      ]
+    },
     "MiaAI-Lab/Gemma-4-26B-A4B-DGX-Spark-18-concurrencies": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/MiaAI-Lab/Qwen3.6-35B-A3B-NVFP4-vLLM/issues/2"
@@ -508,6 +546,13 @@
         "adapters/glm/mia-derisked-tensorfold/licenses/NOTICE.md"
       ]
     },
+    "MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/mia-single-tensorfold/licenses/LICENSE",
+        "adapters/glm/mia-single-tensorfold/licenses/NOTICE.md"
+      ]
+    },
     "MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104": {
       "license": "Apache-2.0",
       "texts": [
@@ -515,13 +560,6 @@
         "adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE",
         "adapters/glm/mia-1104-tensorfold-ablit-dual/licenses/NOTICE.md",
         "adapters/glm/mia-1104-tensorfold-dual/licenses/NOTICE.md"
-      ]
-    },
-    "MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/glm/mia-single-tensorfold/licenses/LICENSE",
-        "adapters/glm/mia-single-tensorfold/licenses/NOTICE.md"
       ]
     },
     "MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks": {
@@ -548,6 +586,12 @@
         "adapters/inkling/mia-tensorfold-single/licenses/NOTICE"
       ]
     },
+    "MiaAI-Lab/Inkling-2-Small-DGX-Sparks": {
+      "license": "NOASSERTION",
+      "texts": [
+        "adapters/inkling/mia-small-tensorfold/licenses/LICENSE"
+      ]
+    },
     "MiaAI-Lab/Inkling-Small-NVFP4-Dual-DGX-Sparks": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/MiaAI-Lab/Qwen3.6-35B-A3B-NVFP4-vLLM/issues/2"
@@ -570,17 +614,17 @@
         "adapters/mimo/mia-sglang-dual/LICENSE.upstream"
       ]
     },
-    "MiaAI-Lab/Muse-Glimmer-30B-DGX-Spark-RTX-5090-6000-PRO": {
-      "license": "MIT",
-      "texts": [
-        "adapters/llm/muse-glimmer-nvfp4-dflash-mia/LICENSE.upstream"
-      ]
-    },
     "MiaAI-Lab/Muse-Glimmer-1.5-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [
         "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/licenses/LICENSE",
         "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/licenses/NOTICE"
+      ]
+    },
+    "MiaAI-Lab/Muse-Glimmer-30B-DGX-Spark-RTX-5090-6000-PRO": {
+      "license": "MIT",
+      "texts": [
+        "adapters/llm/muse-glimmer-nvfp4-dflash-mia/LICENSE.upstream"
       ]
     },
     "MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark": {
@@ -659,6 +703,26 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/MiaAI-Lab/Qwen3.6-35B-A3B-NVFP4-vLLM/issues/2"
     },
+    "mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/LICENSE",
+        "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/NOTICE"
+      ]
+    },
+    "neko-legends/spark-bench": {
+      "license": "MIT",
+      "texts": [
+        "adapters/deepseek/neko-legends-ds41f-looped-four/LICENSE"
+      ]
+    },
+    "neko-legends/tensorfold-4x-sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE",
+        "adapters/nemotron/neko-legends-super-vl-tensorfold-four/NOTICE"
+      ]
+    },
     "nv-tlabs/kimodo": {
       "license": "Apache-2.0",
       "texts": [
@@ -691,6 +755,12 @@
         "licenses/Picom-code/pico-dgx-ds4/NOTICE"
       ]
     },
+    "picom-codenv/qwen4-35b-dgx-spark-sglang": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/picom-codenv-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
     "prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark": {
       "license": "MIT",
       "texts": [
@@ -711,14 +781,6 @@
     "prestonlogan/Qwen4-35B-Single-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/prestonlogan/Qwen4-35B-Single-DGX-Spark/issues/15"
-    },
-    "REXL3/REXL3": {
-      "license": "AGPL-3.0",
-      "texts": [
-        "licenses/REXL3/REXL3/LICENSE",
-        "licenses/REXL3/REXL3/NOTICE",
-        "licenses/REXL3/REXL3/THIRD_PARTY_NOTICES.md"
-      ]
     },
     "r0b0tlab/agents-a1-nvfp4-sm121-vllm": {
       "license": "unlicensed-upstream",
@@ -907,6 +969,13 @@
         "adapters/deepseek/reederey87-reap256e-vllm-dual/LICENSE"
       ]
     },
+    "Reederey87/dsv41-trellismx-flare-2x-dgx-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/deepseek/reederey87-dsv41-trellismx-flare-dual/licenses/LICENSE",
+        "adapters/deepseek/reederey87-dsv41-trellismx-flare-dual/licenses/NOTICE"
+      ]
+    },
     "Reederey87/glm53-flash-exl3-2x-dgx-spark": {
       "license": "Apache-2.0",
       "texts": [
@@ -919,6 +988,21 @@
       "texts": [
         "adapters/glm/reederey87-flare-dual/LICENSE",
         "adapters/glm/reederey87-flare-dual/NOTICE"
+      ]
+    },
+    "REXL3/REXL3": {
+      "license": "AGPL-3.0",
+      "texts": [
+        "licenses/REXL3/REXL3/LICENSE",
+        "licenses/REXL3/REXL3/NOTICE",
+        "licenses/REXL3/REXL3/THIRD_PARTY_NOTICES.md"
+      ]
+    },
+    "runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/LICENSE",
+        "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/THIRD_PARTY.md"
       ]
     },
     "runtimenoteslabs/home-ai-lab": {
@@ -964,6 +1048,33 @@
       "texts": [
         "adapters/qwen/sfxnz-qwen4-fp8-vllm-single/LICENSE",
         "adapters/qwen/sfxnz-qwen4-fp8-vllm-single/NOTICE"
+      ]
+    },
+    "sojufx/Hy4.1-flash-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/LICENSE",
+        "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/NOTICE"
+      ]
+    },
+    "sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/LICENSE",
+        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/NOTICE"
+      ]
+    },
+    "sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/LICENSE",
+        "licenses/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/NOTICE"
+      ]
+    },
+    "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
       ]
     },
     "Tencent-Hunyuan/HY-Motion-1.0": {
@@ -1051,6 +1162,13 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
     },
+    "tonyd2wild/Hy4.1-Flash-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/hy4/tonyd2wild-hy41-vllm-single/LICENSE.upstream",
+        "adapters/hy4/tonyd2wild-hy41-vllm-single/NOTICE.upstream"
+      ]
+    },
     "tonyd2wild/Inkling-2-Mini-NVFP4-DGX-Spark": {
       "license": "MIT",
       "texts": [
@@ -1123,6 +1241,13 @@
       "texts": [
         "adapters/qwen/flash-next-tonyd2wild-vllm/LICENSE.upstream",
         "adapters/qwen/flash-next-tonyd2wild-vllm/NOTICE.upstream"
+      ]
+    },
+    "tu95/sparking": {
+      "license": "MIT",
+      "texts": [
+        "licenses/tu95/sparking/LICENSE",
+        "licenses/tu95/sparking/NOTICE"
       ]
     },
     "vcruz305/DSV4.1-Flash-1017-EXL3-Spark-recipe": {
@@ -1221,118 +1346,6 @@
       "license": "Apache-2.0",
       "texts": [
         "adapters/nemotron/zacksample-image-job-single/LICENSE"
-      ]
-    },
-    "MiaAI-Lab/Inkling-2-Small-DGX-Sparks": {
-      "license": "NOASSERTION",
-      "texts": [
-        "adapters/inkling/mia-small-tensorfold/licenses/LICENSE"
-      ]
-    },
-    "MiaAI-Lab/Ergo-1.1T-DGX-Sparks": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE",
-        "adapters/amazon/mia-ergo-tensorfold-four/licenses/NOTICE.md"
-      ]
-    },
-    "neko-legends/spark-bench": {
-      "license": "MIT",
-      "texts": [
-        "adapters/deepseek/neko-legends-ds41f-looped-four/LICENSE"
-      ]
-    },
-    "neko-legends/tensorfold-4x-sparks": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE",
-        "adapters/nemotron/neko-legends-super-vl-tensorfold-four/NOTICE"
-      ]
-    },
-    "Alssndr0/qwen4-35b-a3b-spark-sglang": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/qwen/alssndr0-qwen4-sglang-single/LICENSE.upstream"
-      ]
-    },
-    "picom-codenv/qwen4-35b-dgx-spark-sglang": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/qwen/picom-codenv-qwen4-sglang-single/LICENSE.upstream"
-      ]
-    },
-    "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
-      ]
-    },
-    "sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/LICENSE",
-        "licenses/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/NOTICE"
-      ]
-    },
-    "sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "licenses/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/LICENSE",
-        "licenses/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/NOTICE"
-      ]
-    },
-    "jakejharris/jjh-hy4-dgx-spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
-        "adapters/hy4/jakejharris-tensorfold-four/licenses/NOTICE"
-      ]
-    },
-    "joeynyc/spark-voice": {
-      "license": "MIT",
-      "texts": [
-        "adapters/audio/joeynyc-ming-tts-single/LICENSE.spark-voice"
-      ]
-    },
-    "castlenthesky/breeze-tts-server": {
-      "license": "Apache-2.0",
-      "texts": [
-        "licenses/castlenthesky/breeze-tts-server/LICENSE"
-      ]
-    },
-    "runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark": {
-      "license": "MIT",
-      "texts": [
-        "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/LICENSE",
-        "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/THIRD_PARTY.md"
-      ]
-    },
-    "mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/LICENSE",
-        "adapters/deepseek/mordor-forge-1214-tensorfold-dual/licenses/NOTICE"
-      ]
-    },
-    "tu95/sparking": {
-      "license": "MIT",
-      "texts": [
-        "licenses/tu95/sparking/LICENSE",
-        "licenses/tu95/sparking/NOTICE"
-      ]
-    },
-    "tonyd2wild/Hy4.1-Flash-NVFP4-DGX-Spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "adapters/hy4/tonyd2wild-hy41-vllm-single/LICENSE.upstream",
-        "adapters/hy4/tonyd2wild-hy41-vllm-single/NOTICE.upstream"
-      ]
-    },
-    "sojufx/Hy4.1-flash-NVFP4-DGX-Spark": {
-      "license": "Apache-2.0",
-      "texts": [
-        "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/LICENSE",
-        "licenses/sojufx/Hy4.1-flash-NVFP4-DGX-Spark/NOTICE"
       ]
     },
     "zheng95z/rgbx": {

@@ -1,0 +1,177 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-88023d0a029a-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "88023d0a029a0c409b30c03b689c68605b559f5cefe06376e4a26b38ed795269",
+      "size_bytes": 1554
+    },
+    {
+      "id": "readme-d16d739e7317-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d16d739e7317b13a57236d123b4032a9fc185c7daa271b395d911fee8093a38e",
+      "size_bytes": 2879
+    },
+    {
+      "id": "matfuse-full-b0f9ce7058f0-cfd991b5f8",
+      "path": "checkpoints/matfuse-full.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b0f9ce7058f0a122dcbca8d4870d98df656c8114f20914e7d126406222b5df98",
+      "size_bytes": 4641175367
+    },
+    {
+      "id": "matfuse-pruned-27597775fd7f-baa83b3f1a",
+      "path": "checkpoints/matfuse-pruned.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "27597775fd7f25a98523e7171bf31305bc3f274f7300fbd406654952e608a036",
+      "size_bytes": 3060674264
+    },
+    {
+      "id": "condition-encoders-8486eedd468a-3f9b55f15f",
+      "path": "condition_encoder/condition_encoders.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8486eedd468ac57b2b634327360111646265ae4b77dbf48af4c7bb3f54cc66e5",
+      "size_bytes": 14865
+    },
+    {
+      "id": "config-8601de1b1a73-bac9e7cb46",
+      "path": "condition_encoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8601de1b1a73be50bc2226ee3de436c258acfde1c8467f18686865caf7c05781",
+      "size_bytes": 349
+    },
+    {
+      "id": "diffusion-pytorch-model-1bf932008656-44b2d8c74b",
+      "path": "condition_encoder/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1bf932008656551c46a064549570965c19c48539c9e6d5a54c2a40a6414518cb",
+      "size_bytes": 2230464
+    },
+    {
+      "id": "condition-encoders-8486eedd468a-3aff138b8f",
+      "path": "condition_encoders.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8486eedd468ac57b2b634327360111646265ae4b77dbf48af4c7bb3f54cc66e5",
+      "size_bytes": 14865
+    },
+    {
+      "id": "model-index-be9e19190572-ee03ace9a3",
+      "path": "model_index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "be9e191905729c53dbee9675fc653a8e0dc1d34c1d7bc0c2f516f7688c8906df",
+      "size_bytes": 388
+    },
+    {
+      "id": "pipeline-matfuse-854150ce859a-d588e1670e",
+      "path": "pipeline_matfuse.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "854150ce859ac60d59826aac00daf73af8a286afd5fa20aa3ee4b106a96d2105",
+      "size_bytes": 21569
+    },
+    {
+      "id": "scheduler-config-07e9594f1051-67ecb3dc37",
+      "path": "scheduler/scheduler_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "07e9594f10516fbedd2ef8dfb08fed6fe0bb7e9d063878e435305745efe4cf30",
+      "size_bytes": 521
+    },
+    {
+      "id": "config-64ebcc286f7d-479c438b53",
+      "path": "unet/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "64ebcc286f7d92e678a001f8ecc16d4542ba53574d2341c4e96c21cfe10532cf",
+      "size_bytes": 1809
+    },
+    {
+      "id": "diffusion-pytorch-model-de0fd0026e96-8fb9f5bde2",
+      "path": "unet/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "de0fd0026e9621a105c46aea51a671dae90b5e1233ddf0c4e26a54eb0097e3d1",
+      "size_bytes": 1580197816
+    },
+    {
+      "id": "config-a6cac9113d31-101abd63da",
+      "path": "vae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a6cac9113d3116b90d68457727290a9b0a135350e6e1ab8d13e2f2b62fa8fbc6",
+      "size_bytes": 366
+    },
+    {
+      "id": "diffusion-pytorch-model-ad0962b5d9ad-86e9ee3b4f",
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ad0962b5d9ad812c2ee8fe146e28ee73bba4382be388cc6703e3b4bb6ce6d06b",
+      "size_bytes": 528848272
+    },
+    {
+      "id": "vae-matfuse-2aff66b05ace-d424901d75",
+      "path": "vae/vae_matfuse.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "2aff66b05ace3824c749b0ea3c9ed1c5bac6541077d29202c2a0e23c150cd7c1",
+      "size_bytes": 19373
+    },
+    {
+      "id": "vae-matfuse-2aff66b05ace-a736a99944",
+      "path": "vae_matfuse.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "2aff66b05ace3824c749b0ea3c9ed1c5bac6541077d29202c2a0e23c150cd7c1",
+      "size_bytes": 19373
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "gvecchio",
+      "slug": "matfuse-5b8131f9"
+    },
+    "publisher": "gvecchio",
+    "slug": "matfuse-5b8131f9",
+    "variant": "5b8131f9",
+    "version": "5b8131f9"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/gvecchio/MatFuse",
+    "revision": "5b8131f9559c5f35b52a5d4e49df380fa7cf3fd5"
+  }
+}

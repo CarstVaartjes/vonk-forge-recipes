@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-trellismx-flare-reederey87-dual",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-lil-2.65",
+    "higher_tiers": {
+      "stress": [
+        "Optional bounded streaming and declared concurrency canaries; thinking is on by default, so use budgets of at least 8K tokens"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_PRODUCT",
+      "V_RED"
+    ]
+  }
+}

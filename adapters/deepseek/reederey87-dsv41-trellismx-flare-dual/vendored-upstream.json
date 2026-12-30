@@ -1,0 +1,32 @@
+{
+  "kit": {
+    "dependencies": {
+      "flare": {
+        "datasource": "git-ref",
+        "file": "windows/lil-gb10/window.conf",
+        "pattern": "^# Engine: the official Flare v[0-9.]+ arm64 release asset \\(tag v[0-9.]+, commit (?P<version>[0-9a-f]{8,40})\\)\\.$",
+        "repo": "NVIDIA/hyperflare-inference"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "windows/lil-gb10/window.conf",
+        "pattern": "^REVISION=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^REPO=(?P<repo>\\S+/\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "flare-serve",
+    "publisher.json"
+  ],
+  "renamed": {
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE": "NOTICE"
+  },
+  "source": {
+    "commit": "d13c8e8c4692f65ff51a94397ff58e005092a04d",
+    "repo": "Reederey87/dsv41-trellismx-flare-2x-dgx-spark"
+  }
+}

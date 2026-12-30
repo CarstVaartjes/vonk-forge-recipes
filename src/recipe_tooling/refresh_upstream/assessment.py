@@ -708,6 +708,8 @@ class Assessor:
             reasons = classify()
             # A move that does happen must keep every vendored copy byte-identical.
             reasons += stale_docs
+            # Record computed reasons before mirror/archive lookups that may raise.
+            result.reasons.extend(reasons)
         if item.target.archived and (is_kit or declared_kit is not None):
             # Evidence only: an archived repository stays readable, so whether it needs
             # review is decided by what changed in it, like any other kit.
@@ -748,13 +750,12 @@ class Assessor:
             if scratch.reasons:
                 return
         if unmovable:
-            reasons.append(
+            result.reasons.append(
                 ", ".join(f"`{path}`" for path in unmovable)
                 + " is named after the pinned commit but is not GitHub's pristine "
                 "archive declared with its codeload origin, so the refresh cannot move "
                 "it; re-vendor it by hand"
             )
-        result.reasons.extend(reasons)
         self._retarget_reference(new_recipe, item)
         if ridden is not None:
             edits.update(ridden)

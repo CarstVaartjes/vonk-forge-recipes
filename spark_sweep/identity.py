@@ -52,6 +52,9 @@ class ControllerWaitHold(BaseModel):
     # A held wait that stopped moving: the status alert naming its lineage. The hold ends
     # when the identity or the Controller release changes, or the wait resumes.
     alert: str | None = None
+    # First probe that saw an active receipt with no wait; a wait that stays absent for a
+    # full poll window releases the hold, while a transient flap clears this mark.
+    wait_absent_since: float | None = None
 
     @property
     def live(self) -> bool:
