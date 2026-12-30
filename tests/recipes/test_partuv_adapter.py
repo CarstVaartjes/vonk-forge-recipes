@@ -196,6 +196,10 @@ def test_prepare_upstream_patches_expected_anchors(tmp_path: Path) -> None:
     )
     pvcnn.mkdir(parents=True)
 
+    (tmp_path / "pyproject.toml").write_text(
+        "[tool.scikit-build]\ncmake.verbose = true\n",
+        encoding="utf-8",
+    )
     (tmp_path / "CMakeLists.txt").write_text(
         "set(CMAKE_CUDA_ARCHITECTURES 80 89 90 120)\n"
         "set(CMAKE_CUDA_STANDARD 14)\n"
@@ -217,6 +221,9 @@ def test_prepare_upstream_patches_expected_anchors(tmp_path: Path) -> None:
 
     prep.patch_partuv(tmp_path)
 
+    assert "build.verbose = true" in (tmp_path / "pyproject.toml").read_text(
+        encoding="utf-8"
+    )
     cmake = (tmp_path / "CMakeLists.txt").read_text(encoding="utf-8")
     assert "CMAKE_CUDA_ARCHITECTURES 120" in cmake
     assert "CMAKE_CUDA_STANDARD 17" in cmake

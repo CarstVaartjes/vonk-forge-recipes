@@ -46,6 +46,13 @@ def _replace_exact(path: Path, old: str, new: str) -> None:
 
 
 def patch_partuv(root: Path) -> None:
+    pyproject = root / "pyproject.toml"
+    _replace_exact(
+        pyproject,
+        "cmake.verbose = true",
+        "build.verbose = true",
+    )
+
     cmake = root / "CMakeLists.txt"
     _replace_exact(
         cmake,
