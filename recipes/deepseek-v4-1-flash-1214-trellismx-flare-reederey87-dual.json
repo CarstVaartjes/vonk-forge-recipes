@@ -1,0 +1,238 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/deepseek/reederey87-dsv41-trellismx-flare-dual"
+      },
+      "dockerfile": "adapters/deepseek/reederey87-dsv41-trellismx-flare-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-trellismx-flare-reederey87-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "deepseek-v4.1-lil-2.65"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "3e7b149ea8148b3e79350b6043b361777d747eef35a3992bb76428327be86153",
+        "kind": "model",
+        "publisher": "local-inference-lab",
+        "slug": "deepseek-v4-1-flash-1214-trellismx-2-65bpw-flare-72eace01"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Reederey87 (Apache-2.0)",
+      "NVIDIA Flare (Apache-2.0)",
+      "Local Inference Lab (MIT)",
+      "DeepSeek-AI (MIT)"
+    ],
+    "source_reference": "https://github.com/Reederey87/dsv41-trellismx-flare-2x-dgx-spark/tree/d13c8e8c4692f65ff51a94397ff58e005092a04d/windows/lil-gb10"
+  },
+  "release": {
+    "released_at": "2026-12-24",
+    "version": "0.7.11"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "deepseek-v4.1-lil-2.65"
+      },
+      {
+        "name": "max-concurrency",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "memory-limit",
+        "setting": null,
+        "value": "-10G"
+      },
+      {
+        "name": "kv-cache-limit",
+        "setting": null,
+        "value": "memory"
+      },
+      {
+        "name": "embedding-table-storage",
+        "setting": null,
+        "value": "disk"
+      },
+      {
+        "name": "embedding-table-cache-size",
+        "setting": null,
+        "value": "1GiB"
+      },
+      {
+        "name": "verify-weights",
+        "setting": null,
+        "value": true
+      }
+    ],
+    "engine": "flare",
+    "entrypoint": [
+      "/opt/vonk/bin/flare-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 410656288392,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 16000000000,
+            "working_bytes": 10000000000
+          },
+          "memory": {
+            "peak_bytes": 121321512960,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 410656288392,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 16000000000,
+            "working_bytes": 10000000000
+          },
+          "memory": {
+            "peak_bytes": 121321512960,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "deepseek-v4.1-lil-2.65"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
