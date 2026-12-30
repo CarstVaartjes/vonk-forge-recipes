@@ -1,0 +1,29 @@
+# Torch stack: the versions and index the GB10-proven HunyuanVideo-Foley image locks
+# (adapters/audio/hunyuan-video-foley-native/requirements.lock), not the creator's torch 2.2.0/cu118 stack,
+# which has no GB10 (aarch64, CUDA 13) build: a platform fact, not a creator choice.
+torch==2.14.0
+torchvision==0.29.0
+# CUDA closure of that torch, held at the versions the Foley lock resolved.
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# FoleyCrafter imports legacy diffusers 0.25.1 APIs (LoRACompatibleLinear, adjust_lora_scale_text_encoder,
+# FusedAttnProcessor2_0). diffusers 0.25.1 is pure Python and needs huggingface-hub < 0.26 (cached_download).
+# transformers 4.38.2 provides prebuilt Python 3.12 aarch64 tokenizers 0.15.2 wheels (4.30.2's tokenizers 0.13.3 lacks one).
+diffusers==0.25.1
+transformers==4.38.2
+tokenizers==0.15.2
+huggingface-hub==0.25.2
+safetensors==0.5.3
+numpy==1.26.4
+av==16.1.0
+einops==0.8.2
+omegaconf==2.3.0
+matplotlib==3.10.3
+Pillow==12.3.0
+tqdm==4.67.1
+requests==2.32.5
+pydantic==2.13.5
+# vonk-agent-protocol 4.1.0 requirement.
+jsonschema==4.26.0

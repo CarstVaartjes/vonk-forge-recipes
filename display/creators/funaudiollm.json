@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/FunAudioLLM",
+      "https://huggingface.co/FunAudioLLM/ThinkSound",
+      "https://github.com/QwenAudio/ThinkSound"
+    ],
+    "summary": "FunAudioLLM is a Hugging Face organisation that publishes open-weight audio models and related research checkpoints, including ThinkSound for multimodal video-to-audio and text-to-audio generation. The ThinkSound codebase is maintained on GitHub under QwenAudio/ThinkSound."
+  },
+  "homepage": "https://huggingface.co/FunAudioLLM",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/funaudiollm"
+  ],
+  "slug": "funaudiollm",
+  "title": "FunAudioLLM"
+}

@@ -1,0 +1,43 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "config-625d37b31afb-a88401cd6b",
+      "path": "models/image_encoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "625d37b31afbf2f0792a87846b3654ee23f20568409e35b78a1f795b04e1a7a1",
+      "size_bytes": 560
+    },
+    {
+      "id": "model-6ca9667da1ca-a0715e55af",
+      "path": "models/image_encoder/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "6ca9667da1ca9e0b0f75e46bb030f7e011f44f86cbfb8d5a36590fcd7507b030",
+      "size_bytes": 2528373448
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "h94",
+      "slug": "ip-adapter-image-encoder"
+    },
+    "publisher": "h94",
+    "slug": "ip-adapter-image-encoder-018e4027",
+    "variant": "018e4027",
+    "version": "018e4027"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "repository": "https://huggingface.co/h94/IP-Adapter",
+    "revision": "018e402774aeeddd60609b4ecdb7e298259dc729"
+  }
+}

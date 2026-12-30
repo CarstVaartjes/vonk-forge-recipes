@@ -1,0 +1,44 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "metaclip",
+    "t5-xl"
+  ],
+  "description": "Single-Spark ThinkSound job: a text prompt, optionally with a detailed chain-of-thought caption and a video, in; one stereo 44.1 kHz 16-bit PCM WAV out. It follows the upstream extract_latents.py and predict.py pipeline (24 rectified-flow Euler steps, CFG scale 5, 9 s default) using PyAV instead of torio/ffmpeg, releasing the MetaCLIP, Synchformer, and T5-v1.1-XL encoders before loading the diffusion checkpoint to reduce peak memory. thinksound.ckpt is unpacked from its Lightning training wrapper (diffusion.* keys) and loaded with weights_only=True, alongside the fine-tuned Oobleck VAE (vae.ckpt, autoencoder.* keys). Interactive object-centric refinement and audio-editing inputs are not exposed because upstream predict.py does not ship an inference path for them. Licences: upstream LICENSE.md and Hugging Face card specify Apache-2.0, while the GitHub README states research and educational use only (no commercial use); the fine-tuned VAE derives from Stable Audio Open under the Stability AI Community License; MetaCLIP-H/14 is CC-BY-NC-4.0; T5-v1.1-XL is Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "thinksound-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "cfg-scale": {
+      "description": "Classifier-free guidance scale; upstream default is 5.",
+      "label": "CFG scale"
+    },
+    "duration-seconds": {
+      "description": "Target length of the generated audio; a supplied video caps it at the video length.",
+      "label": "Duration",
+      "unit": "s"
+    },
+    "seed": {
+      "description": "Random seed for sampling.",
+      "label": "Seed"
+    },
+    "steps": {
+      "description": "Number of rectified-flow Euler sampling steps; upstream default is 24.",
+      "label": "Steps"
+    }
+  },
+  "tags": [
+    "executable",
+    "thinksound",
+    "video-to-audio",
+    "text-to-audio",
+    "audio",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "native"
+  ],
+  "title": "ThinkSound video-and-text-to-audio PyTorch single Spark"
+}

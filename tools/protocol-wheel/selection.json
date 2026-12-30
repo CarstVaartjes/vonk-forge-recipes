@@ -17,11 +17,19 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/audio/foleycrafter-pytorch",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/audio/mmaudio-pytorch",
       "wheel_directory": ""
     },
     {
       "context": "adapters/audio/tangoflux-pytorch",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/audio/thinksound-pytorch",
       "wheel_directory": ""
     },
     {

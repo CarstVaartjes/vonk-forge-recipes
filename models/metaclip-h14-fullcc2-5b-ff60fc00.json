@@ -1,0 +1,97 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "added-tokens-f15dcce81e6e-dec41b9537",
+      "path": "added_tokens.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "f15dcce81e6ea6e4a956e51d385a8d2c86faee64d0b42657d15d5d2f8e20cc7b",
+      "size_bytes": 57
+    },
+    {
+      "id": "config-b1d49680a6fb-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "b1d49680a6fb9775e6f05a175c10aff5d762f7a4c197caf3cc247241bb76c6dd",
+      "size_bytes": 602
+    },
+    {
+      "id": "merges-9fd691f7c803-b0d6dcfed4",
+      "path": "merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "size_bytes": 524619
+    },
+    {
+      "id": "model-6173e1a29c7b-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "6173e1a29c7b449ce5ebe788936625c909b4d9059eb89bc4ec80bbdc00bc6571",
+      "size_bytes": 3944549372
+    },
+    {
+      "id": "preprocessor-config-8fb547403656-36afccab5d",
+      "path": "preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8fb547403656e9019b0982d2310b045bef39b9d2a811a0c98756e52d48e25db6",
+      "size_bytes": 504
+    },
+    {
+      "id": "special-tokens-map-92e1e31d71a7-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "92e1e31d71a7f63cd75b4dfa1469377bd2cd6b8292cf70b3ff5b7082b0edc1c9",
+      "size_bytes": 133
+    },
+    {
+      "id": "tokenizer-config-aa72a7d69b78-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "aa72a7d69b78730b619ab12166d941f3421225462c797872a7817d1e48e2af07",
+      "size_bytes": 950
+    },
+    {
+      "id": "vocab-e089ad92ba36-ba05d8e2e4",
+      "path": "vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "size_bytes": 1059962
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "facebook",
+      "slug": "metaclip-h14-fullcc2-5b"
+    },
+    "publisher": "facebook",
+    "slug": "metaclip-h14-fullcc2-5b-ff60fc00",
+    "variant": "ff60fc00",
+    "version": "ff60fc00"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "repository": "https://huggingface.co/facebook/metaclip-h14-fullcc2.5b",
+    "revision": "ff60fc0029c2f7f7010c9a5b4869163e79903c08"
+  }
+}

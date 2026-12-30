@@ -1,0 +1,27 @@
+{
+  "about": {
+    "differs": "An explicit video onset detector predicts event timestamps and feeds them into a ControlNet branch so sound impacts align with visible events, with separate weights for visual semantic strength and temporal alignment strength.",
+    "sources": [
+      "https://github.com/open-mmlab/FoleyCrafter",
+      "https://huggingface.co/ymzhang319/FoleyCrafter",
+      "https://huggingface.co/auffusion/auffusion-full-no-adapter"
+    ],
+    "summary": "FoleyCrafter adds synchronised sound effects to silent video by attaching a semantic CLIP adapter and a temporal onset ControlNet to the Auffusion latent diffusion audio model.",
+    "trade_offs": "It generates mono 16 kHz audio capped at 10 seconds, lower fidelity than 44.1 kHz generators. While FoleyCrafter itself is Apache-2.0, its required Auffusion base model is licensed CC-BY-NC-SA-4.0 (non-commercial, share-alike)."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "foleycrafter",
+          "title": "FoleyCrafter"
+        }
+      ],
+      "slug": "foleycrafter",
+      "title": "FoleyCrafter"
+    }
+  ],
+  "slug": "foleycrafter",
+  "title": "FoleyCrafter"
+}

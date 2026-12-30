@@ -1,0 +1,28 @@
+{
+  "capabilities": [],
+  "description": "CLIP ViT-H/14 vision encoder (models/image_encoder/model.safetensors and config.json) from h94/IP-Adapter that FoleyCrafter loads locally for semantic video conditioning.",
+  "family_title": "IP-Adapter",
+  "identity": {
+    "publisher": "h94",
+    "slug": "ip-adapter-image-encoder-018e4027"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "h94"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/h94/IP-Adapter/blob/018e402774aeeddd60609b4ecdb7e298259dc729/README.md"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "IP-Adapter CLIP image encoder",
+  "tags": [
+    "h94",
+    "ip-adapter",
+    "auxiliary",
+    "image",
+    "offline"
+  ]
+}

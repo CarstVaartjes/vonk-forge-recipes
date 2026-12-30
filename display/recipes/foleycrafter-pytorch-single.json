@@ -1,0 +1,46 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "auffusion",
+    "ip-adapter-image-encoder"
+  ],
+  "description": "Single-Spark FoleyCrafter job: a silent video clip, with optional prompt and negative prompt, in; one mono 16 kHz 16-bit PCM WAV (up to 10 seconds) out. Note that FoleyCrafter emits 16 kHz mono audio natively from its vocoder (not 44.1/48 kHz). It follows upstream inference.py and app.py (25 denoising steps, CFG scale 7.5, temporal onset scale 0.2, semantic scale 1.0, seed 42) using PyAV instead of moviepy, skipping the video mux, and reading the Auffusion base model and IP-Adapter CLIP image encoder from offline mounts. Checkpoints are loaded with weights_only=True (with only numpy float64 scalar globals allow-listed for the onset detector optimizer metadata). Licences: FoleyCrafter code and adapters are Apache-2.0, the IP-Adapter CLIP image encoder is Apache-2.0, and the required Auffusion-Full-no-adapter base model is CC-BY-NC-SA-4.0 (non-commercial, share-alike).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "foleycrafter-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "guidance-scale": {
+      "description": "Classifier-free guidance scale; upstream app.py default is 7.5.",
+      "label": "Guidance scale"
+    },
+    "seed": {
+      "description": "Random seed for sampling; upstream default is 42.",
+      "label": "Seed"
+    },
+    "semantic-scale": {
+      "description": "IP-Adapter visual semantic conditioning strength; upstream default is 1.0.",
+      "label": "Semantic scale"
+    },
+    "steps": {
+      "description": "Number of denoising steps; upstream default is 25.",
+      "label": "Steps"
+    },
+    "temporal-scale": {
+      "description": "ControlNet temporal onset alignment strength; upstream default is 0.2.",
+      "label": "Temporal scale"
+    }
+  },
+  "tags": [
+    "executable",
+    "foleycrafter",
+    "video-to-audio",
+    "audio",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "native"
+  ],
+  "title": "FoleyCrafter video-to-foley PyTorch single Spark"
+}

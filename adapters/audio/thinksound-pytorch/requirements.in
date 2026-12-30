@@ -1,0 +1,39 @@
+# Torch stack: the versions and index the GB10-proven HunyuanVideo-Foley image locks
+# (adapters/audio/hunyuan-video-foley-native/requirements.lock), not the creator's torch 2.6.0 stack,
+# which has no GB10 (aarch64, CUDA 13) build: a platform fact, not a creator choice.
+torch==2.14.0
+torchaudio==2.11.0
+torchvision==0.29.0
+# CUDA closure of that torch, held at the versions the Foley lock resolved.
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# Core ThinkSound inference dependencies (skipping flash-attn which falls back cleanly to PyTorch SDPA,
+# encodec/laion-clap which are only imported inside unused methods, gradio, wandb, and training deps).
+numpy==1.26.4
+av==16.1.0
+einops==0.8.2
+alias-free-torch==0.0.6
+descript-audio-codec==1.0.0
+vector-quantize-pytorch==1.9.14
+k-diffusion==0.1.1
+local-attention==1.8.6
+x-transformers==1.26.6
+transformers==4.52.3
+tokenizers==0.21.1
+sentencepiece==0.2.0
+safetensors==0.5.3
+huggingface-hub==0.36.0
+timm==1.0.31
+open-clip-torch==3.3.0
+omegaconf==2.3.0
+Pillow==12.3.0
+tqdm==4.67.1
+requests==2.32.5
+packaging==25.0
+# setuptools>=82 removed pkg_resources, which ThinkSound's transitive audio deps import.
+setuptools<81
+pydantic==2.13.5
+# vonk-agent-protocol 4.1.0 requirement.
+jsonschema==4.26.0
