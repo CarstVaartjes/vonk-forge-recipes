@@ -143,7 +143,7 @@
           ]
         },
         {
-          "file_id": "temporal-adapter-4c269a0c1a4a-e63e708948",
+          "file_id": "temporal-adapter-54575474c69a-e63e708948",
           "id": "primary-003",
           "mount": {
             "target": "/models/target"
@@ -185,7 +185,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "016fc7b63df861972a49200dd050cf5216a33c4390b39ae95ce21f5260012b87",
+        "content_sha256": "5c6eeaf610393f43c9eb773cba17626f7c46f55dedb46e5812b17c9d02491029",
         "kind": "model",
         "publisher": "ymzhang319",
         "slug": "foleycrafter-56c5ba7e"

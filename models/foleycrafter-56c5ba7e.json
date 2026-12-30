@@ -20,12 +20,12 @@
       "size_bytes": 89289954
     },
     {
-      "id": "temporal-adapter-4c269a0c1a4a-e63e708948",
+      "id": "temporal-adapter-54575474c69a-e63e708948",
       "path": "temporal_adapter.ckpt",
       "roles": [
         "weights"
       ],
-      "sha256": "4c269a0c1a4aef7c2e015535e60d86b00d83f0e8dc77f26ef3227d5dbb00e066",
+      "sha256": "54575474c69a0c949bddbdc85fc9d5c2e560eb9cf0b3bed749da4538f62262f5",
       "size_bytes": 4335749362
     },
     {
