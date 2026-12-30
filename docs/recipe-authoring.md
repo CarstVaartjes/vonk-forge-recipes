@@ -894,7 +894,7 @@ on an idle Spark.
 A creator's lowest `MemAvailable` is converted against the total memory that creator reports (for example
 123.79 GiB usable, not our 121.69 GiB `SPARK_MEMORY_BYTES`), falling back to a Spark's
 130,663,231,488 bytes only when the creator reports none, then subtracting the 2 GiB platform OS floor
-(`creator_low_peak_bytes` / `measured_peak_bytes(total - lowest_mem_available)` =
+(`measured_peak_bytes(total - lowest_mem_available)` =
 `max(0, total - lowest_mem_available - 2 GiB)`), matching how our own measurements convert to `peak_bytes`.
 An engine that sizes itself to the free memory declares the creator's measured peak, not the ceiling it may
 grow to; once our sweep measures a serving run, that measured peak wins and `carried_peaks` carries it forward
