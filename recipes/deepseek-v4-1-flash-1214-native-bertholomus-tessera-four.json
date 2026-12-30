@@ -58,7 +58,7 @@
       "KindlingAI",
       "DeepSeek-AI"
     ],
-    "source_reference": "https://github.com/bertholomus/deepseek-v4.1-flash-tessera/tree/59d2cfa499ef98995a7eca110a86bf7d03b2ab65/dgx-spark-4x"
+    "source_reference": "https://github.com/bertholomus/deepseek-v4.1-flash-tessera/tree/d98854f01d41552336c69d18eb8afa7c7a94933e/dgx-spark-4x"
   },
   "release": {
     "released_at": "2026-12-27",
@@ -141,7 +141,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 121429051802,
+            "peak_bytes": 123187933184,
             "reserve_bytes": 8000000000
           }
         }
@@ -158,7 +158,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 121429051802,
+            "peak_bytes": 123187933184,
             "reserve_bytes": 8000000000
           }
         }

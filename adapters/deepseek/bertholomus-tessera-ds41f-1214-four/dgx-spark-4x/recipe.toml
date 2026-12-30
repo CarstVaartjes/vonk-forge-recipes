@@ -2,10 +2,10 @@
 # hardware: 4x DGX Spark, 512 GB
 # min_tesserax: 0.8.20
 # nodes: 4
-# tested: 2026-12-23 with tesserax 0.8.20. 16 sessions ran for 40 minutes: 750 requests finished with no errors, and at least 6.6 GiB of memory stayed free on each Spark. It reads text only.
+# tested: 2026-12-25 with tesserax 0.8.20. 16 sessions ran for 40 minutes at 4,849,664 NVFP4 KV: 770 requests finished with no errors, 3/3 971K needles passed, and at least 5,081 MiB stayed free on rank 0. It reads text only.
 # weights: kindlingai/DeepSeek-V4.1-Flash-1214@cee7d7dd (MIT)
 name = "deepseek-v4.1-flash-dgx-spark-4x"
-about = "DeepSeek V4.1 Flash 1214 split across four DGX Sparks, with 3,145,728 tokens of NVFP4 KV shared by 16 sessions"
+about = "DeepSeek V4.1 Flash 1214 split across four DGX Sparks, with 4,849,664 tokens of NVFP4 KV shared by 16 sessions"
 
 [weights]
 hf = "kindlingai/DeepSeek-V4.1-Flash-1214@cee7d7dd30d26c2fba7d669c25918c563719a219"
@@ -78,7 +78,7 @@ moe = "tp"
 sums = "arx"
 sum_wire = "fp8"
 kv_dtype = "nvfp4"
-kv_cache_tokens = 3145728
+kv_cache_tokens = 4849664
 max_model_len = 1048576
 slots = 16
 max_batch_rows = 24576
