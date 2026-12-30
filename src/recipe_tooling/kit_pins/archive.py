@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from recipe_tooling import adapter_mirror
+from recipe_tooling import adapter_mirror, adapter_sources
 from recipe_tooling.adapter_sources import AdapterSourceError, load
 from recipe_tooling.kit_pins.model import (
     ARCHIVE_ROUNDS,
@@ -26,6 +27,29 @@ from recipe_tooling.upstream_http import fetch as fetch_url
 
 def archive_url(repo: str, commit: str) -> str:
     return f"https://codeload.github.com/{repo}/tar.gz/{commit}"
+
+
+def declared_archive_digests(root: Path) -> dict[str, str]:
+    """Map each path declared in ``adapter-sources.json`` to its declared SHA-256."""
+    if not (root / adapter_sources.MANIFEST).is_file():
+        return {}
+    return {
+        path: sha256
+        for sha256, source in load(root).sources.items()
+        for path in source.paths
+    }
+
+
+def archive_digest(
+    root: Path, archive: Path, declared: Mapping[str, str] | None = None
+) -> str:
+    """The SHA-256 of ``archive``: its declared digest in ``adapter-sources.json`` when
+    present, else computed from its bytes on disk."""
+    relative = archive.relative_to(root).as_posix()
+    mapping = declared_archive_digests(root) if declared is None else declared
+    if (digest := mapping.get(relative)) is not None:
+        return digest
+    return hashlib.sha256(archive.read_bytes()).hexdigest()
 
 
 def declare_archive(root: Path, archive: Path, origin: str) -> str:
