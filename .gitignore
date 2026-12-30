@@ -880,6 +880,15 @@ secrets/
 /adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/LICENSE
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py
+/adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-bf16-single/tessera-serve
+/adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-k6-dual/tessera-serve
+/adapters/qwen/bertholomus-tessera-qwen4-k6-single/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-k6-single/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-k6-single/tessera-serve
 /adapters/qwen/blackwellboy-be-basalt-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-hibana-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-vllm-dual/peer_watch.py
