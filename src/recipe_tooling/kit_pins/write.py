@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import sys
@@ -13,8 +12,10 @@ from typing import Any
 from recipe_tooling.adapter_mirror import undeclare
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.kit_pins.archive import (
+    archive_digest,
     archive_url,
     declare_archive,
+    declared_archive_digests,
     download_archive,
     recipe_text,
 )
@@ -149,6 +150,7 @@ def _move_consumers(
     vendor = adapter / "vendor"
     old_archives = sorted(vendor.glob("*.tar.gz")) if vendor.is_dir() else []
     if old_archives:
+        declared = declared_archive_digests(root)
         named = next((a for a in old_archives if base.immutable in a.name), None)
         digest = ""
         if named is None:
@@ -159,11 +161,11 @@ def _move_consumers(
             named.write_bytes(data)
             digest = declare(root, named, archive_url(base.repo, base.immutable))
             changed.append(f"vendor/{named.name} (new base archive, mirrored)")
-        digest = digest or hashlib.sha256(named.read_bytes()).hexdigest()
+        digest = digest or archive_digest(root, named, declared)
         for old in old_archives:
             if old == named:
                 continue
-            old_digest = hashlib.sha256(old.read_bytes()).hexdigest()
+            old_digest = archive_digest(root, old, declared)
             old_commit = ARCHIVE_NAME.match(old.name)
             text = text.replace(old.name, named.name).replace(old_digest, digest)
             if old_commit:

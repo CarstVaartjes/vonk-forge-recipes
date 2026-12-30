@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -10,6 +9,7 @@ from typing import Any, NamedTuple
 
 from recipe_tooling.build_context import adapter_dockerfiles
 from recipe_tooling.dockerfile import base_images
+from recipe_tooling.kit_pins.archive import archive_digest
 from recipe_tooling.kit_pins.model import PUBLISHED_IMAGES, Declaration, Pin
 
 # ---------------------------------------------------------------------------
@@ -60,7 +60,7 @@ def kit_label(adapter: Path, repo: str, commit: str, pins: list[Pin]) -> list[st
     return problems
 
 
-def base_consumers(adapter: Path, pin: Pin) -> list[str]:
+def base_consumers(root: Path, adapter: Path, pin: Pin) -> list[str]:
     """What the files that consume the base pin say; empty when they follow it."""
     problems: list[str] = []
     dockerfile = adapter / "Dockerfile"
@@ -86,7 +86,7 @@ def base_consumers(adapter: Path, pin: Pin) -> list[str]:
                 "vendor/ holds more than one archive; keep only the locked one"
             )
         else:
-            digest = hashlib.sha256(named[0].read_bytes()).hexdigest()
+            digest = archive_digest(root, named[0])
             found = ARCHIVE_DIGEST.search(text)
             if found is None or found["digest"] != digest:
                 problems.append(
@@ -266,7 +266,7 @@ def consumers(
     if pin.datasource == "oci-image":
         return image_consumers(adapter, recipe, pin)
     if pin.name == "base":
-        return base_consumers(adapter, pin)
+        return base_consumers(root, adapter, pin)
     text = "\n".join(
         d.read_text(encoding="utf-8") for d in adapter_dockerfiles(adapter)
     )
