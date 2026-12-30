@@ -1,5 +1,5 @@
 # sfxnz DeepSeek-V4.1-Flash-1214 EXL3 2.78 bpw for two DGX Sparks (vLLM TP=2), Vonk Forge packaging.
-# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark at ca2e30b137510a5c741672147c8abb3e24a842f8
+# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark at af04de3ecb712418a4ad39028250eac70197c04c
 #
 # The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e23-1214; only the
 # two patch COPY sources are prefixed with docker/ because our build context is the adapter directory, and its
@@ -10,7 +10,7 @@
 FROM docker.io/vllm/vllm-openai@sha256:d84a123255b822fc22508635218000187221794f59c0694c33b0650d1e377d58
 
 LABEL org.opencontainers.image.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark" \
-      org.opencontainers.image.revision="ca2e30b137510a5c741672147c8abb3e24a842f8" \
+      org.opencontainers.image.revision="af04de3ecb712418a4ad39028250eac70197c04c" \
       org.opencontainers.image.licenses="MIT AND AGPL-3.0" \
       ai.vonkforge.runtime-interface="v1"
 

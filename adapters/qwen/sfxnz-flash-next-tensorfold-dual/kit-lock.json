@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "9d9fe19e80ac1f978821431ffd7635592f8b4c61",
+    "commit": "e2559d5f38b8441936c4bd56f4c67ba9bfc39750",
     "repo": "sfxnz/Qwen3.8-Flash-Next-TensorFold-2x-DGX-Spark"
   }
 }

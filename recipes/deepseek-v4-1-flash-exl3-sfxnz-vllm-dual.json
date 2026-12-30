@@ -936,11 +936,11 @@
       "Turboderp",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark/tree/ca2e30b137510a5c741672147c8abb3e24a842f8"
+    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark/tree/af04de3ecb712418a4ad39028250eac70197c04c"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "2.1.0"
+    "released_at": "2026-12-30",
+    "version": "2.1.1"
   },
   "runtime": {
     "arguments": [
