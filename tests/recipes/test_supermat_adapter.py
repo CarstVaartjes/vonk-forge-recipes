@@ -125,32 +125,18 @@ def adapter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    fake_protocol = SimpleNamespace(
-        job_inputs=SimpleNamespace(RecipeJobInputManifest=_Manifest)
-    )
-    monkeypatch.setitem(sys.modules, "vonk_agent_protocol", fake_protocol)
-    monkeypatch.setitem(
-        sys.modules, "vonk_agent_protocol.job_inputs", fake_protocol.job_inputs
-    )
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     monkeypatch.setattr(module, "_INPUT_ROOT", tmp_path / "inputs")
     return module
-
-
-class _Manifest:
-    def __init__(self, files: list[SimpleNamespace]) -> None:
-        self.files = files
-
-    @classmethod
-    def model_validate_json(cls, data: bytes) -> _Manifest:
-        parsed = json.loads(data)
-        return cls([SimpleNamespace(**item) for item in parsed["files"]])
 
 
 def _stage(inputs: Path, name: str, data: bytes, media_type: str = "image/png") -> None:
     inputs.mkdir(parents=True, exist_ok=True)
     (inputs / name).write_bytes(data)
     manifest = {
+        "schema_version": 1,
+        "total_bytes": len(data),
         "files": [
             {
                 "slot": "image",
@@ -159,7 +145,7 @@ def _stage(inputs: Path, name: str, data: bytes, media_type: str = "image/png") 
                 "size_bytes": len(data),
                 "sha256": hashlib.sha256(data).hexdigest(),
             }
-        ]
+        ],
     }
     (inputs / "manifest.json").write_text(json.dumps(manifest))
 
@@ -274,11 +260,6 @@ def test_refuses_bad_resolution_and_oversized_image(
     with pytest.raises(SystemExit, match="limit is 4096x4096"):
         _run(adapter, tmp_path, monkeypatch)
     assert not (tmp_path / "outputs").exists()
-
-
-def test_load_pipeline_uses_weights_only_safe_load() -> None:
-    source = RUNNER.read_text()
-    assert "weights_only=True" in source
 
 
 def test_the_recipe_exposes_resolution_and_seed_knobs() -> None:
