@@ -1,0 +1,29 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "r0b0tlab's 4.00 bits-per-weight EXL3 quantization of RadixArk/Qwen4-35B-A3B-Dflash2, a DFlash2 speculative drafter helper for Qwen4 35B-A3B; it is not served on its own.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "r0b0tlab",
+    "slug": "qwen4-35b-a3b-dflash2-exl3-4-00bpw-fad58cd4"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "r0b0tlab",
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/r0b0tlab/Qwen4-35B-A3B-DFlash2-EXL3-4.00bpw/blob/fad58cd4ad9a9d36df83f04cf2077ca9fad99bab/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B DFlash2 EXL3 4.00bpw draft",
+  "tags": [
+    "r0b0tlab",
+    "qwen4-35b-a3b-dflash2-exl3-4-00bpw"
+  ]
+}

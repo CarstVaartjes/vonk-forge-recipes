@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-sage-rexl3-5-64bpw-vcruz305-rexl3-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-sage-rexl3-5.64bpw",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries (up to 4 slots); reasoning_effort low for short probes; tool calls with tool_choice auto"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "NEM_A391_OFF",
+      "LOW_T_WEATHER"
+    ]
+  }
+}
