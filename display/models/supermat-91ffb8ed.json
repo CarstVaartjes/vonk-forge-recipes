@@ -1,0 +1,34 @@
+{
+  "capabilities": [
+    "material-estimation"
+  ],
+  "description": "Immutable public snapshot of oyiya/SuperMat at 91ffb8ed: PyTorch UNet checkpoints for single-image PBR decomposition (supermat.pth), six-view decomposition (supermat_mv.pth), and UV refinement (uv_refine_bc.pth, uv_refine_rm.pth). MIT Licence.",
+  "family_title": "SuperMat",
+  "identity": {
+    "publisher": "oyiya",
+    "slug": "supermat-91ffb8ed"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "hyj542682306 (oyiya)"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/oyiya/SuperMat/blob/91ffb8edaf259a1e5bbcbcd53b702ad44d70b709/README.md"
+  },
+  "lineage": {
+    "family": "supermat",
+    "generation": "SuperMat",
+    "line": "supermat",
+    "model": "supermat",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "SuperMat",
+  "tags": [
+    "oyiya",
+    "supermat"
+  ]
+}

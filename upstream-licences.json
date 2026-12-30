@@ -371,6 +371,12 @@
         "licenses/ggml-org/llama.cpp/LICENSE"
       ]
     },
+    "hyj542682306/SuperMat": {
+      "license": "MIT",
+      "texts": [
+        "adapters/image/supermat-pytorch/LICENSE"
+      ]
+    },
     "jakejharris/jjh-hy4-dgx-spark": {
       "license": "Apache-2.0",
       "texts": [

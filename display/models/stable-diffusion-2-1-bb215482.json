@@ -1,0 +1,25 @@
+{
+  "capabilities": [],
+  "description": "Immutable public snapshot of sd2-community/stable-diffusion-2-1 at bb215482, a community mirror of the removed Stability AI Stable Diffusion 2.1 repository. Used as the base diffusers pipeline (configs, tokenizer, VAE, CLIP text encoder, and UNet) for SuperMat. CreativeML OpenRAIL++-M.",
+  "family_title": "Stable Diffusion",
+  "identity": {
+    "publisher": "sd2-community",
+    "slug": "stable-diffusion-2-1-bb215482"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "stabilityai"
+    ],
+    "spdx": "LicenseRef-CreativeML-Open-RAIL-Plus-Plus-M",
+    "url": "https://huggingface.co/sd2-community/stable-diffusion-2-1/blob/bb2154823665391b4fb29b0b9cf82a198964ee05/README.md"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "Stable Diffusion 2.1",
+  "tags": [
+    "stabilityai",
+    "stable-diffusion-2-1"
+  ]
+}
