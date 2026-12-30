@@ -337,6 +337,7 @@ MINIMAL_MEDIA_PARAMETERS = {
     "mova-360p-diffusers-single": {"num-frames": 1, "num-inference-steps": 2},
     "mova-720p-diffusers-single": {"num-frames": 1, "num-inference-steps": 2},
     "bpt-pytorch-single": {"temperature": 0.5, "seed": 0},
+    "meshanything-v2-pytorch-single": {"sampling": "greedy", "seed": 0},
     "hunyuan-video-15-distilled-diffusers-single": {
         "num-frames": 1,
         "num-inference-steps": 2,
@@ -347,6 +348,11 @@ MINIMAL_MEDIA_PARAMETERS = {
     },
     "hunyuan-video-15-i2v-step-distilled-diffusers-single": {"num-frames": 1},
     "partcrafter-pytorch-single": {"num-parts": 2, "seed": 0},
+    "partfield-pytorch-single": {
+        "num-clusters": 8,
+        "clustering": "agglomerative",
+        "seed": 0,
+    },
     "ltx-2-19b-dev-fp4-pytorch-single": {"num-frames": 1, "num-inference-steps": 2},
     "fasth3-8step-v2-drowzeys-tensorfold-single": {"num-frames": 124},
     "fasth3-qad-v2-atakann-pytorch-single": {"num-frames": 124},
