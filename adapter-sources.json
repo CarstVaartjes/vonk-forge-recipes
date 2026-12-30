@@ -370,6 +370,7 @@
         "adapters/image/marigold-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/rgbx-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/image/supermat-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/atakann-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/vcruz305-layer-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/nemotron/zacksample-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",

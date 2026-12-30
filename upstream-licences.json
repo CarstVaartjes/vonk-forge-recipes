@@ -353,6 +353,12 @@
         "licenses/ggml-org/llama.cpp/LICENSE"
       ]
     },
+    "hyj542682306/SuperMat": {
+      "license": "MIT",
+      "texts": [
+        "adapters/image/supermat-pytorch/LICENSE"
+      ]
+    },
     "kindlingai/recipes": {
       "license": "MIT",
       "texts": [

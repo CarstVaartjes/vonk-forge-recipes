@@ -1,0 +1,78 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-b64379541c69-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b64379541c69cf906839a28285ebd764dd42541183b94356ba7789194afdcbdd",
+      "size_bytes": 4312
+    },
+    {
+      "id": "supermat-21d171726e81-41697c758c",
+      "path": "supermat.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "21d171726e8170e1ed566985be68ef3c5009d762800926ad85c1f288747b7b29",
+      "size_bytes": 3541172771
+    },
+    {
+      "id": "supermat-mv-fa700419d159-94866976e5",
+      "path": "supermat_mv.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "fa700419d159dd50cb8e7dd67549f5a141a70451f41133f5524af93535ce1d82",
+      "size_bytes": 3547649541
+    },
+    {
+      "id": "uv-refine-bc-9f633f68d7a3-0ad8ef7c15",
+      "path": "uv_refine_bc.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9f633f68d7a398b11fcb6953688d3b135bd06b7b16481454c2fa29e1667c123e",
+      "size_bytes": 3463927399
+    },
+    {
+      "id": "uv-refine-rm-485b14e30031-877dd2360a",
+      "path": "uv_refine_rm.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "485b14e30031275b2247e0923252dd3acf6beb2590cc43b23e76e86494c554cc",
+      "size_bytes": 3463927399
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "oyiya",
+      "slug": "supermat-91ffb8ed"
+    },
+    "publisher": "oyiya",
+    "slug": "supermat-91ffb8ed",
+    "variant": "91ffb8ed",
+    "version": "91ffb8ed"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/oyiya/SuperMat",
+    "revision": "91ffb8edaf259a1e5bbcbcd53b702ad44d70b709"
+  }
+}

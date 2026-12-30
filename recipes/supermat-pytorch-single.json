@@ -1,0 +1,379 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/image/supermat-pytorch"
+      },
+      "dockerfile": "adapters/image/supermat-pytorch/Dockerfile",
+      "network": {
+        "hosts": [
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "supermat-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "image-job",
+      "input": {
+        "max_bytes": 33554432,
+        "media_types": [
+          "image/jpeg",
+          "image/png"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "One PNG or JPEG foreground object image or render; at most 4096x4096 pixels, never resized silently on input. RGBA images are alpha-composited over mid-gray (0.5, 0.5, 0.5); opaque images are treated as full foreground.",
+            "extensions": [
+              ".jpeg",
+              ".jpg",
+              ".png"
+            ],
+            "id": "image",
+            "label": "Image",
+            "max_file_bytes": 33554432,
+            "max_files": 1,
+            "max_total_bytes": 33554432,
+            "media_types": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 268435456,
+        "slots": [
+          {
+            "description": "Three 8-bit RGB PNGs resampled to the input size: albedo.png, roughness.png and metallic.png.",
+            "extensions": [
+              ".png"
+            ],
+            "id": "maps",
+            "label": "Maps",
+            "max_file_bytes": 67108864,
+            "max_files": 3,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "image/png"
+            ],
+            "min_files": 3
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "supermat-21d171726e81-41697c758c",
+          "id": "primary-001",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "ddea200d56d92b5cc6792242c34cfc2fbd4fb55e8917c36d1ed4363bcc2e773e",
+        "kind": "model",
+        "publisher": "oyiya",
+        "slug": "supermat-91ffb8ed"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "preprocessor-config-2a1da83b5e10-ace603b1da",
+          "id": "base-001",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-index-14d34c52a8af-ee03ace9a3",
+          "id": "base-002",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "scheduler-config-4cd9b9597ca6-67ecb3dc37",
+          "id": "base-003",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-6b34b0bf6cff-bcfd37e83e",
+          "id": "base-004",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-cce6febb0b6d-c8edafe2db",
+          "id": "base-005",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-9fd691f7c803-ebbb0f71ea",
+          "id": "base-006",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-f118ab3a9832-9a6c011314",
+          "id": "base-007",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-87a3154f0990-47a6faaf45",
+          "id": "base-008",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-e089ad92ba36-8c35116cc3",
+          "id": "base-009",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-dc987e214928-479c438b53",
+          "id": "base-010",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-1238522277c4-8fb9f5bde2",
+          "id": "base-011",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-d69281aa3f6a-101abd63da",
+          "id": "base-012",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-a1d993488569-86e9ee3b4f",
+          "id": "base-013",
+          "mount": {
+            "target": "/models/sd2-1"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "base-model",
+      "model": {
+        "content_sha256": "b4bbaca062b4fc64b1c71086922ba604c00dfbf51664c151329f829c1179f472",
+        "kind": "model",
+        "publisher": "sd2-community",
+        "slug": "stable-diffusion-2-1-bb215482"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "hyj542682306 (oyiya)",
+      "stabilityai"
+    ],
+    "source_reference": "https://github.com/hyj542682306/SuperMat/tree/4fe25bc6cb8cb7a3ed81ce74512f760dd33f80f4"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "image/png"
+      },
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "base-model",
+        "setting": null,
+        "value": "/models/sd2-1"
+      },
+      {
+        "name": "resolution",
+        "setting": "resolution",
+        "value": null
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "resolution": {
+        "change_effect": "none",
+        "maximum": 1024,
+        "minimum": 256,
+        "value": 512
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 0
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 8702728835,
+            "image_bytes": 10000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 20000000000,
+            "reserve_bytes": 4000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "image-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/tiny.png",
+            "input_slots": {
+              "image": "qualification/fixtures/tiny.png"
+            },
+            "output_slot": "maps",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "image-job"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+This build context embeds hyj542682306's SuperMat single-image PBR material estimation
+modules (https://github.com/hyj542682306/SuperMat at commit
+4fe25bc6cb8cb7a3ed81ce74512f760dd33f80f4, MIT Licence). The three upstream files are
+byte-identical to that commit: src/models/supermat_unet_2d_condition.py,
+src/pipelines/pipeline_supermat_stable_diffusion.py and LICENSE.
+
+The creator's multi-view attention processor (which imports xformers unconditionally),
+UV refinement UNet, CLI scripts, example images and requirements.txt are left out.
+run.py replaces inference_supermat.py for the signed Vonk job contract:
+- converts pipe.unet to SuperMatUNet2DConditionModel with replicate_num=2 (matching
+  SuperMatAdapterWrapper.convert without importing the UV refinement module);
+- loads supermat.pth with torch.load(..., map_location="cpu", weights_only=True);
+- alpha-composites RGBA inputs over (0.5, 0.5, 0.5) gray after EXIF orientation, runs
+  single-step DDIMScheduler(timestep_spacing="trailing") inference at the chosen
+  working resolution (default 512), splits the ORM branch into roughness (G) and
+  metallic (B) RGB PNGs, and resamples albedo.png, roughness.png and metallic.png back
+  to the input image size.
+
+The weights are not part of this build context: oyiya/SuperMat (MIT Licence) and the
+base diffusers pipeline sd2-community/stable-diffusion-2-1 (CreativeML OpenRAIL++-M)
+are mounted at runtime.
