@@ -50,10 +50,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "0e3657a23fdf05da6ea55ab9297ca0062f4897ed00098cbf332a92278e72addc",
+        "content_sha256": "05fea5552a093318dbb299cec68b74992d25706acba4c0b5affffae1436b9637",
         "kind": "model",
         "publisher": "dealignai",
-        "slug": "deepseek-v4-1-flash-1214-uncensored-janght3-0-f09e00cd"
+        "slug": "deepseek-v4-1-flash-1214-uncensored-janght3-0-a2e59b0a"
       }
     }
   ],
@@ -71,18 +71,14 @@
             {
               "name": "trim-off",
               "value": "0.30"
-            },
-            {
-              "name": "trim-on",
-              "value": "0.15"
             }
           ],
-          "help": "Leaves out up to 30% of the expert weight with thinking off and 15% with thinking on. The creator reports 69.9 instead of 58.7 tokens a second for prose and 143.8 instead of 112.9 for code with one user, and fewer exact matches in his editing test (85.3% instead of 89.1%).",
+          "help": "Leaves out up to 30% of the expert weight per written word with thinking off; the others take over that weight. Thinking stays unpruned: the creator reports TRIM_ON above 0 made endless thinking likelier (23 of 47 long replies hit the token limit with 0.15, 9 of 48 without). The creator reports 69.9 vs 58.7 tokens/s prose and 143.8 vs 112.9 code with one user. Lossy; off is the creator's default.",
           "label": "On",
           "value": "on"
         }
       ],
-      "help": "The creator's speed mode (TRIM_OFF and TRIM_ON): for each written token the engine leaves out the lightest experts. It never does this while reading the prompt. Lossy; off is the creator's default.",
+      "help": "The creator's speed mode (TRIM_OFF): for each written token the engine leaves out the lightest experts when thinking is off. It never does this while reading the prompt. Thinking stays unpruned (TRIM_ON=0). Lossy; off is the creator's default.",
       "label": "Speed mode",
       "name": "speed_mode"
     },
@@ -101,7 +97,7 @@
               "value": 1
             }
           ],
-          "help": "Reads PNG, JPEG and WebP images sent inside the request as data URLs, up to 16 images and 4,096 image tokens in one request. The creator saw about 0.4 GB less free memory on the first Spark; the memory figure for this choice adds that and is an estimate.",
+          "help": "Reads PNG, JPEG and WebP images sent inside the request as data URLs, up to 32 images and 16,384 image tokens in one request. Pictures being read share 256 MiB of the head's memory (13 large pictures); the creator saw about 0.4 GB less free memory on the first Spark, and the memory figure for this choice adds that and is an estimate.",
           "label": "On",
           "memory": {
             "entrypoint": {
@@ -125,11 +121,11 @@
       "dealignai",
       "DeepSeek AI"
     ],
-    "source_reference": "https://github.com/Blackwellboy/dsv41-1214-oceans12-be/tree/5848264307ae4406b1475ad937dd01ba64b45523"
+    "source_reference": "https://github.com/Blackwellboy/dsv41-1214-oceans12-be/tree/69e0e95863d19a6653ebea7a60c6c3df4947bd1a"
   },
   "release": {
-    "released_at": "2026-12-25",
-    "version": "0.2.2"
+    "released_at": "2026-12-29",
+    "version": "0.3.0"
   },
   "runtime": {
     "arguments": [
@@ -217,7 +213,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 411993430240,
+            "artifact_bytes": 411990281422,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 110000000000
@@ -234,7 +230,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 411993430240,
+            "artifact_bytes": 411990281422,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 110000000000
