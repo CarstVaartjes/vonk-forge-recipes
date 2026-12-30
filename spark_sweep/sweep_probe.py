@@ -43,7 +43,7 @@ from vonk_forge_contracts import (
 )
 
 from . import memory, policy
-from .catalog import Recipe
+from .catalog import Recipe, fetch_fleet
 from .chat_probe import chat_facts
 from .identity import AcceptedRequest
 from .lifecycle import RecipeStatus
@@ -55,6 +55,7 @@ from .smoke import HttpConfig
 from .stop import StopMode
 from .sweep_contract import HoldEnd, SweepSlotPhase, move_slot
 from .sweep_support import alias_for
+from .vonkctl import VonkctlError
 
 if TYPE_CHECKING:
     from .run import Sweep
@@ -63,11 +64,6 @@ if TYPE_CHECKING:
 # so this only ends a worker stuck outside a request.
 PROBE_GRACE_SECONDS = 60.0
 PROBE_BACKFILL_KEY = "quick_probe_backfill"
-
-
-class ProbeBackfillState(StrEnum):
-    STARTED = "started"
-    DONE = "done"
 
 
 class ProbeBackfillMode(StrEnum):
@@ -82,7 +78,6 @@ class ProbeBackfillMarker(BaseModel):
     suite: QuickProbeSuite
     at: float
     mode: ProbeBackfillMode
-    state: ProbeBackfillState = ProbeBackfillState.STARTED
 
 
 def has_quick_probe(
@@ -318,40 +313,20 @@ class SweepProbe:
             f"{probe.measured}/{len(probe.lanes)} lanes measured"
             + (f"; the probe crashed: {crash}" if crash else "")
         )
-        if slot.get("probe_only"):
-            self._set_probe_backfill_done(key)
 
     def _mark_probe_backfill(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         key: str,
         content_sha256: str,
         mode: ProbeBackfillMode,
-        state: ProbeBackfillState = ProbeBackfillState.STARTED,
     ) -> None:
         marker = ProbeBackfillMarker(
             content_sha256=content_sha256,
             suite=CURRENT_QUICK_PROBE_SUITE,
             at=self.clock.now(),
             mode=mode,
-            state=state,
         )
         self.state.entry(key)[PROBE_BACKFILL_KEY] = marker.model_dump(mode="json")
-
-    def _set_probe_backfill_done(self: Sweep, key: str) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        entry = self.state.recipes.get(key)
-        if entry is None:
-            return
-        raw = entry.get(PROBE_BACKFILL_KEY)
-        if raw is None:
-            return
-        try:
-            marker = ProbeBackfillMarker.model_validate(raw)
-        except (ValidationError, TypeError, ValueError):
-            return
-        if marker.state is not ProbeBackfillState.DONE:
-            entry[PROBE_BACKFILL_KEY] = marker.model_copy(
-                update={"state": ProbeBackfillState.DONE}
-            ).model_dump(mode="json")
 
     def _finish_probe_only(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
@@ -361,7 +336,6 @@ class SweepProbe:
         reason: str | None = None,
     ) -> None:
         """End a probe-only slot before ``PROBING`` without changing its recipe status."""
-        self._set_probe_backfill_done(key)
         self.state.event(
             f"probe-only backfill of {key} ended ({end})"
             + (f": {reason}" if reason else "")
@@ -418,8 +392,11 @@ class SweepProbe:
     def _loaded_run_for_probe(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         recipe: Recipe,
-    ) -> tuple[str, list[str], str] | None:
-        """An already-serving healthy run for ``recipe`` on unheld online Sparks."""
+    ) -> tuple[str, list[str], str, dict[str, str] | None] | None:
+        """An already-serving healthy run for ``recipe`` at its exact revision on unheld Sparks.
+
+        Fails closed when ``vonkctl fleet`` omits or reports a different ``recipe_revision_id``.
+        """
         if not self.fleet.sparks:
             return None
         online = {s.id for s in self.sparks()}
@@ -437,10 +414,16 @@ class SweepProbe:
                 and p.healthy
                 and p.route_state == "published"
                 and p.run_state == "running"
+                and p.recipe_revision_id == recipe.revision_id
             ]
             run_ids = {p.run_id for p in found}
             if len(found) == recipe.node_count and len(run_ids) == 1:
-                return alias, sorted(p.node_id for p in found), run_ids.pop()
+                choices = (
+                    dict(found[0].option_choices)
+                    if found[0].option_choices is not None
+                    else None
+                )
+                return alias, sorted(p.node_id for p in found), run_ids.pop(), choices
         return None
 
     def _export_sweep_assignments(self: Sweep) -> dict[str, dict[str, Any]] | None:  # pyright: ignore[reportGeneralTypeIssues]
@@ -465,13 +448,18 @@ class SweepProbe:
         run_id: str,
         assignment: Mapping[str, Any],
         now: float,
+        fleet_choices: dict[str, str] | None = None,
     ) -> bool:
         """Mark durably, open a probe-only slot on an already-loaded run, and start probing."""
         raw_choices = assignment.get("option_choices")
         choices = (
-            {str(k): str(v) for k, v in raw_choices.items()}
-            if isinstance(raw_choices, Mapping)
-            else {}
+            fleet_choices
+            if fleet_choices is not None
+            else (
+                {str(k): str(v) for k, v in raw_choices.items()}
+                if isinstance(raw_choices, Mapping)
+                else {}
+            )
         )
         names = {s.id: s.name for s in self.sparks()}
         # Persist the marker before starting the probe so a crash never repeats it.
@@ -505,7 +493,6 @@ class SweepProbe:
         self.state.save()
         phase = self._probe_after_pass(recipe.key, slot, recipe, None)
         if phase is not SweepSlotPhase.PROBING:
-            self._set_probe_backfill_done(recipe.key)
             del self.state.slots[recipe.key]
             self.state.save()
             return False
@@ -522,8 +509,14 @@ class SweepProbe:
         candidates = self._probe_backfill_candidates()
         if not candidates:
             return False
+        try:
+            self.fleet = fetch_fleet(self.vk, self.cfg.default_spark_memory)
+        except VonkctlError:
+            return False
         # 1. Prefer a Working recipe that is already loaded in the sweep profile.
-        loaded: list[tuple[Recipe, tuple[str, list[str], str]]] = []
+        loaded: list[
+            tuple[Recipe, tuple[str, list[str], str, dict[str, str] | None]]
+        ] = []
         for recipe in candidates:
             found = self._loaded_run_for_probe(recipe)
             if found is not None:
@@ -531,18 +524,21 @@ class SweepProbe:
         if loaded:
             assignments = self._export_sweep_assignments()
             if assignments is not None:
-                for recipe, (alias, node_ids, run_id) in loaded:
+                for recipe, (alias, node_ids, run_id, fleet_choices) in loaded:
                     assignment = assignments.get(alias)
                     if (
                         assignment is None
                         or assignment.get("recipe_selector") != recipe.key
                     ):
                         continue
-                    rev = assignment.get("recipe_revision_id")
-                    if isinstance(rev, str) and rev and rev != recipe.revision_id:
-                        continue
                     if self._start_loaded_probe(
-                        recipe, alias, node_ids, run_id, assignment, now
+                        recipe,
+                        alias,
+                        node_ids,
+                        run_id,
+                        assignment,
+                        now,
+                        fleet_choices=fleet_choices,
                     ):
                         return True
         if not allow_load:

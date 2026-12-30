@@ -1404,8 +1404,11 @@ class FakeFleet:
         self.fleet_reads += 1
         flaky = self.fleet_reads <= self.flaky_fleet_reads
         for node_id, name in self.sparks:
-            loaded = [
-                {
+            loaded = []
+            for run in self.runs:
+                if node_id not in run["node_ids"]:
+                    continue
+                entry: dict[str, Any] = {
                     "alias": run["alias"],
                     "run_id": run["run_id"],
                     "healthy": run["ready"],
@@ -1415,9 +1418,20 @@ class FakeFleet:
                     else "pending",
                     "run_state": "running" if run["ready"] else "starting",
                 }
-                for run in self.runs
-                if node_id in run["node_ids"]
-            ]
+                revision = (
+                    run["recipe_revision_id"]
+                    if "recipe_revision_id" in run
+                    else (
+                        f"rev-{self.recipes[run['recipe']].content}"
+                        if run.get("recipe") in self.recipes
+                        else None
+                    )
+                )
+                if revision is not None:
+                    entry["recipe_revision_id"] = revision
+                if isinstance(run.get("option_choices"), dict):
+                    entry["option_choices"] = dict(run["option_choices"])
+                loaded.append(entry)
             nodes.append(
                 {
                     "id": node_id,

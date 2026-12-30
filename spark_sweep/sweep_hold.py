@@ -480,8 +480,6 @@ class SweepHold:
                 self.state.event(
                     f"quick probe of {key} ended ({end}) unreadable: {type(error).__name__}"
                 )
-                if slot.get("probe_only"):
-                    self._set_probe_backfill_done(key)
                 move_slot(slot, SweepSlotPhase.FINISHED)
                 self.state.save()
                 return

@@ -86,7 +86,6 @@ class SweepApply:
                     return None
                 if probe_only:
                     self._rollback(added, f"probe-only profile edit failed: {error}")
-                    self._set_probe_backfill_done(recipe.key)
                     self.state.event(
                         f"probe-only backfill of {recipe.key} skipped: profile edit failed: {error}"
                     )
@@ -126,7 +125,6 @@ class SweepApply:
             self._rollback(added, f"review failed: {review.error_text}")
             if probe_only:
                 for placement in added:
-                    self._set_probe_backfill_done(placement.recipe.key)
                     self.state.event(
                         f"probe-only backfill of {placement.recipe.key} skipped: "
                         f"review failed: {review.error_text}"
@@ -172,7 +170,6 @@ class SweepApply:
             )
             for placement in unnamed:
                 if probe_only:
-                    self._set_probe_backfill_done(placement.recipe.key)
                     self.state.event(
                         f"probe-only backfill of {placement.recipe.key} skipped: "
                         "review names no recipe revision"
@@ -186,7 +183,6 @@ class SweepApply:
                 )
             for placement in wrong:
                 if probe_only:
-                    self._set_probe_backfill_done(placement.recipe.key)
                     self.state.event(
                         f"probe-only backfill of {placement.recipe.key} skipped: "
                         "review names another recipe revision"
@@ -232,7 +228,6 @@ class SweepApply:
                     held, f"probe-only backfill will not clear running {names}"
                 )
                 for placement in held:
-                    self._set_probe_backfill_done(placement.recipe.key)
                     self.state.event(
                         f"probe-only backfill of {placement.recipe.key} skipped: "
                         f"run already kept ({', '.join(names)})"
@@ -304,7 +299,6 @@ class SweepApply:
             )
             if probe_only:
                 for placement in storage_blocked:
-                    self._set_probe_backfill_done(placement.recipe.key)
                     self.state.event(
                         f"probe-only backfill of {placement.recipe.key} skipped: "
                         "storage does not fit"
@@ -347,7 +341,6 @@ class SweepApply:
                     + ", ".join(p.recipe.key for p in added),
                 )
                 for placement in added:
-                    self._set_probe_backfill_done(placement.recipe.key)
                     self.state.event(
                         f"probe-only backfill of {placement.recipe.key} skipped: "
                         "review blocked"
@@ -409,7 +402,6 @@ class SweepApply:
             if probe_only:
                 self.state.data["loads"].pop(key, None)
                 for placement in added:
-                    self._set_probe_backfill_done(placement.recipe.key)
                     self.state.slots.pop(placement.recipe.key, None)
                     self.state.event(
                         f"probe-only backfill of {placement.recipe.key} skipped: "

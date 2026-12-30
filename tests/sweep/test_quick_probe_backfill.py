@@ -22,17 +22,18 @@ from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.documents import ROOT, recipe_api
 from spark_sweep.identity import current_identity
 from spark_sweep.lifecycle import RecipeStatus
+from spark_sweep.owner import OwnerStatus
 from spark_sweep.quick_probe import burst, runner
 from spark_sweep.quick_probe.budget import Budget
 from spark_sweep.quick_probe.client import ProbeGapError
 from spark_sweep.quick_probe.plan import ProbePlan
 from spark_sweep.quick_probe.runner import ProbeStep, result
+from spark_sweep.sweep_contract import SweepSlotPhase, SweepWait, SweepWaitReason
 from spark_sweep.sweep_fleet import SWEEP_LABEL
 from spark_sweep.sweep_probe import (
     PROBE_BACKFILL_KEY,
     ProbeBackfillMarker,
     ProbeBackfillMode,
-    ProbeBackfillState,
     has_quick_probe,
     probe_backfill_marked,
 )
@@ -206,16 +207,15 @@ def test_has_quick_probe_matches_content_and_current_suite() -> None:
 
 def test_probe_backfill_marked_matches_and_fails_closed_on_corrupt_marker() -> None:
     assert not probe_backfill_marked({}, CONTENT_A)
-    started = ProbeBackfillMarker(
+    marker = ProbeBackfillMarker(
         content_sha256=CONTENT_A,
         suite=CURRENT_QUICK_PROBE_SUITE,
         at=1.0,
         mode=ProbeBackfillMode.IDLE,
-        state=ProbeBackfillState.STARTED,
     ).model_dump(mode="json")
-    assert probe_backfill_marked({PROBE_BACKFILL_KEY: started}, CONTENT_A)
+    assert probe_backfill_marked({PROBE_BACKFILL_KEY: marker}, CONTENT_A)
     # Different content is not suppressed by the old marker.
-    assert not probe_backfill_marked({PROBE_BACKFILL_KEY: started}, CONTENT_B)
+    assert not probe_backfill_marked({PROBE_BACKFILL_KEY: marker}, CONTENT_B)
     # A corrupted marker fails closed so it can never cause a repeat loop.
     assert probe_backfill_marked({PROBE_BACKFILL_KEY: {"bad": True}}, CONTENT_A)
     assert probe_backfill_marked({PROBE_BACKFILL_KEY: "not-a-dict"}, CONTENT_A)
@@ -248,7 +248,6 @@ def test_idle_fleet_backfills_working_recipe_without_running_smoke(
     assert marker.content_sha256 == CONTENT_A
     assert marker.suite == CURRENT_QUICK_PROBE_SUITE
     assert marker.mode is ProbeBackfillMode.IDLE
-    assert marker.state is ProbeBackfillState.DONE
 
 
 def test_already_loaded_working_recipe_is_probed_without_loading_or_removing(
@@ -302,15 +301,14 @@ def test_already_loaded_working_recipe_is_probed_without_loading_or_removing(
         sweep.state.recipes[KEY_A][PROBE_BACKFILL_KEY]
     )
     assert marker.mode is ProbeBackfillMode.ALREADY_LOADED
-    assert marker.state is ProbeBackfillState.DONE
     # The pre-existing assignment stays in the sweep profile.
     assert any(a["assignment_name"] == alias for a in profile["assignments"])
 
 
-def test_already_loaded_with_wrong_revision_is_not_probed_directly(
-    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("reported_revision", ["old-revision", None])
+def test_already_loaded_with_wrong_or_missing_revision_is_not_probed_directly(
+    tmp_path: Path, gateway: Gateway, reported_revision: str | None
 ) -> None:
-    monkeypatch.setattr(burst, "STAGGER_SECONDS", 0.0)
     fake = _fake("a", CONTENT_A)
     sweep, fleet, _ = _make_backfill_sweep(tmp_path, gateway, [fake])
     _seed_working(sweep, KEY_A)
@@ -319,7 +317,6 @@ def test_already_loaded_with_wrong_revision_is_not_probed_directly(
         {
             "assignment_name": "a",
             "recipe_selector": KEY_A,
-            "recipe_revision_id": "old-revision",
         }
     )
     fleet.runs.append(
@@ -328,10 +325,10 @@ def test_already_loaded_with_wrong_revision_is_not_probed_directly(
             "node_ids": ["spk_a"],
             "alias": "a",
             "recipe": KEY_A,
+            "recipe_revision_id": reported_revision,
             "ready": True,
         }
     )
-    sweep.refresh_catalog()
 
     assert not sweep._schedule_probe_backfill(sweep.clock.now(), allow_load=False)
     assert KEY_A not in sweep.state.slots
@@ -387,7 +384,7 @@ def test_owner_activity_and_foreign_runs_block_backfill(
     fake = _fake("a", CONTENT_A)
     sweep, fleet, _ = _make_backfill_sweep(tmp_path, gateway, [fake])
     _seed_working(sweep, KEY_A)
-    # Foreign run sitting on the Spark (not in own_aliases) must not be evicted.
+    # Foreign run appearing between catalog passes must be observed live and not evicted.
     fleet.runs.append(
         {
             "run_id": "run-foreign",
@@ -397,8 +394,14 @@ def test_owner_activity_and_foreign_runs_block_backfill(
             "ready": True,
         }
     )
-    sweep.refresh_catalog()
 
+    assert not sweep._schedule_probe_backfill(sweep.clock.now(), allow_load=True)
+    assert KEY_A not in sweep.state.slots
+    assert PROBE_BACKFILL_KEY not in sweep.state.recipes[KEY_A]
+
+    # Owner pause also blocks backfill even when the fleet is empty.
+    fleet.runs.clear()
+    sweep.owner_status = OwnerStatus(paused=True, reason="owner active")
     assert not sweep._schedule_probe_backfill(sweep.clock.now(), allow_load=True)
     assert KEY_A not in sweep.state.slots
     assert PROBE_BACKFILL_KEY not in sweep.state.recipes[KEY_A]
@@ -429,8 +432,8 @@ def test_durable_marker_written_before_crash_prevents_repeat(
 
     assert len(saved_before_apply) == 1
     marker = ProbeBackfillMarker.model_validate(saved_before_apply[0])
-    assert marker.state is ProbeBackfillState.STARTED
     assert marker.content_sha256 == CONTENT_A
+    assert marker.mode is ProbeBackfillMode.IDLE
 
     # Restarting after the crash sees the durable marker and does not repeat.
     sweep._apply = original_apply
@@ -452,7 +455,7 @@ def test_failed_backfill_load_preserves_working_status_and_does_not_repeat(
     assert entry["status"] == RecipeStatus.PASSED
     assert entry["attempts"] == 4
     marker = ProbeBackfillMarker.model_validate(entry[PROBE_BACKFILL_KEY])
-    assert marker.state is ProbeBackfillState.DONE
+    assert marker.mode is ProbeBackfillMode.IDLE
     assert not _rows(tmp_path, "smoke")
     # Exactly one backfill add/load attempt on the sweep profile (excluding pin profile).
     add_calls = [
@@ -481,7 +484,7 @@ def test_blocked_review_during_backfill_preserves_working_status(
     assert entry["status"] == RecipeStatus.PASSED
     assert entry["attempts"] == 2
     marker = ProbeBackfillMarker.model_validate(entry[PROBE_BACKFILL_KEY])
-    assert marker.state is ProbeBackfillState.DONE
+    assert marker.mode is ProbeBackfillMode.IDLE
     assert not sweep._schedule_probe_backfill(sweep.clock.now(), allow_load=True)
 
 
@@ -532,8 +535,40 @@ def test_owner_preemption_during_backfill_preserves_working_status(
     assert entry["status"] == RecipeStatus.PASSED
     assert entry["attempts"] == 5
     marker = ProbeBackfillMarker.model_validate(entry[PROBE_BACKFILL_KEY])
-    assert marker.state is ProbeBackfillState.DONE
+    assert marker.mode is ProbeBackfillMode.IDLE
     [row] = _rows(tmp_path, "quick-probe")
     assert row["end"] == "preempted"
     # Preempted backfill is not repeated after the owner leaves.
     assert not sweep._schedule_probe_backfill(sweep.clock.now(), allow_load=True)
+
+
+def test_expire_wait_on_probe_only_slot_leaves_passed_entry_clean(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    fake = _fake("a", CONTENT_A)
+    sweep, _, _ = _make_backfill_sweep(tmp_path, gateway, [fake])
+    _seed_working(sweep, KEY_A, attempts=3)
+    slot: dict[str, Any] = {
+        "phase": SweepSlotPhase.LOADING,
+        "request_key": "req-probe",
+        "alias": "a",
+        "node_ids": ["spk_a"],
+        "probe_only": True,
+    }
+    sweep.state.slots[KEY_A] = slot
+    watch = {
+        "wait": SweepWait(
+            reason=SweepWaitReason.ENDPOINT_PUBLICATION, detail="waiting"
+        ).model_dump(mode="json"),
+        "wait_started_at": sweep.clock.now() - 600.0,
+        "wait_deadline": sweep.clock.now() - 1.0,
+    }
+
+    sweep._expire_wait(KEY_A, slot, watch)
+
+    assert slot["phase"] is SweepSlotPhase.FINISHED
+    entry = sweep.state.recipes[KEY_A]
+    assert entry["status"] == RecipeStatus.PASSED
+    assert entry["attempts"] == 3
+    for untouched in ("exit_repeat", "controller_wait", "wait_deferral", "not_before"):
+        assert untouched not in entry
