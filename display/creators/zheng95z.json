@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/zheng95z",
+      "https://github.com/zheng95z/rgbx",
+      "https://huggingface.co/zheng95z/rgb-to-x"
+    ],
+    "summary": "zheng95z is the GitHub and Hugging Face handle of the first author of the RGB-X research paper (ACM SIGGRAPH 2024), which introduces a diffusion model that estimates intrinsic surface channels from a photo and a companion model that synthesises a realistic image from those channels. The code lives in the zheng95z/rgbx repository and the published weights on Hugging Face under the same handle, released under Adobe's research licence."
+  },
+  "homepage": "https://github.com/zheng95z",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/zheng95z"
+  ],
+  "slug": "zheng95z",
+  "title": "zheng95z"
+}

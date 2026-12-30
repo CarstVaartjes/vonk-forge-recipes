@@ -1,0 +1,22 @@
+This build context embeds zheng95z's RGB-X RGB->X inference pipeline
+(https://github.com/zheng95z/rgbx at commit 977e0df27d369d3e68900399f59a42b0156d4440,
+Adobe Research License). The two upstream files are byte-identical to that commit:
+rgb2x/pipeline_rgb2x.py and LICENSE. The creator's demo script, its image loader, its
+example image and its environment.yml are left out: run.py replaces the demo's Gradio
+loop for the signed job contract, reads the image with Pillow, and requires the locked
+dependencies in requirements.lock. The Docker build verifies those bytes at build time
+through the repository's vendored-upstream check.
+
+The only change from the creator's demo loop: an image whose aspect ratio would round a
+resized side below 8 pixels keeps that side at 8 pixels (the creator's floor-to-multiple
+of 8 would give 0). Everything else — the creator's prompts, sRGB-to-linear input, the
+1000-pixel working size, fp16 pipeline with DDIMScheduler(rescale_betas_zero_snr=True,
+timestep_spacing="trailing"), 50 default steps, one pass per requested channel, and the
+output resampled back to the input's size — follows rgb2x/gradio_demo_rgb2x.py.
+
+The vendored LICENSE applies to this code and to the model weights; the weights are not
+part of this build context and are published separately under the same Adobe Research
+License (noncommercial research use only).
+
+The files under run.py and requirements.* are Vonk Forge wrappers for the signed job
+contract.

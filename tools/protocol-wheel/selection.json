@@ -49,6 +49,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/image/rgbx-pytorch",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/ming/atakann-image-job-single",
       "wheel_directory": ""
     },

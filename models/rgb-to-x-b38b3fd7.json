@@ -1,0 +1,159 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-496bfe97ea29-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "496bfe97ea29ce317847f55144d29dfc3064e0ab8b1c650ac92baba4cc5145c7",
+      "size_bytes": 3625
+    },
+    {
+      "id": "readme-f8b15df4b9c8-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f8b15df4b9c8a5746450783b30725107b4c4d79a7851fa4aecc6c9642bb41f54",
+      "size_bytes": 11
+    },
+    {
+      "id": "model-index-76d34ab8f13f-ee03ace9a3",
+      "path": "model_index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "76d34ab8f13f450e95661a13a0a40a09c6d53af2a42c979c9988ea8279466f8e",
+      "size_bytes": 442
+    },
+    {
+      "id": "scheduler-config-187b0fbc5721-67ecb3dc37",
+      "path": "scheduler/scheduler_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "187b0fbc5721162efc1feb7677f0d413218b1302bf4046cc7dd7714edf1af593",
+      "size_bytes": 533
+    },
+    {
+      "id": "config-92a5fadf5bd9-bcfd37e83e",
+      "path": "text_encoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "92a5fadf5bd906a92cbab31702992998527f3e474e6c0e3eef80ac1dd19dfe54",
+      "size_bytes": 607
+    },
+    {
+      "id": "model-67e013543d4f-c8edafe2db",
+      "path": "text_encoder/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "67e013543d4fac905c882e2993d86a2d454ee69dc9e8f37c0c23d33a48959d15",
+      "size_bytes": 1361596304
+    },
+    {
+      "id": "merges-9fd691f7c803-ebbb0f71ea",
+      "path": "tokenizer/merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "size_bytes": 524619
+    },
+    {
+      "id": "special-tokens-map-f118ab3a9832-9a6c011314",
+      "path": "tokenizer/special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+      "size_bytes": 460
+    },
+    {
+      "id": "tokenizer-config-19d7b034cb0c-47a6faaf45",
+      "path": "tokenizer/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "19d7b034cb0cc3ce9766c2231373ab8aa8991fc72e2c8f76558bfaae3de0d563",
+      "size_bytes": 737
+    },
+    {
+      "id": "vocab-e089ad92ba36-8c35116cc3",
+      "path": "tokenizer/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "size_bytes": 1059962
+    },
+    {
+      "id": "config-65638bf398c2-479c438b53",
+      "path": "unet/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "65638bf398c26bf07341b892e21fdb5823f70cced261f52eff3b88b85c3d3bb8",
+      "size_bytes": 1798
+    },
+    {
+      "id": "diffusion-pytorch-model-6166d8c35c41-8fb9f5bde2",
+      "path": "unet/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "6166d8c35c4161b521987369a95b2a5cc1cc845d1e307e05d1a44f37071425a5",
+      "size_bytes": 3463772592
+    },
+    {
+      "id": "config-e6cbff1cfee4-101abd63da",
+      "path": "vae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e6cbff1cfee4b39a6177bd94086a5613bcd52489ea8c275f77e9e3716a31a0e1",
+      "size_bytes": 653
+    },
+    {
+      "id": "diffusion-pytorch-model-2aa1f43011b5-86e9ee3b4f",
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2aa1f43011b553a4cba7f37456465cdbd48aab7b54b9348b890e8058ea7683ec",
+      "size_bytes": 334643268
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "zheng95z",
+      "slug": "rgb-to-x"
+    },
+    "publisher": "zheng95z",
+    "slug": "rgb-to-x-b38b3fd7",
+    "variant": "b38b3fd7",
+    "version": "b38b3fd7"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/zheng95z/rgb-to-x",
+    "revision": "b38b3fd73a14ea62f3953fc54bc4ac67b067bae0"
+  }
+}

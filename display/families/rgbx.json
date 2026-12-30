@@ -1,0 +1,26 @@
+{
+  "about": {
+    "differs": "Other intrinsic-decomposition families in the catalog, such as Marigold and CHORD, predict albedo, roughness and metallic from a photo or a flat texture. RGB-X additionally predicts a camera-space normal map and an irradiance (diffuse lighting) map, so one image yields all five channels in a single run, and the same family also has a companion model that goes the other way, synthesising a photo from intrinsic channels.",
+    "sources": [
+      "https://github.com/zheng95z/rgbx",
+      "https://huggingface.co/zheng95z/rgb-to-x"
+    ],
+    "summary": "RGB-X is a family of research diffusion models for intrinsic image decomposition from zheng95z, published at ACM SIGGRAPH 2024. Instead of estimating material properties alone, RGB-X models the per-pixel intrinsic channels of an interior scene: albedo (surface colour without lighting), camera-space normals, roughness, metallic and irradiance (the diffuse light falling on each point). It builds on Stable Diffusion 2 and is released under Adobe's research licence for noncommercial research use.",
+    "trade_offs": "The model is trained on indoor interior scenes and is designed to run at roughly 1000 pixels on the longer side; it runs one diffusion pass per requested channel, so asking for all five channels takes five passes. Outputs are estimates from a single image, not measurements, and the licence is for noncommercial research use only."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "rgb-to-x",
+          "title": "RGB-X RGB to X"
+        }
+      ],
+      "slug": "rgb-to-x",
+      "title": "RGB-X RGB to X"
+    }
+  ],
+  "slug": "rgbx",
+  "title": "RGB-X"
+}

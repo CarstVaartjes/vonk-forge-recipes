@@ -1,0 +1,34 @@
+{
+  "capabilities": [
+    "material-estimation"
+  ],
+  "description": "Immutable public snapshot of zheng95z/rgb-to-x at b38b3fd7: the fp32 weights (UNet, VAE, CLIP text encoder, tokenizer and scheduler, about 5.2 GB) of RGB-X, an image-conditioned Stable Diffusion 2 model that decomposes an interior photo or render into albedo, camera-space normal, roughness, metallic and irradiance. Its pipeline code is the creator's RGB-X pipeline, not a mainline diffusers pipeline. Adobe Research License: noncommercial research use only; the licence is shown for information and nothing here gates on it.",
+  "family_title": "RGB-X",
+  "identity": {
+    "publisher": "zheng95z",
+    "slug": "rgb-to-x-b38b3fd7"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "zheng95z"
+    ],
+    "spdx": "LicenseRef-Adobe-Research-License",
+    "url": "https://huggingface.co/zheng95z/rgb-to-x/blob/b38b3fd73a14ea62f3953fc54bc4ac67b067bae0/LICENSE"
+  },
+  "lineage": {
+    "family": "rgbx",
+    "generation": "RGB-X",
+    "line": "rgb-to-x",
+    "model": "rgb-to-x",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "RGB-X RGB to X",
+  "tags": [
+    "zheng95z",
+    "rgb-to-x"
+  ]
+}
