@@ -102,7 +102,10 @@ def run(dispatch):
                     dispatch.execute([barrier])
                     barrier = None
                 continue
-            r.child.stdin.write(json.dumps({"tick": new}, separators=(",", ":")) + "\n")
+            tick = {"tick": new}
+            if gone := [tag for tag, job in pending.items() if job.gone]:
+                tick["cancel"] = gone
+            r.child.stdin.write(json.dumps(tick, separators=(",", ":")) + "\n")
             r.child.stdin.flush()
             while True:
                 event = r.read()

@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "Tencent's Hy4.1 flash (a mixture-of-experts model with 220 billion parameters in total, 64 billion of them in Engram lookup tables, and about 12 billion active per token) across two DGX Sparks, as myllmbox's cluster kit runs it: RadixArk's NVFP4 checkpoint served at tensor parallel 2 over the ConnectX-7 RDMA link by the creator's own public cluster vLLM image (v1.1, by manifest digest). The image carries the creator's GB10, Engram disk-offload, dense-layer, draft-depth and two-box cluster patches, which are compiled in and not published. We add the shared Vonk multi-node launcher with the peer watchdog, writable cache paths, the runtime user and the shared media download step. Each Spark mounts the full checkpoint (about 211 GiB on disk); the 118 GiB of Engram tables stay on disk and are read while the model runs, while the remaining weights are sharded across both Sparks. Settings follow the creator's recipe: 400,000 tokens per request (the model's native window is 1,048,576), a 40 GiB KV pool per rank, 16 concurrent sequences (CUDA graphs captured for 1, 2, 4, 6, 8, 12 and 16), 2,048-token prefill chunks, prefix caching, replicated vision encoder (--mm-encoder-tp-mode data), the creator's dense-layer acceleration and the built-in DFly2.1 drafter with dynamic depth between 1 and 7 tokens. Reasoning is on by default at effort high; the model's only other setting is no_think, chosen via chat_template_kwargs reasoning_effort. Text and image input. The platform owns host memory handling and ConnectX-7 GID selection, so CPU pinning and hardcoded NCCL_IB_GID_INDEX are not carried. The creator reports, on two Sparks: 40 tokens per second while thinking and 91 in the answer (108 peak) on a long thinking request, 2,053 tokens per second cold prefill on a 256k-token prompt, a 4,257,178-token KV pool, and 166 / 200 / 200 / 142 tokens per second aggregate at 16 concurrent streams across code / mixed / structured / prose prompts. Memory is an estimate until the hardware try: half the non-Engram weights plus the 40 GiB KV cap and engine overhead per Spark. Licences, for information: the weights Tencent Hy License; vLLM Apache-2.0; the creator's kit and patches carry no licence.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-1-flash-nvfp4-myllmbox-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual-spark",
+    "hy4-1-flash",
+    "image-input",
+    "myllmbox",
+    "nvfp4",
+    "reasoning",
+    "roce",
+    "spark",
+    "tencent",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Hy4.1 flash NVFP4 two Sparks (myllmbox)"
+}

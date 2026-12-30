@@ -1,0 +1,13 @@
+DeepSeek-V4.1-Flash-1214 TrellisMX on 2x DGX Spark (Flare)
+Copyright 2026 Reederey87
+
+This kit's code is the author's own; some scripts are shared with the author's other Apache-2.0
+kits. The kit downloads and runs, but does not include or redistribute, these components. Their
+licences apply to them:
+
+- NVIDIA Hyperflare inference engine (Flare) - Apache-2.0,
+  Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES
+- DeepSeek-V4.1-Flash-1214-TrellisMX-2.65bpw-FLARE package (local-inference-lab) - MIT
+- DeepSeek-V4.1-Flash-1214 tokenizer (deepseek-ai) - MIT
+
+See CREDITS.md for the other projects this kit relies on or cites.

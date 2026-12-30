@@ -1,0 +1,279 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/qwen/vcruz305-rexl3-qwen4-single"
+      },
+      "dockerfile": "adapters/qwen/vcruz305-rexl3-qwen4-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-sage-rexl3-5-64bpw-vcruz305-rexl3-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "Qwen4-35B-A3B-SAGE-REXL3-5.64bpw"
+      ],
+      "port": 18094
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "628806130b3c8f1e7a0ef6ceda873aeb7e7718738fc27a2030eabddbb34c55b5",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "qwen4-35b-a3b-sage-rexl3-5-64bpw-40f8471a"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "draft-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "128c790a08c01d62529c19a0050a844bef4c44f08f59329e61f2b753ee974c77",
+        "kind": "model",
+        "publisher": "r0b0tlab",
+        "slug": "qwen4-35b-a3b-dflash2-exl3-4-00bpw-fad58cd4"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "vcruz305 (the Qwen4-35B-A3B SAGE REXL3 5.64bpw pack and serving kit, MIT)",
+      "r0b0tlab (the Qwen4-35B-A3B DFlash2 EXL3 4.00bpw draft pack, Apache-2.0)",
+      "REXL3 (the rexl3-serve engine, AGPL-3.0)",
+      "Qwen (Qwen4-35B-A3B, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-recipe/tree/c753387631433ebe86751fd3b6d6a4cfd05502b7/dgx-spark"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "draft",
+        "setting": null,
+        "value": "/models/draft"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 18094
+      },
+      {
+        "name": "allow-keyless-network-bind",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "Qwen4-35B-A3B-SAGE-REXL3-5.64bpw"
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "spec",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "default-reasoning-effort",
+        "setting": null,
+        "value": "high"
+      },
+      {
+        "name": "prefix-cache",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "request-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "queue-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "no-vision",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "allow-unvalidated-pack",
+        "setting": null,
+        "value": true
+      }
+    ],
+    "engine": "rexl3",
+    "entrypoint": [
+      "/opt/vonk/bin/rexl3-serve"
+    ],
+    "environment": [
+      {
+        "name": "REXL3_QWEN4_FP8_PREFILL",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 68986322251,
+            "image_bytes": 6000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 92000000000,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Qwen4-35B-A3B-SAGE-REXL3-5.64bpw",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

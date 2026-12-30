@@ -1,10 +1,10 @@
 {
   "dependencies": {
     "engine": {
-      "commit": "4fb6cde15ec3935744b2760e00cbd273bfcbf9da",
+      "commit": "8045b3b11bb60443286d75cf0e765f006b950541",
       "datasource": "git-ref",
       "kind": "commit",
-      "ref": "4fb6cde15ec3935744b2760e00cbd273bfcbf9da",
+      "ref": "8045b3b11bb60443286d75cf0e765f006b950541",
       "repo": "Aldrise/aldrise-qwen4-spark"
     },
     "model": {
@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "182c2d7acb9a447a2fed2601d23a407e87e52948",
+    "commit": "bfa756bf0c8183f3597c60fd2b12cd83d26b3517",
     "repo": "amarjeet/dgx-spark-recipes"
   }
 }

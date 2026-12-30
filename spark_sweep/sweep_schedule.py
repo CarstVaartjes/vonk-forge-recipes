@@ -549,9 +549,23 @@ class SweepSchedule:
             signal = verdict.application_signal(document)
             observed = signal.wait.controller if signal.wait is not None else None
             previous = hold.wait.controller
-            resumed = (
-                signal.wait is None or document.get("state") == LifecycleState.SUCCEEDED
-            )
+            succeeded = document.get("state") == LifecycleState.SUCCEEDED
+            absent = signal.wait is None
+            absent_changed = False
+            if succeeded:
+                resumed = True
+            elif absent:
+                # A replay row can drop its wait transiently without moving forward;
+                # keep the hold until the wait has stayed absent for a full poll window.
+                if hold.wait_absent_since is None:
+                    hold.wait_absent_since = now
+                    absent_changed = True
+                resumed = now - hold.wait_absent_since >= self.cfg.defer_delay
+            else:
+                if hold.wait_absent_since is not None:
+                    hold.wait_absent_since = None
+                    absent_changed = True
+                resumed = False
             # A new child id under the same reason is the Controller continuing
             # the same work (a re-dispatched child, a retry), not changed evidence.
             if resumed or (
@@ -568,6 +582,8 @@ class SweepSchedule:
             elif observed is not None and signal.wait is not None:
                 # Matching across recipes uses the operations waited on now.
                 hold.wait = signal.wait
+                self.state.entry(key)["controller_wait"] = hold.model_dump(mode="json")
+            elif absent_changed:
                 self.state.entry(key)["controller_wait"] = hold.model_dump(mode="json")
         # One original receipt resuming is behaviour proof for the shared dependency.
         for key, hold in self.controller_wait_holds().items():

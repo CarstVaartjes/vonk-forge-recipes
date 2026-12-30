@@ -1,0 +1,26 @@
+{
+  "about": {
+    "differs": "Instead of turning motion into discrete codebook tokens as earlier MotionGPT models did, MotionGPT3 splits language and motion into separate Mixture-of-Transformers branches joined by shared attention and predicts continuous motion latents with a diffusion head. It outputs HumanML3D 22-joint human motion features at 20 frames per second and accepts text prompts describing an action.",
+    "sources": [
+      "https://github.com/OpenMotionLab/MotionGPT3",
+      "https://huggingface.co/OpenMotionLab/motiongpt3",
+      "https://arxiv.org/abs/2506.24086"
+    ],
+    "summary": "MotionGPT3 is OpenMotionLab's bimodal motion-language model for unified human motion understanding and generation. Built on a GPT-2 backbone paired with a motion variational autoencoder and diffusion head, it keeps language processing on its own branch while generating continuous human motion sequences on the motion branch."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "motiongpt3",
+          "title": "MotionGPT3"
+        }
+      ],
+      "slug": "motiongpt3",
+      "title": "MotionGPT3"
+    }
+  ],
+  "slug": "motiongpt3",
+  "title": "MotionGPT3"
+}

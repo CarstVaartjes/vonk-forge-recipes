@@ -1,0 +1,561 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/image/matfuse-pytorch"
+      },
+      "dockerfile": "adapters/image/matfuse-pytorch/Dockerfile",
+      "network": {
+        "hosts": [
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "matfuse-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "image-job",
+      "input": {
+        "max_bytes": 33570816,
+        "media_types": [
+          "image/jpeg",
+          "image/png",
+          "text/plain"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "Optional UTF-8 text prompt describing the material surface.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "prompt",
+            "label": "Prompt",
+            "max_file_bytes": 16384,
+            "max_files": 1,
+            "max_total_bytes": 16384,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 0
+          },
+          {
+            "description": "Optional reference image for material style and appearance; at most 4096x4096 pixels.",
+            "extensions": [
+              ".jpeg",
+              ".jpg",
+              ".png"
+            ],
+            "id": "image",
+            "label": "Reference image",
+            "max_file_bytes": 16777216,
+            "max_files": 1,
+            "max_total_bytes": 16777216,
+            "media_types": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "min_files": 0
+          },
+          {
+            "description": "Optional grayscale edge/sketch map for structural guidance; at most 4096x4096 pixels.",
+            "extensions": [
+              ".jpeg",
+              ".jpg",
+              ".png"
+            ],
+            "id": "sketch",
+            "label": "Sketch",
+            "max_file_bytes": 16777216,
+            "max_files": 1,
+            "max_total_bytes": 16777216,
+            "media_types": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "min_files": 0
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 268435456,
+        "slots": [
+          {
+            "description": "Four aligned 8-bit RGB PNG maps at the selected resolution: diffuse.png, normal.png, roughness.png and specular.png.",
+            "extensions": [
+              ".png"
+            ],
+            "id": "maps",
+            "label": "PBR maps",
+            "max_file_bytes": 67108864,
+            "max_files": 4,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "image/png"
+            ],
+            "min_files": 4
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "readme-d16d739e7317-b335630551",
+          "id": "primary-readme-d16d739e7317-b335630551",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "condition-encoders-8486eedd468a-3f9b55f15f",
+          "id": "primary-condition-encoders-8486eedd468a-3f9b55f15f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-8601de1b1a73-bac9e7cb46",
+          "id": "primary-config-8601de1b1a73-bac9e7cb46",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-1bf932008656-44b2d8c74b",
+          "id": "primary-diffusion-pytorch-model-1bf932008656-44b2d8c74b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "condition-encoders-8486eedd468a-3aff138b8f",
+          "id": "primary-condition-encoders-8486eedd468a-3aff138b8f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-index-be9e19190572-ee03ace9a3",
+          "id": "primary-model-index-be9e19190572-ee03ace9a3",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "pipeline-matfuse-854150ce859a-d588e1670e",
+          "id": "primary-pipeline-matfuse-854150ce859a-d588e1670e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "scheduler-config-07e9594f1051-67ecb3dc37",
+          "id": "primary-scheduler-config-07e9594f1051-67ecb3dc37",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-64ebcc286f7d-479c438b53",
+          "id": "primary-config-64ebcc286f7d-479c438b53",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-de0fd0026e96-8fb9f5bde2",
+          "id": "primary-diffusion-pytorch-model-de0fd0026e96-8fb9f5bde2",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-a6cac9113d31-101abd63da",
+          "id": "primary-config-a6cac9113d31-101abd63da",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-ad0962b5d9ad-86e9ee3b4f",
+          "id": "primary-diffusion-pytorch-model-ad0962b5d9ad-86e9ee3b4f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vae-matfuse-2aff66b05ace-d424901d75",
+          "id": "primary-vae-matfuse-2aff66b05ace-d424901d75",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vae-matfuse-2aff66b05ace-a736a99944",
+          "id": "primary-vae-matfuse-2aff66b05ace-a736a99944",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "4fabf88dab3e928480f9fc92f2192cf797ad1579cbe3768263d75967491685d5",
+        "kind": "model",
+        "publisher": "gvecchio",
+        "slug": "matfuse-5b8131f9"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-a468260d644a-492c84b1ae",
+          "id": "clip-config-a468260d644a-492c84b1ae",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-f52639318911-127c90e182",
+          "id": "clip-merges-f52639318911-127c90e182",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-846bf12e84b9-34756ecc4a",
+          "id": "clip-model-846bf12e84b9-34756ecc4a",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-20882a3f366c-1cfef608c5",
+          "id": "clip-preprocessor-config-20882a3f366c-1cfef608c5",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-f8c0d6c39aee-764d368151",
+          "id": "clip-special-tokens-map-f8c0d6c39aee-764d368151",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-a83e0809aa4c-30c6517c10",
+          "id": "clip-tokenizer-a83e0809aa4c-30c6517c10",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-3d427e1d52fa-5566916b40",
+          "id": "clip-tokenizer-config-3d427e1d52fa-5566916b40",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-5047b556ce86-d2cd790258",
+          "id": "clip-vocab-5047b556ce86-d2cd790258",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-532e48f54e8a-b335630551",
+          "id": "clip-readme-532e48f54e8a-b335630551",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-sentence-transformers-3dd1be4c4736-0df467cb87",
+          "id": "clip-config-sentence-transformers-3dd1be4c4736-0df467cb87",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "modules-c05ee467d00d-97c7fe3fe8",
+          "id": "clip-modules-c05ee467d00d-97c7fe3fe8",
+          "mount": {
+            "target": "/models/clip-vit-b-16"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "clip",
+      "model": {
+        "content_sha256": "c0adacde0cb24618f06d0ea14447a0bc7453da25fc472c52692561c7b753c35c",
+        "kind": "model",
+        "publisher": "sentence-transformers",
+        "slug": "clip-vit-b-16-42c4db70"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "gvecchio",
+      "sentence-transformers"
+    ],
+    "source_reference": "https://huggingface.co/gvecchio/MatFuse/tree/5b8131f9559c5f35b52a5d4e49df380fa7cf3fd5"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "image/png"
+      },
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "clip-model",
+        "setting": null,
+        "value": "/models/clip-vit-b-16"
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
+        "value": null
+      },
+      {
+        "name": "steps",
+        "setting": "steps",
+        "value": null
+      },
+      {
+        "name": "guidance-scale",
+        "setting": "guidance-scale",
+        "value": null
+      },
+      {
+        "name": "resolution",
+        "setting": "resolution",
+        "value": null
+      },
+      {
+        "name": "seamless",
+        "setting": "seamless",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "guidance-scale": {
+        "change_effect": "none",
+        "maximum": 20.0,
+        "minimum": 1.0,
+        "value": 4.0
+      },
+      "resolution": {
+        "allowed_values": [
+          256,
+          512,
+          1024
+        ],
+        "change_effect": "none",
+        "value": 256
+      },
+      "seamless": {
+        "allowed_values": [
+          "on",
+          "off"
+        ],
+        "change_effect": "none",
+        "value": "on"
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 42
+      },
+      "steps": {
+        "change_effect": "none",
+        "maximum": 200,
+        "minimum": 1,
+        "value": 50
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 2713524595,
+            "image_bytes": 10000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 12000000000,
+            "reserve_bytes": 4000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "image-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/prompt.txt",
+            "input_slots": {
+              "prompt": "qualification/fixtures/prompt.txt"
+            },
+            "output_slot": "maps",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "image-job"
+    }
+  }
+}

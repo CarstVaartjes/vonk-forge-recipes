@@ -1,0 +1,63 @@
+#!/bin/bash
+# Entrypoint for one rank of Reederey87's DeepSeek-V4.1-Flash-1214 TrellisMX 2.65 bpw Flare recipe (2x DGX Spark, TP=2).
+#
+# Mirrors windows/lil-gb10/window.sh (`common_argv` / `render`) from
+# https://github.com/Reederey87/dsv41-trellismx-flare-2x-dgx-spark: each rank verifies and serves its own
+# rank-local slice of the pre-exported signed GB10 core mounted at /models with --prestaged and --verify-weights.
+# The kit's systemd units, watchdog, download controller and loopback ingress gate are host operations owned by the
+# platform and are not reproduced here.
+set -euo pipefail
+
+fail() { echo "flare-serve: $*" >&2; exit 1; }
+
+[[ ${VONK_WORLD_SIZE:-} == 2 ]] || fail "this recipe runs two ranks, not VONK_WORLD_SIZE='${VONK_WORLD_SIZE:-}'"
+rank=${VONK_RANK:-}
+[[ $rank == 0 || $rank == 1 ]] || fail "VONK_RANK must be 0 or 1, not '$rank'"
+master=${VONK_MASTER_ADDR:-}
+master_port=${VONK_MASTER_PORT:-}
+octet='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+[[ $master =~ ^$octet\.$octet\.$octet\.$octet$ ]] || fail "distributed Flare needs a valid IPv4 VONK_MASTER_ADDR"
+[[ $master_port =~ ^[0-9]{4,5}$ ]] && ((master_port >= 1024 && master_port < 65535)) \
+    || fail "distributed Flare needs a valid VONK_MASTER_PORT"
+
+for name in HOME TMPDIR CUDA_CACHE_PATH; do
+    [[ -n ${!name:-} ]] || fail "$name is not set"
+done
+
+for arg in "$@"; do
+    flag=${arg%%=*}
+    case "$flag" in
+        --rank|--rendezvous|--gpus|--core-cache|--publisher-keys|--trust-store|--config|--offline|--prestaged|--tensor-parallel|--deployment|--dangerously-approve-key|--dangerously-accept-publisher)
+            fail "recipe arguments must not name launcher-owned flag '$flag'"
+            ;;
+    esac
+done
+
+core=/models/model.safetensors
+[[ -f $core ]] || fail "missing core manifest $core"
+[[ -d /models/deployments/gb10-tp2-cluster/rank-$rank ]] || fail "missing rank-$rank deployment directory under /models"
+
+state_root=/outputs/cache/flare
+mkdir -p "$HOME" "$TMPDIR" "$CUDA_CACHE_PATH" "$state_root/hf" "$state_root/cores" "$state_root/prefix-cache"
+
+cat > "$state_root/config.toml" <<EOF
+[paths]
+hub_cache = "$state_root/hf"
+core_cache = "$state_root/cores"
+EOF
+
+exec /opt/flare/bin/flare run "$core" \
+    --rank "$rank" \
+    --prestaged \
+    --tensor-parallel 2 \
+    --deployment gb10-tp2-cluster \
+    --rendezvous "$master:$master_port" \
+    --config "$state_root/config.toml" \
+    --gpus 0 \
+    --core-cache "$state_root/cores" \
+    --publisher-keys /opt/vonk/lil-publisher.json \
+    --trust-store "$state_root/trust.toml" \
+    --offline \
+    --dangerously-accept-publisher local-inference-lab \
+    --dangerously-approve-key 937c0143f6856d3ee8ad164f62e3d804bd825d7a8750d0accb9a5849f703a8c1 \
+    "$@"

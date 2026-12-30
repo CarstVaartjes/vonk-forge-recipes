@@ -385,6 +385,7 @@ class SweepPlatform:
             "review_freeing",
             "release",
             "quality",
+            "exit_repeat",
         ):
             entry.pop(stale, None)
         recipe = self.recipes.get(key)

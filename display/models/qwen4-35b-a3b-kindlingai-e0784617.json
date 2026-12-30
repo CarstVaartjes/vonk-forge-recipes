@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "KindlingAI's copy of Qwen's official BF16 release of Qwen4-35B-A3B, carrying the same files as the upstream checkpoint (a multimodal hybrid linear/sparse-attention mixture-of-experts model with a 20B-parameter n-gram embedding table, an MTP layer and a native 1,048,576-token context).",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "qwen4-35b-a3b-kindlingai-e0784617"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/kindlingai/Qwen4-35B-A3B/blob/e0784617a0aa72606150eb6019bae789727d59a3/LICENSE"
+  },
+  "lineage": {
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image",
+    "text",
+    "video"
+  ],
+  "model_title": "Qwen4 35B-A3B",
+  "tags": [
+    "qwen",
+    "qwen4"
+  ]
+}

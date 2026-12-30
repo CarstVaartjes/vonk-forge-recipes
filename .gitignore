@@ -358,6 +358,9 @@ secrets/
 /adapters/hy4/lastingchild-spark-hy41-dual/peer_watch.py
 /adapters/hy4/lastingchild-spark-hy41-dual/scan-sm121.py
 /adapters/hy4/lastingchild-spark-hy41-dual/vllm-wrapper.py
+/adapters/hy4/myllmbox-hy41-vllm-dual/cap-vllm-media.py
+/adapters/hy4/myllmbox-hy41-vllm-dual/peer_watch.py
+/adapters/hy4/myllmbox-hy41-vllm-dual/vllm-wrapper.py
 /adapters/hy4/sojufx-hy41-vllm-single/scan-sm121.py
 /adapters/hy4/vcruz305-rexl3-hy41-single/rexl3-serve
 /adapters/hy4/vcruz305-rexl3-hy41-single/scan-sm121.py
@@ -374,6 +377,7 @@ secrets/
 /adapters/image/kindlingai-tessera-qwen-image-2-1-single/tessera-serve
 /adapters/image/kindlingai-tessera-qwen-image-2-1-single/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/marigold-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/image/matfuse-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/minimax-h3-image-sglang/launcher
 /adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/rgbx-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
@@ -880,6 +884,15 @@ secrets/
 /adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/LICENSE
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py
+/adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-bf16-single/tessera-serve
+/adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-k6-dual/tessera-serve
+/adapters/qwen/bertholomus-tessera-qwen4-k6-single/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-k6-single/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-k6-single/tessera-serve
 /adapters/qwen/blackwellboy-be-basalt-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-hibana-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-vllm-dual/peer_watch.py
@@ -994,6 +1007,8 @@ secrets/
 /adapters/qwen/vcruz305-flash-next-exl3-tabby-single/patch-tabby-admin.py
 /adapters/qwen/vcruz305-qwen4-exl3-tabby-single/LICENSE
 /adapters/qwen/vcruz305-qwen4-exl3-tabby-single/patch-tabby-admin.py
+/adapters/qwen/vcruz305-rexl3-qwen4-single/rexl3-serve
+/adapters/qwen/vcruz305-rexl3-qwen4-single/scan-sm121.py
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_32k.npy
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_48k.npy
 /adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/licenses/LICENSE
@@ -1015,6 +1030,7 @@ secrets/
 /adapters/three-d/kimodo/kimodo/assets/skeletons/somaskel77/skin_standard.npz
 /adapters/three-d/kimodo/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/motionbricks/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/motiongpt3/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/partcrafter/glb_validation.py
 /adapters/three-d/partcrafter/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/skintokens/glb_validation.py
