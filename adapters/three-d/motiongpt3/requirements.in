@@ -1,0 +1,19 @@
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# Same torch pin as the hardware-proven hy-motion, kimodo, anytop and motionbricks recipes:
+# the creator's torch 2.0.0+cu118 has no GB10 (aarch64, CUDA 13) build; MotionGPT3 uses plain
+# torch SDPA attention and standard transformer modules.
+torch==2.14.0+cu130
+# Upstream pins (requirements.txt at cf5bab7d) for the inference modules imported by worker.py.
+# Not installed on purpose: bpy, pyrender, moviepy, opencv, spacy, thinc, nlg_metricverse,
+# bert_score, pytorch_lightning, torchtext, torchmetrics, gdown, peft (lora=False only).
+numpy==1.26.4
+scipy==1.15.3
+einops==0.8.1
+omegaconf==2.3.0
+safetensors==0.5.3
+tqdm==4.67.1
+transformers==4.47.1
+pydantic==2.13.5
+# vonk-agent-protocol 4.1.0 requirement.
+jsonschema==4.26.0
