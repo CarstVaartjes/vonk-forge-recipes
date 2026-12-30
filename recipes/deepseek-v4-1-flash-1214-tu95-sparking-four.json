@@ -105,24 +105,7 @@
     "entrypoint": [
       "/opt/vonk/bin/dsgb10-serve"
     ],
-    "environment": [
-      {
-        "name": "DSGB10_CANCEL_KEEP_MIN_TOK",
-        "value": "16384"
-      },
-      {
-        "name": "DSGB10_PF_YIELD_CHUNK",
-        "value": "16384"
-      },
-      {
-        "name": "DSGB10_PF_YIELD_STEPS",
-        "value": "2"
-      },
-      {
-        "name": "DSGB10_PF_YIELD_ADMIT_MAX_TOK",
-        "value": "4096"
-      }
-    ],
+    "environment": [],
     "lifecycle": {
       "stop_timeout_seconds": 90
     }
