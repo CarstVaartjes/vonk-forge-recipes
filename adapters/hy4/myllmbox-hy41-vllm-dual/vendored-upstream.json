@@ -1,0 +1,22 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipe.yaml",
+        "pattern": "^  image: (?P<repo>[^:@\\s]+):(?P<version>v[0-9][\\w.]*)(?:\\s|$)"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "cap-vllm-media.py",
+    "peer_watch.py",
+    "vllm-wrapper.py"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "2c5060dfcacc6d5b2cece64cbd47b3dc0f6b300a",
+    "repo": "myllmbox/Hy4.1-flash-NVFP4-cluster-recipe"
+  }
+}

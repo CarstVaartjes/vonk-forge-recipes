@@ -868,7 +868,8 @@
       "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
       "adapters/hy4/vcruz305-rexl3-hy41-single/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-lfm3/rexl3-serve",
-      "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
+      "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve",
+      "adapters/qwen/vcruz305-rexl3-qwen4-single/rexl3-serve"
     ],
     "adapters/_shared/9e7453bd-prebuild-moe.py": [
       "adapters/mistral/sojufx-nemochonk-nano-lean-single/prebuild-moe.py",
@@ -987,6 +988,7 @@
     ],
     "adapters/_shared/a14dfb1c-cap-vllm-media.py": [
       "adapters/glm/tonyd2wild-glm54-int4-int8mix-four/cap-vllm-media.py",
+      "adapters/hy4/myllmbox-hy41-vllm-dual/cap-vllm-media.py",
       "adapters/ling/1890peachypeachy-ling32-flash-four/cap-vllm-media.py"
     ],
     "adapters/_shared/a6557ec2-LICENSE.upstream": [
@@ -1087,6 +1089,7 @@
       "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
       "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
+      "adapters/hy4/myllmbox-hy41-vllm-dual/vllm-wrapper.py",
       "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
@@ -1480,6 +1483,7 @@
       "adapters/hy4/atakann-hy41-vllm-dual/peer_watch.py",
       "adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py",
       "adapters/hy4/lastingchild-spark-hy41-dual/peer_watch.py",
+      "adapters/hy4/myllmbox-hy41-vllm-dual/peer_watch.py",
       "adapters/hy4/zacksample-fp8-vllm-dual/peer_watch.py",
       "adapters/inkling/tonyd2wild-dspark-dual/peer_watch.py",
       "adapters/inkling/tonyd2wild-mtp-dual/peer_watch.py",
@@ -1619,6 +1623,7 @@
       "adapters/qwen/picom-flash-next-tensorfold-single/scan-sm121.py",
       "adapters/qwen/prestonlogan-hibana-flashnext-single/scan-sm121.py",
       "adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py",
+      "adapters/qwen/vcruz305-rexl3-qwen4-single/scan-sm121.py",
       "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
