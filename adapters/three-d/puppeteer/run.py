@@ -13,6 +13,7 @@ instead of ``bpy`` (no aarch64 PyPI wheel).
 from __future__ import annotations
 
 import argparse
+import importlib.machinery
 import os
 import subprocess
 import sys
@@ -76,11 +77,17 @@ MESH_TYPES = {
 }
 
 
+def _stub_module(name: str) -> types.ModuleType:
+    module = types.ModuleType(name)
+    module.__spec__ = importlib.machinery.ModuleSpec(name, loader=None)
+    return module
+
+
 def install_torch_scatter_shim() -> None:
     """Install a pure-PyTorch ``torch_scatter`` shim providing ``scatter_mean`` and ``scatter_max``."""
     if "torch_scatter" in sys.modules:
         return
-    module = types.ModuleType("torch_scatter")
+    module = _stub_module("torch_scatter")
 
     def _broadcast(src: torch.Tensor, other: torch.Tensor, dim: int) -> torch.Tensor:
         if dim < 0:
@@ -142,7 +149,7 @@ def install_skeleton_stubs() -> None:
     """Stub unused pyrender wrapper imported at module level by ``skeleton/utils/save_utils.py``."""
     mod_name = "data_utils.pyrender_wrapper"
     if mod_name not in sys.modules:
-        wrapper = types.ModuleType(mod_name)
+        wrapper = _stub_module(mod_name)
         setattr(wrapper, "PyRenderWrapper", type("PyRenderWrapper", (), {}))
         sys.modules[mod_name] = wrapper
 
@@ -151,15 +158,15 @@ def install_partfield_stubs() -> None:
     """Stub unused PartField/SkinData imports before importing skinning modules."""
     for name in ("boto3", "h5py"):
         if name not in sys.modules:
-            sys.modules[name] = types.ModuleType(name)
+            sys.modules[name] = _stub_module(name)
     if "plyfile" not in sys.modules:
-        ply = types.ModuleType("plyfile")
+        ply = _stub_module("plyfile")
         for cls_name in ("PlyData", "PlyElement"):
             setattr(ply, cls_name, type(cls_name, (), {}))
         sys.modules["plyfile"] = ply
     dl_name = "third_partys.PartField.partfield.dataloader"
     if dl_name not in sys.modules:
-        dl = types.ModuleType(dl_name)
+        dl = _stub_module(dl_name)
         for cls_name in ("Demo_Dataset", "Demo_Remesh_Dataset", "Correspondence_Demo_Dataset"):
             setattr(dl, cls_name, type(cls_name, (), {}))
         sys.modules[dl_name] = dl
