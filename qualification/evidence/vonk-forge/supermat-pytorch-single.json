@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/supermat-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "07957b255b218349e73259e1b29b14746f559ad25f611859fc5f707df38bb268",
+        "source_bundle_sha256": "66db020048c2374cc5fa90954ea443a0d2faf5f25e44b24df51213c21bba6f74",
+        "runtime_image": {
+          "build_key": "e71ade3265e7738fcc7764a65f08964ee5f87b8c47197020c1903a37311782bf",
+          "image_digest": "sha256:afdf56590c9e744e15d492d235b3aa094cd80908adb5b0df727af75954f111dd"
+        },
+        "model_digests": [
+          "b4bbaca062b4fc64b1c71086922ba604c00dfbf51664c151329f829c1179f472",
+          "ddea200d56d92b5cc6792242c34cfc2fbd4fb55e8917c36d1ed4363bcc2e773e"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "f8f8ff4fb4f431c5e3ad62a00ebd77c04b7e1002f238e9f01d227654359953de"
+      ],
+      "tested_at": "2026-12-30T18:17:23.057936Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/matfuse-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "6b1194827a0410dcf29da8571992d048d0627cd71379aff792bbe5ae0c37479e",
+        "source_bundle_sha256": "6e658cb0eafea834b5bb9d5c68dcabad9468931d5b7b2780b8dc8c0c241c39b9",
+        "runtime_image": {
+          "build_key": "655908d8dc08961c223823a7d1643792fa0a6f74c02f2482ecdea666e7c06299",
+          "image_digest": "sha256:6ca598d6103b6a4f760ac92575f29475cd7a14d0914684fba0d969f1ca58a467"
+        },
+        "model_digests": [
+          "4fabf88dab3e928480f9fc92f2192cf797ad1579cbe3768263d75967491685d5",
+          "c0adacde0cb24618f06d0ea14447a0bc7453da25fc472c52692561c7b753c35c"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.invalid_definition",
+      "cause_summary": "Recipe definition or build policy check failed; needs fix",
+      "evidence_refs": [
+        "09a3b5b8a7ee87d2aebd17d806c061fb1534ec3f48a6dcdcc15879f70fffe9ce"
+      ],
+      "tested_at": "2026-12-30T17:46:56.041997Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
