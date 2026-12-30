@@ -63,7 +63,7 @@
         "max_total_bytes": 268435456,
         "slots": [
           {
-            "description": "PNGs at the input size: albedo.png, normal.png, roughness.png, metallic.png and irradiance.png (all 8-bit sRGB-encoded RGB) with the channel knob at all, or the named map alone with any other channel choice.",
+            "description": "PNGs at the input size: albedo.png and irradiance.png (8-bit gamma-encoded sRGB RGB) plus normal.png, roughness.png and metallic.png (8-bit linear RGB) with the channel knob at all, or the named map alone with any other channel choice.",
             "extensions": [
               ".png"
             ],
