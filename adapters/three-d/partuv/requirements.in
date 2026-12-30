@@ -19,8 +19,10 @@ libigl
 h5py
 yacs
 loguru
+boto3
 plyfile
 einops
+matplotlib
 pytz
 pyyaml
 tqdm

@@ -90,7 +90,7 @@ RUN mkdir -p /tmp/partuv-src/extern/json /tmp/partuv-src/extern/eigen-3.4.0 \
         -DEASY_PROFILER_NO_GUI=ON \
         -DEASY_PROFILER_NO_SAMPLES=ON \
         -DBUILD_SHARED_LIBS=ON \
-    && cmake --build /tmp/easy-profiler-build --target easy_profiler -j4 \
+    && cmake --build /tmp/easy-profiler-build -j4 \
     && cmake --install /tmp/easy-profiler-build \
     && python3 /tmp/prepare_upstream.py /tmp/partuv-src \
     && CMAKE_ARGS="-DCMAKE_PREFIX_PATH=/tmp/partuv-src/extern/easy_profiler" \
