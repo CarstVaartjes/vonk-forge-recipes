@@ -20,13 +20,13 @@
       "size_bytes": 11544
     },
     {
-      "id": "readme-e35e6c5aa3bf-b335630551",
+      "id": "readme-0a709ddd61e9-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "e35e6c5aa3bfe803c31d03624282a82d7610798a5ec93b87fd2a0463bd014872",
-      "size_bytes": 20743
+      "sha256": "0a709ddd61e9264f6a94de764829f34ed7ee3465f41f04cd098272a53f728275",
+      "size_bytes": 21573
     },
     {
       "id": "chat-template-33d8fe1cbc49-00824420d1",
@@ -74,39 +74,39 @@
       "size_bytes": 201
     },
     {
-      "id": "model-00001-of-00003-043909e5cc68-5ad6951325",
+      "id": "model-00001-of-00003-d4fa38e3dce3-5ad6951325",
       "path": "model-00001-of-00003.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "043909e5cc687cfaa1073086d54a927ac1ce5250fe03bb2366ea44a7239c146f",
-      "size_bytes": 8595148820
+      "sha256": "d4fa38e3dce3a344e61ca8d2530bb478b4c11e85c83f5cc11c1fb4b6c8b1c6d2",
+      "size_bytes": 8597766496
     },
     {
-      "id": "model-00002-of-00003-71b8fad23642-b421ec05d0",
+      "id": "model-00002-of-00003-bf81303a442b-b421ec05d0",
       "path": "model-00002-of-00003.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "71b8fad236429ff745ba9bae2d9261f1e2393a489192e5d945b9f519167bb92f",
-      "size_bytes": 8595981356
+      "sha256": "bf81303a442b6dc086e5f8fa3dd8d7c2e99326901a66f4db266c2b9ff7ed68f9",
+      "size_bytes": 8596112220
     },
     {
-      "id": "model-00003-of-00003-af7d5103a2ef-c5bdb3d6ec",
+      "id": "model-00003-of-00003-f292761b41e3-c5bdb3d6ec",
       "path": "model-00003-of-00003.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "af7d5103a2efd1ed316e221162545196f7de325708f211f3522973e6a9657ce1",
-      "size_bytes": 6237768092
+      "sha256": "f292761b41e314d2fa952b6503f19d5bfe9d4dff8486c787dd53f36d2ac77776",
+      "size_bytes": 171570272
     },
     {
-      "id": "model-safetensors-index-91a17c365a3b-0a05be8238",
+      "id": "model-safetensors-index-cea3b528d04b-0a05be8238",
       "path": "model.safetensors.index.json",
       "roles": [
         "configuration"
       ],
-      "sha256": "91a17c365a3b85b42af0ed63f5f5029c99709d31ee2fbf4fd79cbe05bef2cf73",
+      "sha256": "cea3b528d04ba8fc7be7244914f2587ca9ade3845602e77b66683a80b5fb7a81",
       "size_bytes": 13240698
     },
     {
@@ -256,7 +256,7 @@
   ],
   "format": {
     "precision": "mixed",
-    "quantization": "sage-rexl3-4-65bpw"
+    "quantization": "sage-rexl3-3-27bpw"
   },
   "identity": {
     "model": {
@@ -264,13 +264,13 @@
       "slug": "qwen4-35b-a3b"
     },
     "publisher": "vcruz305",
-    "slug": "qwen4-35b-a3b-sage-rexl3-4-65bpw-e9463fb9",
-    "variant": "Qwen4 35B-A3B SAGE REXL3 4.65bpw e9463fb9",
-    "version": "Qwen4 35B-A3B SAGE REXL3 4.65bpw e9463fb9"
+    "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-3beb89ab",
+    "variant": "Qwen4 35B-A3B SAGE REXL3 3.27bpw 3beb89ab",
+    "version": "Qwen4 35B-A3B SAGE REXL3 3.27bpw 3beb89ab"
   },
   "kind": "model",
   "source": {
-    "repository": "https://huggingface.co/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-4.65bpw",
-    "revision": "e9463fb96a6b6ed269846ee35075a847f4f9778c"
+    "repository": "https://huggingface.co/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-3.27bpw",
+    "revision": "3beb89ab518013fd4d2dd66a48a3a834b627f01c"
   }
 }
