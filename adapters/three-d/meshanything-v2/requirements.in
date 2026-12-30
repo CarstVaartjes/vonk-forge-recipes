@@ -1,0 +1,30 @@
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# GB10-proven cu130 torch stack matching adapters/three-d/bpt.
+torch==2.14.0
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# MeshAnything V2 inference closure: config.json targets transformers 4.39.3 (OPTAttention with
+# tuple past_key_values, before DynamicCache). No flash-attn source build is needed because
+# prepare_upstream.py enables OPT eager attention with a 4D causal mask.
+numpy==1.26.4
+trimesh==4.5.3
+transformers==4.39.3
+huggingface-hub==0.23.5
+safetensors==0.4.5
+einops==0.7.0
+omegaconf==2.3.0
+scikit-image
+scipy
+pyyaml
+tqdm
+# Left out: mesh2sdf (no aarch64 wheel; marching-cubes preprocessing is omitted),
+# optimum (to_bettertransformer is removed by prepare_upstream.py), flash-attn (eager attention
+# replaces it), gradio, spaces, opencv-python, matplotlib, accelerate (only used by main.py's
+# Accelerate wrapper).
+
+# vonk-agent-protocol 4.1.0 requirements (wheel installed with --no-deps).
+pydantic==2.13.5
+jsonschema==4.26.0

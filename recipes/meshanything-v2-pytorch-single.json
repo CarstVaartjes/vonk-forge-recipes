@@ -1,0 +1,248 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/three-d/meshanything-v2"
+      },
+      "dockerfile": "adapters/three-d/meshanything-v2/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "meshanything-v2-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "mesh-job",
+      "input": {
+        "max_bytes": 268435456,
+        "media_types": [
+          "model/gltf-binary",
+          "model/obj",
+          "model/ply"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "One triangle mesh to retopologise; 8,192 surface points with normals are sampled directly from the mesh.",
+            "extensions": [
+              ".glb",
+              ".obj",
+              ".ply"
+            ],
+            "id": "mesh",
+            "label": "Source mesh",
+            "max_file_bytes": 268435456,
+            "max_files": 1,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "model/gltf-binary",
+              "model/obj",
+              "model/ply"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 268435456,
+        "slots": [
+          {
+            "description": "Retopologised low-poly triangle mesh (up to 1,600 faces), restored to the source mesh's bounding box.",
+            "extensions": [
+              ".glb"
+            ],
+            "id": "mesh",
+            "label": "Retopologised mesh",
+            "max_file_bytes": 268435456,
+            "max_files": 1,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "model/gltf-binary"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "config-91ab8b3d9b57-587cb980af",
+          "id": "primary-001",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-c7cb232f2dce-9d75c1098f",
+          "id": "primary-002",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "ef961d5a33d9639414c6db80958e27e9dbafcc8a09c49a723d4ec3ac04522f55",
+        "kind": "model",
+        "publisher": "yiwen-ntu",
+        "slug": "meshanything-v2-eaa7704d"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "buaacyw",
+      "Yiwen-ntu"
+    ],
+    "source_reference": "https://github.com/buaacyw/MeshAnythingV2/tree/461d3b6ed750ab3443281b2e4a0e30e8ee98097e"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "entrypoint",
+        "setting": null,
+        "value": "/opt/vonk/source/run.py"
+      },
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "model/gltf-binary"
+      },
+      {
+        "name": "sampling",
+        "setting": "sampling",
+        "value": null
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "sampling": {
+        "allowed_values": [
+          "greedy",
+          "sample"
+        ],
+        "change_effect": "none",
+        "value": "greedy"
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 0
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 2002726501,
+            "image_bytes": 10000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 14000000000,
+            "reserve_bytes": 4000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "mesh-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/tiny.glb",
+            "input_slots": {
+              "mesh": "qualification/fixtures/tiny.glb"
+            },
+            "output_slot": "mesh",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "mesh-job"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "file-350m-c7cb232f2dce-8ee2cf0682",
+      "path": "350m.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c7cb232f2dcede0e03921f373e659a1415bb2fb852faf1ad271803450d878ad0",
+      "size_bytes": 2002725684
+    },
+    {
+      "id": "readme-e7faa9618c73-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e7faa9618c73c1ec2dfe3644e50d3e031362e4a668270b071607a482bb3085f6",
+      "size_bytes": 4967
+    },
+    {
+      "id": "config-91ab8b3d9b57-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "91ab8b3d9b577265b6fcf8a266441709ad3e34f940eea877a8d6b352fd97f9ef",
+      "size_bytes": 817
+    },
+    {
+      "id": "model-c7cb232f2dce-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c7cb232f2dcede0e03921f373e659a1415bb2fb852faf1ad271803450d878ad0",
+      "size_bytes": 2002725684
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "yiwen-ntu",
+      "slug": "meshanything-v2"
+    },
+    "publisher": "yiwen-ntu",
+    "slug": "meshanything-v2-eaa7704d",
+    "variant": "eaa7704d",
+    "version": "eaa7704d"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Yiwen-ntu/MeshAnythingV2",
+    "revision": "eaa7704d9d0c58456ab415e880e3fb82db9b3c81"
+  }
+}

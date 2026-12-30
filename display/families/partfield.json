@@ -1,0 +1,25 @@
+{
+  "about": {
+    "differs": "Instead of predicting fixed semantic labels for a closed list of categories, PartField predicts a continuous 448-dimensional part feature field over the mesh surface. Downstream clustering turns those features into a controllable number of coherent parts without needing per-class training.",
+    "sources": [
+      "https://github.com/nv-tlabs/PartField",
+      "https://huggingface.co/mikaelaangel/partfield-ckpt"
+    ],
+    "summary": "PartField is a feedforward 3D part feature field model from the NVIDIA Spatial Intelligence Lab (ICCV 2025). Given a 3D mesh, it extracts per-face part features that cluster into semantic parts for segmentation and downstream UV or rigging workflows."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "partfield",
+          "title": "PartField"
+        }
+      ],
+      "slug": "partfield",
+      "title": "PartField"
+    }
+  ],
+  "slug": "partfield",
+  "title": "PartField"
+}

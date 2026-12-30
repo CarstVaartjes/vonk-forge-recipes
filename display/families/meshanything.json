@@ -1,0 +1,25 @@
+{
+  "about": {
+    "differs": "MeshAnything V2 replaces the naive face-by-face token sequence with Adjacent Mesh Tokenization, reusing shared vertices across neighbouring triangles to shorten the sequence and support cleaner low-poly artist-style topology up to 1,600 faces. Unlike BPT, which targets higher face counts with blocked and patchified tokenization, MeshAnything V2 stays within a compact 1,600-face budget.",
+    "sources": [
+      "https://github.com/buaacyw/MeshAnythingV2",
+      "https://huggingface.co/Yiwen-ntu/MeshAnythingV2"
+    ],
+    "summary": "MeshAnything V2 is an autoregressive 3D mesh retopology model from S-Lab and collaborators (ICCV 2025). Given a point cloud with normals sampled from an input mesh, it generates an artist-style low-poly triangle mesh using Adjacent Mesh Tokenization."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "meshanything-v2",
+          "title": "MeshAnything V2"
+        }
+      ],
+      "slug": "meshanything-v2",
+      "title": "MeshAnything V2"
+    }
+  ],
+  "slug": "meshanything",
+  "title": "MeshAnything"
+}
