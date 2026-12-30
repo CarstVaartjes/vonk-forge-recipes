@@ -38,7 +38,7 @@
           "image/png",
           "text/plain"
         ],
-        "required": true,
+        "required": false,
         "slots": [
           {
             "description": "Optional UTF-8 text prompt describing the material surface.",
