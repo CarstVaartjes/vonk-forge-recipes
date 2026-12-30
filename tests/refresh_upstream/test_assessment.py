@@ -1225,3 +1225,56 @@ class WholeFalseKitMoveTests(unittest.TestCase):
         assert not result.reasons, result.reasons
         dockerfile = result.edits["adapters/nvidia/x/Dockerfile"] or b""
         assert f"FROM {self.IMAGE}@{self.digest('new')}" in dockerfile.decode()
+
+
+def test_github_reasons_survive_a_later_adapter_sources_error(tmp_path: Path) -> None:
+    adapter = tmp_path / "adapters" / "example" / "app"
+    adapter.mkdir(parents=True)
+    (adapter / "Dockerfile").write_text(
+        f"FROM docker.io/library/python@sha256:{'a' * 64}\n"
+        f'LABEL org.opencontainers.image.revision="{OLD}"\n'
+    )
+    (adapter / "vendored-upstream.json").write_text(
+        json.dumps({"source": {"repo": "example/app", "commit": OLD}})
+    )
+    (tmp_path / "adapter-sources.json").write_text("{not valid json")
+    (tmp_path / "recipes").mkdir()
+    (tmp_path / "recipes" / "recipe.json").write_text(
+        json.dumps(
+            {
+                "identity": {"slug": "recipe", "publisher": "vonk"},
+                "release": {"version": "0.1.0", "released_at": "2026-01-01"},
+                "provenance": {
+                    "source_reference": f"https://github.com/example/app/tree/{OLD}"
+                },
+                "models": [],
+                "execution": {"build": {"context": {"path": "adapters/example/app"}}},
+            }
+        )
+    )
+    assessor = refresh_assessment.Assessor(
+        refresh_catalog_view.Catalog.load(tmp_path),
+        NoReleases(),  # pyright: ignore[reportArgumentType]
+        None,
+        {"recipes": []},
+    )
+    assessor.target = lambda *_: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
+        "github", "example/app", NEW, "2026-02-01", None, None, "u"
+    )
+    with (
+        patch.object(
+            refresh_items,
+            "compare_commits",
+            lambda *_: comparison("launch.sh"),
+        ),
+        patch.object(
+            vendored_upstream,
+            "fetch_tree",
+            lambda _repo, _commit: vendored_upstream.Tree({}, True),
+        ),
+    ):
+        result = assessor.assess("recipe")
+    assert any("launch.sh" in reason for reason in result.reasons), result.reasons
+    assert any("could not be assessed" in reason for reason in result.reasons), (
+        result.reasons
+    )
