@@ -29,6 +29,7 @@ secrets/
 /adapters/audio/atakann-ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/drowzeys-music3-tensorfold/launcher
 /adapters/audio/drowzeys-music3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/audio/foleycrafter-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/hunyuan-video-foley-native/vendor/audiotools-348ebf2034ce24e2a91a553e3171cb00c0c71678.tar.gz
 /adapters/audio/hunyuan-video-foley-native/vendor/hunyuan-video-foley-df7b005b5023df2a9b73e1d66dd51d452799884e.tar.gz
 /adapters/audio/hunyuan-video-foley-native/vendor/transformers-a957b7911a758d54597914b4479fe6e81424d64f.tar.gz.part-000
@@ -37,6 +38,7 @@ secrets/
 /adapters/audio/mmaudio-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/stable-audio-3-small-sfx/vendor/stable-audio-3-790793b89ddceea612be9ce42ff6830d18f6fa57.tar.gz
 /adapters/audio/tangoflux-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/audio/thinksound-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/deepseek/0xsero-exl3-vllm-dual/LICENSE
 /adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py
 /adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-launch

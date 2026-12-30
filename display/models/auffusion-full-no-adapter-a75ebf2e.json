@@ -1,0 +1,29 @@
+{
+  "capabilities": [
+    "audio-generation"
+  ],
+  "description": "Auffusion-Full-no-adapter base text-to-audio latent diffusion checkpoint (UNet, VAE, CLIP text encoder, tokenizer, scheduler), excluding the duplicate vocoder folder (FoleyCrafter provides its own vocoder). Licensed CC-BY-NC-SA-4.0.",
+  "family_title": "Auffusion",
+  "identity": {
+    "publisher": "auffusion",
+    "slug": "auffusion-full-no-adapter-a75ebf2e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "auffusion"
+    ],
+    "spdx": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/auffusion/auffusion-full-no-adapter/blob/a75ebf2e22d76f8b3cdafcd2a42fd4abba43f7ec/README.md"
+  },
+  "modalities": [
+    "text",
+    "audio"
+  ],
+  "model_title": "Auffusion Full (no adapter)",
+  "tags": [
+    "auffusion",
+    "auxiliary",
+    "offline"
+  ]
+}

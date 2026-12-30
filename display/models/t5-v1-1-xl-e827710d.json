@@ -1,0 +1,27 @@
+{
+  "capabilities": [],
+  "description": "T5 v1.1 XL encoder weights (pytorch_model.bin) and tokenizer files: the text encoder ThinkSound loads locally to encode chain-of-thought audio descriptions.",
+  "family_title": "T5 v1.1",
+  "identity": {
+    "publisher": "google",
+    "slug": "t5-v1-1-xl-e827710d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "google"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/google/t5-v1_1-xl/blob/e827710dfd12562d3ef5ea28853b2d0b31859bc6/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "T5 v1.1 XL",
+  "tags": [
+    "google",
+    "t5",
+    "auxiliary",
+    "offline"
+  ]
+}

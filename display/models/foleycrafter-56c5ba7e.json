@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "audio-generation"
+  ],
+  "description": "FoleyCrafter semantic adapter, temporal onset ControlNet adapter, onset detector checkpoint, and 16 kHz vocoder. FoleyCrafter code and adapters are Apache-2.0; the Auffusion base model it runs on is CC-BY-NC-SA-4.0 (non-commercial, share-alike) and catalogued separately along with the IP-Adapter CLIP image encoder.",
+  "family_title": "FoleyCrafter",
+  "identity": {
+    "publisher": "ymzhang319",
+    "slug": "foleycrafter-56c5ba7e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ymzhang319",
+      "open-mmlab"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ymzhang319/FoleyCrafter/blob/56c5ba7e052249a10bca6ebd12f9d5d8e6c26ae0/README.md"
+  },
+  "lineage": {
+    "family": "foleycrafter",
+    "generation": "FoleyCrafter",
+    "line": "foleycrafter",
+    "model": "foleycrafter",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text",
+    "video",
+    "audio"
+  ],
+  "model_title": "FoleyCrafter",
+  "tags": [
+    "ymzhang319",
+    "foleycrafter",
+    "audio",
+    "video-to-audio"
+  ]
+}

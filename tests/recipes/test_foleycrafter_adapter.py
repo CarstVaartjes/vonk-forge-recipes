@@ -1,0 +1,236 @@
+"""FoleyCrafter adapter behaviour that needs no GPU, weights or the creator's code."""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import io
+import json
+import sys
+import wave
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from repo_root import ROOT
+
+from recipe_tooling.qualification import documents
+from spark_sweep.definitions import Definitions
+from spark_sweep.job_assertions import Output, evaluate
+from vonk_forge_contracts.recipe import RecipeJobInterface, RecipeJobSettings
+
+ADAPTER = ROOT / "adapters/audio/foleycrafter-pytorch"
+SLUG = "foleycrafter-pytorch-single"
+
+
+def _load(name: str, path: Path) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec
+    assert spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load("foleycrafter_run", ADAPTER / "run.py")
+prepare = _load("foleycrafter_prepare", ADAPTER / "prepare_upstream.py")
+
+
+def _write_manifest(root: Path, files: list[dict[str, Any]]) -> None:
+    (root / "manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "total_bytes": sum(item["size_bytes"] for item in files),
+                "files": sorted(files, key=lambda item: item["name"]),
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _wav_bytes(channels: int = 1, rate: int = 16000, frames: int = 16000) -> bytes:
+    stream = io.BytesIO()
+    with wave.open(stream, "wb") as wf:
+        wf.setnchannels(channels)
+        wf.setsampwidth(2)
+        wf.setframerate(rate)
+        wf.writeframes(np.zeros((frames, channels), dtype="<i2").tobytes())
+    return stream.getvalue()
+
+
+def test_recipe_matches_adapter_arguments_and_mounts() -> None:
+    recipe = documents.recipe(SLUG)
+    assert isinstance(recipe.settings, RecipeJobSettings)
+    assert set(recipe.settings.knobs) == {
+        "seed",
+        "steps",
+        "guidance-scale",
+        "temporal-scale",
+        "semantic-scale",
+    }
+    interface = recipe.interfaces[0]
+    assert isinstance(interface, RecipeJobInterface)
+    assert interface.input is not None
+    assert interface.input.slots is not None
+    assert {slot.id for slot in interface.input.slots} == {
+        "video",
+        "prompt",
+        "negative-prompt",
+    }
+    argv = []
+    for arg in recipe.runtime.arguments:
+        value = (
+            recipe.settings.knobs[arg.setting].value
+            if arg.setting is not None
+            else arg.value
+        )
+        argv.extend([f"--{arg.name}", str(value)])
+    argv.extend(["--output-dir", "/outputs"])
+    parsed = run._arguments(argv)
+    assert parsed.entrypoint == run.ENTRYPOINT
+    assert parsed.output_mime == "audio/wav"
+    assert parsed.seed == 42
+    assert parsed.steps == 25
+    assert parsed.guidance_scale == 7.5
+    assert parsed.temporal_scale == 0.2
+    assert parsed.semantic_scale == 1.0
+
+    targets = {Path(sel.files[0].mount.target) for sel in recipe.models}
+    assert targets == set(run.MODEL_FILES)
+    for sel in recipe.models:
+        model = documents.model(sel.model.slug)
+        paths = {f.path for f in model.files}
+        target = Path(sel.files[0].mount.target)
+        assert set(run.MODEL_FILES[target]).issubset(paths)
+
+
+def test_load_inputs_accepts_video_only_and_optional_prompts(tmp_path: Path) -> None:
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"\x00\x00\x00\x18ftypmp42")
+    _write_manifest(
+        tmp_path,
+        [
+            {
+                "slot": "video",
+                "name": "clip.mp4",
+                "media_type": "video/mp4",
+                "size_bytes": video.stat().st_size,
+                "sha256": _sha256(video),
+            }
+        ],
+    )
+    inputs = run.load_inputs(tmp_path)
+    assert inputs.video == video
+    assert inputs.prompt is None
+    assert inputs.negative_prompt is None
+
+    prompt = tmp_path / "prompt.txt"
+    prompt.write_text("paw strikes on gravel", encoding="utf-8")
+    neg = tmp_path / "neg.txt"
+    neg.write_text("music", encoding="utf-8")
+    _write_manifest(
+        tmp_path,
+        [
+            {
+                "slot": "video",
+                "name": "clip.mp4",
+                "media_type": "video/mp4",
+                "size_bytes": video.stat().st_size,
+                "sha256": _sha256(video),
+            },
+            {
+                "slot": "prompt",
+                "name": "prompt.txt",
+                "media_type": "text/plain",
+                "size_bytes": prompt.stat().st_size,
+                "sha256": _sha256(prompt),
+            },
+            {
+                "slot": "negative-prompt",
+                "name": "neg.txt",
+                "media_type": "text/plain",
+                "size_bytes": neg.stat().st_size,
+                "sha256": _sha256(neg),
+            },
+        ],
+    )
+    inputs = run.load_inputs(tmp_path)
+    assert inputs.prompt == prompt
+    assert inputs.negative_prompt == neg
+
+
+def test_load_inputs_requires_video(tmp_path: Path) -> None:
+    prompt = tmp_path / "prompt.txt"
+    prompt.write_text("snap", encoding="utf-8")
+    _write_manifest(
+        tmp_path,
+        [
+            {
+                "slot": "prompt",
+                "name": "prompt.txt",
+                "media_type": "text/plain",
+                "size_bytes": prompt.stat().st_size,
+                "sha256": _sha256(prompt),
+            }
+        ],
+    )
+    with pytest.raises(SystemExit, match="video input is required"):
+        run.load_inputs(tmp_path)
+
+
+def test_publish_validates_mono_16k_wav(tmp_path: Path) -> None:
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    good = tmp_path / "good.wav"
+    good.write_bytes(_wav_bytes(channels=1, rate=16000, frames=16000))
+    published = run.publish(good, out_dir)
+    assert published == out_dir / "audio.wav"
+    assert published.is_file()
+
+    wrong_rate = tmp_path / "44k.wav"
+    wrong_rate.write_bytes(_wav_bytes(channels=1, rate=44100, frames=16000))
+    with pytest.raises(SystemExit, match="expected mono 16-bit 16000 Hz"):
+        run.publish(wrong_rate, out_dir)
+
+
+def _contents(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def test_prepare_upstream_patches_weights_only_and_fails_closed(tmp_path: Path) -> None:
+    pipeline = tmp_path / "foleycrafter/pipelines/auffusion_pipeline.py"
+    pipeline.parent.mkdir(parents=True)
+    pipeline.write_text("state_dict_g = torch.load(ckpt_path)\n", encoding="utf-8")
+    ip_loader = tmp_path / "foleycrafter/models/auffusion/loaders/ip_adapter.py"
+    ip_loader.parent.mkdir(parents=True)
+    ip_loader.write_text(
+        'state_dict = torch.load(model_file, map_location="cpu")\n'
+        'state_dict = torch.load(model_file, map_location="cpu")\n',
+        encoding="utf-8",
+    )
+    prepare.prepare(tmp_path)
+    assert 'torch.load(ckpt_path, map_location="cpu", weights_only=True)' in _contents(
+        pipeline
+    )
+    assert _contents(ip_loader).count("weights_only=True") == 2
+
+    with pytest.raises(SystemExit, match="unexpected FoleyCrafter source layout"):
+        prepare.prepare(tmp_path)
+
+
+def test_qualification_job_assertions_pass_for_mono_16k_wav() -> None:
+    definition = Definitions.load().artifact(f"vonk-forge/{SLUG}")
+    assert definition is not None
+    output = Output(
+        "audio.wav",
+        "audio/wav",
+        _wav_bytes(channels=1, rate=16000, frames=16000),
+    )
+    assert evaluate(definition["assertions"], [output]) == {}

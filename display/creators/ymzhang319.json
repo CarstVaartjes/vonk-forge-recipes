@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/ymzhang319",
+      "https://huggingface.co/ymzhang319/FoleyCrafter",
+      "https://github.com/open-mmlab/FoleyCrafter"
+    ],
+    "summary": "ymzhang319 is a Hugging Face account hosting the FoleyCrafter model weights (semantic adapter, temporal onset adapter, onset detector, and vocoder) for video-to-audio sound-effect generation. Its code is maintained on GitHub under open-mmlab/FoleyCrafter."
+  },
+  "homepage": "https://huggingface.co/ymzhang319",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/ymzhang319"
+  ],
+  "slug": "ymzhang319",
+  "title": "ymzhang319"
+}

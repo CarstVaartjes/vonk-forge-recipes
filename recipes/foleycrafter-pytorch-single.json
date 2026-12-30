@@ -1,0 +1,532 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/audio/foleycrafter-pytorch"
+      },
+      "dockerfile": "adapters/audio/foleycrafter-pytorch/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "foleycrafter-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "audio-job",
+      "input": {
+        "max_bytes": 536870912,
+        "media_types": [
+          "text/plain",
+          "video/mp4",
+          "video/quicktime",
+          "video/webm",
+          "video/x-matroska"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "Silent video clip to score with synchronised Foley audio (capped at 10 seconds).",
+            "extensions": [
+              ".mkv",
+              ".mov",
+              ".mp4",
+              ".webm"
+            ],
+            "id": "video",
+            "label": "Source video",
+            "max_file_bytes": 536797184,
+            "max_files": 1,
+            "max_total_bytes": 536797184,
+            "media_types": [
+              "video/mp4",
+              "video/quicktime",
+              "video/webm",
+              "video/x-matroska"
+            ],
+            "min_files": 1
+          },
+          {
+            "description": "Optional UTF-8 text prompt guiding the sound effects.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "prompt",
+            "label": "Prompt",
+            "max_file_bytes": 65536,
+            "max_files": 1,
+            "max_total_bytes": 65536,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 0
+          },
+          {
+            "description": "Optional UTF-8 text describing sounds to avoid.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "negative-prompt",
+            "label": "Negative prompt",
+            "max_file_bytes": 4096,
+            "max_files": 1,
+            "max_total_bytes": 4096,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 0
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 8388608,
+        "slots": [
+          {
+            "description": "Generated mono 16 kHz 16-bit PCM WAV audio, up to 10 seconds.",
+            "extensions": [
+              ".wav"
+            ],
+            "id": "audio",
+            "label": "Generated audio",
+            "max_file_bytes": 8388608,
+            "max_files": 1,
+            "max_total_bytes": 8388608,
+            "media_types": [
+              "audio/wav"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "readme-4bcf87ecfbbb-b335630551",
+          "id": "primary-001",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "semantic-adapter-87db0038a558-e4f5363cf8",
+          "id": "primary-002",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "temporal-adapter-4c269a0c1a4a-e63e708948",
+          "id": "primary-003",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "timestamp-detector-pth-4fa4fba46c38-9e11b9fcc9",
+          "id": "primary-004",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-7e845d576c6d-90c270da6a",
+          "id": "primary-005",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocoder-d71bb8ec87c2-2946c5e0a6",
+          "id": "primary-006",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "016fc7b63df861972a49200dd050cf5216a33c4390b39ae95ce21f5260012b87",
+        "kind": "model",
+        "publisher": "ymzhang319",
+        "slug": "foleycrafter-56c5ba7e"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "readme-798926ce4342-b335630551",
+          "id": "auffusion-001",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-4db495644e3e-ace603b1da",
+          "id": "auffusion-002",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-index-dec2e7ab0003-ee03ace9a3",
+          "id": "auffusion-003",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "scheduler-config-7dd202c5725e-67ecb3dc37",
+          "id": "auffusion-004",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-4dc4309fb1bb-bcfd37e83e",
+          "id": "auffusion-005",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "pytorch-model-5a536a73223d-7af4c173cd",
+          "id": "auffusion-006",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-9fd691f7c803-ebbb0f71ea",
+          "id": "auffusion-007",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-c4864a9376a8-9a6c011314",
+          "id": "auffusion-008",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-19d7b034cb0c-47a6faaf45",
+          "id": "auffusion-009",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-e089ad92ba36-8c35116cc3",
+          "id": "auffusion-010",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-08377f78b327-479c438b53",
+          "id": "auffusion-011",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-9ec9cfd445b9-63a679552d",
+          "id": "auffusion-012",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-5d0e58c56b68-101abd63da",
+          "id": "auffusion-013",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-c02e0c7c263a-7e1548b48b",
+          "id": "auffusion-014",
+          "mount": {
+            "target": "/models/auffusion"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "auffusion",
+      "model": {
+        "content_sha256": "d49956bc3dded0b874e87fa5a12481b56937b5d031086b0fbf2f18675ef714b0",
+        "kind": "model",
+        "publisher": "auffusion",
+        "slug": "auffusion-full-no-adapter-a75ebf2e"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-625d37b31afb-a88401cd6b",
+          "id": "ip-adapter-image-encoder-001",
+          "mount": {
+            "target": "/models/ip-adapter-image-encoder"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-6ca9667da1ca-a0715e55af",
+          "id": "ip-adapter-image-encoder-002",
+          "mount": {
+            "target": "/models/ip-adapter-image-encoder"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "ip-adapter-image-encoder",
+      "model": {
+        "content_sha256": "354c79de6ea70cb48d840599bdf3a688724395be72bba1d3923561225688a437",
+        "kind": "model",
+        "publisher": "h94",
+        "slug": "ip-adapter-image-encoder-018e4027"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "ymzhang319",
+      "open-mmlab",
+      "auffusion",
+      "h94"
+    ],
+    "source_reference": "https://huggingface.co/ymzhang319/FoleyCrafter/tree/56c5ba7e052249a10bca6ebd12f9d5d8e6c26ae0"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "entrypoint",
+        "value": "/opt/vonk/source/run.py"
+      },
+      {
+        "name": "output-mime",
+        "value": "audio/wav"
+      },
+      {
+        "name": "seed",
+        "setting": "seed"
+      },
+      {
+        "name": "steps",
+        "setting": "steps"
+      },
+      {
+        "name": "guidance-scale",
+        "setting": "guidance-scale"
+      },
+      {
+        "name": "temporal-scale",
+        "setting": "temporal-scale"
+      },
+      {
+        "name": "semantic-scale",
+        "setting": "semantic-scale"
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "kind": "job",
+    "knobs": {
+      "guidance-scale": {
+        "change_effect": "none",
+        "maximum": 20.0,
+        "minimum": 0.0,
+        "value": 7.5
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 42
+      },
+      "semantic-scale": {
+        "change_effect": "none",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "value": 1.0
+      },
+      "steps": {
+        "change_effect": "none",
+        "maximum": 100,
+        "minimum": 10,
+        "value": 25
+      },
+      "temporal-scale": {
+        "change_effect": "none",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "value": 0.2
+      }
+    }
+  },
+  "topology": {
+    "fabric_ring": false,
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 11651856716,
+            "image_bytes": 12000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 24000000000,
+            "reserve_bytes": 4000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "audio-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/foley-video-1s.mp4",
+            "input_slots": {
+              "prompt": "qualification/fixtures/prompt.txt",
+              "video": "qualification/fixtures/foley-video-1s.mp4"
+            },
+            "output_slot": "audio",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "audio-job"
+    }
+  }
+}

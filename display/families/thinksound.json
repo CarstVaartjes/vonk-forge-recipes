@@ -1,0 +1,26 @@
+{
+  "about": {
+    "differs": "It pairs a multimodal diffusion transformer with separate MetaCLIP-H/14, Synchformer, and T5-v1.1-XL encoders so a longer chain-of-thought description can guide the acoustic scene alongside a short caption and video timing cues.",
+    "sources": [
+      "https://github.com/QwenAudio/ThinkSound",
+      "https://huggingface.co/FunAudioLLM/ThinkSound"
+    ],
+    "summary": "ThinkSound is a multimodal audio generation framework that uses rectified-flow matching guided by text prompts, optional chain-of-thought descriptions, and optional video frames to produce stereo 44.1 kHz audio. It was released alongside a NeurIPS 2025 paper.",
+    "trade_offs": "The full checkpoint and its companion encoders require around 40 GB of disk space and substantial GPU memory compared with smaller sound-effect models. The upstream README states research and educational use only, and the fine-tuned VAE derives from Stable Audio Open under the Stability AI Community License; MetaCLIP-H/14 carries a non-commercial licence."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "thinksound",
+          "title": "ThinkSound"
+        }
+      ],
+      "slug": "thinksound",
+      "title": "ThinkSound"
+    }
+  ],
+  "slug": "thinksound",
+  "title": "ThinkSound"
+}

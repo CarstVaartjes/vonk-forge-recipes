@@ -1,0 +1,27 @@
+{
+  "capabilities": [],
+  "description": "MetaCLIP H/14 FullCC 2.5B (model.safetensors) with its processor and tokenizer files: the image-text encoder ThinkSound loads locally for visual and text conditioning.",
+  "family_title": "MetaCLIP",
+  "identity": {
+    "publisher": "facebook",
+    "slug": "metaclip-h14-fullcc2-5b-ff60fc00"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "facebook"
+    ],
+    "spdx": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/facebook/metaclip-h14-fullcc2.5b/blob/ff60fc0029c2f7f7010c9a5b4869163e79903c08/README.md"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "MetaCLIP H/14 FullCC 2.5B",
+  "tags": [
+    "facebook",
+    "metaclip",
+    "auxiliary",
+    "offline"
+  ]
+}
