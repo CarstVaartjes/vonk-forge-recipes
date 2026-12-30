@@ -53,8 +53,8 @@ RUN python3 /tmp/prepare_upstream.py /opt/partfield && rm /tmp/prepare_upstream.
 
 COPY run.py worker.py glb_validation.py /opt/vonk/source/
 
-# Build-time import smoke (no GPU, no weights).
-RUN PYTHONPATH=/opt/partfield python3 -c "from partfield.model.model_utils import VanillaMLP; from partfield.model.PVCNN.encoder_pc import TriPlanePC2Encoder, sample_triplane_feat; from partfield.model.triplane import TriplaneTransformer; from sklearn.cluster import AgglomerativeClustering, KMeans; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
+# Build-time import and weights_only CfgNode unpickling smoke (no GPU, no weights).
+RUN PYTHONPATH=/opt/partfield:/opt/vonk/source python3 -c "import io, torch, worker; from yacs.config import CfgNode; from partfield.model.model_utils import VanillaMLP; from partfield.model.PVCNN.encoder_pc import TriPlanePC2Encoder, sample_triplane_feat; from partfield.model.triplane import TriplaneTransformer; from sklearn.cluster import AgglomerativeClustering, KMeans; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest; buf = io.BytesIO(); torch.save({'state_dict': {'w': torch.zeros(1)}, 'cfg': CfgNode({'a': 1, 'nested': CfgNode({'b': 2, 'c': [3, 4]})})}, buf); buf.seek(0); ctx = torch.serialization.safe_globals(worker.CHECKPOINT_GLOBALS); ctx.__enter__(); out = torch.load(buf, map_location='cpu', weights_only=True); ctx.__exit__(None, None, None); assert dict(out['cfg']) == {'a': 1, 'nested': {'b': 2, 'c': [3, 4]}}" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs /outputs \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/run.py "$@"' > /opt/vonk/bin/pytorch-pipeline \
     && chmod 0755 /opt/vonk/bin/pytorch-pipeline \

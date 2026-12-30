@@ -1,8 +1,8 @@
 """PartField worker: extract per-face 448-D feature field and cluster into semantic parts.
 
-Loads ``model_objaverse.ckpt`` with ``torch.load(..., weights_only=True)`` and an inert stand-in
-for ``yacs.config.CfgNode`` (the only non-builtin pickle global in the checkpoint), matching the
-safety contract of ``adapters/three-d/bpt/worker.py``. Runs pure-PyTorch inference matching
+Loads ``model_objaverse.ckpt`` with ``torch.load(..., weights_only=True)`` mapping
+``yacs.config.CfgNode`` to ``collections.OrderedDict`` (the only non-builtin pickle global in the
+checkpoint). Runs pure-PyTorch inference matching
 ``configs/final/demo.yaml`` and ``partfield/model_trainer_pvcnn_only_demo.py``, then clusters the
 L2-normalised face features using agglomerative clustering (face adjacency with MST-connected
 components) or k-means.
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import argparse
 import random
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -34,16 +34,11 @@ N_SAMPLE_EACH = 10000
 MAX_FACE_SAMPLES_TOTAL = 2_000_000
 
 
-class _CfgNodeStandIn(dict):
-    """Inert stand-in for ``yacs.config.CfgNode`` in the checkpoint hyperparameters."""
-
-    def __setstate__(self, state):
-        if isinstance(state, dict):
-            self.update(state)
-
-
+# PyTorch's WeightsUnpickler only allows SETITEM/SETITEMS on exact dict, OrderedDict, or
+# Counter types (rejecting dict subclasses such as yacs.config.CfgNode), and plain dict has no
+# __dict__ for BUILD when restoring CfgNode's pickled instance state. OrderedDict satisfies both.
 CHECKPOINT_GLOBALS = [
-    (_CfgNodeStandIn, "yacs.config.CfgNode"),
+    (OrderedDict, "yacs.config.CfgNode"),
 ]
 
 

@@ -5,9 +5,12 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import pickle
+import pickletools
 import sys
 import tempfile
 import types
+from collections import Counter, OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -470,3 +473,130 @@ def test_build_face_adjacency_bridges_disconnected_components(
         csgraph=adj, directed=False
     )
     assert n_comp == 1
+
+
+def _weights_only_unpickle(data: bytes, safe_globals: list[tuple[Any, str]]) -> Any:
+    """Minimal replay of PyTorch WeightsUnpickler checks for CfgNode protocol-2 pickles."""
+    allowed: dict[str, Any] = {
+        "builtins.set": set,
+        **{name: obj for obj, name in safe_globals},
+    }
+    allowed_values = set(allowed.values())
+    stack: list[Any] = []
+    metastack: list[list[Any]] = []
+    memo: dict[int, Any] = {}
+    mark: Any = object()
+    for opcode, arg, _ in pickletools.genops(data):
+        name = opcode.name
+        if name == "PROTO":
+            continue
+        if name == "GLOBAL":
+            assert isinstance(arg, str)
+            module, attr = arg.split(" ", 1)
+            if module == "__builtin__":
+                module = "builtins"
+            full_path = f"{module}.{attr}"
+            if full_path not in allowed:
+                raise pickle.UnpicklingError(f"Unsupported global: {full_path}")
+            stack.append(allowed[full_path])
+        elif name == "BINPUT":
+            assert isinstance(arg, int)
+            memo[arg] = stack[-1]
+        elif name == "BINGET":
+            assert isinstance(arg, int)
+            stack.append(memo[arg])
+        elif name == "TUPLE1":
+            stack[-1] = (stack[-1],)
+        elif name == "EMPTY_TUPLE":
+            stack.append(())
+        elif name == "EMPTY_DICT":
+            stack.append({})
+        elif name == "EMPTY_LIST":
+            stack.append([])
+        elif name == "MARK":
+            metastack.append(stack)
+            stack = [mark]
+        elif name == "NEWOBJ":
+            args = stack.pop()
+            cls = stack.pop()
+            assert cls in allowed_values
+            stack.append(cls.__new__(cls, *args))
+        elif name == "REDUCE":
+            args = stack.pop()
+            func: Any = stack[-1]
+            assert func in allowed_values
+            stack[-1] = func(*args)
+        elif name in {"BINUNICODE", "BININT1"}:
+            stack.append(arg)
+        elif name == "NEWFALSE":
+            stack.append(False)
+        elif name == "SETITEM":
+            val = stack.pop()
+            key = stack.pop()
+            target: Any = stack[-1]
+            if type(target) not in (dict, OrderedDict, Counter):
+                raise pickle.UnpicklingError(
+                    f"Can only SETITEM for dict, collections.OrderedDict, "
+                    f"collections.Counter, but got {type(target)}"
+                )
+            target[key] = val
+        elif name == "SETITEMS":
+            items = stack[1:]
+            stack = metastack.pop()
+            target: Any = stack[-1]
+            if type(target) not in (dict, OrderedDict, Counter):
+                raise pickle.UnpicklingError(
+                    f"Can only SETITEMS for dict, collections.OrderedDict, "
+                    f"collections.Counter, but got {type(target)}"
+                )
+            for idx in range(0, len(items), 2):
+                target[items[idx]] = items[idx + 1]
+        elif name == "BUILD":
+            state = stack.pop()
+            inst: Any = stack[-1]
+            if type(inst) is OrderedDict:
+                inst.__dict__.update(state)
+            elif hasattr(inst, "__setstate__"):
+                inst.__setstate__(state)
+            elif state:
+                inst.__dict__.update(state)
+        elif name == "STOP":
+            return stack.pop()
+        else:
+            raise AssertionError(f"unexpected pickle opcode: {name} ({arg!r})")
+    raise AssertionError("pickle stream ended without STOP")
+
+
+def test_checkpoint_globals_accepts_cfgnode_setitems_and_build(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    worker = _load_worker_for_adjacency(monkeypatch, {})
+
+    class CfgNode(dict[str, Any]):
+        def __init__(self, init_dict: dict[str, Any] | None = None) -> None:
+            super().__init__(init_dict or {})
+            self.__dict__["__immutable__"] = False
+            self.__dict__["__deprecated_keys__"] = set()
+            self.__dict__["__renamed_keys__"] = {}
+            self.__dict__["__new_allowed__"] = False
+
+    CfgNode.__module__ = "yacs.config"
+    CfgNode.__qualname__ = "CfgNode"
+    # Mirror real pickle.dumps output by registering under yacs.config.CfgNode temporarily.
+    monkeypatch.setattr(sys.modules["yacs.config"], "CfgNode", CfgNode)
+    payload = CfgNode({"a": 1, "nested": CfgNode({"b": 2, "c": 3})})
+    raw = pickle.dumps(payload, protocol=2)
+
+    loaded = _weights_only_unpickle(raw, worker.CHECKPOINT_GLOBALS)
+    assert type(loaded) in (dict, OrderedDict, Counter)
+    assert dict(loaded) == {"a": 1, "nested": {"b": 2, "c": 3}}
+    assert loaded.__dict__["__immutable__"] is False
+
+    # Guard against regressing to either a dict subclass (SETITEMS error) or bare dict (BUILD error).
+    class _SubDict(dict[str, Any]):
+        pass
+
+    with pytest.raises(pickle.UnpicklingError, match="Can only SETITEMS"):
+        _weights_only_unpickle(raw, [(_SubDict, "yacs.config.CfgNode")])
+    with pytest.raises(AttributeError, match="__dict__"):
+        _weights_only_unpickle(raw, [(dict, "yacs.config.CfgNode")])
