@@ -467,10 +467,11 @@ def _michelangelo_checkpoint_globals() -> list[Any]:
     from omegaconf.listconfig import ListConfig
     from omegaconf.nodes import AnyNode
 
+    scalar_fn = (getattr(np, "_core", None) or np.core).multiarray.scalar
     return [
         (_defaultdict_standin, "collections.defaultdict"),
         np.dtype,
-        (np.core.multiarray.scalar, "numpy.core.multiarray.scalar"),
+        (scalar_fn, "numpy.core.multiarray.scalar"),
         ContainerMetadata,
         Metadata,
         DictConfig,
