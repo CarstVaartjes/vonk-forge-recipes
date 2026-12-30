@@ -105,6 +105,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/three-d/motiongpt3",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/three-d/partcrafter",
       "wheel_directory": ""
     },

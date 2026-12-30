@@ -1,0 +1,303 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-10c1b91f869b-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "10c1b91f869be147b2c8b69aff3a05f29f1754a4d2a9857654691a60367fe30f",
+      "size_bytes": 3429
+    },
+    {
+      "id": "mean-26e136555dab-1e8950d8ef",
+      "path": "assets/meta/mean.npy",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "26e136555dab04c94a129d446c26e6b9939cbf045fbf77bcf5462c1fb5a2001c",
+      "size_bytes": 1180
+    },
+    {
+      "id": "std-6565a65ed9b3-e660fa609e",
+      "path": "assets/meta/std.npy",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6565a65ed9b31e23c328829a309e1c482be8b85fd23b43d65451a9b19a917f40",
+      "size_bytes": 1180
+    },
+    {
+      "id": "mot-vae-stage1-t2m-95ab0614d8d9-fd5277a66d",
+      "path": "configs/MoT_vae_stage1_t2m.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "95ab0614d8d9c11a244911a99131ed41a7235581c44ed3e56efd1cc607a712e7",
+      "size_bytes": 2906
+    },
+    {
+      "id": "mot-vae-stage2-all-22f9f1ddffca-fbef3c8fc9",
+      "path": "configs/MoT_vae_stage2_all.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "22f9f1ddffca1215dda30d3009d79bffa7230934a5f56d82eb4523e37375b898",
+      "size_bytes": 2943
+    },
+    {
+      "id": "mot-vae-stage2-instruct-ec3fb45085b2-a55e530d7c",
+      "path": "configs/MoT_vae_stage2_instruct.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ec3fb45085b29262904ea29a0e24efb128997721e0235dc3e3b08704a90dc8b3",
+      "size_bytes": 2948
+    },
+    {
+      "id": "mot-vae-stage3-a7075b9e20fb-271639f33a",
+      "path": "configs/MoT_vae_stage3.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a7075b9e20fb210ef21c945de7f9608f87477be6f8b9e1496871e6bd18baafc8",
+      "size_bytes": 2942
+    },
+    {
+      "id": "assets-946c792d2801-e1f1d17a5a",
+      "path": "configs/assets.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "946c792d2801e6bbeade708b2aa037f44abe46d6768bb388a0ac534455203b82",
+      "size_bytes": 1054
+    },
+    {
+      "id": "default-2f255fa47850-e69eb813ca",
+      "path": "configs/default.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2f255fa478505cab403fa640e6fb60d4a979d8ad88175ae82a405563ad7d53af",
+      "size_bytes": 4877
+    },
+    {
+      "id": "tm2t-683984d4eb5f-6414c6c052",
+      "path": "configs/evaluator/tm2t.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "683984d4eb5f4771d4d8c2f0592e11f286f1503f8a2b3935f5c896253f278570",
+      "size_bytes": 664
+    },
+    {
+      "id": "tm2tv2-683984d4eb5f-34fff4ff1a",
+      "path": "configs/evaluator/tm2tv2.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "683984d4eb5f4771d4d8c2f0592e11f286f1503f8a2b3935f5c896253f278570",
+      "size_bytes": 664
+    },
+    {
+      "id": "tmr-2ee89580cc3b-9365bf3661",
+      "path": "configs/evaluator/tmr.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2ee89580cc3b307078d812415d01f2621fcbfdea1acf5f7a9aae54b48531e5ca",
+      "size_bytes": 1603
+    },
+    {
+      "id": "diffloss-97d3897ab9a2-b95be9533c",
+      "path": "configs/lm/diffloss.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "97d3897ab9a28d783617e441d2c5739a3004af8d95c9cd2507c7578a7b2c4547",
+      "size_bytes": 436
+    },
+    {
+      "id": "gpt2-faae9d59ca86-d75d91b469",
+      "path": "configs/lm/gpt2.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "faae9d59ca86bbc729d04688a49045909d44e1e9a009b5ce5f82fe3169a53ee2",
+      "size_bytes": 229
+    },
+    {
+      "id": "mot-gpt2-6880b479a9ec-a541cfa57e",
+      "path": "configs/lm/mot_gpt2.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "6880b479a9ec3060f79f259ceafdcab0d142df04d94e7f4e9a89327a28a4643a",
+      "size_bytes": 239
+    },
+    {
+      "id": "mot-vae-gpt2-41a0135dd4b1-20d8738dfd",
+      "path": "configs/lm/mot_vae_gpt2.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "41a0135dd4b1608da53719130ec73a2dddbdb7bf8ab5dde8e1fedae87b2ac444",
+      "size_bytes": 993
+    },
+    {
+      "id": "mot-vae-l2-gpt2-ede311805969-da9e2ab664",
+      "path": "configs/lm/mot_vae_l2_gpt2.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ede311805969ee56a16def3595e7cface06a2c924eaec3d619fcef75a7bb048c",
+      "size_bytes": 974
+    },
+    {
+      "id": "render-9eb0797e5cf8-a8c15a5f98",
+      "path": "configs/render.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9eb0797e5cf8a35db483fe1a874e42eed31c72ce8b7dc1f636a223527fd30400",
+      "size_bytes": 584
+    },
+    {
+      "id": "test-1cd5c9547f1d-89935d9425",
+      "path": "configs/test.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "1cd5c9547f1d404c9ddb54a5cf9fce45d2ed6de9bfc867d35d4503f35925d06b",
+      "size_bytes": 2953
+    },
+    {
+      "id": "mldvae-f06b787cb73c-c7a8473ae6",
+      "path": "configs/vae/mldvae.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f06b787cb73c68e09cd879f22c76432cb0ac3ca1437dbbc170e034225c9f5924",
+      "size_bytes": 479
+    },
+    {
+      "id": "vqvae-603dfa483c80-90c7c762c3",
+      "path": "configs/vae/vqvae.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "603dfa483c8041537502b72001673e4d08944e6a9896903ae82cc2a936b4633c",
+      "size_bytes": 329
+    },
+    {
+      "id": "webui-7ce9a1fd62d0-026da4c91e",
+      "path": "configs/webui.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7ce9a1fd62d043a0ea5c627c4ba6452a1dc2e4b373df99d0ad468a5220db34fa",
+      "size_bytes": 2326
+    },
+    {
+      "id": "config-50fda00afcbf-25171259a6",
+      "path": "deps/mot-gpt2/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "50fda00afcbf90d2a7655c764fd8879f6ce8bed5624ff8231cae8889a7983cd4",
+      "size_bytes": 874
+    },
+    {
+      "id": "generation-config-1f27dc38dd95-9fffcf3fac",
+      "path": "deps/mot-gpt2/generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "1f27dc38dd95ddc84970777ccea54a10d40834f5d593f0e4a5c00feadefefe29",
+      "size_bytes": 119
+    },
+    {
+      "id": "model-state-dict-ad1767ce8037-ed10851c52",
+      "path": "deps/mot-gpt2/model_state_dict.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ad1767ce80375fa32614ba0a03171dfa4adbfb4aab926740c00c825280a3aadd",
+      "size_bytes": 497806562
+    },
+    {
+      "id": "tokenizer-8414cab924d8-b6bba4110b",
+      "path": "deps/mot-gpt2/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+      "size_bytes": 1355256
+    },
+    {
+      "id": "tokenizer-config-5e04eb606e3a-50e52fa4a9",
+      "path": "deps/mot-gpt2/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "5e04eb606e3a1583530a42e36c2a6b6615c86f34fe77e44d9ddeb43ff940931f",
+      "size_bytes": 26
+    },
+    {
+      "id": "vocab-196139668be6-cf6bcce2b8",
+      "path": "deps/mot-gpt2/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "size_bytes": 1042301
+    },
+    {
+      "id": "model-index-166710ae32bf-ee03ace9a3",
+      "path": "model_index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "166710ae32bfb8f671e3cfc706941c9293978e2c299ecbc012bc68024b2bf46a",
+      "size_bytes": 566
+    },
+    {
+      "id": "motiongpt3-948248f4f32b-b1518bc4b6",
+      "path": "motiongpt3.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "948248f4f32b302704248f5660d5086b5cef1b57c03ef2bb5cad14a3b976b86b",
+      "size_bytes": 1198935313
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "openmotionlab",
+      "slug": "motiongpt3-humanml3d"
+    },
+    "publisher": "zeyuling",
+    "slug": "motiongpt3-humanml3d-c947c3f4",
+    "variant": "fp32",
+    "version": "fp32"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ZeyuLing/hftrainer-motiongpt3-humanml3d",
+    "revision": "c947c3f41061201787d087101e214ad32e2ada86"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "alignment": "unspecified",
+  "description": "Single-Spark MotionGPT3 text-to-motion job: a UTF-8 text prompt becomes a 20 fps human motion on the 22-joint HumanML3D skeleton, generated with the creator's MldVae and Mixture-of-Transformers GPT-2 diffusion head at guidance scale 7.5 and 100 diffusion sampling steps. Duration is rounded to HumanML3D's multiple of 4 frames between 1 and 10 seconds (20 to 200 frames). The output is one motion.zip holding motion.bvh (22-joint skeleton in centimetres at 20 fps, converted directly from the recovered joint positions without SMPL or Blender) and motion.npz (raw joint positions and HumanML3D-263 features). Weights come from ZeyuLing/hftrainer-motiongpt3-humanml3d, whose motiongpt3.ckpt is byte-identical to the gated OpenMotionLab/motiongpt3 checkpoint (listed under an unspecified Creative Commons licence, cardData license: cc); the MotionGPT3 README states MIT without a separate LICENSE file. Recorded for information, never gated.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "motiongpt3-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "duration-seconds": {
+      "description": "Length of the generated motion at 20 frames per second, rounded to a multiple of 4 frames (20 to 200 frames).",
+      "label": "Duration",
+      "unit": "s"
+    },
+    "seed": {
+      "description": "Random seed for sampling; the same seed and prompt produce the same motion.",
+      "label": "Seed"
+    }
+  },
+  "tags": [
+    "executable",
+    "openmotionlab",
+    "motiongpt3",
+    "motion-generation",
+    "text-to-motion",
+    "animation",
+    "bvh",
+    "humanml3d",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "native"
+  ],
+  "title": "MotionGPT3 text-to-motion PyTorch single Spark"
+}
