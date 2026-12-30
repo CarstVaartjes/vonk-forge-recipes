@@ -18,6 +18,7 @@ from documents import shipped_recipes
 from repo_root import ROOT
 
 from vonk_forge_contracts import RecipeDefinition
+from vonk_forge_contracts.recipe import RecipeJobInterface
 
 SLUGS = sorted(path.stem for path in (ROOT / "recipes").glob("*.json"))
 MODEL_PATH = re.compile(r"/models/[^\s\"',;:=}\]]+")
@@ -130,3 +131,43 @@ def test_the_workflow_digest_is_the_shipped_workflow(slug: str) -> None:
     assert len(shipped) == 1, shipped
     digest = hashlib.sha256(shipped[0].read_bytes()).hexdigest()
     assert digest == arguments["workflow-sha256"]
+
+
+def _job_recipes() -> list[str]:
+    return [
+        slug
+        for slug in SLUGS
+        if any(
+            isinstance(interface, RecipeJobInterface)
+            for interface in _recipe(slug).interfaces
+        )
+    ]
+
+
+def test_job_recipes_exist() -> None:
+    assert _job_recipes()
+
+
+@pytest.mark.parametrize("slug", _job_recipes())
+def test_job_input_contracts_compile(slug: str) -> None:
+    """Mirror the Controller's ArtifactInputContract.slots_are_consistent rules."""
+    for interface in _recipe(slug).interfaces:
+        if not isinstance(interface, RecipeJobInterface) or interface.input is None:
+            continue
+        declared = interface.input
+        if declared.slots is None:
+            continue
+        ids = [slot.id for slot in declared.slots]
+        assert len(ids) == len(set(ids)), f"{slug}: duplicate input slot ids"
+        aggregate = set(declared.media_types)
+        for slot in declared.slots:
+            assert set(slot.media_types) <= aggregate, (
+                f"{slug}/{slot.id}: media type undeclared on input"
+            )
+            assert slot.max_total_bytes <= declared.max_bytes, (
+                f"{slug}/{slot.id}: max_total_bytes exceeds input max_bytes"
+            )
+        if declared.required:
+            assert any(slot.min_files > 0 for slot in declared.slots), (
+                f"{slug}: required artifact input has no required slot"
+            )
