@@ -485,6 +485,15 @@ class SweepLoading:
         )
         if run_id:
             slot.pop("waiting_on", None)
+            if slot.get("probe_only"):
+                slot.update(run_id=run_id, ready_at=now)
+                phase = self._probe_after_pass(key, slot, recipe, None)
+                move_slot(slot, phase)
+                if phase is SweepSlotPhase.FINISHED:
+                    self._finish_probe_only(key, slot, HoldEnd.DONE, "no probe lanes")
+                    return
+                self.state.save()
+                return
             move_slot(slot, SweepSlotPhase.SMOKING)
             slot.update(run_id=run_id, ready_at=now, smoke_started_at=now)
             # A rank that exited during the load and was recovered: not this smoke's exit.
@@ -823,7 +832,9 @@ class SweepLoading:
         """
         entry = self.state.entry(key)
         slot = self.state.slots.get(key)
-        if slot is not None and slot.get("phase") in HOLD_SLOT_PHASES:
+        if slot is not None and (
+            slot.get("phase") in HOLD_SLOT_PHASES or slot.get("probe_only")
+        ):
             self._end_hold(key, slot, HoldEnd.PREEMPTED, why)
             return
         self.record_result(

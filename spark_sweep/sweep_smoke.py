@@ -34,6 +34,7 @@ from .smoke import (
 )
 from .smoke_job import job_budget_seconds, smoke_job
 from .sweep_contract import (
+    HoldEnd,
     SweepSlotPhase,
     SweepWait,
     SweepWaitExpiry,
@@ -73,8 +74,6 @@ class SweepSmoke:
         future = self.futures.pop(key, None)
         if future is not None:
             future.cancel()
-        load = self.state.data["loads"].get(slot["request_key"])
-        accepted = AcceptedRequest.read(slot)
         failure = policy.classify(
             slot["phase"],
             expiry.code,
@@ -82,6 +81,11 @@ class SweepSmoke:
             klass=expiry.code,
             evidence=expiry.model_dump(mode="json"),
         )
+        if slot.get("probe_only"):
+            self._end_hold(key, slot, HoldEnd.PREEMPTED, failure.describe())
+            return
+        load = self.state.data["loads"].get(slot["request_key"])
+        accepted = AcceptedRequest.read(slot)
         group = [
             k
             for k, lane in self.state.slots.items()
