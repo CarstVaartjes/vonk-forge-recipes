@@ -93,7 +93,7 @@ RUN mkdir -p /tmp/partuv-src/extern/json /tmp/partuv-src/extern/eigen-3.4.0 \
     && cmake --build /tmp/easy-profiler-build -j4 \
     && cmake --install /tmp/easy-profiler-build \
     && python3 /tmp/prepare_upstream.py /tmp/partuv-src \
-    && CMAKE_ARGS="-DCMAKE_PREFIX_PATH=/tmp/partuv-src/extern/easy_profiler" \
+    && CMAKE_ARGS="-DCMAKE_PREFIX_PATH=/tmp/partuv-src/extern/easy_profiler -Dpybind11_DIR=$(python3 -m pybind11 --cmakedir)" \
        python3 -m pip install --break-system-packages --no-cache-dir --no-build-isolation --no-deps /tmp/partuv-src \
     && python3 /tmp/scan-sm121.py --require "$(python3 -c 'import partuv._core as c; print(c.__file__)')" \
     && rm -rf /tmp/partuv-src /tmp/easy-profiler-src /tmp/easy-profiler-build \
