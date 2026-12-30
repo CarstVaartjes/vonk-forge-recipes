@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "a22a1744e85c17364dcc54a6a420af7135d4c7f6",
+      "repo": "incoai/Qwen3.8-Flash-Next-DFlash2",
+      "revision": "a22a1744e85c17364dcc54a6a420af7135d4c7f6"
+    },
+    "engine": {
+      "commit": "d83e12cc5f76c056a8fb2db1420e984fe11405d3",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "d83e12cc5f76c056a8fb2db1420e984fe11405d3",
+      "repo": "ashhart/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "fc694b54fb0174e0913e6adf86691ef85a4ead47",
+      "repo": "nvidia/Qwen3.8-Flash-Next-NVFP4",
+      "revision": "fc694b54fb0174e0913e6adf86691ef85a4ead47"
+    }
+  },
+  "kit": {
+    "commit": "8ae14002b9084cb780ae0e3e734c965e271c4fc2",
+    "repo": "ashhart/Qwen3.8-Flash-Next-2x-DGX-Sparks"
+  }
+}

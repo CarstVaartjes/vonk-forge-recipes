@@ -1,0 +1,42 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^DRAFT_REV=\"\\$\\{DRAFT_REV:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo": "Inferact/GLM-5.4-DFlash2"
+      },
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_COMMIT=\"\\$\\{TF_COMMIT:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^}\"]+)\\}\""
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/config.sh",
+        "pattern": "^BASE_IMAGE=\"\\$\\{BASE_IMAGE:-ghcr\\.io/[^@\"]+@(?P<version>sha256:[0-9a-f]{64})\\}\"",
+        "repo": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^PACK_REV=\"\\$\\{PACK_REV:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo": "ajensenwaud/GLM-5.4-FITQ2-2.20bpw"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-loopback",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "licenses/CREDITS.md": "CREDITS.md",
+    "licenses/LICENSE": "LICENSE"
+  }
+}

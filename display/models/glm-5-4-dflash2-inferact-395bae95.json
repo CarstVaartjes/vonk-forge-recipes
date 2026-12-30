@@ -1,0 +1,26 @@
+{
+  "capabilities": [],
+  "description": "Inferact's 1.92B BF16 DFlash2 block-diffusion speculative-decoding draft for GLM-5.4 (5 Qwen3 decoder layers with local convolutions).",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "inferact",
+    "slug": "glm-5-4-dflash2-inferact-395bae95"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Inferact",
+      "Z.ai"
+    ],
+    "spdx": "LicenseRef-GLM-5.4",
+    "url": "https://huggingface.co/Inferact/GLM-5.4-DFlash2/blob/395bae955efe3bb37d8ad810dc7c2faf61abc1bb/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.4 DFlash2 draft (Inferact)",
+  "tags": [
+    "inferact",
+    "glm-5-4-dflash2"
+  ]
+}

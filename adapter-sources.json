@@ -1117,7 +1117,8 @@
     ],
     "adapters/_shared/c75de00c-tensorfold-serve": [
       "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve",
-      "adapters/hy4/aakaash9-tensorfold-four/tensorfold-serve"
+      "adapters/hy4/aakaash9-tensorfold-four/tensorfold-serve",
+      "adapters/qwen/ashhart-flash-next-tensorfold-dual/tensorfold-serve"
     ],
     "adapters/_shared/c95bae1d-LICENSE": [
       "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE",
@@ -1582,6 +1583,7 @@
       "adapters/ernie/lastingchild-spark-ernie55-dual/scan-sm121.py",
       "adapters/flint/atakann-llamacpp-single/scan-sm121.py",
       "adapters/glm/aakaash-tfq3-tensorfold-four/scan-sm121.py",
+      "adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/scan-sm121.py",
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py",
       "adapters/glm/mia-1104-tensorfold-ablit-dual/scan-sm121.py",
       "adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py",
@@ -1625,6 +1627,7 @@
       "adapters/nvidia/atakann-nemotron-transcribe/scan-sm121.py",
       "adapters/ornith/atakann-llamacpp-v0-7-0-single/scan-sm121.py",
       "adapters/qwen/amarjeet-flash-next-fp4-zig-single/scan-sm121.py",
+      "adapters/qwen/ashhart-flash-next-tensorfold-dual/scan-sm121.py",
       "adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py",
       "adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py",
       "adapters/qwen/blackwellboy-be-basalt-single/scan-sm121.py",
@@ -1670,9 +1673,11 @@
       "adapters/qwen/tu95-openjev-single/systemone_relay.py"
     ],
     "adapters/_shared/tensorfold-loopback": [
+      "adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/tensorfold-loopback",
       "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback",
       "adapters/hy4/aakaash9-tensorfold-four/tensorfold-loopback",
-      "adapters/llm/ashhart-tensorfold-single/tensorfold-loopback"
+      "adapters/llm/ashhart-tensorfold-single/tensorfold-loopback",
+      "adapters/qwen/ashhart-flash-next-tensorfold-dual/tensorfold-loopback"
     ],
     "adapters/_shared/trtllm-serve": [
       "adapters/nvidia/gpt-oss-120b-eagle3-nvidia-trtllm-single/trtllm-serve",
