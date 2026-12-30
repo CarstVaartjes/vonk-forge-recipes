@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/motiongpt3-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "e5f82b6d8b1860e2d680364b35de7d15bd3df7b4bd4141a1c09379e3dd1908df",
+        "source_bundle_sha256": "df7db49b381d751b2541b82717140d43ef72fe80da0a65525feb086a29198af7",
+        "runtime_image": {
+          "build_key": "58c17ae6f802861400d91c944ce3472a05ef9a3b4ce13ae05c9fa47afe5e26cb",
+          "image_digest": "sha256:61449c4f3600bf80cd8800a99f6650cef7a2aa15aaf752b5878ef791f4a24bce"
+        },
+        "model_digests": [
+          "e29492214f3f0d47625ecd358f03a6676eb208a3e8f70839246d3cb0dd9b85e9"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "4e30c2c928daa1a0787ff69bd38e50c04c6a1aac0cb8faa856e655c01458beeb"
+      ],
+      "tested_at": "2026-12-30T18:28:13.096276Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
