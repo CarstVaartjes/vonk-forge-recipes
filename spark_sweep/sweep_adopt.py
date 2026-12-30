@@ -217,6 +217,8 @@ class SweepAdopt:
         placement: policy.Placement,
         request: str,
         now: float,
+        *,
+        probe_only: bool = False,
     ) -> None:
         recipe = placement.recipe
         model_bytes = (
@@ -229,8 +231,9 @@ class SweepAdopt:
         names = {s.id: s.name for s in self.sparks()}
         alias = self._alias(recipe)
         self._remember_own(alias)
-        window.mark(self.window_progress, "started", recipe.key)
-        self.state.slots[recipe.key] = {
+        if not probe_only:
+            window.mark(self.window_progress, "started", recipe.key)
+        slot: dict[str, Any] = {
             "accepted_content": AcceptedRequest(
                 request_key=request,
                 recipe=recipe,
@@ -252,6 +255,9 @@ class SweepAdopt:
                 if p.alias == alias and p.node_id in placement.spark_ids
             ),
         }
+        if probe_only:
+            slot["probe_only"] = True
+        self.state.slots[recipe.key] = slot
 
     def _remember_own(self: Sweep, alias: str) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         own = self.state.data["own_aliases"]

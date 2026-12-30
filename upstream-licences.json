@@ -60,6 +60,13 @@
         "adapters/glm/aakaash-tfq3-tensorfold-four/licenses/NOTICE.md"
       ]
     },
+    "ajensenwaud/glmspark-5.4-3dgx": {
+      "license": "BSD-3-Clause",
+      "texts": [
+        "adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/licenses/LICENSE",
+        "adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/licenses/CREDITS.md"
+      ]
+    },
     "ajensenwaud/inkspark-2dgx": {
       "license": "BSD-3-Clause",
       "texts": [
@@ -115,6 +122,13 @@
       "license": "MIT",
       "texts": [
         "licenses/amarjeet/dgx-spark-recipes/LICENSE"
+      ]
+    },
+    "ashhart/Qwen3.8-Flash-Next-2x-DGX-Sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/ashhart-flash-next-tensorfold-dual/licenses/LICENSE",
+        "adapters/qwen/ashhart-flash-next-tensorfold-dual/licenses/NOTICE"
       ]
     },
     "atakann/dgx-spark-recipes": {
@@ -349,6 +363,12 @@
         "licenses/Enntity/sparkling/NOTICE"
       ]
     },
+    "EricWang12/PartUV": {
+      "license": "NOASSERTION",
+      "texts": [
+        "adapters/three-d/partuv/LICENSE"
+      ]
+    },
     "eugr/spark-vllm-docker": {
       "license": "MIT",
       "texts": [
@@ -369,6 +389,12 @@
       "license": "MIT",
       "texts": [
         "licenses/ggml-org/llama.cpp/LICENSE"
+      ]
+    },
+    "hyj542682306/SuperMat": {
+      "license": "MIT",
+      "texts": [
+        "adapters/image/supermat-pytorch/LICENSE"
       ]
     },
     "jakejharris/jjh-hy4-dgx-spark": {

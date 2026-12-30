@@ -1,0 +1,26 @@
+{
+  "capabilities": [],
+  "description": "IncoAI's DFlash2 block-diffusion speculative-decoding draft for Qwen3.8 Flash Next (BF16). Apache-2.0 per the model card.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "incoai",
+    "slug": "qwen3-8-flash-next-dflash2-incoai-a22a1744"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "IncoAI",
+      "Z-Lab"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2/blob/a22a1744e85c17364dcc54a6a420af7135d4c7f6/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen3.8 Flash Next DFlash2 draft (IncoAI)",
+  "tags": [
+    "incoai",
+    "qwen3-8-flash-next-dflash2"
+  ]
+}

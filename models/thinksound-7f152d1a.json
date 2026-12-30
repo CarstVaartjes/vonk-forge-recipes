@@ -1,0 +1,70 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "license-9bb21689fb71-4673a3aba0",
+      "path": "LICENSE.md",
+      "roles": [
+        "license"
+      ],
+      "sha256": "9bb21689fb71efc78be8909dd85a66d9aa13f993cee04d13ae703411e1cb5919",
+      "size_bytes": 10952
+    },
+    {
+      "id": "readme-d1da8f84a502-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d1da8f84a502867162f0cb56ae2ad3ff474d840091a5afcf89915d166d152a26",
+      "size_bytes": 2507
+    },
+    {
+      "id": "synchformer-state-dict-8aff082f2df5-edbeb86cdf",
+      "path": "synchformer_state_dict.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "8aff082f2df5c3bc52759db0c865c7ee772ae6400b860d1b7e90413f2defb67c",
+      "size_bytes": 950058171
+    },
+    {
+      "id": "thinksound-816fa5f73bd8-21a55efdf9",
+      "path": "thinksound.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "816fa5f73bd8d566e684cef7a8caf2c698f6da100bca561c0c6b4ae244439ebc",
+      "size_bytes": 21057372552
+    },
+    {
+      "id": "vae-8132c32ec65b-d90cd5a309",
+      "path": "vae.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "8132c32ec65bbba2f1457f2659136c5f2cb31f9902af1c659d78c9f7d3aa619e",
+      "size_bytes": 2521255758
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "funaudiollm",
+      "slug": "thinksound"
+    },
+    "publisher": "funaudiollm",
+    "slug": "thinksound-7f152d1a",
+    "variant": "ThinkSound 7f152d1a",
+    "version": "ThinkSound 7f152d1a"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "repository": "https://huggingface.co/FunAudioLLM/ThinkSound",
+    "revision": "7f152d1a088f91b21307337060216f0dec8d4a8f"
+  }
+}

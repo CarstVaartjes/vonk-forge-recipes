@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "audio-generation"
+  ],
+  "description": "ThinkSound (NeurIPS 2025) multimodal audio generation checkpoint (thinksound.ckpt, Lightning training checkpoint carrying diffusion.* weights), fine-tuned Stable Audio Open Oobleck VAE (vae.ckpt), and Synchformer weights (synchformer_state_dict.pth). The upstream LICENSE.md and Hugging Face card specify Apache-2.0, while the GitHub README states research and educational use only (no commercial use) and notes that the fine-tuned VAE derives from Stable Audio Open under the Stability AI Community License. MetaCLIP-H/14 and T5-v1.1-XL encoders are catalogued separately.",
+  "family_title": "ThinkSound",
+  "identity": {
+    "publisher": "funaudiollm",
+    "slug": "thinksound-7f152d1a"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "FunAudioLLM",
+      "QwenAudio"
+    ],
+    "spdx": "NOASSERTION",
+    "url": "https://huggingface.co/FunAudioLLM/ThinkSound/blob/7f152d1a088f91b21307337060216f0dec8d4a8f/LICENSE.md"
+  },
+  "lineage": {
+    "family": "thinksound",
+    "generation": "ThinkSound",
+    "line": "thinksound",
+    "model": "thinksound",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text",
+    "video",
+    "audio"
+  ],
+  "model_title": "ThinkSound",
+  "tags": [
+    "funaudiollm",
+    "thinksound",
+    "audio",
+    "video-to-audio"
+  ]
+}

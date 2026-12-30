@@ -1,0 +1,21 @@
+{
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "ashhart's dual-Spark TensorFold recipe for NVIDIA's Qwen3.8 Flash Next NVFP4 checkpoint with IncoAI's DFlash2 drafter (MXFP8 copy) and a 12 GiB per-rank prompt cache. Text-only single-client serving over a 262,144-token window; compiles the patched TensorFold engine for GB10. Because TensorFold refuses unkeyed non-loopback HTTP listeners, rank 0 runs on a Unix socket behind socat (tensorfold-loopback), so callers reach loopback-only unkeyed routes such as request cancel, prompt-cache flush and deleting saved state.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-flash-next-nvfp4-ashhart-tensorfold-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "ashhart",
+    "dflash2",
+    "dual-spark",
+    "nvfp4",
+    "qwen3-8-flash-next",
+    "tensorfold",
+    "text"
+  ],
+  "title": "Qwen3.8 Flash Next NVFP4 (ashhart TensorFold, DFlash2, 2x Spark)"
+}

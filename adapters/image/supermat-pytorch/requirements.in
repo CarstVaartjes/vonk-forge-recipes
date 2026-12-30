@@ -1,0 +1,23 @@
+# Torch stack: the versions and index the GB10-proven HunyuanVideo-Foley, CHORD and RGB-X
+# images lock (adapters/image/rgbx-pytorch/requirements.lock).
+torch==2.14.0
+torchvision==0.29.0
+# CUDA closure of that torch, held at the versions the Foley lock resolved.
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# SuperMat ships its own diffusers pipeline and UNet subclass (vendored under src/),
+# so the lock needs the same diffusers/transformers stack as RGB-X and Marigold (no xformers).
+diffusers==0.39.0
+transformers==4.57.1
+tokenizers==0.22.1
+huggingface-hub==0.36.0
+accelerate==1.15.0
+safetensors==0.8.0
+numpy==2.2.6
+Pillow==12.3.0
+
+# vonk-agent-protocol 4.1.0 requirements (wheel installed with --no-deps).
+pydantic==2.13.5
+jsonschema==4.26.0

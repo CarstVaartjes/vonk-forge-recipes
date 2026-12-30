@@ -1,0 +1,31 @@
+Qwen3.8 Flash Next on two DGX Sparks
+Copyright 2026 ashhart and contributors
+
+This independent recipe builds on MiaAI-Lab's two-Spark Qwen deployment and
+benchmark design. It adds a native installer, a two-rank service controller,
+a pinned TensorFold patch, a measured single-stream profile and a benchmark
+client with output comparisons. The code in patches/tensorfold.patch changes
+the TensorFold source tree. Its headers identify the modified files.
+
+Original projects and retained notices
+
+MiaAI-Lab
+https://github.com/MiaAI-Lab/Qwen3.8-Flash-Dual-DGX-Sparks-TensorFold
+https://github.com/MiaAI-Lab/sparkDash
+See notices/MiaAI-Lab.txt and notices/Mia-FlashNext-MIT.txt.
+The upstream notice describes the original project's container and model
+options. This recipe builds a native executable and downloads the NVFP4 target
+and the DFlash2 drafter separately.
+
+TensorFold
+https://github.com/ashhart/TensorFold
+See notices/TensorFold.txt, notices/TensorFold-MIT.txt and the LICENSES
+directory and THIRD_PARTY_NOTICES.md at the pinned upstream revision.
+
+WeCodePixels
+https://github.com/WeCodePixels/qwen38-flash-next-dual-spark
+The benchmark table cites their published single-client comparison numbers.
+No WeCodePixels code or generated output is included.
+
+This repository contains no model weights or compiled third-party libraries.
+The downloads have their own terms. See README.md for links.

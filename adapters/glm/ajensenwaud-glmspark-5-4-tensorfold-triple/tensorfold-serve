@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Controller launcher for one rank of ajensenwaud's glmspark-5.4-3dgx TensorFold launch (TP=3).
+
+The platform appends `--tp 3`, `--rank R`, `--master VONK_MASTER_ADDR` and `--master-port VONK_MASTER_PORT` to the
+named `tensorfold-native serve` options. The kit's start.sh also configures the multirank RoCE mailbox wire via
+environment variables:
+- `TF_TP_ROCE_HCA`: `<device>:<gid>,...` built from the Controller-authorized `NCCL_IB_HCA` rails and
+  `NCCL_IB_GID_INDEX`.
+- `TF_TP_MASTER`: rank 0's IPv4 rendezvous address (`VONK_MASTER_ADDR`).
+- `TF_TP_LISTEN`: rank 0's listening address (`VONK_LOCAL_ADDR`).
+- `TF_TP_PORT`: `master_port + 18` (the engine reserves that port and the seven ports above it; matches the kit's
+  29583 / 29601 offset).
+- `TF_RANK_SECRET_FILE`: a 0600 pairing token derived from the rendezvous, required by TensorFold 1.3.8+.
+
+TensorFold 1.4.5+ refuses an unkeyed non-loopback HTTP listener, so rank 0 runs behind `/opt/vonk/bin/tensorfold-loopback`
+(engine on a Unix socket, socat on the recipe's `--host` and `--port`), while ranks 1 and 2 pass `--host 127.0.0.1`.
+"""
+
+import hashlib
+import os
+import re
+import sys
+from ipaddress import IPv4Address, ip_address
+
+ENGINE = "/opt/tensorfold/native/bin/tensorfold-native"
+LOOPBACK = "/opt/vonk/bin/tensorfold-loopback"
+MODEL = "/models/target"
+WIRE_PORT_OFFSET = 18
+
+
+def fail(message):
+    raise SystemExit(f"tensorfold-serve: {message}")
+
+
+def take(arguments, name):
+    if arguments.count(name) != 1:
+        fail(f"expected one {name}")
+    index = arguments.index(name)
+    if index + 1 >= len(arguments):
+        fail(f"{name} has no value")
+    value = arguments[index + 1]
+    del arguments[index : index + 2]
+    return value
+
+
+def number(text, low, high, what):
+    if not (text.isascii() and text.isdigit() and low <= int(text) <= high):
+        fail(f"{what} is not a number from {low} to {high}")
+    return int(text)
+
+
+def rendezvous(arguments):
+    world = number(take(arguments, "--tp"), 3, 3, "--tp")
+    rank = number(take(arguments, "--rank"), 0, world - 1, "--rank")
+    master = take(arguments, "--master")
+    port = take(arguments, "--master-port")
+    if master == "VONK_MASTER_ADDR":
+        master = os.environ.get(master, "")
+    if port == "VONK_MASTER_PORT":
+        port = os.environ.get(port, "")
+    try:
+        if not isinstance(ip_address(master), IPv4Address):
+            raise ValueError(master)
+    except ValueError:
+        fail("distributed TensorFold needs an IPv4 VONK_MASTER_ADDR")
+    # master_port takes 2 ports and wire_port (= master_port + 18) takes 8 ports.
+    return world, rank, master, number(port, 1024, 65535 - WIRE_PORT_OFFSET - 7, "the rendezvous port")
+
+
+def fabric():
+    gid = os.environ.get("NCCL_IB_GID_INDEX", "")
+    if not (gid.isascii() and gid.isdigit() and int(gid) <= 255):
+        fail("NCCL_IB_GID_INDEX is absent or invalid")
+    names = []
+    for selector in os.environ.get("NCCL_IB_HCA", "").removeprefix("=").split(","):
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+):1", selector)
+        if not match or match[1] in names:
+            fail("TensorFold needs distinct Controller-authorized port-1 RoCE rails in NCCL_IB_HCA")
+        names.append(match[1])
+    if not os.environ.get("NCCL_SOCKET_IFNAME"):
+        fail("NCCL_SOCKET_IFNAME is not set")
+    return [f"{name}:{gid}" for name in names]
+
+
+def write_key(path, address, port):
+    token = hashlib.sha256(f"vonk-forge tensorfold rank key {address}:{port}".encode()).hexdigest()  # 64 bytes
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    try:
+        os.fchmod(descriptor, 0o600)
+        os.write(descriptor, token.encode())
+    finally:
+        os.close(descriptor)
+
+
+def main():
+    for name in ("HOME", "TMPDIR"):
+        if not os.environ.get(name):
+            fail(f"{name} is not set")
+    os.makedirs(os.environ["TMPDIR"], exist_ok=True)
+    os.makedirs(os.path.join(os.environ["HOME"], ".cache", "tensorfold"), exist_ok=True)
+
+    arguments = sys.argv[1:]
+    world, rank, master, port = rendezvous(arguments)
+    roce = fabric()
+    local_addr = os.environ.get("VONK_LOCAL_ADDR", "")
+    try:
+        if not isinstance(ip_address(local_addr), IPv4Address):
+            raise ValueError(local_addr)
+    except ValueError:
+        fail("distributed TensorFold needs an IPv4 VONK_LOCAL_ADDR")
+
+    key_path = os.path.join(os.environ["TMPDIR"], "tensorfold-rank.key")
+    write_key(key_path, master, port)
+    os.environ.update(
+        TF_TP_ROCE_HCA=",".join(roce),
+        TF_TP_MASTER=master,
+        TF_TP_PORT=str(port + WIRE_PORT_OFFSET),
+        TF_RANK_SECRET_FILE=key_path,
+    )
+    if rank == 0:
+        os.environ["TF_TP_LISTEN"] = local_addr
+    placement = [
+        "--tp",
+        str(world),
+        "--rank",
+        str(rank),
+        "--master",
+        master,
+        "--master-port",
+        str(port),
+        "--rank-secret",
+        key_path,
+    ]
+    if rank == 0:
+        os.execv(LOOPBACK, [LOOPBACK, ENGINE, "serve", MODEL, *arguments, *placement])
+    else:
+        take(arguments, "--host")
+        os.execv(ENGINE, [ENGINE, "serve", MODEL, *arguments, "--host", "127.0.0.1", *placement])
+
+
+if __name__ == "__main__":
+    main()

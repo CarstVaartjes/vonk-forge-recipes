@@ -1,0 +1,79 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "readme-4bcf87ecfbbb-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4bcf87ecfbbb8e07a01b21415a970c8b53a5283bf6872b657040d3f45c9241f7",
+      "size_bytes": 31
+    },
+    {
+      "id": "semantic-adapter-87db0038a558-e4f5363cf8",
+      "path": "semantic/semantic_adapter.bin",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "87db0038a5581334c0785d67a41dc7290aee4c3ad7f3564b96423366bbc1935c",
+      "size_bytes": 89289954
+    },
+    {
+      "id": "temporal-adapter-4c269a0c1a4a-e63e708948",
+      "path": "temporal_adapter.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4c269a0c1a4aef7c2e015535e60d86b00d83f0e8dc77f26ef3227d5dbb00e066",
+      "size_bytes": 4335749362
+    },
+    {
+      "id": "timestamp-detector-pth-4fa4fba46c38-9e11b9fcc9",
+      "path": "timestamp_detector.pth.tar",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4fa4fba46c38e16a3a96825a55c3690b4a72ffbb337f6eed11dc1eadf79a78cf",
+      "size_bytes": 376654135
+    },
+    {
+      "id": "config-7e845d576c6d-90c270da6a",
+      "path": "vocoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7e845d576c6de910abd4fbb8f09716529ecbf3f85f9f003763b071d48c7486ec",
+      "size_bytes": 762
+    },
+    {
+      "id": "vocoder-d71bb8ec87c2-2946c5e0a6",
+      "path": "vocoder/vocoder.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d71bb8ec87c21902175cb0f918e739789ec085663ed0f8ebd2f20adba4d5b5af",
+      "size_bytes": 54808625
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ymzhang319",
+      "slug": "foleycrafter"
+    },
+    "publisher": "ymzhang319",
+    "slug": "foleycrafter-56c5ba7e",
+    "variant": "FoleyCrafter 56c5ba7e",
+    "version": "FoleyCrafter 56c5ba7e"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "repository": "https://huggingface.co/ymzhang319/FoleyCrafter",
+    "revision": "56c5ba7e052249a10bca6ebd12f9d5d8e6c26ae0"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "base-model"
+  ],
+  "description": "Single-image PBR material decomposition on one Spark: SuperMat (hyj542682306, ICCV 2025) runs single-step diffusion on a replicated Stable Diffusion 2.1 UNet to decompose one foreground RGBA or RGB image into albedo.png, roughness.png and metallic.png (8-bit RGB PNGs at the input size). Alpha channels are composited over mid-gray (0.5, 0.5, 0.5), matching upstream preprocessing. The base Stable Diffusion 2.1 pipeline is mounted from the ungated community mirror sd2-community/stable-diffusion-2-1 (CreativeML OpenRAIL++-M); SuperMat code and weights are MIT-licensed. Only the single-image supermat.pth checkpoint is executed here; multi-view and UV refinement checkpoints are excluded from the mount. Memory is an estimate for fp32 weights and the replicated UNet conversion peak; the hardware try decides.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "supermat-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "resolution": {
+      "description": "Square working resolution in pixels (multiple of 8, 256 to 1024; upstream recommends 512). Outputs are resampled back to the input dimensions.",
+      "label": "Resolution"
+    },
+    "seed": {
+      "description": "Random seed passed to PyTorch and NumPy; upstream single-step inference starts from zero latents.",
+      "label": "Seed"
+    }
+  },
+  "tags": [
+    "executable",
+    "image",
+    "material-estimation",
+    "intrinsics",
+    "pbr",
+    "pytorch",
+    "single",
+    "spark"
+  ],
+  "title": "SuperMat single-image PBR decomposition PyTorch single Spark"
+}

@@ -1,0 +1,64 @@
+{
+  "id": "vonk-forge/foleycrafter-pytorch-single",
+  "recipes": {
+    "assertions": [
+      {
+        "exact": 1,
+        "kind": "file-count"
+      },
+      {
+        "exact": [
+          "audio.wav"
+        ],
+        "kind": "file-names"
+      },
+      {
+        "allowed": [
+          "audio/wav"
+        ],
+        "kind": "media-type"
+      },
+      {
+        "kind": "minimum-bytes",
+        "value": 44
+      },
+      {
+        "format": "wav",
+        "kind": "format"
+      },
+      {
+        "channels": 1,
+        "kind": "audio-metadata",
+        "maximum_duration_seconds": 1.15,
+        "media_type": "audio/wav",
+        "minimum_duration_seconds": 0.9,
+        "sample_rate": 16000,
+        "sample_width_bytes": 2
+      }
+    ],
+    "inputs": [
+      {
+        "fixture": "foley-video-1s",
+        "slot": "video"
+      },
+      {
+        "fixture": "generic-prompt-text",
+        "slot": "prompt"
+      }
+    ],
+    "interface": "audio-job",
+    "output_limits": {
+      "allowed_media_types": [
+        "audio/wav"
+      ],
+      "max_file_bytes": 8388608,
+      "max_files": 1,
+      "max_total_bytes": 8388608
+    },
+    "parameters": {
+      "seed": 0,
+      "steps": 10
+    },
+    "timeout_seconds": 1800
+  }
+}

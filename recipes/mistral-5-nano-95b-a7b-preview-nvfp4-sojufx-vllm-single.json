@@ -91,7 +91,7 @@
       "FlashInfer contributors (CUTLASS NVFP4 fused MoE, Apache-2.0)",
       "SGLang contributors (base image, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/6da1891c8f8c5363a510f04f4d7a016e88eb3832"
+    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/6b2e4f38e18a585c5ab5f8ff132c74d39f4d6aef"
   },
   "release": {
     "released_at": "2026-12-26",

@@ -353,6 +353,8 @@ class Presence:
     route_state: str
     run_state: str
     rank: int | None = None
+    recipe_revision_id: str | None = None
+    option_choices: tuple[tuple[str, str], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -424,6 +426,14 @@ def parse_fleet(document: Any, default_memory: int) -> Fleet:
                 route_state=str(item.get("route_state", "")),
                 run_state=str(item.get("run_state", "")),
                 rank=item["rank"] if isinstance(item.get("rank"), int) else None,
+                recipe_revision_id=rev
+                if isinstance(rev := item.get("recipe_revision_id"), str) and rev
+                else None,
+                option_choices=tuple(
+                    sorted((str(k), str(v)) for k, v in raw_choices.items())
+                )
+                if isinstance(raw_choices := item.get("option_choices"), dict)
+                else None,
             )
             for item in dig(node, "loaded", default=[])
             if isinstance(item, dict)

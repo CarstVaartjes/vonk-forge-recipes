@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/hyj542682306",
+      "https://github.com/hyj542682306/SuperMat",
+      "https://huggingface.co/oyiya/SuperMat"
+    ],
+    "summary": "hyj542682306 is the GitHub handle behind the SuperMat repository (ICCV 2025), which estimates physically consistent albedo, roughness and metallic PBR material maps from single images, six-view renders and UV atlases. The code lives on GitHub under hyj542682306/SuperMat and the published checkpoints on Hugging Face under oyiya/SuperMat, both under the MIT Licence."
+  },
+  "homepage": "https://github.com/hyj542682306",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/hyj542682306"
+  ],
+  "slug": "hyj542682306",
+  "title": "hyj542682306"
+}

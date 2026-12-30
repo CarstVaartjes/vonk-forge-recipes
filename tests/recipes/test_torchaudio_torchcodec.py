@@ -59,6 +59,13 @@ EXEMPT = {
         "and ffmpeg. The creator's image pins torchaudio only because upstream's "
         "requirements.txt names it."
     ),
+    "audio/thinksound-pytorch": (
+        "ThinkSound e4e7d707 worker.py decodes video frames with PyAV and writes "
+        "the output stereo WAV with the stdlib wave module, never calling "
+        "torchaudio.load, save or info. torchaudio is installed only because "
+        "ThinkSound/models/autoencoders.py imports torchaudio.transforms at module "
+        "level; torchcodec is not used on this path."
+    ),
     "llm/r0b0tlab-laguna-s-vllm-single": (
         "Serves Laguna-S 2.1, a text-only model (models/laguna-s-2-1-*.json: "
         "modalities text), so vLLM never decodes audio. Dockerfile.production "

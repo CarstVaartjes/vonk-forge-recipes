@@ -1,0 +1,34 @@
+{
+  "alignment": "unspecified",
+  "description": "Single-Spark PartUV job: one GLB or OBJ mesh in, a part-aware UV-unwrapped GLB packed into a single [0, 1] atlas out. Existing UVs are stripped and non-2-manifold edges are split as seams before the PartField Objaverse checkpoint builds the hierarchical binary part tree that guides PartUV's recursive unwrapping. Charts are packed using headless Blender's uv.pack_islands (Ubuntu arm64 blender package); multi-atlas and part-grouped packing upstream require the paid UVPackmaster add-on and are omitted. On Linux aarch64 and CUDA 13, partuv has no prebuilt wheel and its upstream repository omits easy_profiler's shared library and four header submodules, so the image fetches pinned source archives for easy_profiler, nlohmann/json, Eigen, libigl and stb, builds partuv from source for sm_120 (which runs on GB10 sm_121) without the x86-only -mfpmath=sse flag and with C++17 for CUDA 13 Thrust, and replaces the two torch_scatter calls in PartField with pure-PyTorch scatter_reduce helpers. PartUV core code is Apache-2.0, while the embedded PartField code and the PartField Objaverse checkpoint carry the non-commercial NVIDIA License; recorded for information, never gated.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "partuv-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "method": {
+      "description": "Per-chart flattening algorithm passed to PartUV (unwrap.method): abf (default) or lscm.",
+      "label": "Unwrap method"
+    },
+    "seed": {
+      "description": "Seeds Python, NumPy, PyTorch and PartField surface sampling; upstream defaults to 42.",
+      "label": "Seed"
+    },
+    "threshold": {
+      "description": "Distortion threshold for recursive unwrapping (pipeline.threshold); larger values produce fewer charts with higher distortion. Upstream defaults to 1.25.",
+      "label": "Distortion threshold"
+    }
+  },
+  "tags": [
+    "executable",
+    "three-d",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "uv-unwrapping",
+    "mesh-to-mesh",
+    "native"
+  ],
+  "title": "PartUV part-aware UV unwrapping PyTorch single Spark"
+}

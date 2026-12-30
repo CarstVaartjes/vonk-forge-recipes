@@ -1,0 +1,79 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "config-3161cffdd2de-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3161cffdd2de2976b67d035c32473830f9ce0058d26c7c70871dba9a994fb843",
+      "size_bytes": 591
+    },
+    {
+      "id": "generation-config-f5a1c7e2be80-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f5a1c7e2be8092018d8835128987edf0111637dd98e90599cc80310fef75d95a",
+      "size_bytes": 147
+    },
+    {
+      "id": "pytorch-model-72be4ab4cb05-207cf36381",
+      "path": "pytorch_model.bin",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "72be4ab4cb05720c91e72995ad26fb5e2785fc1648c80ad0561c45ce432447fc",
+      "size_bytes": 11399285345
+    },
+    {
+      "id": "special-tokens-map-4720c0fddbe4-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "4720c0fddbe4c5991334f85ad7073d9bd0a294a8ba4641a2f8dab614ca825949",
+      "size_bytes": 1786
+    },
+    {
+      "id": "spiece-d60acb128cf7-3009ca8c22",
+      "path": "spiece.model",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+      "size_bytes": 791656
+    },
+    {
+      "id": "tokenizer-config-b971dce1d280-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "b971dce1d2805c2a66da8657156e7114a30501c6ba602fc947c8bf607a3ead2d",
+      "size_bytes": 1857
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "google",
+      "slug": "t5-v1-1-xl"
+    },
+    "publisher": "google",
+    "slug": "t5-v1-1-xl-e827710d",
+    "variant": "e827710d",
+    "version": "e827710d"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "repository": "https://huggingface.co/google/t5-v1_1-xl",
+    "revision": "e827710dfd12562d3ef5ea28853b2d0b31859bc6"
+  }
+}

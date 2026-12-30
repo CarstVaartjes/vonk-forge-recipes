@@ -162,7 +162,7 @@ class HoldEnd(StrEnum):
 
 
 SLOT_EDGES: dict[SweepSlotPhase, frozenset[SweepSlotPhase]] = {
-    SweepSlotPhase.LOADING: frozenset({SweepSlotPhase.SMOKING}),
+    SweepSlotPhase.LOADING: frozenset({SweepSlotPhase.SMOKING, SweepSlotPhase.PROBING}),
     SweepSlotPhase.SMOKING: HOLD_SLOT_PHASES,
     SweepSlotPhase.SOAKING: frozenset(),
     SweepSlotPhase.FAULTING: frozenset(),

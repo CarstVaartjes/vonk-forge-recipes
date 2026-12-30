@@ -1,0 +1,25 @@
+{
+  "about": {
+    "differs": "Other intrinsic-decomposition families in the catalog, such as Marigold and RGB-X, run multi-step diffusion denoising and target indoor photos or general scenes. SuperMat adapts Stable Diffusion 2.1 with a dual-branch replicated UNet trained for single-step inference on foreground object cutouts, emitting albedo alongside packed roughness and metallic maps.",
+    "sources": [
+      "https://github.com/hyj542682306/SuperMat",
+      "https://huggingface.co/oyiya/SuperMat"
+    ],
+    "summary": "SuperMat is a family of PBR material-estimation models from the ICCV 2025 paper of the same name. It decomposes an RGBA object render or image into delit albedo, roughness and metallic maps in a single diffusion step by branching the final UNet decoder blocks into albedo and ORM heads on top of Stable Diffusion 2.1. Both the code and weights are released under the MIT Licence."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "supermat",
+          "title": "SuperMat"
+        }
+      ],
+      "slug": "supermat",
+      "title": "SuperMat"
+    }
+  ],
+  "slug": "supermat",
+  "title": "SuperMat"
+}

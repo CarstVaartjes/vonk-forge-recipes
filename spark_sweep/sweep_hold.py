@@ -457,6 +457,9 @@ class SweepHold:
         reason: str | None = None,
     ) -> None:
         """End the hold with its rows; the recipe keeps its verdict and its status."""
+        if slot.get("probe_only") and slot["phase"] != SweepSlotPhase.PROBING:
+            self._finish_probe_only(key, slot, end, reason)
+            return
         for future in self.hold_requests.pop(key, []):
             future.cancel()
         self.hold_facts.pop(key, None)

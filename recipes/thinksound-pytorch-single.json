@@ -1,0 +1,496 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/audio/thinksound-pytorch"
+      },
+      "dockerfile": "adapters/audio/thinksound-pytorch/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "thinksound-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "audio-job",
+      "input": {
+        "max_bytes": 536870912,
+        "media_types": [
+          "text/plain",
+          "video/mp4",
+          "video/quicktime",
+          "video/webm",
+          "video/x-matroska"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "UTF-8 caption describing the target sound.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "prompt",
+            "label": "Prompt",
+            "max_file_bytes": 65536,
+            "max_files": 1,
+            "max_total_bytes": 65536,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 1
+          },
+          {
+            "description": "Optional UTF-8 detailed chain-of-thought sound description encoded by T5-v1.1-XL. Defaults to the main prompt when omitted.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "cot-prompt",
+            "label": "Chain-of-thought prompt",
+            "max_file_bytes": 65536,
+            "max_files": 1,
+            "max_total_bytes": 65536,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 0
+          },
+          {
+            "description": "Optional video; when supplied, MetaCLIP and Synchformer condition the generated audio and the video length caps the duration.",
+            "extensions": [
+              ".mkv",
+              ".mov",
+              ".mp4",
+              ".webm"
+            ],
+            "id": "video",
+            "label": "Source video",
+            "max_file_bytes": 536739840,
+            "max_files": 1,
+            "max_total_bytes": 536739840,
+            "media_types": [
+              "video/mp4",
+              "video/quicktime",
+              "video/webm",
+              "video/x-matroska"
+            ],
+            "min_files": 0
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 16777216,
+        "slots": [
+          {
+            "description": "Generated stereo 44.1 kHz 16-bit PCM WAV audio.",
+            "extensions": [
+              ".wav"
+            ],
+            "id": "audio",
+            "label": "Generated audio",
+            "max_file_bytes": 16777216,
+            "max_files": 1,
+            "max_total_bytes": 16777216,
+            "media_types": [
+              "audio/wav"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "license-9bb21689fb71-4673a3aba0",
+          "id": "primary-001",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-d1da8f84a502-b335630551",
+          "id": "primary-002",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "synchformer-state-dict-8aff082f2df5-edbeb86cdf",
+          "id": "primary-003",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "thinksound-816fa5f73bd8-21a55efdf9",
+          "id": "primary-004",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vae-8132c32ec65b-d90cd5a309",
+          "id": "primary-005",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "074c8ba9a96e64ac71c9beaff4c97dd515ff870051f5e8a04ad81877f4cf4ebc",
+        "kind": "model",
+        "publisher": "funaudiollm",
+        "slug": "thinksound-7f152d1a"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "added-tokens-f15dcce81e6e-dec41b9537",
+          "id": "metaclip-001",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-b1d49680a6fb-587cb980af",
+          "id": "metaclip-002",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-9fd691f7c803-b0d6dcfed4",
+          "id": "metaclip-003",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-6173e1a29c7b-9d75c1098f",
+          "id": "metaclip-004",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-8fb547403656-36afccab5d",
+          "id": "metaclip-005",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-92e1e31d71a7-c07a9be597",
+          "id": "metaclip-006",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-aa72a7d69b78-94d5c6ba8f",
+          "id": "metaclip-007",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-e089ad92ba36-ba05d8e2e4",
+          "id": "metaclip-008",
+          "mount": {
+            "target": "/models/metaclip"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "metaclip",
+      "model": {
+        "content_sha256": "712b3c7ee5518351e36a536a92d7eb536f1768e0e2a20fd38254714c8afd2881",
+        "kind": "model",
+        "publisher": "facebook",
+        "slug": "metaclip-h14-fullcc2-5b-ff60fc00"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-3161cffdd2de-587cb980af",
+          "id": "t5-xl-001",
+          "mount": {
+            "target": "/models/t5-xl"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "generation-config-f5a1c7e2be80-97dd3d578b",
+          "id": "t5-xl-002",
+          "mount": {
+            "target": "/models/t5-xl"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "pytorch-model-72be4ab4cb05-207cf36381",
+          "id": "t5-xl-003",
+          "mount": {
+            "target": "/models/t5-xl"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-4720c0fddbe4-c07a9be597",
+          "id": "t5-xl-004",
+          "mount": {
+            "target": "/models/t5-xl"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "spiece-d60acb128cf7-3009ca8c22",
+          "id": "t5-xl-005",
+          "mount": {
+            "target": "/models/t5-xl"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-b971dce1d280-94d5c6ba8f",
+          "id": "t5-xl-006",
+          "mount": {
+            "target": "/models/t5-xl"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "t5-xl",
+      "model": {
+        "content_sha256": "64b357953d5b8678ff39051cdb93ccdf8897cdfa5eb6c7405462704b0d111086",
+        "kind": "model",
+        "publisher": "google",
+        "slug": "t5-v1-1-xl-e827710d"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "FunAudioLLM",
+      "QwenAudio",
+      "facebook",
+      "google"
+    ],
+    "source_reference": "https://huggingface.co/FunAudioLLM/ThinkSound/tree/7f152d1a088f91b21307337060216f0dec8d4a8f"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "entrypoint",
+        "value": "/opt/vonk/source/run.py"
+      },
+      {
+        "name": "output-mime",
+        "value": "audio/wav"
+      },
+      {
+        "name": "duration-seconds",
+        "setting": "duration-seconds"
+      },
+      {
+        "name": "steps",
+        "setting": "steps"
+      },
+      {
+        "name": "cfg-scale",
+        "setting": "cfg-scale"
+      },
+      {
+        "name": "seed",
+        "setting": "seed"
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "expandable_segments:True"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "kind": "job",
+    "knobs": {
+      "cfg-scale": {
+        "change_effect": "none",
+        "maximum": 15.0,
+        "minimum": 1.0,
+        "value": 5.0
+      },
+      "duration-seconds": {
+        "change_effect": "none",
+        "maximum": 30.0,
+        "minimum": 1.0,
+        "value": 9.0
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 42
+      },
+      "steps": {
+        "change_effect": "none",
+        "maximum": 100,
+        "minimum": 8,
+        "value": 24
+      }
+    }
+  },
+  "topology": {
+    "fabric_ring": false,
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 39874917521,
+            "image_bytes": 14000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 48000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "audio-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/foley-video-1s.mp4",
+            "input_slots": {
+              "prompt": "qualification/fixtures/prompt.txt",
+              "video": "qualification/fixtures/foley-video-1s.mp4"
+            },
+            "output_slot": "audio",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "audio-job"
+    }
+  }
+}

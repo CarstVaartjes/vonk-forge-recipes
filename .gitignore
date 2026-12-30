@@ -29,6 +29,7 @@ secrets/
 /adapters/audio/atakann-ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/drowzeys-music3-tensorfold/launcher
 /adapters/audio/drowzeys-music3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/audio/foleycrafter-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/hunyuan-video-foley-native/vendor/audiotools-348ebf2034ce24e2a91a553e3171cb00c0c71678.tar.gz
 /adapters/audio/hunyuan-video-foley-native/vendor/hunyuan-video-foley-df7b005b5023df2a9b73e1d66dd51d452799884e.tar.gz
 /adapters/audio/hunyuan-video-foley-native/vendor/transformers-a957b7911a758d54597914b4479fe6e81424d64f.tar.gz.part-000
@@ -37,6 +38,7 @@ secrets/
 /adapters/audio/mmaudio-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/stable-audio-3-small-sfx/vendor/stable-audio-3-790793b89ddceea612be9ce42ff6830d18f6fa57.tar.gz
 /adapters/audio/tangoflux-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/audio/thinksound-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/deepseek/0xsero-exl3-vllm-dual/LICENSE
 /adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py
 /adapters/deepseek/1890peachypeachy-loop-pico-four/dsgb10-launch
@@ -246,6 +248,8 @@ secrets/
 /adapters/glm/1890peachypeachy-tessera-glm53-four/licenses/LICENSE.tessera
 /adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE
 /adapters/glm/aakaash-tfq3-tensorfold-four/scan-sm121.py
+/adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/scan-sm121.py
+/adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/tensorfold-loopback
 /adapters/glm/atakann-fp4-vllm-dual/LICENSE
 /adapters/glm/atakann-fp4-vllm-dual/peer_watch.py
 /adapters/glm/atakann-tensorfold-1-1-9-dual/LICENSE
@@ -381,6 +385,7 @@ secrets/
 /adapters/image/minimax-h3-image-sglang/launcher
 /adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/rgbx-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/image/supermat-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE
 /adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/scan-sm121.py
 /adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/licenses/LICENSE
@@ -875,6 +880,9 @@ secrets/
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/tensorfold-serve
 /adapters/qwen/amarjeet-pi-lora-bf16-single/launcher
 /adapters/qwen/amarjeet-pi-lora-nvfp4-single/launcher
+/adapters/qwen/ashhart-flash-next-tensorfold-dual/scan-sm121.py
+/adapters/qwen/ashhart-flash-next-tensorfold-dual/tensorfold-loopback
+/adapters/qwen/ashhart-flash-next-tensorfold-dual/tensorfold-serve
 /adapters/qwen/atakann-dspine-sglang-single/LICENSE
 /adapters/qwen/atakann-flash-next-vllm/LICENSE
 /adapters/qwen/atakann-flash-next-vllm/peer_watch.py
@@ -1036,6 +1044,9 @@ secrets/
 /adapters/three-d/partcrafter/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/partfield/glb_validation.py
 /adapters/three-d/partfield/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/partuv/glb_validation.py
+/adapters/three-d/partuv/scan-sm121.py
+/adapters/three-d/partuv/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/puppeteer/glb_validation.py
 /adapters/three-d/puppeteer/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/riganything/glb_validation.py

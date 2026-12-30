@@ -17,11 +17,19 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/audio/foleycrafter-pytorch",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/audio/mmaudio-pytorch",
       "wheel_directory": ""
     },
     {
       "context": "adapters/audio/tangoflux-pytorch",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/audio/thinksound-pytorch",
       "wheel_directory": ""
     },
     {
@@ -54,6 +62,10 @@
     },
     {
       "context": "adapters/image/rgbx-pytorch",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/image/supermat-pytorch",
       "wheel_directory": ""
     },
     {
@@ -118,6 +130,10 @@
     },
     {
       "context": "adapters/three-d/partfield",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/three-d/partuv",
       "wheel_directory": ""
     },
     {
