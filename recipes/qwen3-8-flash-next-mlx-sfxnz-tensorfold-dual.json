@@ -61,11 +61,11 @@
       "Ash Hart (TensorFold)",
       "Qwen"
     ],
-    "source_reference": "https://github.com/sfxnz/Qwen3.8-Flash-Next-TensorFold-2x-DGX-Spark/tree/e2559d5f38b8441936c4bd56f4c67ba9bfc39750"
+    "source_reference": "https://github.com/sfxnz/Qwen3.8-Flash-Next-TensorFold-2x-DGX-Spark/tree/9d9fe19e80ac1f978821431ffd7635592f8b4c61"
   },
   "release": {
-    "released_at": "2026-12-30",
-    "version": "0.6.3"
+    "released_at": "2026-10-18",
+    "version": "0.6.2"
   },
   "runtime": {
     "arguments": [
