@@ -18,7 +18,7 @@
       "Vontra"
     ],
     "spdx": "LicenseRef-OpenMDW-1.1",
-    "url": "https://huggingface.co/Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit/blob/8bbcb5b6a46a4409d47832b6fdc2fcc9183c83e8/LICENSE"
+    "url": "https://huggingface.co/TensorFold/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit/blob/8bbcb5b6a46a4409d47832b6fdc2fcc9183c83e8/LICENSE"
   },
   "lineage": {
     "base_model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",

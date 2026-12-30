@@ -21,7 +21,7 @@
       "Qwen"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/benthecarman/Qwen4-35B-A3B-uncensored-NVFP4/blob/13a63869518705ddb0834411dc4cc2f42e943284/LICENSE"
+    "url": "https://huggingface.co/spellbreak/Qwen4-35B-A3B-uncensored-NVFP4/blob/13a63869518705ddb0834411dc4cc2f42e943284/LICENSE"
   },
   "lineage": {
     "base_model": "Qwen/Qwen4-35B-A3B",

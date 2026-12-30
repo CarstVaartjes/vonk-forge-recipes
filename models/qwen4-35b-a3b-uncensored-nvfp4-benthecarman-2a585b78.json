@@ -333,7 +333,7 @@
   },
   "kind": "model",
   "source": {
-    "repository": "https://huggingface.co/benthecarman/Qwen4-35B-A3B-uncensored-NVFP4",
+    "repository": "https://huggingface.co/spellbreak/Qwen4-35B-A3B-uncensored-NVFP4",
     "revision": "2a585b780b3303ec09eb783bca328ba008e6f50f"
   }
 }

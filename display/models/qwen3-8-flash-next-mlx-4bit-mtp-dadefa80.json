@@ -21,7 +21,7 @@
       "Vontra"
     ],
     "spdx": "LicenseRef-Qwen-Community-1.0",
-    "url": "https://huggingface.co/Vontra/Qwen3.8-Flash-Next-MLX-4bit-MTP/blob/dadefa8066e3be900a0d148d0f5a2f4eb1cf6534/LICENSE"
+    "url": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-4bit-MTP/blob/dadefa8066e3be900a0d148d0f5a2f4eb1cf6534/LICENSE"
   },
   "lineage": {
     "base_model": "Qwen/Qwen3.8-Flash-Next",

@@ -124,7 +124,7 @@
       ],
       "id": "dependency-flux-2-klein-4b-comfyui-5f526678",
       "model": {
-        "content_sha256": "b3141cbc6967f3750d381bbb234b49d522f53433c504300e34d36d3f3fa8cd48",
+        "content_sha256": "de4ea628beec0b6a953eb99044c5c5f1f68cd759cf8123dceb428e3e0c084271",
         "kind": "model",
         "publisher": "black-forest-labs",
         "slug": "flux-2-klein-4b-comfyui-5f526678"

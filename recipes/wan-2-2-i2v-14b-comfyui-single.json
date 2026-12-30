@@ -148,7 +148,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "cb0b67f3c4573d017e9e05fa8405af184901de931b501ce3b7a6ecc236731535",
+        "content_sha256": "e571fcde83c77cb43407db49e9261e0552eaffcf3669e7c3bb7411187d5cfa55",
         "kind": "model",
         "publisher": "wan-ai",
         "slug": "wan-2-2-i2v-14b-comfyui-ee6f4a40"
@@ -160,7 +160,7 @@
       "Wan-AI",
       "Comfy-Org"
     ],
-    "source_reference": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/tree/ee6f4a40737a995bf5818954cfce6d59443b0f04"
+    "source_reference": "https://huggingface.co/Comfy-Org/Wan-2.2/tree/ee6f4a40737a995bf5818954cfce6d59443b0f04"
   },
   "release": {
     "released_at": "2026-10-16",

@@ -46,7 +46,7 @@
   "kind": "model",
   "requires_token": false,
   "source": {
-    "repository": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
+    "repository": "https://huggingface.co/Comfy-Org/Qwen-Image",
     "revision": "1f12b17be14c89b026c51a91d67c32f84bb047bc"
   }
 }

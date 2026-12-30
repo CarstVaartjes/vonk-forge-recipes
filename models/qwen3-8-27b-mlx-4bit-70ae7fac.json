@@ -172,7 +172,7 @@
   "kind": "model",
   "requires_token": false,
   "source": {
-    "repository": "https://huggingface.co/Vontra/Qwen3.8-27B-MLX-4bit",
+    "repository": "https://huggingface.co/TensorFold/Qwen3.8-27B-MLX-4bit",
     "revision": "70ae7fac63274ff2eac54152031433374cb80f2f"
   }
 }
