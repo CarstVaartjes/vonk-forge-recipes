@@ -1,13 +1,13 @@
-# MiaAI-Lab's nemochonk-engine v1.03 (Apache-2.0): a C++ and CUDA 13 inference engine for Mistral's NemoChonk Nano 95B-A7B
+# MiaAI-Lab's nemochonk-engine v1.04 (Apache-2.0): a C++ and CUDA 13 inference engine for Mistral's NemoChonk Nano 95B-A7B
 # Preview on one DGX Spark, with a small Python server for the OpenAI-compatible API. The creator publishes no image, so this
 # builds the creator's docker/Dockerfile from the pinned commit: the same two CUDA 13.3.1 bases, by digest, and
 # `make TARGET=spark` (sm_121a only) for the engine and the shared-memory library.
 # Differences from it: the source comes from the commit's archive, checked by sha256; the Python packages are hash-locked
 # at the commit's date (requirements.in) and leave out huggingface_hub, which only the weight download uses; the
 # creator's entrypoint is started by nemochonk-serve.
-# Source: https://github.com/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark/tree/771f3318552337db2d72003996c1f6b4ac14e70e
-ARG NEMOCHONK_COMMIT=771f3318552337db2d72003996c1f6b4ac14e70e
-ARG NEMOCHONK_ARCHIVE_SHA256=2aa65872420e06def3cb619e8e096b5e929f2daae7fe601c3bae937575543121
+# Source: https://github.com/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark/tree/394dcc02afbbe090d815558cba07b7d7b28b88bb
+ARG NEMOCHONK_COMMIT=394dcc02afbbe090d815558cba07b7d7b28b88bb
+ARG NEMOCHONK_ARCHIVE_SHA256=e1f0991371a0d24c9407234059d47a766ccafacd354ccf1bfe978d39f4a4e97c
 
 FROM docker.io/nvidia/cuda:13.3.1-devel-ubuntu24.04@sha256:4ff859525f99de5782aa73607ce24219b07dddd48d12b97c1c301d7e1cfb0a87 AS build
 ARG NEMOCHONK_COMMIT
@@ -25,9 +25,9 @@ RUN make -j8 TARGET=spark build/nemochonk_engine build/libnc_shm.so \
 
 FROM docker.io/nvidia/cuda:13.3.1-runtime-ubuntu24.04@sha256:63da350831208559df18c7b8f3e0d5d1c984eaa815cdde690aacd6606cd0cb11
 LABEL org.opencontainers.image.title="nemochonk-engine for one DGX Spark" \
-      org.opencontainers.image.version="1.03" \
+      org.opencontainers.image.version="1.04" \
       org.opencontainers.image.source="https://github.com/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark" \
-      org.opencontainers.image.revision="771f3318552337db2d72003996c1f6b4ac14e70e" \
+      org.opencontainers.image.revision="394dcc02afbbe090d815558cba07b7d7b28b88bb" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 # ca-certificates: the server fetches https image links with Python's own urllib.

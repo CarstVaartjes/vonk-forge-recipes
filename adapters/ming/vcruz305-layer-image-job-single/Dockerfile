@@ -1,7 +1,7 @@
 FROM docker.io/vllm/vllm-openai@sha256:6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc
 
 LABEL org.opencontainers.image.source="https://github.com/vcruz305/ming-layer-studio" \
-      org.opencontainers.image.revision="6019d918ed798672d9967df6635d80dbdf6e9ace" \
+      org.opencontainers.image.revision="f8767b2547466e8f0b9ff19cd773daf566ff2b64" \
       org.opencontainers.image.licenses="MIT"
 
 # vcruz305's Ming Layer Studio runs Ming-Image's unchanged infer.py on the image atakann's images/ming-image
