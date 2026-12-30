@@ -428,9 +428,12 @@ class SweepFailure:
             )
             self.state.event(f"retry {key}: {failure.klass} ({failure.phase})")
             return
-        entry.pop(
-            "exit_repeat", None
-        )  # the outcome is written: a retest starts at zero
+        if not verdict.stalled_wait_expiry(failure):
+            # A stalled Controller wait keeps its repeat count across a Controller
+            # release reopen so a known platform stall costs one window, not three.
+            entry.pop(
+                "exit_repeat", None
+            )  # the outcome is written: a retest starts at zero
         entry["evidence_seq"] = int(entry.get("evidence_seq", 0)) + 1
         entry.pop("diagnostics", None)  # only this attempt's read may leave one
         bundle = (
@@ -560,6 +563,9 @@ class SweepFailure:
             # is invented): it is recorded as the platform's, deferred, and reopened by a
             # Controller release change (and, for a sweep crash, by a change of the sweep's own
             # source).
+            if verdict.stalled_wait_expiry(failure):
+                # Keep the count so a Controller release reopen costs one window, not three.
+                entry["exit_repeat"] = {"key": key, "count": count}
             return replace(
                 failure, evidence={**failure.evidence, "identical_exits": count}
             )

@@ -254,8 +254,12 @@ def test_expired_wait_reobserves_original_receipt_without_identical_loads(
     hold = ControllerWaitHold.model_validate(entry["controller_wait"])
     assert hold.next_check > clock.now()
     assert build_status(sweep)["controller_waits"]
-    # Fault recovery changes observed behaviour, then permits canonical re-planning.
+    # Fault recovery changes observed behaviour, then permits canonical re-planning
+    # after the wait stays absent for a full poll window.
     monkeypatch.setattr(fleet, "_app_doc", original)
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    assert sweep.controller_wait_holds()
     clock.sleep(sweep.cfg.defer_delay + 1)
     sweep._refresh_controller_waits(clock.now())
     assert not sweep.controller_wait_holds()
@@ -283,8 +287,11 @@ def test_shared_wait_is_a_platform_issue_by_content_not_a_retry_count(
     sweep.state.entry("vonk-forge/b")["controller_wait"] = holds[
         "vonk-forge/b"
     ].model_dump(mode="json")
-    # One original receipt genuinely resumes: both observations converge away.
+    # One original receipt genuinely resumes (absent for a full poll window): both converge away.
     monkeypatch.setattr(fleet, "_app_doc", original)
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    assert sweep.controller_wait_holds()
     clock.sleep(sweep.cfg.defer_delay + 1)
     sweep._refresh_controller_waits(clock.now())
     assert not sweep.controller_wait_holds()
@@ -754,9 +761,54 @@ def test_one_receipt_resuming_releases_only_its_own_dependency(
     resumed.add(holds["vonk-forge/a"].application_id)
     clock.sleep(sweep.cfg.defer_delay + 1)
     sweep.tick()
+    assert "vonk-forge/a" in sweep.controller_wait_holds()
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep.tick()
     holds = sweep.controller_wait_holds()
     assert "vonk-forge/a" not in holds
     assert "vonk-forge/b" in holds
+
+
+def test_a_flapping_wait_keeps_the_controller_wait_hold(tmp_path, monkeypatch) -> None:
+    """A transient wait-free poll keeps the hold until absent for a full poll window."""
+    sweep, _, clock, resumed = waits_behind_applications(
+        tmp_path, monkeypatch, RECEIPT, free=False
+    )
+    app_id = sweep.controller_wait_holds()["vonk-forge/a"].application_id
+    # Poll 1: wait disappears transiently -> hold stays, absence timer starts.
+    resumed.add(app_id)
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    hold = sweep.controller_wait_holds()["vonk-forge/a"]
+    assert hold.wait_absent_since is not None
+    # Poll 2: wait flaps back -> hold stays, absence timer clears.
+    resumed.discard(app_id)
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    hold = sweep.controller_wait_holds()["vonk-forge/a"]
+    assert hold.wait_absent_since is None
+    # Poll 3: wait disappears again -> must wait a fresh full poll window.
+    resumed.add(app_id)
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    assert "vonk-forge/a" in sweep.controller_wait_holds()
+    # Poll 4: absent for a full poll window -> released.
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    assert "vonk-forge/a" not in sweep.controller_wait_holds()
+
+
+def test_succeeded_receipt_releases_controller_wait_hold_immediately(
+    tmp_path, monkeypatch
+) -> None:
+    sweep, fleet, clock, _ = waits_behind_applications(
+        tmp_path, monkeypatch, RECEIPT, free=False
+    )
+    app_id = sweep.controller_wait_holds()["vonk-forge/a"].application_id
+    fleet.apps[app_id]["state"] = LifecycleState.SUCCEEDED
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    assert "vonk-forge/a" not in sweep.controller_wait_holds()
 
 
 def waited_on(sweep, key) -> set[str]:
@@ -1226,10 +1278,88 @@ def test_same_controller_wait_exhausted_three_times_ends_with_evidence(
     assert entry["code"] == SweepWaitCode.BUDGET_EXHAUSTED
     assert entry["evidence"]["identical_exits"] == 3
     assert entry["evidence"]["wait"]["controller"]["reason"] == "receipt-missing"
-    assert "exit_repeat" not in entry
+    assert entry["exit_repeat"]["count"] == 3
     assert entry["evidence"]["evidence_command"].startswith("vonkctl fleet evidence ")
     assert any(c[:2] == ("profile", "cancel") for _, c in fleet.calls)
     assert recipe.key not in [r.key for r in sweep.pending()]
+
+
+def test_stalled_wait_deferral_reopened_by_release_costs_one_window(
+    tmp_path: Path,
+) -> None:
+    """Keeping exit_repeat across a release reopen avoids repeating 3x stall windows (#4791)."""
+    digest = "1" * 64
+    recipe = FakeRecipe("a", content="a" * 64, digests=(digest,), local="cached")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [recipe], [FakeModel(digest, local="cached")]
+    )
+    fleet.api_source_sha = "1" * 40
+    sweep.observe_platform()
+    sweep.preflight()
+    sweep.refresh_catalog()
+    sweep.cached_models = sweep._cached_models()
+
+    def expire(attempt: int, reason: str = "receipt-missing") -> None:
+        sweep.state.entry(recipe.key)["not_before"] = 0
+        sweep.queue = list(sweep.recipes)
+        for _ in range(5):
+            sweep.observe_platform()
+            sweep.schedule(clock.now())
+            if recipe.key in sweep.state.slots:
+                break
+            clock.sleep(30)
+        slot = sweep.state.slots[recipe.key]
+        wait = SweepWait(
+            reason=SweepWaitReason.CONTROLLER_WAIT,
+            controller=ControllerWait(
+                reason=reason,
+                blockers=[
+                    ControllerWaitBlocker(
+                        code=reason,
+                        operation=ControllerWaitOperation(
+                            kind="run-switch", id=f"op-{attempt}"
+                        ),
+                    ),
+                    ControllerWaitBlocker(
+                        code="progress.stalled", detail=f"no progress since {attempt}"
+                    ),
+                ],
+            ),
+        )
+        assert not sweep._wait_slot(recipe.key, slot, wait, watch_name="watch")
+        clock.sleep(slot["deadline"] - slot["started_at"] + 1)
+        assert sweep._wait_slot(recipe.key, slot, wait, watch_name="watch")
+        sweep.enqueue_finished_cleanup()
+
+    for attempt in (1, 2):
+        expire(attempt)
+        assert sweep.state.status(recipe.key) == "pending"
+    expire(3)
+    entry = sweep.state.entry(recipe.key)
+    assert entry["status"] == "deferred"
+    assert entry["release"] == "1" * 40
+    assert entry["exit_repeat"]["count"] == 3
+
+    # Controller ships a new release and reopens the deferral.
+    fleet.api_source_sha = "2" * 40
+    sweep.observe_platform()
+    sweep.requeue_for_changed_owner()
+    assert entry["status"] == "pending"
+    assert entry["exit_repeat"]["count"] == 3
+
+    # Same stalled wait on the new release defers after a single window (not three).
+    expire(4)
+    assert entry["status"] == "deferred"
+    assert entry["release"] == "2" * 40
+    assert entry["evidence"]["identical_exits"] == 4
+    assert entry["exit_repeat"]["count"] == 4
+
+    # A different wait reason resets the count; explicit operator retry clears it.
+    sweep._requeue_failed(recipe.key, RetestReason.OPERATOR)
+    assert "exit_repeat" not in entry
+    expire(5, reason="copy-stalled")
+    assert entry["status"] == "pending"
+    assert entry["exit_repeat"]["count"] == 1
 
 
 # ----------------------------------------------------------------------------

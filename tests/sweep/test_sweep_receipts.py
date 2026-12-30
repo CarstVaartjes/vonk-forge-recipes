@@ -343,6 +343,8 @@ def test_a_held_wait_without_progress_ends_deferred_alarmed_and_stays_out(
 
     def replayed(app):
         document = shown(app)
+        # runtime-install is exempt like start (#4791); target-copy stays under the bound.
+        document["progress"]["child_progress"]["phase"] = "target-copy"
         document["progress"]["intended_profile"] = {"reviewed_application_id": "first"}
         document["status_reason"] = "objects do not match the cache manifest"
         return document
@@ -412,13 +414,14 @@ def test_a_wait_free_poll_per_replay_never_restarts_the_bound(
 
     def document(app):
         observed = shown(app)
+        child = observed["progress"]["child_progress"]
+        # runtime-install is exempt like start (#4791); target-copy stays under the bound.
+        child["phase"] = "target-copy"
         polls["n"] += 1
         if polls["n"] % 30 == 0:
             # A running replay row: no wait, a restamped phase, the same marks.
             observed.pop("wait", None)
             observed.pop("next_attempt_at", None)
-            child = observed["progress"]["child_progress"]
-            child["phase"] = "target-copy"
             child["operation"]["last_progress_at"] = str(clock.now())
         return observed
 
@@ -453,6 +456,30 @@ def test_an_engine_start_without_marks_stays_under_the_controllers_alarm(
         return observed
 
     monkeypatch.setattr(fleet, "_app_doc", starting)
+    slot = sweep.state.slots[a.key]
+    for _ in range(int(1.5 * BOUND / sweep.cfg.poll_seconds)):
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    assert not alarm.alarmed
+    until_alarm(sweep, clock, alarm, slot)
+
+
+def test_a_runtime_install_without_marks_stays_under_the_controllers_alarm(
+    tmp_path, monkeypatch
+) -> None:
+    """A runtime-install can run past the bound without mark rises (observed 1772 s, #4791)."""
+    sweep, fleet, clock, a, _, _, _, alarm = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    shown = fleet._app_doc
+
+    def installing(app):
+        observed = shown(app)
+        observed["progress"]["child_progress"]["phase"] = "runtime-install"
+        return observed
+
+    monkeypatch.setattr(fleet, "_app_doc", installing)
     slot = sweep.state.slots[a.key]
     for _ in range(int(1.5 * BOUND / sweep.cfg.poll_seconds)):
         clock.sleep(sweep.cfg.poll_seconds)
