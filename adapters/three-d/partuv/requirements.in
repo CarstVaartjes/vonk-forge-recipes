@@ -1,0 +1,38 @@
+# Torch stack: the versions the GB10-proven HunyuanVideo-Foley, CHORD, BPT and RGB-X images lock
+# (adapters/three-d/bpt/requirements.lock, adapters/image/rgbx-pytorch/requirements.lock).
+torch==2.14.0
+# CUDA closure of that torch, held at the versions the Foley/BPT lock resolved.
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# PartUV Python runtime and preprocessing (PartField) dependencies.
+# Upstream pyproject.toml pins trimesh==4.9.0; requirements.txt pins lightning==2.2.
+# We keep lightning>=2.5 compatible with torch 2.14 / Python 3.12.
+numpy==2.2.6
+trimesh==4.9.0
+scipy
+scikit-image
+scikit-learn
+opencv-python-headless
+libigl
+h5py
+yacs
+loguru
+plyfile
+einops
+pytz
+pyyaml
+tqdm
+psutil
+lightning
+
+# Build dependencies for partuv C++/CUDA extension (--no-build-isolation).
+scikit-build-core>=0.10
+pybind11>=2.11
+ninja
+
+# vonk-agent-protocol 4.1.0 requirements (jsonschema>=4.26.0, pydantic>=2.13.5): the wheel is
+# installed with --no-deps, so the hash lock carries them (as in adapters/three-d/bpt).
+pydantic==2.13.5
+jsonschema==4.26.0

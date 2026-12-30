@@ -339,6 +339,12 @@
         "licenses/Enntity/sparkling/NOTICE"
       ]
     },
+    "EricWang12/PartUV": {
+      "license": "NOASSERTION",
+      "texts": [
+        "adapters/three-d/partuv/LICENSE"
+      ]
+    },
     "fly9i/spark-engine": {
       "license": "LicenseRef-MITNC-1.0",
       "texts": [

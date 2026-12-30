@@ -1016,6 +1016,9 @@ secrets/
 /adapters/three-d/motionbricks/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/partcrafter/glb_validation.py
 /adapters/three-d/partcrafter/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/partuv/glb_validation.py
+/adapters/three-d/partuv/scan-sm121.py
+/adapters/three-d/partuv/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/skintokens/glb_validation.py
 /adapters/three-d/step1x-3d/glb_validation.py
 /adapters/three-d/trellis2-native/glb_validation.py

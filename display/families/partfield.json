@@ -1,0 +1,25 @@
+{
+  "about": {
+    "differs": "Unlike segmentation tools that label a fixed list of categories, PartField produces a continuous feature field over a mesh surface and clusters it into a hierarchy of parts at multiple scales, which downstream geometry tools such as PartUV use to guide seams and UV charts.",
+    "sources": [
+      "https://github.com/EricWang12/PartUV",
+      "https://huggingface.co/mikaelaangel/partfield-ckpt"
+    ],
+    "summary": "PartField is a 3D part-understanding model that predicts per-surface features describing how a mesh splits into meaningful parts. In the PartUV pipeline, those features build a binary part hierarchy tree that directs where UV seams are placed before unwrapping."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "partfield-objaverse",
+          "title": "PartField (Objaverse)"
+        }
+      ],
+      "slug": "partfield",
+      "title": "PartField"
+    }
+  ],
+  "slug": "partfield",
+  "title": "PartField"
+}
