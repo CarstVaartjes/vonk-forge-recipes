@@ -13,11 +13,11 @@ from unittest.mock import patch
 
 import numpy as np
 import pytest
+from repo_root import ROOT
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-ADAPTER_DIR = REPO_ROOT / "adapters" / "three-d" / "partuv"
-SHARED_DIR = REPO_ROOT / "adapters" / "_shared"
-RECIPE_PATH = REPO_ROOT / "recipes" / "partuv-pytorch-single.json"
+ADAPTER_DIR = ROOT / "adapters" / "three-d" / "partuv"
+SHARED_DIR = ROOT / "adapters" / "_shared"
+RECIPE_PATH = ROOT / "recipes" / "partuv-pytorch-single.json"
 
 
 def _load_module(name: str, path: Path) -> ModuleType:
