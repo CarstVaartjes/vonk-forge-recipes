@@ -316,11 +316,11 @@
       "BobClawblaw",
       "DeepSeek-AI"
     ],
-    "source_reference": "https://github.com/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/tree/4a0b61cf42b6bf632115608560f0b4e3813e57b6"
+    "source_reference": "https://github.com/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/tree/17df16cd42e82ac1c47720805ce1e10004f3b224"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "0.1.1"
+    "released_at": "2026-12-29",
+    "version": "0.1.2"
   },
   "runtime": {
     "arguments": [
@@ -388,7 +388,7 @@
             "working_bytes": 1000000000
           },
           "memory": {
-            "peak_bytes": 120247935795,
+            "peak_bytes": 120544346112,
             "reserve_bytes": 0
           }
         }

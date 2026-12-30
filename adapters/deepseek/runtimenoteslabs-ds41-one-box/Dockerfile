@@ -10,8 +10,8 @@
 # creator's scripts fetch are pinned by sha256 or commit and the build fails closed if any differs. The driver library comes
 # from the host at run time. Bases: nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. Thin layer on top: the Vonk placement wrapper (spark-engine-serve, the launcher the engine word requires), the licence texts and the non-root user.
-ARG RTN_COMMIT=4a0b61cf42b6bf632115608560f0b4e3813e57b6
-ARG RTN_ARCHIVE_SHA256=fd168ac2922c09da0212f0dd1571ae7f8fe4766a814edb92b6608058f9e20162
+ARG RTN_COMMIT=17df16cd42e82ac1c47720805ce1e10004f3b224
+ARG RTN_ARCHIVE_SHA256=8274b08719769267947ece0a00de3ea02c00aabef08415872911c0f970c0b395
 ARG RUST_TOOLCHAIN=1.100.1
 ARG RUSTUP_INIT_SHA256=62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125
 ARG TORCH_SYS_SHA256=ad6fa4ac5662b84047081375b007f102d4968d5a0191f567a9776294445af9ac
