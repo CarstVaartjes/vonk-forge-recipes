@@ -11,14 +11,14 @@
       "size_bytes": 2006805984
     },
     {
-      "id": "qwen4-35b-a3b-ud-q8-k-xl-00001-of-00002-30782cc438e6-159700211a",
+      "id": "qwen4-35b-a3b-ud-q8-k-xl-00001-of-00002-2a199b175fe2-159700211a",
       "path": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
       "roles": [
         "weights",
         "entrypoint"
       ],
-      "sha256": "30782cc438e6bf541166a1794252426276413fcb038ad1acd742ebc543011ee8",
-      "size_bytes": 40530169952
+      "sha256": "2a199b175fe27557ead317ce53982960ea8c9d507fa35cee965664155fe572de",
+      "size_bytes": 41651081312
     },
     {
       "id": "qwen4-35b-a3b-ud-q8-k-xl-00002-of-00002-537fac733dd3-e5ecbad6a5",
@@ -49,13 +49,13 @@
       "slug": "qwen4-35b-a3b-gguf"
     },
     "publisher": "unsloth",
-    "slug": "qwen4-35b-a3b-ud-q8-k-xl-mtp-gguf-3260a77d",
-    "variant": "UD-Q8_K_XL GGUF with MTP head 3260a77d",
-    "version": "UD-Q8_K_XL GGUF with MTP head 3260a77d"
+    "slug": "qwen4-35b-a3b-ud-q8-k-xl-mtp-gguf-e1bd2361",
+    "variant": "UD-Q8_K_XL GGUF with MTP head e1bd2361",
+    "version": "UD-Q8_K_XL GGUF with MTP head e1bd2361"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
-    "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+    "revision": "e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda"
   }
 }
