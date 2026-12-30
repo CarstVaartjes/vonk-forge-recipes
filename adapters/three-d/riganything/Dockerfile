@@ -27,7 +27,7 @@ RUN apt-get update \
         python3-pip \
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m pip install --break-system-packages --no-cache-dir \
-        --require-hashes \
+        --ignore-installed --require-hashes \
         --extra-index-url https://download.pytorch.org/whl/cu130 \
         --requirement /tmp/requirements.lock \
     && printf '%s  %s\n' 9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625 \

@@ -31,7 +31,7 @@ RUN apt-get update \
         python3-pip \
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m pip install --break-system-packages --no-cache-dir \
-        --require-hashes \
+        --ignore-installed --require-hashes \
         --extra-index-url https://download.pytorch.org/whl/cu132 \
         --requirement /tmp/requirements.lock \
     && MAX_JOBS=2 FLASH_ATTN_CUDA_ARCHS=120 FLASH_ATTENTION_FORCE_BUILD=TRUE \
