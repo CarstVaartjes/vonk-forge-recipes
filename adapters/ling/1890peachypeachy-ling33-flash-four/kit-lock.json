@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "952e99341b47fd245b3a43ca3c4d99096cecdd12",
+    "commit": "b2f4a187af7b719d95f6d0812fc4575dd09a7665",
     "repo": "1890peachypeachy/Ling-3.3-flash-NVFP4-4x-DGX-Spark-Tuned"
   }
 }

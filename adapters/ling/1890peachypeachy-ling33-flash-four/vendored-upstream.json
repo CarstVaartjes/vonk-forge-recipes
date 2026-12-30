@@ -1,13 +1,4 @@
 {
-  "also": [
-    {
-      "commit": "acdac024f29293dfac5fea0af3273ef56d40b02c",
-      "files": [
-        "docker/"
-      ],
-      "repo": "1890peachypeachy/Ling-3.2-flash-NVFP4-4x-DGX-Spark-Tuned"
-    }
-  ],
   "kit": {
     "dependencies": {
       "sparknet": {
@@ -32,8 +23,5 @@
     "scan-sm121.py",
     "verify-runtime.py",
     "vllm-wrapper"
-  ],
-  "reason": {
-    "docker/ling32_sparknet/__init__.py": "vendored byte for byte from the creator's Ling 3.2 Flash kit (MIT): the vLLM plugin that puts SparkNet behind the engine's collectives; the 3.3 kit sets its LING32_SPARKNET variable but does not carry it"
-  }
+  ]
 }

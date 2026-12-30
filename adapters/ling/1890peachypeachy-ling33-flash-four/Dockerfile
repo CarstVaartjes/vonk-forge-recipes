@@ -9,12 +9,12 @@ FROM vllm/vllm-openai@sha256:c4dfbecf12898f51f177e1dd12dcd4a2c30c2332ed22028078f
 #   * vLLM is the project's own aarch64 wheel of the commit, installed over the image's copy;
 #   * patches/patch_fp8.py (the kit's, unchanged) teaches fp8.py the hybrid checkpoint's expert_dtype; it stops when the
 #     source it expects is not there;
-#   * SparkNet is installed as the creator's docker/Dockerfile.sparknet does it for Ling 3.2 Flash (the 3.3 kit sets the same
-#     variables but carries no Dockerfile), from a digest-checked archive instead of a clone, with that kit's vLLM plugin.
+#   * SparkNet is installed as the creator's docker/Dockerfile.sparknet does it, from a digest-checked archive instead of a
+#     clone, with the kit's vLLM plugin (identical to the Ling 3.2 Flash kit's).
 # The kit's scripts/merge_fp8_trunk.py (unchanged) runs at the first start, through prepare_checkpoint.py. We add the Vonk
 # launcher, its peer watchdog and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/1890peachypeachy/Ling-3.3-flash-NVFP4-4x-DGX-Spark-Tuned" \
-      org.opencontainers.image.revision="952e99341b47fd245b3a43ca3c4d99096cecdd12" \
+      org.opencontainers.image.revision="b2f4a187af7b719d95f6d0812fc4575dd09a7665" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 ARG VLLM_COMMIT=999a4e760afe903c0e887dbf1969166fb621f077
