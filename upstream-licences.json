@@ -901,6 +901,13 @@
         "adapters/deepseek/reederey87-reap256e-vllm-dual/LICENSE"
       ]
     },
+    "Reederey87/dsv41-trellismx-flare-2x-dgx-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/deepseek/reederey87-dsv41-trellismx-flare-dual/licenses/LICENSE",
+        "adapters/deepseek/reederey87-dsv41-trellismx-flare-dual/licenses/NOTICE"
+      ]
+    },
     "Reederey87/glm53-flash-exl3-2x-dgx-spark": {
       "license": "Apache-2.0",
       "texts": [

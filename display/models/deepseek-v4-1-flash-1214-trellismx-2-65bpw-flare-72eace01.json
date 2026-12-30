@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Local Inference Lab's signed Flare core package of DeepSeek V4.1 Flash 1214 for two DGX Sparks (GB10, TP=2, gb10-tp2-cluster): 4-rate Hybrid TrellisMX quantization (2.65 bpw effective, no expert pruning) with two-wave QAD, lossless attention, vision encoder, DSpark MTP-7 drafter and disk-backed 188.8 GiB Engram tables.",
+  "family_title": "DeepSeek V4.1 Flash 1214",
+  "identity": {
+    "publisher": "local-inference-lab",
+    "slug": "deepseek-v4-1-flash-1214-trellismx-2-65bpw-flare-72eace01"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Local Inference Lab",
+      "DeepSeek-AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1214-TrellisMX-2.65bpw-FLARE/blob/72eace019071a3d2d9906598966175448c4d2ce6/LICENSE"
+  },
+  "lineage": {
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek-ai",
+    "deepseek-v4-1-flash-1214"
+  ]
+}

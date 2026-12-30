@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "description": "Reederey87's DeepSeek-V4.1-Flash-1214 TrellisMX kit (dsv41-trellismx-flare-2x-dgx-spark, windows/lil-gb10) on two DGX Sparks: NVIDIA's official prebuilt Flare arm64 release binary serving Local Inference Lab's pre-exported signed GB10 TP=2 core (gb10-tp2-cluster, revision 72eace01) with zero compilation and no Python in the serving path. The package uses 4-rate Hybrid TrellisMX quantization (2.65 bits per weight effective, no expert pruning) trained with two-wave quantization-aware distillation; attention, shared experts, vision encoder, built-in DSpark MTP-7 drafter and the 188.8 GiB Engram tables remain lossless. Each Spark loads its own rank shard alongside the shared Engram tables (read from NVMe through a 1 GiB row cache) and verifies the core against the publisher's pinned signing key at start (--verify-weights). The launch keeps the kit's settings: eight concurrent sequences, 1,048,576-token context, a 10 GiB memory reserve (--memory-limit -10G) with the KV pool sized from remaining unified memory, and disk-backed Engram tables. Reasoning is on by default; disable it per request with enable_thinking false or reasoning_effort none. The kit notes that Flare enforces tool_choice required only with thinking off, and that named tool choices are treated like auto on this release. Left out because the platform owns them: the kit's systemd units, memory watchdog, download controller, reboot recovery and loopback ingress gate. Memory: the creator reports 98.3 GiB model allocation per Spark and lowest MemAvailable of 8.7 GiB on the head and 9.2 GiB on the worker under load; the declared peak (121,321,512,960 bytes) is an estimate until a hardware try measures it. Creator figures (two DGX Sparks, dual-rail RoCE, short prompts with 200-token replies): 55 tokens/s code and 52 tokens/s prose at one request, 119 tokens/s code and 111 tokens/s prose aggregate at four requests, 148 tokens/s code and 146 tokens/s prose aggregate at eight requests, and prefill of 5.4K to 6.9K tokens/s from 8K to 128K tokens. Licences, for information: kit and Flare Apache-2.0; checkpoint weights MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-trellismx-flare-reederey87-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1m-context",
+    "deepseek",
+    "deepseek-v4-1",
+    "dual",
+    "flare",
+    "image-input",
+    "mtp",
+    "multimodal",
+    "reasoning",
+    "reederey87",
+    "spark",
+    "tool-use",
+    "trellismx",
+    "vision"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 TrellisMX 2.65bpw Flare 1M two Sparks (Reederey87)"
+}
