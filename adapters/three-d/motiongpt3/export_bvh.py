@@ -188,6 +188,71 @@ def euler_zyx_degrees(matrix: np.ndarray) -> np.ndarray:
     return np.degrees(np.stack([z, y, x], axis=-1))
 
 
+def qinv(quaternion: np.ndarray) -> np.ndarray:
+    """Conjugate/inverse of unit quaternion(s) ``(..., 4)`` in ``(w, x, y, z)`` order."""
+    if quaternion.shape[-1] != 4:
+        raise SystemExit(f"quaternion must have last dim 4, got {quaternion.shape}")
+    out = quaternion.copy()
+    out[..., 1:] = -out[..., 1:]
+    return out
+
+
+def qrot(quaternion: np.ndarray, vector: np.ndarray) -> np.ndarray:
+    """Rotate vector(s) ``(..., 3)`` by quaternion(s) ``(..., 4)``."""
+    if (
+        quaternion.shape[-1] != 4
+        or vector.shape[-1] != 3
+        or quaternion.shape[:-1] != vector.shape[:-1]
+    ):
+        raise SystemExit(
+            f"incompatible shapes for qrot: {quaternion.shape} and {vector.shape}"
+        )
+    original_shape = vector.shape
+    q = np.ascontiguousarray(quaternion).reshape(-1, 4)
+    v = np.ascontiguousarray(vector).reshape(-1, 3)
+    qvec = q[:, 1:]
+    uv = np.cross(qvec, v, axis=1)
+    uuv = np.cross(qvec, uv, axis=1)
+    return (v + 2.0 * (q[:, :1] * uv + uuv)).reshape(original_shape)
+
+
+def recover_root_rot_pos(data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Upstream ``motGPT.data.humanml.scripts.motion_process.recover_root_rot_pos``.
+
+    Implemented here directly to avoid importing ``motGPT.data`` (whose ``__init__.py``
+    imports ``pytorch_lightning`` and ``rich`` at module level).
+    """
+    rot_vel = data[..., 0]
+    r_rot_ang = np.zeros_like(rot_vel)
+    r_rot_ang[..., 1:] = rot_vel[..., :-1]
+    r_rot_ang = np.cumsum(r_rot_ang, axis=-1)
+
+    r_rot_quat = np.zeros(data.shape[:-1] + (4,), dtype=data.dtype)
+    r_rot_quat[..., 0] = np.cos(r_rot_ang)
+    r_rot_quat[..., 2] = np.sin(r_rot_ang)
+
+    r_pos = np.zeros(data.shape[:-1] + (3,), dtype=data.dtype)
+    r_pos[..., 1:, [0, 2]] = data[..., :-1, 1:3]
+    r_pos = qrot(qinv(r_rot_quat), r_pos)
+    r_pos = np.cumsum(r_pos, axis=-2)
+    r_pos[..., 1] = data[..., 3]
+    return r_rot_quat, r_pos
+
+
+def recover_from_ric(data: np.ndarray, joints_num: int = JOINTS) -> np.ndarray:
+    """Upstream ``motGPT.data.humanml.scripts.motion_process.recover_from_ric``."""
+    array = np.asarray(data, dtype=np.float32)
+    r_rot_quat, r_pos = recover_root_rot_pos(array)
+    positions = array[..., 4 : (joints_num - 1) * 3 + 4].reshape(
+        array.shape[:-1] + (joints_num - 1, 3)
+    )
+    inv_rot = np.broadcast_to(qinv(r_rot_quat)[..., None, :], positions.shape[:-1] + (4,))
+    positions = qrot(inv_rot, positions)
+    positions[..., 0] += r_pos[..., 0:1]
+    positions[..., 2] += r_pos[..., 2:3]
+    return np.concatenate([r_pos[..., None, :], positions], axis=-2)
+
+
 def bvh_text(joints: np.ndarray, fps: int = FPS) -> str:
     """One BVH clip from ``joints`` of shape ``(T, 22, 3)`` in metres."""
 

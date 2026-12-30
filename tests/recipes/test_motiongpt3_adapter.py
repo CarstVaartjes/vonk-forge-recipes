@@ -149,6 +149,37 @@ def test_the_bvh_reproduces_the_articulated_22_joint_skeleton() -> None:
     assert "Frame Time: 0.0500000" in text
 
 
+def test_recover_from_ric_reconstructs_root_and_local_joints() -> None:
+    # 3 frames of HumanML3D-263 features: upstream recover_root_rot_pos builds
+    # [cos(ang), 0, sin(ang), 0], so ang=pi/4 rotates by 90 degrees about Y.
+    data = np.zeros((3, 263), dtype=np.float32)
+    data[0, 0] = np.pi / 4.0  # applied to frame 1+
+    data[0, 1:3] = [0.0, 1.0]  # local +Z step between frame 0 and 1
+    data[1, 1:3] = [0.0, 1.0]  # local +Z step between frame 1 and 2
+    data[:, 3] = 0.9  # root Y
+    # joint 1 (index 0 in positions array, slice 4:7) at local (+1, 0.5, 0)
+    data[:, 4:7] = [1.0, 0.5, 0.0]
+
+    joints = exporter.recover_from_ric(data, JOINTS)
+    assert joints.shape == (3, JOINTS, 3)
+    # Frame 0: yaw = 0, root = (0, 0.9, 0), joint 1 = (1, 0.5, 0)
+    assert np.allclose(joints[0, 0], [0.0, 0.9, 0.0], atol=1e-5)
+    assert np.allclose(joints[0, 1], [1.0, 0.5, 0.0], atol=1e-5)
+    # Frame 1: qinv rotates local +Z (0,0,1) -> (-1,0,0) and +X (1,0,0) -> (0,0,1)
+    assert np.allclose(joints[1, 0], [-1.0, 0.9, 0.0], atol=1e-5)
+    assert np.allclose(joints[1, 1], [-1.0, 0.5, 1.0], atol=1e-5)
+    # Frame 2: cumulative root translation moves another -1 along X
+    assert np.allclose(joints[2, 0], [-2.0, 0.9, 0.0], atol=1e-5)
+    assert np.allclose(joints[2, 1], [-2.0, 0.5, 1.0], atol=1e-5)
+
+
+def test_worker_and_dockerfile_never_import_motgpt_data() -> None:
+    worker_src = (ADAPTER / "worker.py").read_text(encoding="utf-8")
+    dockerfile_src = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
+    assert "motGPT.data" not in worker_src
+    assert "motGPT.data" not in dockerfile_src
+
+
 def test_invalid_joints_or_fps_are_refused() -> None:
     good = _articulated_joints(frames=4)
     for bad in (good[:, :-1], np.zeros((0, JOINTS, 3)), np.full_like(good, np.nan)):

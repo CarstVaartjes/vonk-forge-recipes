@@ -50,7 +50,7 @@ COPY run.py worker.py export_bvh.py /opt/vonk/source/
 
 # Build-time import smoke (no GPU, no weights): the creator's model, diffusion and HumanML3D
 # modules import cleanly alongside the protocol model.
-RUN PYTHONPATH=/opt/vonk/motiongpt3 python3 -c "import motGPT.archs.mld_vae, motGPT.archs.motgpt_lm, motGPT.diffusion.diffloss, motGPT.data.humanml.scripts.motion_process, mot_code.mot_example_gpt2_sepattn; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
+RUN PYTHONPATH=/opt/vonk/motiongpt3 python3 -c "import motGPT.archs.mld_vae, motGPT.archs.motgpt_lm, motGPT.diffusion.diffloss, mot_code.mot_example_gpt2_sepattn; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs /outputs \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/run.py "$@"' > /opt/vonk/bin/pytorch-pipeline \
     && chmod 0755 /opt/vonk/bin/pytorch-pipeline \

@@ -16,9 +16,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from export_bvh import recover_from_ric
 from motGPT.archs.mld_vae import MldVae
 from motGPT.archs.motgpt_lm import MLM
-from motGPT.data.humanml.scripts.motion_process import recover_from_ric
 
 FPS = 20
 JOINTS = 22
@@ -165,10 +165,9 @@ def main() -> None:
         ).permute(1, 0, 2)
         feats_norm = vae.decode(sampled_latents, lengths)
         feats = feats_norm * std + mean
-        joints = recover_from_ric(feats.float(), JOINTS)
 
-    joints_np = joints[0, : args.frames].detach().cpu().numpy().astype(np.float32)
     feats_np = feats[0, : args.frames].detach().cpu().numpy().astype(np.float32)
+    joints_np = recover_from_ric(feats_np, JOINTS).astype(np.float32)
     if not (np.isfinite(joints_np).all() and np.isfinite(feats_np).all()):
         raise SystemExit("MotionGPT3 produced non-finite motion values")
 
