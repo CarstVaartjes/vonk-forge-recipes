@@ -1,0 +1,141 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-09760ea332e4-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "09760ea332e4dd168801013f0f4b1a692350175c98ac023067b05145ec1a01d2",
+      "size_bytes": 1283
+    },
+    {
+      "id": "config-a468260d644a-492c84b1ae",
+      "path": "0_CLIPModel/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a468260d644a3e661dc382c18ffe6d6fdbafdc19933657bb61f299de77a3c9e5",
+      "size_bytes": 4307
+    },
+    {
+      "id": "merges-f52639318911-127c90e182",
+      "path": "0_CLIPModel/merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "f526393189112391ce6f9795d4695f704121ce452c3aad1f5335cc41337eba85",
+      "size_bytes": 524657
+    },
+    {
+      "id": "model-846bf12e84b9-34756ecc4a",
+      "path": "0_CLIPModel/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "846bf12e84b91c2a65b44833a915241443b39356f1000ac1345c61d7bf8a209e",
+      "size_bytes": 598532764
+    },
+    {
+      "id": "preprocessor-config-20882a3f366c-1cfef608c5",
+      "path": "0_CLIPModel/preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "20882a3f366cf91fe2e567ccd9520659ef701dfe2228aff23289c10cf4274676",
+      "size_bytes": 354
+    },
+    {
+      "id": "pytorch-model-66d22a979777-b751ad652d",
+      "path": "0_CLIPModel/pytorch_model.bin",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "66d22a979777b2936ec3f52e25757ab93673ebf7bc0d523789df3a4355db8a44",
+      "size_bytes": 598613921
+    },
+    {
+      "id": "special-tokens-map-f8c0d6c39aee-764d368151",
+      "path": "0_CLIPModel/special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+      "size_bytes": 389
+    },
+    {
+      "id": "tokenizer-a83e0809aa4c-30c6517c10",
+      "path": "0_CLIPModel/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4",
+      "size_bytes": 2224003
+    },
+    {
+      "id": "tokenizer-config-3d427e1d52fa-5566916b40",
+      "path": "0_CLIPModel/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "3d427e1d52fa8b424ac20e620b202e3c3dd7007df33f313e07c66ca22bbdc0f5",
+      "size_bytes": 732
+    },
+    {
+      "id": "vocab-5047b556ce86-d2cd790258",
+      "path": "0_CLIPModel/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363",
+      "size_bytes": 862328
+    },
+    {
+      "id": "readme-532e48f54e8a-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "532e48f54e8ab50c42a8638eadfce6698937f81ba70a7bb2eca6dc19bd725eb8",
+      "size_bytes": 1912
+    },
+    {
+      "id": "config-sentence-transformers-3dd1be4c4736-0df467cb87",
+      "path": "config_sentence_transformers.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3dd1be4c4736aa4d4bb0f4153e54894ee2afc4c6ce40f583a479e5761c43d9a6",
+      "size_bytes": 118
+    },
+    {
+      "id": "modules-c05ee467d00d-97c7fe3fe8",
+      "path": "modules.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "c05ee467d00d460b77a264597d9af76121e3e87300ae0777f3c8fdb9babaaa79",
+      "size_bytes": 122
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "sentence-transformers",
+      "slug": "clip-vit-b-16-42c4db70"
+    },
+    "publisher": "sentence-transformers",
+    "slug": "clip-vit-b-16-42c4db70",
+    "variant": "42c4db70",
+    "version": "42c4db70"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/sentence-transformers/clip-ViT-B-16",
+    "revision": "42c4db70fce292a90130d00f1870933906461299"
+  }
+}

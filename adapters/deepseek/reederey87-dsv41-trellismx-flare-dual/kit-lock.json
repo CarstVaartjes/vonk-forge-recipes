@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "flare": {
+      "commit": "bf94837e48acaba844eea1718be6f32c2115d4c2",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "bf94837e",
+      "repo": "NVIDIA/hyperflare-inference"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "72eace019071a3d2d9906598966175448c4d2ce6",
+      "repo": "local-inference-lab/DeepSeek-V4.1-Flash-1214-TrellisMX-2.65bpw-FLARE",
+      "revision": "72eace019071a3d2d9906598966175448c4d2ce6"
+    }
+  },
+  "kit": {
+    "commit": "d13c8e8c4692f65ff51a94397ff58e005092a04d",
+    "repo": "Reederey87/dsv41-trellismx-flare-2x-dgx-spark"
+  }
+}

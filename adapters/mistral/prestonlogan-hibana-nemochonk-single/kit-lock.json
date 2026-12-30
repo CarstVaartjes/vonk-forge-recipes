@@ -1,10 +1,10 @@
 {
   "dependencies": {
     "engine": {
-      "commit": "1316e3b45bc546f6a4d6ac531b997a5da6971959",
+      "commit": "bd398ac01ff5006167122089d242933e29f87bf4",
       "datasource": "git-ref",
       "kind": "commit",
-      "ref": "1316e3b45bc546f6a4d6ac531b997a5da6971959",
+      "ref": "bd398ac01ff5006167122089d242933e29f87bf4",
       "repo": "prestonlogan/hibana"
     },
     "kernels": {
@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "9870a78255084dc13cac6c574ed75d1cff51384d",
+    "commit": "c76693effa564fbfa7f06a107a555c9f65f62a1a",
     "repo": "prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark"
   }
 }

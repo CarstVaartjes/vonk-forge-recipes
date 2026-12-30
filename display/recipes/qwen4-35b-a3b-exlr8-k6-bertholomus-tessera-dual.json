@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on two DGX Sparks (TP=2) in bertholomus' own tested setup for KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL). It runs KindlingAI's EXLR8 v2 release of the model at its uniform k6 manifest (6.00 average routed bits a weight) with the creator's recipe file byte for byte: BF16 compute and activations, tensor-parallel MoE with FP8 ARX reduction, the creator's fast_qsa_cert bar, an FP8 KV pool of 6,291,456 tokens shared by sixteen slots of up to 1,048,576 tokens each, prefill batches up to 4,096 rows, prefix reuse, guided decoding, adaptive speculative decoding with KindlingAI's EXLR8 k4 copy of RadixArk's DFlash2 drafter, and the creator's sampling defaults when a request omits them (temperature 0.6, 1.0 while thinking, top_p 0.95, top_k 20, min_p 0.1). The recipe mounts the weight files the k6 manifest reads (dense, vision, MTP, k6 experts, k6 manifest and the 40.96 GB BF16 n-gram PLE table, which tessera reads from disk rather than memory) plus the drafter on both Sparks. It runs tessera's published release image (ghcr.io/kindlingai/tessera, by digest), which is newer than the 0.8.20 the creator tested; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator's lowest free memory was 47.4 GiB on rank 0 and 49.5 GiB on rank 1 during its 46-minute 16-session test; the declared peaks follow those figures and are estimates until the hardware try measures them. The creator reports 200.4 tok/s for one session writing code, 476.8 tok/s in total at eight sessions and 7,049 tok/s reading a 32K prompt. Text and image input (data URLs; no video). Thinking is on unless a request sets chat_template_kwargs enable_thinking (or thinking) to false or reasoning_effort off; reasoning_effort takes xhigh, high or low. Structured output (response_format) is served through guided decoding, and tool calls are served. Licences, for information: the weights and drafter Apache-2.0 (Qwen, RadixArk, KindlingAI), the engine MIT, the creator's recipe files Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-exlr8-k6-bertholomus-tessera-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "exlr8",
+    "image-input",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B EXLR8 k6 tessera two Sparks (bertholomus)"
+}

@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "1e9a390d13a331532966f54b563ee381bec0f27c",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "1e9a390d13a331532966f54b563ee381bec0f27c",
+      "repo": "REXL3/REXL3"
+    }
+  },
+  "kit": {
+    "commit": "c753387631433ebe86751fd3b6d6a4cfd05502b7",
+    "repo": "vcruz305/Qwen4-35B-A3B-SAGE-REXL3-recipe"
+  }
+}

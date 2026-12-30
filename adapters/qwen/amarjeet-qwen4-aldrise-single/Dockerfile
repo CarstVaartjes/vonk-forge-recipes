@@ -8,8 +8,8 @@
 # libwebp7 (q4_http opens it with dlopen for a WebP image, so ldd cannot show it), the engine's settings file and the
 # Controller's wrapper. patches/no-local-media-files.diff is ours (security edge): q4_http
 # would open any file of the container an image part of a request names; data: URIs, base64 and web links still load.
-ARG ALDRISE_COMMIT=4fb6cde15ec3935744b2760e00cbd273bfcbf9da
-ARG ALDRISE_ARCHIVE_SHA256=0faa9640a877609dd632d0e9c04712402d9cbf04136c6334d3974a075a349879
+ARG ALDRISE_COMMIT=8045b3b11bb60443286d75cf0e765f006b950541
+ARG ALDRISE_ARCHIVE_SHA256=ded0851ad1f2ea469bc39897e7a8ff802f75870c7c24f8d0a3184ad3098828c6
 
 FROM docker.io/nvidia/cuda:13.0.0-devel-ubuntu24.04@sha256:38c2598ded0fd3ed2b0b13351543fde493faba43ae580f81f0a9ab58d76fdd2d AS build
 ARG ALDRISE_COMMIT
@@ -38,7 +38,7 @@ FROM docker.io/nvidia/cuda:13.0.0-runtime-ubuntu24.04@sha256:532381a7bf759bbe4d9
 ARG ALDRISE_COMMIT
 ARG ALDRISE_ARCHIVE_SHA256
 LABEL org.opencontainers.image.source="https://github.com/amarjeet/dgx-spark-recipes" \
-      org.opencontainers.image.revision="182c2d7acb9a447a2fed2601d23a407e87e52948" \
+      org.opencontainers.image.revision="bfa756bf0c8183f3597c60fd2b12cd83d26b3517" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0" \
       io.vonk.aldrise.revision="${ALDRISE_COMMIT}" \
       io.vonk.source-archive-sha256="${ALDRISE_ARCHIVE_SHA256}" \

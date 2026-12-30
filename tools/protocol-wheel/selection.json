@@ -45,6 +45,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/image/matfuse-pytorch",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/image/minimax-h3-image-sglang",
       "wheel_directory": ""
     },
@@ -97,11 +101,23 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/three-d/meshanything-v2",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/three-d/motionbricks",
       "wheel_directory": ""
     },
     {
+      "context": "adapters/three-d/motiongpt3",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/three-d/partcrafter",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/three-d/partfield",
       "wheel_directory": ""
     },
     {

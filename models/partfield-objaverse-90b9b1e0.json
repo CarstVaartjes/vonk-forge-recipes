@@ -39,18 +39,18 @@
     }
   ],
   "format": {
-    "precision": "fp32",
+    "precision": "unspecified",
     "quantization": "none"
   },
   "identity": {
     "model": {
-      "publisher": "mikaelaangel",
-      "slug": "partfield-ckpt-90b9b1e0"
+      "publisher": "nvidia",
+      "slug": "partfield"
     },
     "publisher": "mikaelaangel",
-    "slug": "partfield-objaverse",
-    "variant": "Objaverse",
-    "version": "Objaverse"
+    "slug": "partfield-objaverse-90b9b1e0",
+    "variant": "90b9b1e0",
+    "version": "90b9b1e0"
   },
   "kind": "model",
   "source": {

@@ -1,0 +1,26 @@
+{
+  "about": {
+    "differs": "Estimation families such as CHORD, Marigold and RGB-X derive PBR maps from an existing photograph or render. MatFuse instead generates new tileable material maps (diffuse, normal, roughness and specular) from optional text prompts, reference images, edge sketches and colour palettes.",
+    "sources": [
+      "https://huggingface.co/gvecchio/MatFuse",
+      "https://arxiv.org/abs/2308.11408"
+    ],
+    "summary": "MatFuse is a CVPR 2024 diffusion model for controllable generation of tileable physically based rendering material maps. It uses a custom multi-encoder VQ-VAE (one encoder and codebook per map type with a shared decoder) and a multi-condition encoder combining CLIP ViT-B/16 image and text embeddings, a palette encoder and a sketch encoder, producing aligned diffuse, normal, roughness and specular maps.",
+    "trade_offs": "The fourth output map is specular rather than metallic, matching the model's training format. The model was trained at 256 x 256 resolution; higher output sizes are supported as multiples of 8 but fall outside its native training size. It relies on an external CLIP ViT-B/16 text and image encoder."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "matfuse",
+          "title": "MatFuse"
+        }
+      ],
+      "slug": "matfuse",
+      "title": "MatFuse"
+    }
+  ],
+  "slug": "matfuse",
+  "title": "MatFuse"
+}

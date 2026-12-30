@@ -1,0 +1,36 @@
+{
+  "capabilities": [
+    "motion-generation"
+  ],
+  "description": "MotionGPT3 HumanML3D-263 checkpoint (motiongpt3.ckpt, byte-identical to OpenMotionLab/motiongpt3) bundled with HumanML3D mean/std statistics and the converted MoT-GPT2 backbone from ZeyuLing/hftrainer-motiongpt3-humanml3d. Official OpenMotionLab/motiongpt3 is gated under an unspecified Creative Commons licence (cardData license: cc); the republisher card declares license: other. Recorded for information, never gated.",
+  "family_title": "MotionGPT3",
+  "identity": {
+    "publisher": "zeyuling",
+    "slug": "motiongpt3-humanml3d-c947c3f4"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenMotionLab",
+      "ZeyuLing"
+    ],
+    "spdx": "NOASSERTION",
+    "url": "https://huggingface.co/ZeyuLing/hftrainer-motiongpt3-humanml3d/blob/c947c3f41061201787d087101e214ad32e2ada86/README.md"
+  },
+  "lineage": {
+    "base_model": "OpenMotionLab/motiongpt3",
+    "family": "motiongpt3",
+    "generation": "MotionGPT3",
+    "line": "motiongpt3",
+    "model": "motiongpt3",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "MotionGPT3 HumanML3D",
+  "tags": [
+    "openmotionlab",
+    "motiongpt3"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "alignment": "unspecified",
+  "description": "Single-Spark PartField job: one 3D mesh in, a part-segmented GLB (segmented.glb) and per-face cluster label JSON (labels.json) out. Uses the Objaverse-trained checkpoint (model_objaverse.ckpt) to predict a 448-dimensional feature field over the mesh surface, averaging sampled features per triangle face before L2 normalisation and clustering with agglomerative clustering (face adjacency with MST bridges between disconnected components) or k-means. Preserves the source mesh's original coordinates and scale; vertices are split per face in segmented.glb so vertex colours show sharp part boundaries. Replaces torch_scatter.scatter_mean with pure PyTorch and drops the unused dnnlib_util import (plus optional remeshing/open3d/vtk/tetgen/pymeshlab helpers), running on the cu130 torch stack with zero custom CUDA builds. Loads the checkpoint with torch.load weights_only=True and an inert stand-in for yacs.config.CfgNode. Both the code repository and checkpoint carry the NVIDIA License (non-commercial research and educational purposes only; NVIDIA and its affiliates may use commercially); recorded for information, never gated.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "partfield-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "clustering": {
+      "description": "Clustering method applied to L2-normalised per-face features: agglomerative (face adjacency with MST bridges) or kmeans.",
+      "label": "Clustering"
+    },
+    "num-clusters": {
+      "description": "Target number of semantic part clusters (clamped to the input mesh's face count if fewer faces exist).",
+      "label": "Clusters"
+    },
+    "seed": {
+      "description": "Seeds surface point sampling and k-means clustering.",
+      "label": "Seed"
+    }
+  },
+  "tags": [
+    "executable",
+    "three-d",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "segmentation",
+    "mesh-to-mesh",
+    "native"
+  ],
+  "title": "PartField 3D part segmentation PyTorch single Spark"
+}
