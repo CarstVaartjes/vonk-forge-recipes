@@ -10,11 +10,11 @@ WORKDIR /opt/src
 # GitHub's archive of the pinned commit, verified by digest: the refresh moves the commit and the digest together.
 RUN test "$(uname -m)" = aarch64 \
     && curl --fail --location --retry 5 \
-        https://codeload.github.com/antirez/ds4/tar.gz/0636e2a22b7fe1af7e7dbfbe3feb4423b1d01010 \
+        https://codeload.github.com/antirez/ds4/tar.gz/c9f4f1ed436bca455439dc8662e1c5e790bb0251 \
         --output /tmp/ds4.tar.gz \
-    && echo "b5ea96009abcb3371aedbda68a6a764b9645aa8605744f7e88a29ea314ae448f  /tmp/ds4.tar.gz" | sha256sum -c - \
+    && echo "cba11526561ccacbae235f7c454c712cf26bc1390292323490b20196aea25a93  /tmp/ds4.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/ds4.tar.gz \
-    && mv "ds4-0636e2a22b7fe1af7e7dbfbe3feb4423b1d01010" ds4 \
+    && mv "ds4-c9f4f1ed436bca455439dc8662e1c5e790bb0251" ds4 \
     && make -C ds4 cuda-spark \
     && test -x ds4/ds4-server \
     && test -x ds4/ds4
@@ -22,9 +22,9 @@ RUN test "$(uname -m)" = aarch64 \
 FROM nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962
 
 LABEL org.opencontainers.image.source="https://github.com/antirez/ds4" \
-      org.opencontainers.image.revision="0636e2a22b7fe1af7e7dbfbe3feb4423b1d01010" \
+      org.opencontainers.image.revision="c9f4f1ed436bca455439dc8662e1c5e790bb0251" \
       org.opencontainers.image.licenses="MIT" \
-      io.vonk.source-archive-sha256="b5ea96009abcb3371aedbda68a6a764b9645aa8605744f7e88a29ea314ae448f"
+      io.vonk.source-archive-sha256="cba11526561ccacbae235f7c454c712cf26bc1390292323490b20196aea25a93"
 
 # ds4 loads libibverbs.so.1 at run time (dlopen); ibverbs-providers carries the ConnectX-7 (mlx5) provider.
 RUN apt-get update \
