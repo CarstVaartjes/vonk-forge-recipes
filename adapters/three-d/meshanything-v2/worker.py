@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import trimesh
-from safetensors.torch import load_file
+from safetensors.torch import load_model
 
 from MeshAnything.models.meshanything_v2 import MeshAnythingV2
 
@@ -46,39 +46,9 @@ def sample_normalized_pc_normal(mesh: trimesh.Trimesh, num_points: int = PC_NUM)
     return np.concatenate([pc_coor, normals], axis=-1).astype(np.float16)
 
 
-# Upstream model.safetensors stores only transformer.lm_head.weight and records
-# transformer.model.decoder.embed_tokens.weight -> transformer.lm_head.weight in its
-# safetensors metadata because OPT ties input and output embeddings.
-TIED_EMBED_WEIGHT = "transformer.model.decoder.embed_tokens.weight"
-TIED_LM_HEAD_WEIGHT = "transformer.lm_head.weight"
-
-
-def _load_checkpoint(model: MeshAnythingV2, state_dict: dict[str, torch.Tensor]) -> None:
-    missing, unexpected = model.load_state_dict(state_dict, strict=False)
-    if unexpected:
-        raise SystemExit(f"unexpected checkpoint keys: {unexpected[:8]}")
-    if missing == [TIED_EMBED_WEIGHT] and TIED_LM_HEAD_WEIGHT in state_dict:
-        embed_tokens = model.transformer.model.decoder.embed_tokens
-        lm_head = model.transformer.lm_head
-        if embed_tokens.weight.data_ptr() != lm_head.weight.data_ptr():
-            embed_tokens.weight = lm_head.weight
-        model.transformer.tie_weights()
-        if (
-            model.transformer.model.decoder.embed_tokens.weight.data_ptr()
-            != model.transformer.lm_head.weight.data_ptr()
-        ):
-            raise SystemExit(
-                f"tied checkpoint weights are not aliased: {TIED_EMBED_WEIGHT} != {TIED_LM_HEAD_WEIGHT}"
-            )
-        missing = []
-    if missing:
-        raise SystemExit(f"missing checkpoint keys: {missing[:8]}")
-
-
 def build_model(config_path: Path, checkpoint_path: Path) -> MeshAnythingV2:
     model = MeshAnythingV2(config={"opt_config_path": str(config_path)})
-    state_dict = load_file(str(checkpoint_path), device="cpu")
-    _load_checkpoint(model, state_dict)
+    load_model(model, str(checkpoint_path), strict=True, device="cpu")
     return model.eval().half().cuda()
 
 
