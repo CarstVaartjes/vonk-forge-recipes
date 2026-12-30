@@ -1,0 +1,672 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "metadata-4bd89c4a787c-bc37d034ba",
+      "path": ".gitignore",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4bd89c4a787c6ca8ca963412e63956e1a8568134ba1da371adb40407ccbc5dc4",
+      "size_bytes": 25
+    },
+    {
+      "id": "readme-a256eaf5d6fa-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a256eaf5d6fad9b1c5c0849d1b7f339993872f211a59f78beb2bb22529917c44",
+      "size_bytes": 309
+    },
+    {
+      "id": "shapevae-256-0391b81c3624-948d4bbd7f",
+      "path": "checkpoints/aligned_shape_latents/shapevae-256.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "0391b81c36240e8f766fedf4265df599884193a5ef65354525074b9a00887454",
+      "size_bytes": 3934164973
+    },
+    {
+      "id": "image-asldm-256-83eda8e4f810-1afcbb8f46",
+      "path": "checkpoints/image_cond_diffuser_asl/image-ASLDM-256.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "83eda8e4f81034dee7674b3ce1ff03a4900181f0f0d7bc461e1a8692fb379b0f",
+      "size_bytes": 1999253985
+    },
+    {
+      "id": "text-asldm-256-af546b1f877a-3971318344",
+      "path": "checkpoints/text_cond_diffuser_asl/text-ASLDM-256.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "af546b1f877a41d71f63c3a11394779e77c954002c50dc8e75359338224f615b",
+      "size_bytes": 4076140813
+    },
+    {
+      "id": "shapevae-256-dab6a65c3baf-cc0a897097",
+      "path": "configs/aligned_shape_latents/shapevae-256.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "dab6a65c3bafa3ff22b596fba858ab6dc4febcd8688228ed1bcbc9e4522636b3",
+      "size_bytes": 1300
+    },
+    {
+      "id": "image-asldm-256-0a395277b616-add37857b0",
+      "path": "configs/image_cond_diffuser_asl/image-ASLDM-256.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "0a395277b616b0df967eee2fb213da57740a8abbb2f7122d66803c07a8e654fa",
+      "size_bytes": 2864
+    },
+    {
+      "id": "text-asldm-256-c961845514f8-dd73fcc6d9",
+      "path": "configs/text_cond_diffuser_asl/text-ASLDM-256.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "c961845514f8f6937eb91e71395e2d1cd8cff7d28748e68f40df48dcda019e4a",
+      "size_bytes": 2885
+    },
+    {
+      "id": "car-53a152b516f2-50eb32db8a",
+      "path": "example_data/image/car.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "53a152b516f2da17452ab15c69e8a5af3b3cd016294abc38f814f3f4366a12e8",
+      "size_bytes": 13497
+    },
+    {
+      "id": "surface-0893e44d82ad-8b02948321",
+      "path": "example_data/surface/surface.npz",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0893e44d82ada683baa656a718beaf6ec19fc28b6816b451f56645530d5bb962",
+      "size_bytes": 1201024
+    },
+    {
+      "id": "gradio-app-2b582d6369bd-5efa632cd4",
+      "path": "gradio_app.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "2b582d6369bda16a1bc97d49555603534351717dd49a0f37567352697f4e4fbf",
+      "size_bytes": 13365
+    },
+    {
+      "id": "airplane-724ff4d61182-3f01089c1e",
+      "path": "gradio_cached_dir/example/img_example/airplane.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "724ff4d61182fd433eea159fd6b3756fea44dc674bbec0ec21605d4ff3b94c89",
+      "size_bytes": 248907
+    },
+    {
+      "id": "alita-ef7075b8fbb6-4ee7cacf9b",
+      "path": "gradio_cached_dir/example/img_example/alita.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ef7075b8fbb66feba03149476e22c96b1053a560b925456a9cd0e8078d2d6929",
+      "size_bytes": 27069
+    },
+    {
+      "id": "bag-0c43fda7d437-78233dd8ce",
+      "path": "gradio_cached_dir/example/img_example/bag.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0c43fda7d437d47f74275e54ac99a86b846b35c305073808eb9aad213f143151",
+      "size_bytes": 9577
+    },
+    {
+      "id": "bench-4954fe5a7853-61af92ab4e",
+      "path": "gradio_cached_dir/example/img_example/bench.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4954fe5a7853e4abdea4717bc868c5e5bfc4f1d951805b5a904be9b516d431a7",
+      "size_bytes": 25505
+    },
+    {
+      "id": "building-373b2865f426-a7a5fecdc0",
+      "path": "gradio_cached_dir/example/img_example/building.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "373b2865f426b6dbce83069c9967afe52bd13dbc6071c1126d17a4eaa0b2251d",
+      "size_bytes": 7192
+    },
+    {
+      "id": "burger-0695fbd1cc0d-545c042707",
+      "path": "gradio_cached_dir/example/img_example/burger.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0695fbd1cc0d369241196a68fc25ab2c49bc0f518a66289a54a278cc47ae2b67",
+      "size_bytes": 4403
+    },
+    {
+      "id": "car-c1a01387c2fa-716b886780",
+      "path": "gradio_cached_dir/example/img_example/car.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c1a01387c2fa9bcdad3efffc7b2acd55d8bab0ce95f90100802ba6eaa9a34b5b",
+      "size_bytes": 14746
+    },
+    {
+      "id": "loopy-465c4bf329f2-e28af71540",
+      "path": "gradio_cached_dir/example/img_example/loopy.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "465c4bf329f200025b0c511ffd320fb86b87769076cb5167d4125977f91f9cb3",
+      "size_bytes": 4099
+    },
+    {
+      "id": "mario-869277e5f384-9558726a2c",
+      "path": "gradio_cached_dir/example/img_example/mario.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "869277e5f38475a27b744aa1c2743cddc2f7f3a21044eeeea63787b0249155a0",
+      "size_bytes": 6082
+    },
+    {
+      "id": "ship-c98f5a5c80eb-e4361fcfd5",
+      "path": "gradio_cached_dir/example/img_example/ship.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c98f5a5c80eb4a037ab038d6e39c2083c374d9c248b1ea41e88dfad767324ac5",
+      "size_bytes": 5993
+    },
+    {
+      "id": "inference-6e9c0ee4918d-6bb87854f6",
+      "path": "inference.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "6e9c0ee4918d9d1bbf257092377e54fb60c7b85c639c58cfdbecf2c7a4cbbadd",
+      "size_bytes": 6155
+    },
+    {
+      "id": "file---init---8b084a9f3781-cd7585a77f",
+      "path": "michelangelo/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8b084a9f378124b2b1a51563bf3c22444eb7ff33692017da28b2136ae56987ed",
+      "size_bytes": 24
+    },
+    {
+      "id": "file---init---8b084a9f3781-464a902f80",
+      "path": "michelangelo/data/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8b084a9f378124b2b1a51563bf3c22444eb7ff33692017da28b2136ae56987ed",
+      "size_bytes": 24
+    },
+    {
+      "id": "templates-369af1863764-e2499d4585",
+      "path": "michelangelo/data/templates.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "369af1863764d3b87cae921ef34259ba5ece82ca125327f19b254a51960e7574",
+      "size_bytes": 2227
+    },
+    {
+      "id": "transforms-d060f14e8d85-9e1971664f",
+      "path": "michelangelo/data/transforms.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "d060f14e8d853ca0af581ecb8f3d35f356d9779aad389f304ba9f5ea6f1504bf",
+      "size_bytes": 12762
+    },
+    {
+      "id": "utils-ad244e790a1d-4733f3479c",
+      "path": "michelangelo/data/utils.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "ad244e790a1db63ea7b78304514aa517987942a95c9fefc018859d003862e534",
+      "size_bytes": 1549
+    },
+    {
+      "id": "file---init---8b084a9f3781-894c2ad46c",
+      "path": "michelangelo/graphics/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8b084a9f378124b2b1a51563bf3c22444eb7ff33692017da28b2136ae56987ed",
+      "size_bytes": 24
+    },
+    {
+      "id": "file---init---5bafc990df4c-da1279e71a",
+      "path": "michelangelo/graphics/primitives/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "5bafc990df4c8cbec36a17f8b6d56cef05579e955ac2b6aa30b57230fa390f63",
+      "size_bytes": 142
+    },
+    {
+      "id": "mesh-17f4b45b5ca9-77238b5eea",
+      "path": "michelangelo/graphics/primitives/mesh.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "17f4b45b5ca9c63247ff133d14b12137f341506ad452feb8ccc145f23a9d1160",
+      "size_bytes": 3002
+    },
+    {
+      "id": "volume-6cd8ba0d8b07-b0c67b1a1c",
+      "path": "michelangelo/graphics/primitives/volume.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "6cd8ba0d8b07eb39274fbb1a6ca4a492ad4ce103ea0a808315e81e9e1387c5b9",
+      "size_bytes": 822
+    },
+    {
+      "id": "file---init---8b084a9f3781-fb5ceb65e8",
+      "path": "michelangelo/models/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8b084a9f378124b2b1a51563bf3c22444eb7ff33692017da28b2136ae56987ed",
+      "size_bytes": 24
+    },
+    {
+      "id": "file---init---8b084a9f3781-52ec295adc",
+      "path": "michelangelo/models/asl_diffusion/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8b084a9f378124b2b1a51563bf3c22444eb7ff33692017da28b2136ae56987ed",
+      "size_bytes": 24
+    },
+    {
+      "id": "asl-diffuser-pl-module-54f30f1cd8c1-85c727a6a4",
+      "path": "michelangelo/models/asl_diffusion/asl_diffuser_pl_module.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "54f30f1cd8c1ee0c058830fe2646aaf1d7f6d0ce828009dec46284cadbc3c6e4",
+      "size_bytes": 16894
+    },
+    {
+      "id": "asl-udt-5b726636ca57-ca1da0f460",
+      "path": "michelangelo/models/asl_diffusion/asl_udt.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "5b726636ca570c5101174fa6883f02a98902c26b5616c6799ccc86d738ab099f",
+      "size_bytes": 3319
+    },
+    {
+      "id": "base-86067fd796c0-e51f824b5c",
+      "path": "michelangelo/models/asl_diffusion/base.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "86067fd796c094df0edbf5648b9e77d314315586d7cc03f82c34a033b39345c9",
+      "size_bytes": 218
+    },
+    {
+      "id": "clip-asl-diffuser-pl-module-fcab14117bcc-08751a657b",
+      "path": "michelangelo/models/asl_diffusion/clip_asl_diffuser_pl_module.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "fcab14117bccb05c1bb5fc8200914add6f78c84a4c81fef2954766d0572dafc2",
+      "size_bytes": 13112
+    },
+    {
+      "id": "inference-utils-9e3e05225e1d-92af9ef21d",
+      "path": "michelangelo/models/asl_diffusion/inference_utils.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "9e3e05225e1d9bce480c48e2db012ec600a063f214090e037d72ba8fed8b1fb2",
+      "size_bytes": 2839
+    },
+    {
+      "id": "file---init---297952f8489e-64e685fbb6",
+      "path": "michelangelo/models/conditional_encoders/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "297952f8489ec8fcf177d8979079b85f25028e5690783688c8b3f31cc534e92a",
+      "size_bytes": 55
+    },
+    {
+      "id": "clip-ec6f3147c86a-486b5d2fa7",
+      "path": "michelangelo/models/conditional_encoders/clip.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "ec6f3147c86a6a2c991b60c684cfe8f3d1ff2478684e5bed677fa68b32b0fd9c",
+      "size_bytes": 2452
+    },
+    {
+      "id": "encoder-factory-66164b6cf018-f7ec25abd7",
+      "path": "michelangelo/models/conditional_encoders/encoder_factory.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "66164b6cf018aba5fa00bb2bb97e0bfb4825c0bfbbf93f44127342edfd42237d",
+      "size_bytes": 18729
+    },
+    {
+      "id": "file---init---3b5d8cae7f1b-6dffd9510e",
+      "path": "michelangelo/models/modules/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "3b5d8cae7f1bec99e25a9e06a82766357312095e89b64ea6317427dea6d2a285",
+      "size_bytes": 60
+    },
+    {
+      "id": "checkpoint-5c5809d13165-5f4076c92d",
+      "path": "michelangelo/models/modules/checkpoint.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "5c5809d131651f872198535cecb37c643a9d41d7f4d4786b63895ab5ef2c0295",
+      "size_bytes": 2482
+    },
+    {
+      "id": "diffusion-transformer-93745129b652-fe3ad7d361",
+      "path": "michelangelo/models/modules/diffusion_transformer.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "93745129b6524b9e1d7be8e525df2c44283e2e0d51f8b7ae83d1c977e205dcd5",
+      "size_bytes": 6377
+    },
+    {
+      "id": "distributions-aca6b009c8f5-b75d218eb6",
+      "path": "michelangelo/models/modules/distributions.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "aca6b009c8f5c055b061d9f177a5ab17bd74b7d883cfa072aa1ad4bbfecf67a1",
+      "size_bytes": 3204
+    },
+    {
+      "id": "embedder-425d3d6f8b38-f94927fbd9",
+      "path": "michelangelo/models/modules/embedder.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "425d3d6f8b38ad6b2d7426923b75e577a509c995357001c85eecbc4ca9ad8b34",
+      "size_bytes": 7411
+    },
+    {
+      "id": "transformer-blocks-96e2a3c07fe2-92bd175d9b",
+      "path": "michelangelo/models/modules/transformer_blocks.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "96e2a3c07fe25fc5aa7bdf656029283fc9a6d63425eb050c5f0f1e9ec9d43074",
+      "size_bytes": 8868
+    },
+    {
+      "id": "transformer-vit-ec3857a9b75d-98af45c615",
+      "path": "michelangelo/models/modules/transformer_vit.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "ec3857a9b75d21f4b8993fa5f2f57d83f2bf7f3d9356765d2b5e1d88b87f52fc",
+      "size_bytes": 10056
+    },
+    {
+      "id": "file---init---8b084a9f3781-2bb6468a87",
+      "path": "michelangelo/models/tsal/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8b084a9f378124b2b1a51563bf3c22444eb7ff33692017da28b2136ae56987ed",
+      "size_bytes": 24
+    },
+    {
+      "id": "asl-pl-module-bd04fa79af3d-e7321f1320",
+      "path": "michelangelo/models/tsal/asl_pl_module.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "bd04fa79af3d9914c38e5d832cdc2ecaf59fcc56bbad1a4dd3748134a205370e",
+      "size_bytes": 11244
+    },
+    {
+      "id": "clip-asl-module-61ba5db3fce5-5f39734a0d",
+      "path": "michelangelo/models/tsal/clip_asl_module.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "61ba5db3fce5fd1f858b565243933a1744a3b5da74b67e44c16ec8ae83dc9b4c",
+      "size_bytes": 3772
+    },
+    {
+      "id": "inference-utils-8877bc34ce7d-d667a109af",
+      "path": "michelangelo/models/tsal/inference_utils.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8877bc34ce7d0ec620137fb38c51d8194d80944ba23d0339d168329fe3d0bed6",
+      "size_bytes": 2519
+    },
+    {
+      "id": "loss-d0b29e08904b-4a13e4ac98",
+      "path": "michelangelo/models/tsal/loss.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "d0b29e08904b98142e9dce74ec0bb54d6f94a302847e4fd619b03ac87d9bdb0a",
+      "size_bytes": 11467
+    },
+    {
+      "id": "sal-perceiver-3b7e420f0ed6-fe5b3f046b",
+      "path": "michelangelo/models/tsal/sal_perceiver.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "3b7e420f0ed6efa13075a35492d00cee84a098f0b102e1dbf1ace6a098311725",
+      "size_bytes": 13308
+    },
+    {
+      "id": "sal-pl-module-8d85cfc81a06-436d26481d",
+      "path": "michelangelo/models/tsal/sal_pl_module.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8d85cfc81a06da04b56a2bbcf0402312ae97269f691fbd2dbd9b93f33177bc69",
+      "size_bytes": 9061
+    },
+    {
+      "id": "sal-transformer-197423257126-89bc4b5e4e",
+      "path": "michelangelo/models/tsal/sal_transformer.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "197423257126e3562fda54173cc086fc73f4ce183181023aa5c15bbbe95d9acd",
+      "size_bytes": 9152
+    },
+    {
+      "id": "tsal-base-274b52670042-fd8c456bf3",
+      "path": "michelangelo/models/tsal/tsal_base.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "274b52670042a2e78773eba680f35582f818106102b653ff08983e0e50300785",
+      "size_bytes": 3036
+    },
+    {
+      "id": "file---init---abcf6e6b0628-27e6593be0",
+      "path": "michelangelo/utils/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "abcf6e6b06280ad63efd142ae357d985aaa3ffefd630e543f51ea4720c45e646",
+      "size_bytes": 106
+    },
+    {
+      "id": "eval-a79d2474b008-c2685f0026",
+      "path": "michelangelo/utils/eval.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "a79d2474b008b71a1784f21ab09fb53e27afd04b07675f76e6120a49fa04dc7b",
+      "size_bytes": 214
+    },
+    {
+      "id": "io-edfa351f7f6b-eb74d6c143",
+      "path": "michelangelo/utils/io.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "edfa351f7f6b2ec42ac7519042f9673a0ca116d7fc123d82352367407dcf8d9d",
+      "size_bytes": 884
+    },
+    {
+      "id": "misc-e99834f3f0aa-d4021b0731",
+      "path": "michelangelo/utils/misc.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "e99834f3f0aaf90309db465e0d3a1e23197e52eea2e9fb0b48a24672a070e092",
+      "size_bytes": 2820
+    },
+    {
+      "id": "file---init---8b084a9f3781-34f7c3be6a",
+      "path": "michelangelo/utils/visualizers/__init__.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8b084a9f378124b2b1a51563bf3c22444eb7ff33692017da28b2136ae56987ed",
+      "size_bytes": 24
+    },
+    {
+      "id": "color-util-b7ccd1e324a8-7d2d230755",
+      "path": "michelangelo/utils/visualizers/color_util.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "b7ccd1e324a8d1f5b429b011d9dcfdc79727b9af47b052f50d7ddad87872d410",
+      "size_bytes": 1293
+    },
+    {
+      "id": "html-util-10fa188a3b2e-bbc6e751bb",
+      "path": "michelangelo/utils/visualizers/html_util.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "10fa188a3b2e58b895e5d1b8bed1258df99a9a5c98598d6dbed121e2a8a8902c",
+      "size_bytes": 886
+    },
+    {
+      "id": "pythreejs-viewer-e6c947d8223f-f613a1d335",
+      "path": "michelangelo/utils/visualizers/pythreejs_viewer.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "e6c947d8223fb041abb272549e21bda6f7c9aacc826e4f5fcd09f27be5de3fc4",
+      "size_bytes": 23239
+    },
+    {
+      "id": "requirements-65ec9d948291-4d7c51b1ef",
+      "path": "requirements.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "65ec9d9482912af56e22b55fafbaa328d57d32e900af734472d34f80958fa2eb",
+      "size_bytes": 5360
+    },
+    {
+      "id": "infer-50ce4dcb81c2-afd3f6cf52",
+      "path": "scripts/infer.sh",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "50ce4dcb81c2b7990e1ebe9ba9d53a890e73f22e6e6efee7967d4a998cb60883",
+      "size_bytes": 698
+    },
+    {
+      "id": "image2mesh-85f50a7576bf-79aeb904b3",
+      "path": "scripts/inference/image2mesh.sh",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "85f50a7576bfda79fc58d1eb9668106c2ae4099a3557e89f000d19a3c82bef45",
+      "size_bytes": 227
+    },
+    {
+      "id": "reconstruction-5b07be61e83d-45338383d2",
+      "path": "scripts/inference/reconstruction.sh",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "5b07be61e83d314fa2d013f8136edcc2aaa749fb59ee24df45a4e80a0071975a",
+      "size_bytes": 232
+    },
+    {
+      "id": "text2mesh-c495cb182450-98d76770e2",
+      "path": "scripts/inference/text2mesh.sh",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c495cb182450840c8f820d543a01f057ba6784fc1d4f59d3a5a026614c276f88",
+      "size_bytes": 235
+    },
+    {
+      "id": "setup-c03417b67540-60f61ab7a8",
+      "path": "setup.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "c03417b675403a5a14a6232160fe6d5cf668071e36c2eba50f64bcceebf58ac6",
+      "size_bytes": 622
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "maikou",
+      "slug": "michelangelo-shapevae-256-8a69a699"
+    },
+    "publisher": "maikou",
+    "slug": "michelangelo-shapevae-256",
+    "variant": "shapevae-256",
+    "version": "shapevae-256"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Maikou/Michelangelo",
+    "revision": "8a69a699a63f6876b2948b2d771f136bb7d5c066"
+  }
+}

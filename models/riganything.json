@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-4009e8f5faf6-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4009e8f5faf67ca3607a646c9b12350d8237e344e6853c59bf9dbad697db3952",
+      "size_bytes": 41
+    },
+    {
+      "id": "license-65c682b967c1-4673a3aba0",
+      "path": "LICENSE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "65c682b967c196be3b17e2a005c27b0556aa02db6ec0a90a5b44fcc0e5b49cbd",
+      "size_bytes": 2281
+    },
+    {
+      "id": "readme-88037ac8de1e-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "88037ac8de1e862b461feec5ac504a5b35ee47b4ea9daeda51050a457894f7cf",
+      "size_bytes": 5077
+    },
+    {
+      "id": "config-edbbaa086a7a-d8d0422389",
+      "path": "config.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "edbbaa086a7a202065557f7b2de659458bec3e4530c122b86a5919afe86170a0",
+      "size_bytes": 991
+    },
+    {
+      "id": "riganything-ckpt-84c00971ed5c-02955044b3",
+      "path": "riganything_ckpt.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "84c00971ed5c07f2906495bb4a23891058e7e1ee2afe687ada2011cd082a187a",
+      "size_bytes": 2344595770
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "isabellaliu",
+      "slug": "riganything-30df7c0c"
+    },
+    "publisher": "isabellaliu",
+    "slug": "riganything",
+    "variant": "RigAnything",
+    "version": "RigAnything"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Isabellaliu/RigAnything",
+    "revision": "30df7c0c390db1d5453c5af12da8d227c5025db6"
+  }
+}

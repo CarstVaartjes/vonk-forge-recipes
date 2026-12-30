@@ -1,0 +1,26 @@
+{
+  "about": {
+    "differs": "Where RigAnything predicts joints and skinning from one diffusion transformer and SkinTokens generates them jointly in one token sequence, Puppeteer runs a two-stage pipeline: an autoregressive skeleton generator conditioned on Michelangelo shape latents, followed by a topology-aware joint-attention skinning network conditioned on Michelangelo and PartField features.",
+    "sources": [
+      "https://github.com/Seed3D/Puppeteer",
+      "https://huggingface.co/Seed3D/Puppeteer"
+    ],
+    "summary": "Puppeteer is a 3D automatic rigging and animation framework from Seed3D (NeurIPS 2025). Given a 3D mesh, it predicts a skeletal hierarchy and per-vertex skinning weights using checkpoints trained on Articulation-XL2.0, including diverse-pose assets.",
+    "trade_offs": "Although Puppeteer's own code and checkpoints are Apache-2.0, its skinning stage depends on the PartField helper checkpoint, which carries an NVIDIA noncommercial research licence, and its shape encoder uses Michelangelo (LGPL-3.0). The rigging pipeline runs two sequential stages and handles meshes with up to 70 predicted joints."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "puppeteer",
+          "title": "Puppeteer"
+        }
+      ],
+      "slug": "puppeteer",
+      "title": "Puppeteer"
+    }
+  ],
+  "slug": "puppeteer",
+  "title": "Puppeteer"
+}

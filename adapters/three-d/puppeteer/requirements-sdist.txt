@@ -1,0 +1,7 @@
+# Source distributions built with --no-deps --no-build-isolation --require-hashes.
+# Build dependencies (pybind11, setuptools, wheel, ninja, packaging, psutil) and runtime
+# dependencies (numpy, trimesh, scikit-image, torch) are pinned in requirements.lock.
+mesh2sdf==1.1.0 \
+    --hash=sha256:a045fa9a6803a0b106db41ff415fd4d72ee39a61b4a73a89a19c3dffd13d6cb5
+flash-attn==2.8.3.post1 \
+    --hash=sha256:55d5103ed846da8b56e0797acf4bde07dee4b1c7e8907fcfc6699c203030c348

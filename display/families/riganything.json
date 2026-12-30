@@ -1,0 +1,26 @@
+{
+  "about": {
+    "differs": "Other rigging families in the catalog, such as SkinTokens and Puppeteer, rely on separate learned tokenizers, shape encoders or part-feature networks. RigAnything uses a single autoregressive diffusion transformer directly on sampled surface points and normals, generating joint positions, parent links and skinning weights without a fixed skeleton template.",
+    "sources": [
+      "https://github.com/Isabella98Liu/RigAnything",
+      "https://huggingface.co/Isabellaliu/RigAnything"
+    ],
+    "summary": "RigAnything is a template-free autoregressive rigging model for diverse 3D assets, published at ACM SIGGRAPH TOG 2025. Given a 3D mesh, it predicts a skeleton hierarchy and per-vertex skinning weights so the asset can be posed and animated without assuming a fixed humanoid or quadruped template.",
+    "trade_offs": "The checkpoint is a single PyTorch file released under the Adobe Research License for noncommercial research use only. It rigs an existing mesh and does not generate the shape or textures. Outputs depend on surface sampling and are capped at 64 predicted joints per asset."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "riganything",
+          "title": "RigAnything"
+        }
+      ],
+      "slug": "riganything",
+      "title": "RigAnything"
+    }
+  ],
+  "slug": "riganything",
+  "title": "RigAnything"
+}

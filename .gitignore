@@ -1050,6 +1050,10 @@ secrets/
 /adapters/three-d/partuv/glb_validation.py
 /adapters/three-d/partuv/scan-sm121.py
 /adapters/three-d/partuv/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/puppeteer/glb_validation.py
+/adapters/three-d/puppeteer/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/riganything/glb_validation.py
+/adapters/three-d/riganything/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/skintokens/glb_validation.py
 /adapters/three-d/step1x-3d/glb_validation.py
 /adapters/three-d/trellis2-native/glb_validation.py

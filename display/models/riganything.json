@@ -1,0 +1,34 @@
+{
+  "capabilities": [
+    "3d-generation"
+  ],
+  "description": "Immutable public snapshot of Isabellaliu/RigAnything at 30df7c0c: the PyTorch checkpoint (riganything_ckpt.pt, about 2.3 GB) and config.yaml for template-free autoregressive 3D rigging (skeleton hierarchy and skinning weights). Adobe Research License: noncommercial research use only; shown for information and nothing here gates on it.",
+  "family_title": "RigAnything",
+  "identity": {
+    "publisher": "isabellaliu",
+    "slug": "riganything"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "isabellaliu"
+    ],
+    "spdx": "LicenseRef-Adobe-Research-License",
+    "url": "https://huggingface.co/Isabellaliu/RigAnything/blob/30df7c0c390db1d5453c5af12da8d227c5025db6/LICENSE.md"
+  },
+  "lineage": {
+    "family": "riganything",
+    "generation": "RigAnything",
+    "line": "riganything",
+    "model": "riganything",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "RigAnything",
+  "tags": [
+    "isabellaliu",
+    "riganything"
+  ]
+}

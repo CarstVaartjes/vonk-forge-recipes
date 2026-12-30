@@ -1,0 +1,32 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "michelangelo",
+    "partfield"
+  ],
+  "description": "Automatic 3D rigging and skinning on one Spark: Puppeteer (Seed3D, NeurIPS 2025) runs its two-stage rigging pipeline (autoregressive skeleton generation conditioned on Michelangelo shape latents, then topology-aware joint-attention skinning conditioned on Michelangelo and PartField features) using the diverse-pose Articulation-XL2.0 checkpoints and exports a rigged and skinned binary glTF 2.0 mesh. The two stages run in separate subprocesses to avoid package collisions and release skeleton memory before skinning. The adapter compiles flash-attn for sm_120 (loadable on sm_121) and mesh2sdf from source, replaces torch-scatter with a pure-PyTorch shim, stubs unused PartField dataloader imports, and exports GLB via pygltflib instead of bpy (no aarch64 PyPI wheel). Video-guided animation is outside this mesh-only recipe. Puppeteer's own weights are Apache-2.0; helper weights carry LGPL-3.0 (Michelangelo) and an NVIDIA noncommercial research licence (PartField), shown for information only. Memory is an estimate from the two sequential stages (creator reports roughly 4.6 GB VRAM for skeleton and 4.2 GB for skinning); the hardware try decides.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "puppeteer-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "marching_cubes": {
+      "description": "Convert the input mesh to a watertight surface via mesh2sdf and marching cubes before point sampling (upstream demo default is true).",
+      "label": "Marching cubes"
+    },
+    "seed": {
+      "description": "Random seed for skeleton generation and skinning point sampling; upstream default is 0.",
+      "label": "Seed"
+    }
+  },
+  "tags": [
+    "executable",
+    "three-d",
+    "rigging",
+    "pytorch-pipeline",
+    "single",
+    "spark"
+  ],
+  "title": "Puppeteer auto-rigging PyTorch single Spark"
+}

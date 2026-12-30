@@ -1,0 +1,57 @@
+{
+  "id": "vonk-forge/puppeteer-pytorch-single",
+  "recipes": {
+    "assertions": [
+      {
+        "exact": 1,
+        "kind": "file-count"
+      },
+      {
+        "exact": [
+          "output.glb"
+        ],
+        "kind": "file-names"
+      },
+      {
+        "allowed": [
+          "model/gltf-binary"
+        ],
+        "kind": "media-type"
+      },
+      {
+        "kind": "minimum-bytes",
+        "value": 20
+      },
+      {
+        "format": "glb",
+        "kind": "format"
+      },
+      {
+        "kind": "glb-structure",
+        "minimum_meshes": 1,
+        "minimum_primitives": 1,
+        "profile": "skinned"
+      }
+    ],
+    "inputs": [
+      {
+        "fixture": "skintokens-rigged-figure",
+        "slot": "mesh"
+      }
+    ],
+    "interface": "mesh-job",
+    "output_limits": {
+      "allowed_media_types": [
+        "model/gltf-binary"
+      ],
+      "max_file_bytes": 536870912,
+      "max_files": 1,
+      "max_total_bytes": 536870912
+    },
+    "parameters": {
+      "marching_cubes": "true",
+      "seed": 0
+    },
+    "timeout_seconds": 1800
+  }
+}

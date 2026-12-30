@@ -1,0 +1,34 @@
+{
+  "capabilities": [
+    "3d-generation"
+  ],
+  "description": "Immutable public snapshot of Seed3D/Puppeteer at d83b1b73: the skeleton generation and skinning weight prediction PyTorch checkpoints trained on Articulation-XL2.0. The rigging recipe mounts puppeteer_skeleton_w_diverse_pose.pth (about 4.4 GB) and puppeteer_skin_w_diverse_pose_depth1.pth (about 1.7 GB). Apache-2.0.",
+  "family_title": "Puppeteer",
+  "identity": {
+    "publisher": "seed3d",
+    "slug": "puppeteer"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "seed3d"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://github.com/Seed3D/Puppeteer/blob/1c0f9fc6ad209667a0ec5ceac9b59964938a8b51/LICENSE"
+  },
+  "lineage": {
+    "family": "puppeteer",
+    "generation": "Puppeteer",
+    "line": "puppeteer",
+    "model": "puppeteer",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "Puppeteer",
+  "tags": [
+    "seed3d",
+    "puppeteer"
+  ]
+}
