@@ -32,6 +32,8 @@ Pillow==12.3.0
 tqdm==4.67.1
 requests==2.32.5
 packaging==25.0
+# setuptools>=82 removed pkg_resources, which ThinkSound's transitive audio deps import.
+setuptools<81
 pydantic==2.13.5
 # vonk-agent-protocol 4.1.0 requirement.
 jsonschema==4.26.0
