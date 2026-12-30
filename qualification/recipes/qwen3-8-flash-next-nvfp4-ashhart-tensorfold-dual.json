@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/qwen3-8-flash-next-nvfp4-ashhart-tensorfold-dual",
+  "service_recipes": {
+    "alias": "qwen3.8-flash-next",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Long-context canary toward the 262,144-token window with the 12 GiB per-rank prompt cache active, watching MemAvailable against each rank's reserve"
+      ],
+      "recovery": [
+        "Controller stop/start of both ranks and recovery after worker loss"
+      ]
+    }
+  }
+}

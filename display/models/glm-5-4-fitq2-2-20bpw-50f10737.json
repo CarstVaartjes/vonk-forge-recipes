@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "ajensenwaud's FITQ 2.0 2.20 bpw quantization of zai-org/GLM-5.4-BF16 (2-bit gate/up experts, 2.5-bit down experts, 4-bit dense layers and MTP, 8-bit output head, BF16 embeddings, vision, kv_a, kv_b and indexer).",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "ajensenwaud",
+    "slug": "glm-5-4-fitq2-2-20bpw-50f10737"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Z.ai",
+      "ajensenwaud"
+    ],
+    "spdx": "LicenseRef-GLM-5.4",
+    "url": "https://huggingface.co/ajensenwaud/GLM-5.4-FITQ2-2.20bpw/blob/50f10737b3ed023fe94a35e3663654328fe5b9ee/LICENSE"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.4-BF16",
+    "family": "glm",
+    "generation": "GLM 5.4",
+    "line": "glm",
+    "model": "glm-5-4",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "GLM 5.4 FITQ2 2.20bpw",
+  "tags": [
+    "zai-org",
+    "glm-5-4"
+  ]
+}

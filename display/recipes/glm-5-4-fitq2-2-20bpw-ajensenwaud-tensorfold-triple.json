@@ -1,0 +1,22 @@
+{
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "ajensenwaud's three-Spark TensorFold recipe for GLM-5.4 in FITQ 2.0 (2.20 bpw) with Inferact's DFlash2 drafter, xgrammar structured output, and picture/video input over a 131,072-token window (kv_a, kv_b and indexer rounded to 8 bits at load). Compiles the patched TensorFold engine, RoCE mailbox kernel, libtfgrammar and static decode-only FFmpeg for GB10. Because TensorFold refuses unkeyed non-loopback HTTP listeners, rank 0 runs on a Unix socket behind socat (tensorfold-loopback), so callers reach loopback-only unkeyed routes such as request cancel, prompt-cache flush and deleting saved state.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-4-fitq2-2-20bpw-ajensenwaud-tensorfold-triple"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "ajensenwaud",
+    "dflash2",
+    "fitq2",
+    "glm-5-4",
+    "tensorfold",
+    "triple-spark",
+    "video",
+    "vision"
+  ],
+  "title": "GLM 5.4 FITQ2 2.20bpw (ajensenwaud TensorFold, DFlash2, 3x Spark)"
+}

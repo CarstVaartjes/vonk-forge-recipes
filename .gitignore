@@ -246,6 +246,8 @@ secrets/
 /adapters/glm/1890peachypeachy-tessera-glm53-four/licenses/LICENSE.tessera
 /adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE
 /adapters/glm/aakaash-tfq3-tensorfold-four/scan-sm121.py
+/adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/scan-sm121.py
+/adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/tensorfold-loopback
 /adapters/glm/atakann-fp4-vllm-dual/LICENSE
 /adapters/glm/atakann-fp4-vllm-dual/peer_watch.py
 /adapters/glm/atakann-tensorfold-1-1-9-dual/LICENSE
@@ -871,6 +873,9 @@ secrets/
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/tensorfold-serve
 /adapters/qwen/amarjeet-pi-lora-bf16-single/launcher
 /adapters/qwen/amarjeet-pi-lora-nvfp4-single/launcher
+/adapters/qwen/ashhart-flash-next-tensorfold-dual/scan-sm121.py
+/adapters/qwen/ashhart-flash-next-tensorfold-dual/tensorfold-loopback
+/adapters/qwen/ashhart-flash-next-tensorfold-dual/tensorfold-serve
 /adapters/qwen/atakann-dspine-sglang-single/LICENSE
 /adapters/qwen/atakann-flash-next-vllm/LICENSE
 /adapters/qwen/atakann-flash-next-vllm/peer_watch.py
