@@ -1,4 +1,4 @@
-"""Make MeshAnything V2 run offline on aarch64 without flash-attn or optimum.
+"""Make MeshAnything V2 run offline on aarch64 without flash-attn, optimum or cv2.
 
 Each edit requires exactly one match, so a moved upstream pin fails the image build instead of
 running unpatched code:
@@ -7,6 +7,8 @@ running unpatched code:
 2. meshanything_v2.py: load ShapeOPTConfig from the mounted local ``config.json`` instead of
    fetching ``facebook/opt-350m``, use eager attention instead of ``flash_attention_2``, and drop
    ``to_bettertransformer()`` (optimum is not installed).
+3. graphics/primitives/__init__.py: drop the unused ``.mesh`` re-export so importing
+   ``asl_pl_module`` -> ``inference_utils`` does not pull ``cv2`` or ``PIL``.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from pathlib import Path, PurePosixPath
 
 SHAPE_OPT = PurePosixPath("MeshAnything/models/shape_opt.py")
 MESHANYTHING = PurePosixPath("MeshAnything/models/meshanything_v2.py")
+PRIMITIVES_INIT = PurePosixPath("MeshAnything/miche/michelangelo/graphics/primitives/__init__.py")
 
 
 def replace_exact(path: Path, old: str, new: str, expected: int = 1) -> None:
@@ -113,12 +116,26 @@ def patch_meshanything_v2(root: Path) -> None:
     )
 
 
+def patch_primitives_init(root: Path) -> None:
+    path = root.joinpath(*PRIMITIVES_INIT.parts)
+    replace_exact(
+        path,
+        """from .mesh import (
+    MeshOutput,
+    save_obj,
+    savemeshtes2
+)""",
+        "# removed unused .mesh re-export (pulls cv2/PIL); only generate_dense_grid_points is used",
+    )
+
+
 def main(argv: list[str]) -> None:
     if len(argv) != 2:
         raise SystemExit("usage: prepare_upstream.py <meshanything-v2-root>")
     root = Path(argv[1])
     patch_shape_opt(root)
     patch_meshanything_v2(root)
+    patch_primitives_init(root)
 
 
 if __name__ == "__main__":

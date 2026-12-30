@@ -7,6 +7,7 @@ import importlib.util
 import json
 import sys
 import tempfile
+import types
 from pathlib import Path
 from typing import Any
 
@@ -279,3 +280,193 @@ def test_mismatched_labels_or_missing_output_publishes_nothing(
     with pytest.raises(SystemExit, match="label count"):
         run.main(_argv(outputs_bad))
     assert sorted(path.name for path in outputs_bad.iterdir()) == ["cache", "tmp"]
+
+
+def _load_worker_for_adjacency(
+    monkeypatch: pytest.MonkeyPatch, captured: dict[str, Any]
+) -> Any:
+    """Import ``worker.py`` without GPU/ML wheels using tiny exact sparse/KNN stubs."""
+
+    class _FakeSparse:
+        def __init__(self, arg: Any, shape: tuple[int, int]) -> None:
+            self.shape = shape
+            self.mat = np.zeros(shape, dtype=np.float64)
+            if isinstance(arg, tuple) and len(arg) == 2 and isinstance(arg[1], tuple):
+                data, (rows, cols) = arg
+                for d, r, c in zip(data, rows, cols, strict=True):
+                    self.mat[r, c] += d
+            self.row: np.ndarray = np.array([], dtype=np.int64)
+            self.col: np.ndarray = np.array([], dtype=np.int64)
+
+        def tocsr(self) -> _FakeSparse:
+            return self
+
+        def tocoo(self) -> _FakeSparse:
+            rr, cc = np.nonzero(self.mat)
+            self.row, self.col = rr, cc
+            return self
+
+        def __add__(self, other: _FakeSparse) -> _FakeSparse:
+            out = _FakeSparse((0, 0), self.shape)
+            out.mat = self.mat + other.mat
+            return out
+
+    def _connected_components(csgraph: _FakeSparse, directed: bool = False) -> Any:
+        n = csgraph.shape[0]
+        labels = np.full(n, -1, dtype=np.int64)
+        comp = 0
+        for start in range(n):
+            if labels[start] != -1:
+                continue
+            stack = [start]
+            labels[start] = comp
+            while stack:
+                node = stack.pop()
+                for nxt in np.flatnonzero(csgraph.mat[node] != 0):
+                    if labels[nxt] == -1:
+                        labels[nxt] = comp
+                        stack.append(int(nxt))
+            comp += 1
+        return comp, labels
+
+    def _mst(graph: _FakeSparse) -> _FakeSparse:
+        n = graph.shape[0]
+        out = _FakeSparse((0, 0), (n, n))
+        visited = {0}
+        while len(visited) < n:
+            best: tuple[float, int, int] | None = None
+            for u in visited:
+                for v in range(n):
+                    w = graph.mat[u, v]
+                    if v not in visited and w > 0 and (best is None or w < best[0]):
+                        best = (float(w), u, v)
+            assert best is not None
+            _, u, v = best
+            out.mat[u, v] = best[0]
+            visited.add(v)
+        return out
+
+    class _FakeNearestNeighbors:
+        def __init__(self, n_neighbors: int) -> None:
+            self.n_neighbors = n_neighbors
+            self.pts = np.zeros((0, 3))
+
+        def fit(self, pts: np.ndarray) -> _FakeNearestNeighbors:
+            self.pts = pts.copy()
+            captured["centroids"] = pts.copy()
+            return self
+
+        def kneighbors(self, pts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            diff = pts[:, None, :] - pts[None, :, :]
+            dists = np.linalg.norm(diff, axis=-1)
+            order = np.argsort(dists, axis=-1)[:, : self.n_neighbors]
+            sorted_d = np.take_along_axis(dists, order, axis=-1)
+            return sorted_d, order
+
+    class _FakeTensor:
+        pass
+
+    class _FakeModule:
+        pass
+
+    def _mod(name: str, **attrs: Any) -> types.ModuleType:
+        module = types.ModuleType(name)
+        vars(module).update(attrs)
+        return module
+
+    torch_nn = _mod("torch.nn", Module=_FakeModule)
+    stubs = {
+        "torch": _mod("torch", Tensor=_FakeTensor, nn=torch_nn),
+        "torch.nn": torch_nn,
+        "scipy": _mod("scipy"),
+        "scipy.sparse": _mod(
+            "scipy.sparse", coo_matrix=_FakeSparse, csr_matrix=_FakeSparse
+        ),
+        "scipy.sparse.csgraph": _mod(
+            "scipy.sparse.csgraph",
+            connected_components=_connected_components,
+            minimum_spanning_tree=_mst,
+        ),
+        "sklearn": _mod("sklearn"),
+        "sklearn.cluster": _mod(
+            "sklearn.cluster", AgglomerativeClustering=object, KMeans=object
+        ),
+        "sklearn.neighbors": _mod(
+            "sklearn.neighbors", NearestNeighbors=_FakeNearestNeighbors
+        ),
+        "yacs": _mod("yacs"),
+        "yacs.config": _mod("yacs.config", CfgNode=dict),
+        "partfield": _mod("partfield"),
+        "partfield.model": _mod("partfield.model"),
+        "partfield.model.model_utils": _mod(
+            "partfield.model.model_utils", VanillaMLP=object
+        ),
+        "partfield.model.PVCNN": _mod("partfield.model.PVCNN"),
+        "partfield.model.PVCNN.encoder_pc": _mod(
+            "partfield.model.PVCNN.encoder_pc",
+            TriPlanePC2Encoder=object,
+            sample_triplane_feat=object,
+        ),
+        "partfield.model.triplane": _mod(
+            "partfield.model.triplane", TriplaneTransformer=object
+        ),
+    }
+    for name, module in stubs.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    return _load("partfield_worker_adj_test", ADAPTER / "worker.py")
+
+
+def test_build_face_adjacency_bridges_disconnected_components(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, Any] = {}
+    worker = _load_worker_for_adjacency(monkeypatch, captured)
+    assert not hasattr(worker, "TAB20_RGB")
+
+    # Component 0: two edge-sharing triangles near x=0 (faces 0, 1).
+    # Component 1: isolated triangle near x=10 (face 2).
+    # Component 2: isolated triangle near x=12 (face 3).
+    vertices = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [1.0, 1.0, 0.0],
+            [10.0, 0.0, 0.0],
+            [11.0, 0.0, 0.0],
+            [10.0, 1.0, 0.0],
+            [12.0, 0.0, 0.0],
+            [13.0, 0.0, 0.0],
+            [12.0, 1.0, 0.0],
+        ],
+        dtype=np.float64,
+    )
+    faces = np.array(
+        [
+            [0, 1, 2],
+            [1, 3, 2],
+            [4, 5, 6],
+            [7, 8, 9],
+        ],
+        dtype=np.int64,
+    )
+    adj = worker.build_face_adjacency(faces, vertices)
+    # Exact component centroids (comp 0 averages faces 0 & 1).
+    expected_centroids = np.array(
+        [
+            vertices[[0, 1, 2, 1, 3, 2]].mean(axis=0),
+            vertices[[4, 5, 6]].mean(axis=0),
+            vertices[[7, 8, 9]].mean(axis=0),
+        ]
+    )
+    assert captured["centroids"] == pytest.approx(expected_centroids)
+    # Shared edge between faces 0 and 1 plus symmetric MST bridges (0<->2 and 2<->3).
+    assert np.array_equal(adj.mat, adj.mat.T)
+    assert adj.mat[0, 1] == 1
+    assert adj.mat[0, 2] == 1
+    assert adj.mat[2, 3] == 1
+    # All 4 faces form a single connected component.
+    n_comp, _ = sys.modules["scipy.sparse.csgraph"].connected_components(
+        csgraph=adj, directed=False
+    )
+    assert n_comp == 1

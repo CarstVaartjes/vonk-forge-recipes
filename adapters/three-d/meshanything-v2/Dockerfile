@@ -54,7 +54,7 @@ RUN python3 /tmp/prepare_upstream.py /opt/meshanything-v2 && rm /tmp/prepare_ups
 COPY run.py worker.py glb_validation.py /opt/vonk/source/
 
 # Build-time import smoke (no GPU, no weights).
-RUN PYTHONPATH=/opt/meshanything-v2 python3 -c "from MeshAnything.models.meshanything_v2 import MeshAnythingV2; from MeshAnything.models.shape_opt import ShapeOPTConfig; from safetensors.torch import load_file; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
+RUN PYTHONPATH=/opt/meshanything-v2 python3 -c "import MeshAnything.miche.michelangelo.models.tsal.asl_pl_module; from MeshAnything.models.meshanything_v2 import MeshAnythingV2; from MeshAnything.models.shape_opt import ShapeOPTConfig; from safetensors.torch import load_file; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs /outputs \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/run.py "$@"' > /opt/vonk/bin/pytorch-pipeline \
     && chmod 0755 /opt/vonk/bin/pytorch-pipeline \

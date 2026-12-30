@@ -28,30 +28,6 @@ from partfield.model.model_utils import VanillaMLP
 from partfield.model.PVCNN.encoder_pc import TriPlanePC2Encoder, sample_triplane_feat
 from partfield.model.triplane import TriplaneTransformer
 
-# Distinct 20-color palette matching matplotlib's tab20 (0..255 RGB uint8).
-TAB20_RGB = (
-    (31, 119, 180),
-    (174, 199, 232),
-    (255, 127, 14),
-    (255, 187, 120),
-    (44, 160, 44),
-    (152, 223, 138),
-    (214, 39, 40),
-    (255, 152, 150),
-    (148, 103, 189),
-    (197, 176, 213),
-    (140, 86, 75),
-    (196, 156, 148),
-    (227, 119, 194),
-    (247, 182, 210),
-    (127, 127, 127),
-    (199, 199, 199),
-    (188, 189, 34),
-    (219, 219, 141),
-    (23, 190, 207),
-    (158, 218, 229),
-)
-
 PC_NUM_PTS = 100000
 N_POINT_PER_FACE = 1000
 N_SAMPLE_EACH = 10000
@@ -226,10 +202,11 @@ def build_face_adjacency(faces: np.ndarray, vertices: np.ndarray) -> csr_matrix:
     if n_comp > 1:
         centroids = vertices[faces].mean(axis=1)
         k = min(8, n_comp)
-        comp_centroids = np.vstack(
-            [centroids[comp_labels == c].mean(axis=0) for c in range(n_comp)]
-        )
-        comp_reps = [int(np.flatnonzero(comp_labels == c)[0]) for c in range(n_comp)]
+        counts = np.bincount(comp_labels, minlength=n_comp)[:, None]
+        sums = np.zeros((n_comp, 3), dtype=np.float64)
+        np.add.at(sums, comp_labels, centroids)
+        comp_centroids = sums / counts
+        _, comp_reps = np.unique(comp_labels, return_index=True)
         nbrs = NearestNeighbors(n_neighbors=k).fit(comp_centroids)
         distances, indices = nbrs.kneighbors(comp_centroids)
         g_rows, g_cols, g_weights = [], [], []
@@ -243,7 +220,7 @@ def build_face_adjacency(faces: np.ndarray, vertices: np.ndarray) -> csr_matrix:
         mst = minimum_spanning_tree(comp_graph).tocoo()
         extra_r, extra_c = [], []
         for c_i, c_j in zip(mst.row.tolist(), mst.col.tolist()):
-            fi, fj = comp_reps[c_i], comp_reps[c_j]
+            fi, fj = int(comp_reps[c_i]), int(comp_reps[c_j])
             extra_r.extend((fi, fj))
             extra_c.extend((fj, fi))
         if extra_r:
@@ -255,9 +232,9 @@ def build_face_adjacency(faces: np.ndarray, vertices: np.ndarray) -> csr_matrix:
         # Ensure complete connectivity even if KNN graph was disconnected.
         n_comp2, comp_labels2 = connected_components(csgraph=adj, directed=False)
         if n_comp2 > 1:
-            reps = [int(np.flatnonzero(comp_labels2 == c)[0]) for c in range(n_comp2)]
+            _, reps = np.unique(comp_labels2, return_index=True)
             chain_r, chain_c = [], []
-            for a, b in zip(reps[:-1], reps[1:]):
+            for a, b in zip(reps[:-1].tolist(), reps[1:].tolist()):
                 chain_r.extend((a, b))
                 chain_c.extend((b, a))
             adj = (
