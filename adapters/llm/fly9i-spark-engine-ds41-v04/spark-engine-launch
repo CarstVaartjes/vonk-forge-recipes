@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Vonk Forge placement wrapper for fly9i/spark-engine (v0.4.6 pure-Rust + CUDA 13.5 release archive,
+# The Vonk Forge placement wrapper for fly9i/spark-engine (v0.4.4 pure-Rust + CUDA 13.5 release archive,
 # /opt/spark-engine): DeepSeek-V4.1-Flash-1214 (ds41-tp2 or ds41) on two or three DGX Sparks, with the creator's own
 # scripts and binaries doing the work.
 #
