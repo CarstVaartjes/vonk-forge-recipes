@@ -87,11 +87,11 @@
       "Atlas-Inf (the Atlas engine, AGPL-3.0-only)",
       "tlwu (DFlash-2 draft, Mistral 5 Ecosystem Open-Weight License)"
     ],
-    "source_reference": "https://github.com/Enntity/sparkchonk/tree/b02b1c1996332ad7747dcd572c83961927ebd31d"
+    "source_reference": "https://github.com/Enntity/sparkchonk/tree/5bdf7d013ce708a72ccc8ab86743e404894ae49d"
   },
   "release": {
-    "released_at": "2026-12-25",
-    "version": "0.8.1"
+    "released_at": "2026-12-28",
+    "version": "0.8.3"
   },
   "runtime": {
     "arguments": [

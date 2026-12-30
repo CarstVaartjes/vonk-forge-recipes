@@ -7,6 +7,7 @@ import codecs
 import json
 import queue
 import signal
+import socket
 import sys
 import threading
 import time
@@ -58,6 +59,25 @@ class Job:
     body: dict
     events: queue.SimpleQueue = field(default_factory=queue.SimpleQueue)
     tokens: list = field(default_factory=list)
+    client: socket.socket | None = None
+    gone: bool = False  # The owner cancels this job on its next tick.
+
+    def get(self):
+        """Wait for an event while watching for a hang-up.
+
+        No write can fail while a request queues, prefills or buffers a tool call.
+        """
+        while True:
+            if self.client:
+                try:
+                    if not self.client.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT):
+                        raise ConnectionResetError
+                except BlockingIOError:
+                    pass
+            try:
+                return self.events.get(timeout=0.25)
+            except queue.Empty:
+                continue
 
 
 class Dispatch:
@@ -324,7 +344,7 @@ class Handler(BaseHTTPRequestHandler):
                             json.dumps(encode_wire(body), separators=(",", ":")) + "\n"
                         )
                         r._last_raw_req = (raw_payload, req, dict(body))
-                job = Job(body)
+                job = Job(body, client=self.connection)
                 self.server.dispatch.jobs.put_nowait(job)
             except queue.Full:
                 return self.send(503, {"error": "Queue full"})
@@ -346,7 +366,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 self.stream(job, req)
             except (BrokenPipeError, ConnectionResetError):
-                pass  # The owner still drains all lanes, including disconnected ones.
+                job.gone = True
             except (RuntimeError, TypeError, ValueError, OSError) as exc:
                 self.event({"error": str(exc)})
         finally:
@@ -379,7 +399,7 @@ class Handler(BaseHTTPRequestHandler):
         for delta, count, finish in pieces(
             t,
             job.body.get("eos", r.eos),
-            job.events,
+            job,
             job.body["max_tokens"],
             raw,
             r.tok if req.get("tools") else None,
