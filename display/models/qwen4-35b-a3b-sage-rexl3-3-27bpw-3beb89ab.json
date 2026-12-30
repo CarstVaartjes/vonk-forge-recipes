@@ -11,7 +11,7 @@
   "family_title": "Qwen",
   "identity": {
     "publisher": "vcruz305",
-    "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-69569500"
+    "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-3beb89ab"
   },
   "kind": "model-display",
   "license": {
@@ -20,7 +20,7 @@
       "Qwen"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-3.27bpw/blob/634a808a77c81b984a513bc2d8d42b07b37dfb76/README.md"
+    "url": "https://huggingface.co/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-3.27bpw/blob/3beb89ab518013fd4d2dd66a48a3a834b627f01c/README.md"
   },
   "lineage": {
     "base_model": "Qwen/Qwen4-35B-A3B",
