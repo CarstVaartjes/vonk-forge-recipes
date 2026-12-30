@@ -46,7 +46,7 @@ fi
 : "${DERISKED:=0}"                  # 0 = deepseek-ai/DeepSeek-V4.1-Flash-1214; 1 = Blackfrost-Research/DeepSeek-V4.1-Flash-1214-DERISKED-FP8
 if [[ "$DERISKED" == 1 ]]; then
   : "${HF_REPO:=Blackfrost-Research/DeepSeek-V4.1-Flash-1214-DERISKED-FP8}"
-  : "${HF_REVISION:=aa4197369d1c97db667bf5ae2f0cdd40b8489311}"
+  : "${HF_REVISION:=492de51351f7e1c579df7a09a947a4c27e98e1e3}"
   : "${MODEL_NAME:=DeepSeek-V4.1-Flash-1214-DERISKED-FP8}"
   : "${CHECKPOINT_DIR:=$HOME/models/hf/DeepSeek-V4.1-Flash-1214-DERISKED-FP8}"
   : "${WEIGHTS_SUBDIR:=ds41f-1214-derisked}" # stored at ~/dsgb10/{weights,engram}/$WEIGHTS_SUBDIR on every rank
@@ -85,7 +85,7 @@ fi
 : "${SESSION_DISK:=1}"              # 1 = persist/spill sessions on disk; 0 = RAM-only privacy mode (--disk-gib 0 --keep-gib 0, no table file)
 : "${TABLE_SESSIONS:=512}"          # frontend prefix-reuse table session cap (--table-sessions)
 : "${TABLE_TOKENS:=16777216}"       # frontend prefix-reuse table aggregate token cap (--table-tokens)
-: "${SESSION_MARGIN_GIB:=}"         # host/device headroom kept outside the session store (auto: 4 with VISION=1, 2 with VISION=0; relaxes toward 2 GiB if store < 1 GiB)
+: "${SESSION_MARGIN_GIB:=}"         # host/device headroom kept outside the session store (auto: 4; relaxes toward 2 GiB if store < 1 GiB)
 : "${ATTIC:=auto}"                  # spark-attic display carveout (+2 GiB/rank CUDA VMM): auto | 1 | 0
 : "${SPARK_ATTIC_SOCK:=/run/spark-attic/attic.sock}"
 : "${SPARK_ATTIC_KEY_FILE:=/etc/spark-attic/key}"
@@ -101,11 +101,11 @@ fi
 : "${VISION_IDLE_UNLOAD_S:=0}"      # 0 = keep vision weights resident; >0 = unload after idle seconds
 : "${VISION_MALLOC_TUNING:=1}"      # 1 = bound glibc malloc arenas (MALLOC_ARENA_MAX=2) for vision sidecar
 : "${VISION_WARMUP:=}"              # empty = default warm-up; 0 = skip warm-up; 1 = explicit warm-up (warns if VISION_IDLE_UNLOAD_S>0)
-: "${VISION_PYTHON:=auto}"          # auto = find python with torch+PIL+safetensors, or explicit path
+: "${VISION_PYTHON:=auto}"          # auto = find python with torch+numpy+PIL+safetensors, or explicit path
 : "${VISION_HOST:=}"                # empty = run the encoder on rank 0; or an SSH target (e.g. the value of WORKER3) to run it there
 : "${VISION_BIND:=}"                # with VISION_HOST: a private IPv4 address of that host to listen on (use its fabric address)
 : "${VISION_REMOTE_DIR:=dsgb10/vision}" # with VISION_HOST: staging dir on that host, relative to its home
-: "${VISION_REMOTE_PYTHON:=}"       # with VISION_HOST: python on that host with torch+PIL+safetensors+av (empty = VISION_PYTHON when it is a path)
+: "${VISION_REMOTE_PYTHON:=}"       # with VISION_HOST: python on that host with torch+numpy+PIL+safetensors+av (empty = VISION_PYTHON when it is a path)
 
 # --- Memory guard (dsfront on rank 0; empty = built-in default) -------------------------------------------------------
 : "${MEMORY_GUARD:=1}"              # 0 = admit everything regardless of MemAvailable

@@ -23,7 +23,9 @@
 #              the start gate too: the worker retries its connection to the head for only about 20 s, so neither engine may
 #              start while the other rank still prepares.
 #   environment `oceans12 start`'s env byte for byte: DS41J_PROFILE=0, DS41J_RAM_PREFIX_GIB=0, DS41_MIN_FREE_MIB=1024,
-#              DS41J_CKPT_MAX=160 (his cap on saved chats), DS41_DEFAULT_TOP_P=0.95 and DS41_DEFAULT_TOP_K=20 (for requests
+#              DS41J_CKPT_MAX=160 (his cap on saved chats), DS41_VISION_HOST_MIB=256 (head memory for pictures being read),
+#              DS41J_ANSWER_TURNS=1, DS41J_JOIN_READS=2048, DS41J_PREFIX_SNAPSHOTS=1 and DS41J_RETRY_HEAD=1 (his eleventh-update
+#              defaults), DS41_DEFAULT_TOP_P=0.95 and DS41_DEFAULT_TOP_K=20 (for requests
 #              that send none), the Engram tables read in place from the checkpoint's engram/ folder (DS41J_ENGRAM_DIR), LD_LIBRARY_PATH the engine
 #              directory and /usr/local/cuda/lib64. Not carried: the API key (the platform's gateway owns access), the GPU-busy
 #              and same-engine-file checks (one image, the platform owns placement), BIND=127.0.0.1 (the Controller binds).
@@ -32,10 +34,10 @@ set -euo pipefail
 CKPT=/models/target
 ENGINE=/opt/janght
 MEET=/opt/vonk/bin/chunk_meet.py
-# install.sh: SIZE0=105694580736; SIZE1=105299320832 (finished weight files, bytes) of the checkpoint its HF_REV names, the
+# install.sh: SIZE0=105824104448; SIZE1=105428844544 (finished weight files, bytes) of the checkpoint its HF_REV names, the
 # revision in kit-lock.json: they move together.
-SIZE0=105694580736
-SIZE1=105299320832
+SIZE0=105824104448
+SIZE1=105428844544
 
 fail() {
   echo "janght-serve: $*" >&2
@@ -136,8 +138,9 @@ fi
 
 # --- the engine -------------------------------------------------------------------------------------------------------
 export LD_LIBRARY_PATH=$ENGINE:/usr/local/cuda/lib64 DS41J_PROFILE=0 DS41_MAX_MODEL_LEN=$max_len DS41_KV_TOKENS=$kv \
-  DS41J_KV_POOL_TOKENS=$kv DS41J_RAM_PREFIX_GIB=0 DS41_MIN_FREE_MIB=1024 DS41J_CKPT_MAX=160 DS41_MAX_SLOTS=$slots \
-  DS41J_ENGRAM_DIR=$CKPT/engram DS41J_TRIM_OFF=$trim_off DS41J_TRIM_ON=$trim_on DS41J_PREFILL_CHUNK=$chunk \
+  DS41J_KV_POOL_TOKENS=$kv DS41J_RAM_PREFIX_GIB=0 DS41_MIN_FREE_MIB=1024 DS41J_CKPT_MAX=160 DS41_VISION_HOST_MIB=256 \
+  DS41_MAX_SLOTS=$slots DS41J_ENGRAM_DIR=$CKPT/engram DS41J_TRIM_OFF=$trim_off DS41J_TRIM_ON=$trim_on \
+  DS41J_ANSWER_TURNS=1 DS41J_JOIN_READS=2048 DS41J_PREFIX_SNAPSHOTS=1 DS41J_RETRY_HEAD=1 DS41J_PREFILL_CHUNK=$chunk \
   DS41_DEFAULT_TOP_P=0.95 DS41_DEFAULT_TOP_K=20
 # The creator's launch: exec, so a stop reaches the engine directly. The pack is complete by construction (staged, then
 # renamed into place), so a failed or stopped run keeps it and the next start reuses it.

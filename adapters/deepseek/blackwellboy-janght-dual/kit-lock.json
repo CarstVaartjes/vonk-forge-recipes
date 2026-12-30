@@ -3,13 +3,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "f09e00cd91f8554b80395cbd0dfa495e86117b52",
+      "ref": "a2e59b0a68518a3d5a93cdfd816b9b453fe31b4f",
       "repo": "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-JANGHT3.0",
-      "revision": "f09e00cd91f8554b80395cbd0dfa495e86117b52"
+      "revision": "a2e59b0a68518a3d5a93cdfd816b9b453fe31b4f"
     }
   },
   "kit": {
-    "commit": "5848264307ae4406b1475ad937dd01ba64b45523",
+    "commit": "69e0e95863d19a6653ebea7a60c6c3df4947bd1a",
     "repo": "Blackwellboy/dsv41-1214-oceans12-be"
   }
 }

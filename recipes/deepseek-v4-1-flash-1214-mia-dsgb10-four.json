@@ -95,11 +95,11 @@
       "knapcio (ds41-fast)",
       "MiaAI-Lab"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/42bba0ee57a47bd974f962eb9af20098bd58645b"
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/2e698ac023dcfc1324e90c1f2e87aa4ae5c071f3"
   },
   "release": {
-    "released_at": "2026-12-24",
-    "version": "1.9.1"
+    "released_at": "2026-12-28",
+    "version": "1.10.0"
   },
   "runtime": {
     "arguments": [
