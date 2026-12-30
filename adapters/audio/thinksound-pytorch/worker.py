@@ -29,6 +29,9 @@ CKPT_PATH = Path("/models/target/thinksound.ckpt")
 VAE_PATH = Path("/models/target/vae.ckpt")
 SYNCHFORMER_PATH = Path("/models/target/synchformer_state_dict.pth")
 DEVICE = "cuda"
+# Upstream defaults.ini trains with bf16-mixed. Bare autocast("cuda") defaults to float16, which
+# overflows T5-v1.1-XL activations to Inf/NaN and underflows SnakeBeta's 1e-9 epsilon to 0.
+AMP_DTYPE = torch.bfloat16
 SAMPLE_RATE = 44100
 CHANNELS = 2
 SAMPLE_WIDTH_BYTES = 2
@@ -112,7 +115,7 @@ def extract_features(
     )
     extractor = extractor.to(DEVICE).eval()
 
-    with torch.inference_mode(), torch.amp.autocast("cuda"):
+    with torch.inference_mode(), torch.amp.autocast("cuda", dtype=AMP_DTYPE):
         metaclip_global_text, metaclip_text = extractor.encode_text([prompt])
         t5_features = extractor.encode_t5_text([cot_prompt])
         if video is not None:
@@ -213,18 +216,20 @@ def synthesize(
         k: (v.to(DEVICE) if isinstance(v, torch.Tensor) else torch.tensor(v, device=DEVICE))
         for k, v in meta.items()
     }
-    with torch.inference_mode(), torch.amp.autocast("cuda"):
-        conditioning = diffusion.conditioner([device_meta], DEVICE)
-        if not bool(meta["video_exist"]):
-            conditioning["metaclip_features"][:] = diffusion.model.model.empty_clip_feat
-            conditioning["sync_features"][:] = diffusion.model.model.empty_sync_feat
-        cond_inputs = diffusion.get_conditioning_inputs(conditioning)
-        noise = torch.randn([1, diffusion.io_channels, latent_seq_len], device=DEVICE)
-        fakes = sample_discrete_euler(
-            diffusion.model, noise, steps, **cond_inputs, cfg_scale=cfg_scale, batch_cfg=True
-        )
+    with torch.inference_mode():
+        with torch.amp.autocast("cuda", dtype=AMP_DTYPE):
+            conditioning = diffusion.conditioner([device_meta], DEVICE)
+            if not bool(meta["video_exist"]):
+                conditioning["metaclip_features"][:] = diffusion.model.model.empty_clip_feat
+                conditioning["sync_features"][:] = diffusion.model.model.empty_sync_feat
+            cond_inputs = diffusion.get_conditioning_inputs(conditioning)
+            noise = torch.randn([1, diffusion.io_channels, latent_seq_len], device=DEVICE)
+            fakes = sample_discrete_euler(
+                diffusion.model, noise, steps, **cond_inputs, cfg_scale=cfg_scale, batch_cfg=True
+            )
         if diffusion.pretransform is not None:
-            fakes = diffusion.pretransform.decode(fakes)
+            # Decode outside autocast so the Oobleck autoencoder (SnakeBeta) runs in float32.
+            fakes = diffusion.pretransform.decode(fakes.float())
         return fakes.float().cpu()[0].numpy()
 
 
