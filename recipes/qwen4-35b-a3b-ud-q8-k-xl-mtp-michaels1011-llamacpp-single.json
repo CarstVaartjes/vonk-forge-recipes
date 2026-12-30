@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "187c5de4e1eb15aaf02415bbe45fc86d31e6dd46b6257fd2ff5b82ac4dd990b1",
+        "content_sha256": "fc796c8377ee99fe162e9e4f57312b88d1ef3c7d927ed37e92898deade730fa5",
         "kind": "model",
         "publisher": "unsloth",
-        "slug": "qwen4-35b-a3b-ud-q8-k-xl-mtp-gguf-3260a77d"
+        "slug": "qwen4-35b-a3b-ud-q8-k-xl-mtp-gguf-e1bd2361"
       }
     }
   ],
@@ -87,8 +87,8 @@
     "source_reference": "https://github.com/MichaelS1011/Qwen4-35B-A3B-DGX-Spark-Recipe/blob/710ec18a8093e1d22c474e7ff1089e9c1fca7a6a/README.md"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "1.0.0"
+    "released_at": "2026-12-29",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -246,13 +246,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 65196746752,
+            "artifact_bytes": 66317658112,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 16000000000
           },
           "memory": {
-            "peak_bytes": 67000000000,
+            "peak_bytes": 68120911360,
             "reserve_bytes": 8000000000
           }
         }
