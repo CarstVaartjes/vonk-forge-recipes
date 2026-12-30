@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/meshanything-v2-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "f3024dcabf28ff559a180b49f430598b4fe7925617c4782390f68f372634d7f9",
+        "source_bundle_sha256": "74dc7b3e6a1cafec45d9eb4b96b20c8b3cde1eb0c2f2843b12694fb78e8d5912",
+        "runtime_image": {
+          "build_key": "861fa384560e7274a6e36c18c112fa9edf28fe6932e3193f8a1d8c73a4ecb98e",
+          "image_digest": "sha256:fbe9baaac1e94fa9933b0651731a5ed80b63ce5e722d437692e03a82012be6ad"
+        },
+        "model_digests": [
+          "ef961d5a33d9639414c6db80958e27e9dbafcc8a09c49a723d4ec3ac04522f55"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "a2ab9ea1f07abc14dc36b05798027fedef2f317cbbb32347d993aab8298e950e"
+      ],
+      "tested_at": "2026-12-30T19:40:58.126929Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

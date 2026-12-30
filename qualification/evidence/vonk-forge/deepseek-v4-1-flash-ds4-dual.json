@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "a6fef56f11625866ac4d73157ed75f5c7838b3010debc97a8a0ec6920e6eae1b",
-        "source_bundle_sha256": "a3088cb32e90ca69371705130ef628b122fc37b859731121e219e4b669ba2d22",
+        "content_sha256": "f95bbaef235f1b87aec4c88243c511d190e4a38d81ea78f3798319d70fa905fd",
+        "source_bundle_sha256": "0465736893789c800efbdc1bb11258d919edf92bc2e6b8e46e187a9334996168",
         "runtime_image": {
-          "build_key": "27230f4d169a80bc68ef2d2ca663872e0191da82afcb2fb236dc0e002131812b",
-          "image_digest": "sha256:c66f9bf7db9817bfb7970f47a70756a69dd483206d098ee17837704f1cd93fc0"
+          "build_key": "a3749de1fee897c7bd3cf4b934443478ce964307ca4949eb173a7fa5c193b935",
+          "image_digest": "sha256:f32602237ee78238f142d1976d9c3b347b748b4a877780d37da001da1909c7fc"
         },
         "model_digests": [
           "ca06d760dcbce312593b200a9a147f58b6d13b9852dae79179334add4317d271"
@@ -20,11 +20,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "c03ba3d84445b69b6f775064d94e66ca48fd940e1f06b165e55a411a0f527d76"
+        "39103b0b936ef884e219fa025862a322d39a439797f6b05b301fb9990997d2db"
       ],
-      "tested_at": "2026-12-26T22:36:54.112251Z",
+      "tested_at": "2026-12-30T20:18:30.432806Z",
       "platform": {
-        "controller_source_sha": "54eccdaadf32fc1adf55ddd652247e12c2038c65",
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
@@ -34,23 +34,23 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "a6fef56f11625866ac4d73157ed75f5c7838b3010debc97a8a0ec6920e6eae1b",
+      "content_sha256": "f95bbaef235f1b87aec4c88243c511d190e4a38d81ea78f3798319d70fa905fd",
       "role": "entrypoint",
-      "steady_bytes": 108133576704
+      "steady_bytes": 108154609664
     },
     {
-      "content_sha256": "a6fef56f11625866ac4d73157ed75f5c7838b3010debc97a8a0ec6920e6eae1b",
+      "content_sha256": "f95bbaef235f1b87aec4c88243c511d190e4a38d81ea78f3798319d70fa905fd",
       "role": "worker",
-      "steady_bytes": 108310335488
+      "steady_bytes": 108157927424
     }
   ],
   "quick_probe": [
     {
-      "content_sha256": "a6fef56f11625866ac4d73157ed75f5c7838b3010debc97a8a0ec6920e6eae1b",
+      "content_sha256": "f95bbaef235f1b87aec4c88243c511d190e4a38d81ea78f3798319d70fa905fd",
       "suite": "quick-1",
       "option_choices": {},
-      "measured_at": "2026-12-26T22:38:21.711403Z",
-      "cold_first_request_ms": 2931.0,
+      "measured_at": "2026-12-30T20:20:14.898712Z",
+      "cold_first_request_ms": 2962.8,
       "lanes": [
         {
           "lane": "decode-code",
@@ -58,9 +58,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 499,
-            "ttft_ms": 2331.4,
-            "tokens_per_second": 22.17,
-            "last_token_ms": 25376.9,
+            "ttft_ms": 2412.5,
+            "tokens_per_second": 22.23,
+            "last_token_ms": 25399.5,
             "temperature": 0.0
           }
         },
@@ -70,9 +70,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 512,
-            "ttft_ms": 2152.5,
-            "tokens_per_second": 22.35,
-            "last_token_ms": 25015.3,
+            "ttft_ms": 2126.1,
+            "tokens_per_second": 22.27,
+            "last_token_ms": 25073.4,
             "temperature": 0.0
           }
         },
@@ -80,11 +80,11 @@
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 7586,
-            "ttft_ms": 18165.1,
-            "prefill_tokens_per_second": 417.61,
-            "replay_ttft_ms": 17558.1,
-            "replay_speedup": 1.03
+            "prompt_tokens": 7587,
+            "ttft_ms": 18140.3,
+            "prefill_tokens_per_second": 418.24,
+            "replay_ttft_ms": 18434.2,
+            "replay_speedup": 0.98
           }
         }
       ]
