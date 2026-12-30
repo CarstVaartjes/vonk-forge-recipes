@@ -8,6 +8,9 @@ import importlib.util
 import json
 import sys
 import types
+from argparse import Namespace
+from collections import OrderedDict
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -272,3 +275,238 @@ def test_export_rigged_glb_skeleton_root_handling(
     )
     assert captured_skins[0].skeleton == 1
     assert captured_skins[1].skeleton is None
+
+
+def _install_fake_omegaconf(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    classes = {
+        "ContainerMetadata": type("ContainerMetadata", (), {}),
+        "Metadata": type("Metadata", (), {}),
+        "DictConfig": type("DictConfig", (), {}),
+        "ListConfig": type("ListConfig", (), {}),
+        "AnyNode": type("AnyNode", (), {}),
+    }
+    pkg = types.ModuleType("omegaconf")
+    base = types.ModuleType("omegaconf.base")
+    base.ContainerMetadata = classes["ContainerMetadata"]  # type: ignore[attr-defined]
+    base.Metadata = classes["Metadata"]  # type: ignore[attr-defined]
+    dictconfig = types.ModuleType("omegaconf.dictconfig")
+    dictconfig.DictConfig = classes["DictConfig"]  # type: ignore[attr-defined]
+    listconfig = types.ModuleType("omegaconf.listconfig")
+    listconfig.ListConfig = classes["ListConfig"]  # type: ignore[attr-defined]
+    nodes = types.ModuleType("omegaconf.nodes")
+    nodes.AnyNode = classes["AnyNode"]  # type: ignore[attr-defined]
+    for name, module in (
+        ("omegaconf", pkg),
+        ("omegaconf.base", base),
+        ("omegaconf.dictconfig", dictconfig),
+        ("omegaconf.listconfig", listconfig),
+        ("omegaconf.nodes", nodes),
+    ):
+        monkeypatch.setitem(sys.modules, name, module)
+    return classes
+
+
+def test_checkpoint_safe_globals_contracts(
+    adapter: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real PyTorch WeightsUnpickler round-trips run in the Dockerfile build smoke."""
+    np: Any = importlib.import_module("numpy")
+    oc = _install_fake_omegaconf(monkeypatch)
+
+    assert adapter._skeleton_skinning_checkpoint_globals() == [Namespace]
+    assert adapter._partfield_checkpoint_globals() == [
+        (OrderedDict, "yacs.config.CfgNode")
+    ]
+    for args in ((), (None,), (list,)):
+        result = adapter._defaultdict_standin(*args)
+        assert type(result) is OrderedDict
+    michelangelo = adapter._michelangelo_checkpoint_globals()
+    assert michelangelo == [
+        (adapter._defaultdict_standin, "collections.defaultdict"),
+        np.dtype,
+        (np.core.multiarray.scalar, "numpy.core.multiarray.scalar"),
+        oc["ContainerMetadata"],
+        oc["Metadata"],
+        oc["DictConfig"],
+        oc["ListConfig"],
+        oc["AnyNode"],
+        (Any, "typing.Any"),
+    ]
+
+
+def test_stages_scope_safe_globals_around_model_init_and_loads(
+    adapter: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    np: Any = importlib.import_module("numpy")
+    oc = _install_fake_omegaconf(monkeypatch)
+    events: list[tuple[str, Any, list[Any]]] = []
+    active: list[Any] = []
+
+    @contextmanager
+    def _safe_globals(globs: list[Any]) -> Any:
+        active.extend(globs)
+        try:
+            yield
+        finally:
+            del active[-len(globs) :]
+
+    def _fake_load(path: Path, map_location: str, weights_only: bool) -> dict[str, Any]:
+        assert map_location == "cpu"
+        assert weights_only is True
+        events.append(("load", path, list(active)))
+        return {"model": {}, "state_dict": {}}
+
+    fake_torch = types.SimpleNamespace(
+        serialization=types.SimpleNamespace(safe_globals=_safe_globals),
+        manual_seed=lambda _s: None,
+        load=_fake_load,
+        float16="float16",
+        from_numpy=lambda a: types.SimpleNamespace(
+            unsqueeze=lambda _d: types.SimpleNamespace(cuda=lambda: a)
+        ),
+        no_grad=nullcontext,
+        autocast=lambda **_kw: nullcontext(),
+    )
+    monkeypatch.setattr(adapter, "torch", fake_torch)
+    monkeypatch.setattr(adapter, "SOURCE_ROOT", tmp_path)
+    monkeypatch.setattr(adapter.os, "chdir", lambda _p: None)
+    (tmp_path / "skeleton").mkdir()
+    (tmp_path / "skinning").mkdir()
+    skel_ckpt = tmp_path / "skel.pth"
+    skin_ckpt = tmp_path / "skin.pth"
+    pf_ckpt = tmp_path / "partfield.ckpt"
+    for p in (skel_ckpt, skin_ckpt, pf_ckpt):
+        p.write_bytes(b"ckpt")
+    monkeypatch.setattr(adapter, "SKELETON_CKPT", skel_ckpt)
+    monkeypatch.setattr(adapter, "SKINNING_CKPT", skin_ckpt)
+    monkeypatch.setattr(adapter, "PARTFIELD_CKPT", pf_ckpt)
+
+    class _FakeModel:
+        def __init__(self, label: str) -> None:
+            events.append(("init", label, list(active)))
+            self.point_embed = types.SimpleNamespace(
+                model=types.SimpleNamespace(load_state_dict=lambda _s: None)
+            )
+
+        def cuda(self) -> _FakeModel:
+            return self
+
+        def load_state_dict(self, _s: Any) -> None:
+            pass
+
+        def eval(self) -> _FakeModel:
+            return self
+
+        def generate(self, _batch: Any) -> list[Any]:
+            return [
+                types.SimpleNamespace(
+                    cpu=lambda: types.SimpleNamespace(numpy=lambda: np.zeros((1, 2, 3)))
+                )
+            ]
+
+        def __call__(self, *_a: Any, **_kw: Any) -> Any:
+            return [
+                types.SimpleNamespace(
+                    cpu=lambda: types.SimpleNamespace(
+                        numpy=lambda: np.ones((4, 2), dtype=np.float32)
+                    )
+                )
+            ]
+
+    def _register(name: str, **attrs: Any) -> None:
+        parts = name.split(".")
+        for i in range(1, len(parts)):
+            pkg_name = ".".join(parts[:i])
+            if pkg_name not in sys.modules:
+                pkg = types.ModuleType(pkg_name)
+                pkg.__path__ = []
+                monkeypatch.setitem(sys.modules, pkg_name, pkg)
+        mod = types.ModuleType(name)
+        for k, v in attrs.items():
+            setattr(mod, k, v)
+        monkeypatch.setitem(sys.modules, name, mod)
+        if len(parts) > 1:
+            setattr(sys.modules[".".join(parts[:-1])], parts[-1], mod)
+
+    _register(
+        "data_utils.save_npz",
+        normalize_to_unit_cube=lambda pts, scale_factor: (pts, np.zeros(3), 1.0),
+    )
+    _register(
+        "skeleton_models.skeletongen",
+        SkeletonGPT=lambda _ns: _FakeModel("SkeletonGPT"),
+    )
+    _register(
+        "utils.mesh_to_pc",
+        MeshProcessor=types.SimpleNamespace(
+            convert_meshes_to_point_clouds=lambda *_a, **_kw: [
+                np.zeros((8, 6), dtype=np.float32)
+            ]
+        ),
+    )
+    _register(
+        "utils.save_utils",
+        pred_joints_and_bones=lambda _x: (np.zeros((2, 3)), np.array([[0, 1]])),
+        merge_duplicate_joints_and_fix_bones=lambda j, b: (j, b),
+        save_skeleton_to_txt_joint=lambda *_a: None,
+    )
+    monkeypatch.setattr(adapter.trimesh, "load", lambda *_a, **_kw: object())
+
+    adapter._run_skeleton_stage(tmp_path / "m.obj", tmp_path / "r.txt", 0, True)
+
+    class _FakeTensor:
+        def __init__(self, arr: Any) -> None:
+            self._arr = arr
+            self.shape = arr.shape
+
+        def numpy(self) -> Any:
+            return self._arr
+
+        def __getitem__(self, item: Any) -> _FakeTensor:
+            return _FakeTensor(self._arr[item])
+
+        def unsqueeze(self, _d: int) -> _FakeTensor:
+            return self
+
+        def cuda(self) -> _FakeTensor:
+            return self
+
+    sample = (
+        _FakeTensor(np.zeros((4, 6), dtype=np.float32)),
+        _FakeTensor(np.zeros((4, 6), dtype=np.float32)),
+        _FakeTensor(np.zeros((2, 3), dtype=np.float32)),
+        _FakeTensor(np.array([True, True])),
+        _FakeTensor(np.zeros((2, 2), dtype=np.float32)),
+        _FakeTensor(np.zeros((4, 3), dtype=np.float32)),
+        "asset",
+        _FakeTensor(np.zeros((0, 2), dtype=np.int64)),
+    )
+    _register(
+        "skinning_models.models",
+        SkinningNetStacked=lambda _ns: _FakeModel("SkinningNetStacked"),
+    )
+    _register("utils.skin_data", SkinData=lambda *_a, **_kw: [sample])
+    _register("utils.util", post_filter=lambda s, *_a, **_kw: s)
+    monkeypatch.setattr(
+        adapter,
+        "cKDTree",
+        lambda _pts: types.SimpleNamespace(
+            query=lambda verts: (np.zeros(len(verts)), np.arange(len(verts)))
+        ),
+    )
+
+    skin_out = tmp_path / "skin.npy"
+    adapter._run_skinning_stage(tmp_path / "m.obj", tmp_path / "r.txt", skin_out, 0)
+    assert skin_out.is_file()
+
+    expected_miche = adapter._michelangelo_checkpoint_globals()
+    expected_pf = [(OrderedDict, "yacs.config.CfgNode")]
+    expected_skel = [Namespace]
+    assert events == [
+        ("init", "SkeletonGPT", expected_miche),
+        ("load", skel_ckpt, expected_skel),
+        ("init", "SkinningNetStacked", expected_miche + expected_pf),
+        ("load", pf_ckpt, expected_pf),
+        ("load", skin_ckpt, expected_skel),
+    ]
+    assert oc["DictConfig"] in expected_miche

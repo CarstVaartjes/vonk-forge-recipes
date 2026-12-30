@@ -84,11 +84,15 @@ RUN curl --fail --location --retry 5 \
 
 COPY run.py glb_validation.py /opt/vonk/source/
 
-# Build-time import smoke (no GPU, no weights): verify both stages' upstream modules import
-# cleanly with the adapter's exact stubs (catches any missing runtime dependency at build time).
+# Build-time import and weights_only checkpoint unpickling smoke (no GPU, no weights): verify both
+# stages' upstream modules import cleanly with the adapter's exact stubs and each checkpoint's
+# safe_globals allowlist unpickles its observed non-torch globals with weights_only=True.
 RUN python3 -c "import torch, torchvision, transformers, flash_attn_2_cuda, mesh2sdf.core, skimage.measure, trimesh, pygltflib; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
     && python3 -c "import sys; sys.path[:0] = ['/opt/vonk/source', '/opt/puppeteer/skeleton']; import run; run.install_skeleton_stubs(); import skeleton_models.skeletongen, utils.save_utils, utils.mesh_to_pc, data_utils.save_npz" \
     && python3 -c "import sys; sys.path[:0] = ['/opt/vonk/source', '/opt/puppeteer/skinning']; import run; run.install_torch_scatter_shim(); run.install_partfield_stubs(); import skinning_models.models, utils.skin_data, utils.util" \
+    && python3 -c "import argparse, io, sys, torch; sys.path.insert(0, '/opt/vonk/source'); import run; buf = io.BytesIO(); torch.save({'model': {'w': torch.zeros(1)}, 'args': argparse.Namespace(a=1)}, buf); buf.seek(0); ctx = torch.serialization.safe_globals(run._skeleton_skinning_checkpoint_globals()); ctx.__enter__(); out = torch.load(buf, map_location='cpu', weights_only=True); ctx.__exit__(None, None, None); assert out['args'].a == 1" \
+    && python3 -c "import io, sys, torch; from yacs.config import CfgNode; sys.path.insert(0, '/opt/vonk/source'); import run; buf = io.BytesIO(); torch.save({'state_dict': {'w': torch.zeros(1)}, 'cfg': CfgNode({'a': 1, 'nested': CfgNode({'b': 2, 'c': [3, 4]})})}, buf); buf.seek(0); ctx = torch.serialization.safe_globals(run._partfield_checkpoint_globals()); ctx.__enter__(); out = torch.load(buf, map_location='cpu', weights_only=True); ctx.__exit__(None, None, None); assert dict(out['cfg']) == {'a': 1, 'nested': {'b': 2, 'c': [3, 4]}}" \
+    && python3 -c "import collections, io, sys, numpy as np, torch; from omegaconf import OmegaConf; sys.path.insert(0, '/opt/vonk/source'); import run; buf = io.BytesIO(); torch.save({'state_dict': {'w': torch.zeros(1)}, 'dd': collections.defaultdict(None, {'k': 1}), 'dt': np.dtype('float64'), 'sc': np.float64(1.5), 'cfg': OmegaConf.create({'a': 1, 'b': [2, 3]})}, buf); buf.seek(0); ctx = torch.serialization.safe_globals(run._michelangelo_checkpoint_globals()); ctx.__enter__(); out = torch.load(buf, map_location='cpu', weights_only=True); ctx.__exit__(None, None, None); assert out['dd']['k'] == 1 and out['dt'] == np.dtype('float64') and out['sc'] == np.float64(1.5) and out['cfg']['b'][1] == 3" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs /outputs \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/run.py "$@"' > /opt/vonk/bin/pytorch-pipeline \
     && chmod 0755 /opt/vonk/bin/pytorch-pipeline \
