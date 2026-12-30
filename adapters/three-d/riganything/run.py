@@ -413,7 +413,7 @@ def export_rigged_glb(
             Skin(
                 inverseBindMatrices=ibm_acc,
                 joints=list(range(1, num_joints + 1)),
-                skeleton=roots[0] if roots else None,
+                skeleton=roots[0] if len(roots) == 1 else None,
             )
         ],
         buffers=[Buffer(byteLength=len(blob))],

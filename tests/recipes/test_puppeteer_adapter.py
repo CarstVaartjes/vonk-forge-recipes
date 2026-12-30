@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import importlib.util
 import json
 import sys
@@ -193,3 +194,79 @@ def test_load_input_path_accepts_glb_and_obj_and_rejects_bad(
     (extra_dir / "unexpected.bin").write_bytes(b"x")
     with pytest.raises(SystemExit):
         adapter.load_input_path(extra_dir)
+
+
+def test_stubs_register_unused_runtime_imports(
+    adapter: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for mod_name in (
+        "data_utils.pyrender_wrapper",
+        "boto3",
+        "h5py",
+        "plyfile",
+        "third_partys.PartField.partfield.dataloader",
+    ):
+        monkeypatch.delitem(sys.modules, mod_name, raising=False)
+    adapter.install_skeleton_stubs()
+    adapter.install_partfield_stubs()
+    assert hasattr(sys.modules["data_utils.pyrender_wrapper"], "PyRenderWrapper")
+    assert "boto3" in sys.modules
+    assert "h5py" in sys.modules
+    assert hasattr(sys.modules["plyfile"], "PlyData")
+    assert hasattr(sys.modules["plyfile"], "PlyElement")
+    assert hasattr(
+        sys.modules["third_partys.PartField.partfield.dataloader"], "Demo_Dataset"
+    )
+
+
+def test_export_rigged_glb_skeleton_root_handling(
+    adapter: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    np: Any = importlib.import_module("numpy")
+    trimesh: Any = importlib.import_module("trimesh")
+    captured_skins: list[Any] = []
+
+    class _Record:
+        def __init__(self, **kwargs: Any) -> None:
+            self.__dict__.update(kwargs)
+
+    class _FakeGLTF2:
+        def __init__(self, **kwargs: Any) -> None:
+            captured_skins.extend(kwargs["skins"])
+
+        def set_binary_blob(self, _blob: bytes) -> None:
+            pass
+
+        def save_binary(self, _path: Path) -> None:
+            pass
+
+    for name in (
+        "Accessor",
+        "GltfAsset",
+        "Attributes",
+        "Buffer",
+        "BufferView",
+        "Mesh",
+        "Node",
+        "Primitive",
+        "Scene",
+        "Skin",
+    ):
+        monkeypatch.setattr(adapter, name, _Record)
+    monkeypatch.setattr(adapter, "GLTF2", _FakeGLTF2)
+
+    mesh = trimesh.creation.box(extents=(1.0, 1.0, 1.0))
+    verts = np.asarray(mesh.vertices, dtype=np.float32)
+    faces = np.asarray(mesh.faces, dtype=np.uint32)
+    names = ["joint0", "joint1"]
+    joints = np.array([[0.0, 0.0, 0.0], [0.0, 0.5, 0.0]], dtype=np.float32)
+    weights = np.full((len(verts), 2), 0.5, dtype=np.float32)
+
+    adapter.export_rigged_glb(
+        verts, faces, names, joints, np.array([-1, 0]), weights, tmp_path / "one.glb"
+    )
+    adapter.export_rigged_glb(
+        verts, faces, names, joints, np.array([-1, -1]), weights, tmp_path / "two.glb"
+    )
+    assert captured_skins[0].skeleton == 1
+    assert captured_skins[1].skeleton is None

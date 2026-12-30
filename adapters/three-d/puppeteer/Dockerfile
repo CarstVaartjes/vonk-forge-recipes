@@ -2,7 +2,7 @@ FROM nvcr.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380
 
 LABEL org.opencontainers.image.source="https://github.com/Seed3D/Puppeteer" \
       org.opencontainers.image.revision="1c0f9fc6ad209667a0ec5ceac9b59964938a8b51" \
-      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.licenses="Apache-2.0 AND GPL-3.0-only AND LicenseRef-NVIDIA-License" \
       io.vonk.adapter="puppeteer" \
       io.vonk.agent-protocol.wheel-sha256="9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625"
 
@@ -13,12 +13,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     TORCH_CUDA_ARCH_LIST=12.1
 
-COPY requirements.lock /tmp/requirements.lock
+COPY requirements.lock requirements-sdist.txt /tmp/
 COPY vonk_agent_protocol-4.1.0-py3-none-any.whl /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl
 
 # flash-attn 2.8.3.post1 compiles from source (no aarch64 CUDA 13 wheel); build sm_120 only
 # (runs on GB10 sm_121) with two parallel jobs (matching adapters/three-d/skintokens).
-# mesh2sdf 1.1.0 is a pure C++/pybind11 sdist (no CUDA).
+# mesh2sdf 1.1.0 is a pure C++/pybind11 sdist (no CUDA). Both sdist hashes are pinned in
+# requirements-sdist.txt and installed with --no-deps --no-build-isolation --require-hashes.
 RUN apt-get update \
     && apt-get install --no-install-recommends --yes \
         build-essential \
@@ -33,17 +34,16 @@ RUN apt-get update \
         --require-hashes \
         --extra-index-url https://download.pytorch.org/whl/cu132 \
         --requirement /tmp/requirements.lock \
-    && python3 -m pip install --break-system-packages --no-cache-dir --no-build-isolation \
-        mesh2sdf==1.1.0 \
     && MAX_JOBS=2 FLASH_ATTN_CUDA_ARCHS=120 FLASH_ATTENTION_FORCE_BUILD=TRUE \
-       python3 -m pip install --break-system-packages --no-cache-dir --no-build-isolation \
-        flash-attn==2.8.3.post1 \
+       python3 -m pip install --break-system-packages --no-cache-dir \
+        --no-deps --no-build-isolation --require-hashes \
+        --requirement /tmp/requirements-sdist.txt \
     && cuobjdump --list-elf "$(python3 -c 'import torch; import flash_attn_2_cuda as c; print(c.__file__)')" | grep --quiet -E 'sm_12[01]\.' \
     && printf '%s  %s\n' 9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625 \
         /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl | sha256sum --check --strict \
     && python3 -m pip install --break-system-packages --no-cache-dir --no-index --no-deps \
         /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl \
-    && rm /tmp/requirements.lock /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl
+    && rm /tmp/requirements.lock /tmp/requirements-sdist.txt /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl
 
 # Fetch Puppeteer and its two pinned rigging submodules (Michelangelo, PartField) plus OPT-350m config.json.
 RUN curl --fail --location --retry 5 \
@@ -84,8 +84,11 @@ RUN curl --fail --location --retry 5 \
 
 COPY run.py glb_validation.py /opt/vonk/source/
 
-# Build-time import smoke (no GPU, no weights).
+# Build-time import smoke (no GPU, no weights): verify both stages' upstream modules import
+# cleanly with the adapter's exact stubs (catches any missing runtime dependency at build time).
 RUN python3 -c "import torch, torchvision, transformers, flash_attn_2_cuda, mesh2sdf.core, skimage.measure, trimesh, pygltflib; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
+    && python3 -c "import sys; sys.path[:0] = ['/opt/vonk/source', '/opt/puppeteer/skeleton']; import run; run.install_skeleton_stubs(); import skeleton_models.skeletongen, utils.save_utils, utils.mesh_to_pc, data_utils.save_npz" \
+    && python3 -c "import sys; sys.path[:0] = ['/opt/vonk/source', '/opt/puppeteer/skinning']; import run; run.install_torch_scatter_shim(); run.install_partfield_stubs(); import skinning_models.models, utils.skin_data, utils.util" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs /outputs \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/run.py "$@"' > /opt/vonk/bin/pytorch-pipeline \
     && chmod 0755 /opt/vonk/bin/pytorch-pipeline \

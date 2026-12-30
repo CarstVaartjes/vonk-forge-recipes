@@ -249,3 +249,53 @@ def test_smooth_weights_and_sanitize_parents(adapter: Any) -> None:
         -1,
         2,
     ]
+
+
+def test_export_rigged_glb_skeleton_root_handling(
+    adapter: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured_skins: list[Any] = []
+
+    class _Record:
+        def __init__(self, **kwargs: Any) -> None:
+            self.__dict__.update(kwargs)
+
+    class _FakeGLTF2:
+        def __init__(self, **kwargs: Any) -> None:
+            captured_skins.extend(kwargs["skins"])
+
+        def set_binary_blob(self, _blob: bytes) -> None:
+            pass
+
+        def save_binary(self, _path: Path) -> None:
+            pass
+
+    for name in (
+        "Accessor",
+        "GltfAsset",
+        "Attributes",
+        "Buffer",
+        "BufferView",
+        "Mesh",
+        "Node",
+        "Primitive",
+        "Scene",
+        "Skin",
+    ):
+        monkeypatch.setattr(adapter, name, _Record)
+    monkeypatch.setattr(adapter, "GLTF2", _FakeGLTF2)
+
+    mesh = trimesh.creation.box(extents=(1.0, 1.0, 1.0))
+    verts = np.asarray(mesh.vertices, dtype=np.float32)
+    faces = np.asarray(mesh.faces, dtype=np.uint32)
+    joints = np.array([[0.0, 0.0, 0.0], [0.0, 0.5, 0.0]], dtype=np.float32)
+    weights = np.full((len(verts), 2), 0.5, dtype=np.float32)
+
+    adapter.export_rigged_glb(
+        verts, faces, joints, np.array([0, 0]), weights, tmp_path / "one.glb"
+    )
+    adapter.export_rigged_glb(
+        verts, faces, joints, np.array([0, 1]), weights, tmp_path / "two.glb"
+    )
+    assert captured_skins[0].skeleton == 1
+    assert captured_skins[1].skeleton is None

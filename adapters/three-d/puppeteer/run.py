@@ -138,10 +138,25 @@ def install_torch_scatter_shim() -> None:
     sys.modules["torch_scatter"] = module
 
 
+def install_skeleton_stubs() -> None:
+    """Stub unused pyrender wrapper imported at module level by ``skeleton/utils/save_utils.py``."""
+    mod_name = "data_utils.pyrender_wrapper"
+    if mod_name not in sys.modules:
+        wrapper = types.ModuleType(mod_name)
+        setattr(wrapper, "PyRenderWrapper", type("PyRenderWrapper", (), {}))
+        sys.modules[mod_name] = wrapper
+
+
 def install_partfield_stubs() -> None:
-    """Stub unused PartField dataloader and boto3 imports before importing PartField."""
-    if "boto3" not in sys.modules:
-        sys.modules["boto3"] = types.ModuleType("boto3")
+    """Stub unused PartField/SkinData imports before importing skinning modules."""
+    for name in ("boto3", "h5py"):
+        if name not in sys.modules:
+            sys.modules[name] = types.ModuleType(name)
+    if "plyfile" not in sys.modules:
+        ply = types.ModuleType("plyfile")
+        for cls_name in ("PlyData", "PlyElement"):
+            setattr(ply, cls_name, type(cls_name, (), {}))
+        sys.modules["plyfile"] = ply
     dl_name = "third_partys.PartField.partfield.dataloader"
     if dl_name not in sys.modules:
         dl = types.ModuleType(dl_name)
@@ -401,7 +416,7 @@ def export_rigged_glb(
             Skin(
                 inverseBindMatrices=ibm_acc,
                 joints=list(range(1, num_joints + 1)),
-                skeleton=roots[0] if roots else None,
+                skeleton=roots[0] if len(roots) == 1 else None,
             )
         ],
         buffers=[Buffer(byteLength=len(blob))],
@@ -413,6 +428,7 @@ def export_rigged_glb(
 
 
 def _run_skeleton_stage(mesh_obj: Path, rig_txt: Path, seed: int, marching_cubes: bool) -> None:
+    install_skeleton_stubs()
     skel_root = SOURCE_ROOT / "skeleton"
     sys.path.insert(0, str(skel_root))
     os.chdir(skel_root)
