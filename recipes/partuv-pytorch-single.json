@@ -97,7 +97,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "d8d2be3d5f7f432e7ca2ca58fcd89539af5496b33af0f43ad4f1298055ece5ad",
+        "content_sha256": "6a2b7369873d4c805661099b568d80831ccf8612bb12ddff5073f8adbfcb3706",
         "kind": "model",
         "publisher": "mikaelaangel",
         "slug": "partfield-objaverse-90b9b1e0"

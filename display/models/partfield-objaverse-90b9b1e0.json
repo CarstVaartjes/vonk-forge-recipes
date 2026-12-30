@@ -2,7 +2,7 @@
   "capabilities": [
     "segmentation"
   ],
-  "description": "Immutable public snapshot of mikaelaangel/partfield-ckpt at 90b9b1e0: the PartField Objaverse checkpoint (model_objaverse.ckpt, about 1.24 GB) used by PartUV to predict a hierarchical binary part tree over an input 3D mesh before UV unwrapping. Licensed under the NVIDIA License for non-commercial research and educational use only; the licence is shown for information and nothing here gates on it.",
+  "description": "PartField checkpoint trained on Objaverse (model_objaverse.ckpt): predicts a 448-dimensional per-face feature field over a 3D mesh for clustering into semantic parts. Both the checkpoint and the code repository carry the NVIDIA License (non-commercial research and educational purposes only).",
   "family_title": "PartField",
   "identity": {
     "publisher": "mikaelaangel",
@@ -11,6 +11,7 @@
   "kind": "model-display",
   "license": {
     "attribution": [
+      "nvidia",
       "mikaelaangel"
     ],
     "spdx": "LicenseRef-NVIDIA-License",
@@ -20,7 +21,7 @@
     "family": "partfield",
     "generation": "PartField",
     "line": "partfield",
-    "model": "partfield-objaverse",
+    "model": "partfield",
     "variant_kind": "base"
   },
   "modalities": [
@@ -28,7 +29,7 @@
   ],
   "model_title": "PartField Objaverse",
   "tags": [
-    "mikaelaangel",
+    "nvidia",
     "partfield"
   ]
 }

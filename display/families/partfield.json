@@ -1,19 +1,19 @@
 {
   "about": {
-    "differs": "Unlike segmentation tools that label a fixed list of categories, PartField produces a continuous feature field over a mesh surface and clusters it into a hierarchy of parts at multiple scales, which downstream geometry tools such as PartUV use to guide seams and UV charts.",
+    "differs": "Instead of predicting fixed semantic labels for a closed list of categories, PartField predicts a continuous 448-dimensional part feature field over the mesh surface. Downstream clustering turns those features into a controllable number of coherent parts without needing per-class training.",
     "sources": [
-      "https://github.com/EricWang12/PartUV",
+      "https://github.com/nv-tlabs/PartField",
       "https://huggingface.co/mikaelaangel/partfield-ckpt"
     ],
-    "summary": "PartField is a 3D part-understanding model that predicts per-surface features describing how a mesh splits into meaningful parts. In the PartUV pipeline, those features build a binary part hierarchy tree that directs where UV seams are placed before unwrapping."
+    "summary": "PartField is a feedforward 3D part feature field model from the NVIDIA Spatial Intelligence Lab (ICCV 2025). Given a 3D mesh, it extracts per-face part features that cluster into semantic parts for segmentation and downstream UV or rigging workflows."
   },
   "kind": "family-display",
   "lines": [
     {
       "models": [
         {
-          "slug": "partfield-objaverse",
-          "title": "PartField (Objaverse)"
+          "slug": "partfield",
+          "title": "PartField"
         }
       ],
       "slug": "partfield",

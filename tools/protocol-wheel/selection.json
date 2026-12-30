@@ -101,6 +101,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/three-d/meshanything-v2",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/three-d/motionbricks",
       "wheel_directory": ""
     },
@@ -110,6 +114,10 @@
     },
     {
       "context": "adapters/three-d/partcrafter",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/three-d/partfield",
       "wheel_directory": ""
     },
     {

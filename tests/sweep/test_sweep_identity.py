@@ -34,6 +34,7 @@ from spark_sweep.sweep_support import RETEST_SECONDS
 from spark_sweep.vonkctl import Vonkctl
 from vonk_forge_contracts import (
     QualificationMeasuredRoleMemory,
+    RecipeDefinition,
     RecipeQualificationEvidence,
 )
 
@@ -425,6 +426,35 @@ def test_the_budget_follows_the_option_choices_that_ran() -> None:
         RAN,
     )
     assert measured.budget_bytes == vllm_budget_bytes(DUAL.with_option_choices(choices))
+
+
+def test_a_choice_with_its_own_memory_block_is_not_measured() -> None:
+    recipe = RecipeDefinition.model_validate_json(
+        (
+            ROOT
+            / "contracts/src/vonk_forge_contracts/examples/recipe-option-memory.json"
+        ).read_text()
+    )
+    sample = observed(("n1", 90 * GB, True))
+    assert (
+        memory.measurement(
+            sample,
+            application(("n1", "entrypoint"), choices={"vision": "images"}),
+            ALIAS,
+            recipe,
+            RAN,
+        )
+        == ()
+    )
+    [default_row] = memory.measurement(
+        sample,
+        application(("n1", "entrypoint"), choices={"vision": "text-only"}),
+        ALIAS,
+        recipe,
+        RAN,
+    )
+    assert default_row.role == "entrypoint"
+    assert default_row.steady_bytes == 90 * GB
 
 
 @pytest.mark.parametrize(

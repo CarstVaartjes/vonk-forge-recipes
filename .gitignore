@@ -1028,10 +1028,14 @@ secrets/
 /adapters/three-d/kimodo/LICENSE
 /adapters/three-d/kimodo/kimodo/assets/skeletons/somaskel77/skin_standard.npz
 /adapters/three-d/kimodo/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/meshanything-v2/glb_validation.py
+/adapters/three-d/meshanything-v2/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/motionbricks/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/motiongpt3/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/partcrafter/glb_validation.py
 /adapters/three-d/partcrafter/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/partfield/glb_validation.py
+/adapters/three-d/partfield/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/partuv/glb_validation.py
 /adapters/three-d/partuv/scan-sm121.py
 /adapters/three-d/partuv/vonk_agent_protocol-4.1.0-py3-none-any.whl
