@@ -337,6 +337,8 @@ MINIMAL_MEDIA_PARAMETERS = {
     "mova-360p-diffusers-single": {"num-frames": 1, "num-inference-steps": 2},
     "mova-720p-diffusers-single": {"num-frames": 1, "num-inference-steps": 2},
     "bpt-pytorch-single": {"temperature": 0.5, "seed": 0},
+    "puppeteer-pytorch-single": {"marching_cubes": "true", "seed": 0},
+    "riganything-pytorch-single": {"seed": 777},
     "hunyuan-video-15-distilled-diffusers-single": {
         "num-frames": 1,
         "num-inference-steps": 2,

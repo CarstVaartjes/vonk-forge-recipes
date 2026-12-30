@@ -103,6 +103,8 @@ def _write_manifest(
     root.mkdir(parents=True, exist_ok=True)
     (root / filename).write_bytes(content)
     manifest = {
+        "schema_version": 1,
+        "total_bytes": len(content),
         "files": [
             {
                 "slot": slot,
@@ -111,7 +113,7 @@ def _write_manifest(
                 "size_bytes": len(content),
                 "sha256": hashlib.sha256(content).hexdigest(),
             }
-        ]
+        ],
     }
     (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
