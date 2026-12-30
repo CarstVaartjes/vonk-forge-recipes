@@ -63,6 +63,8 @@ def read_video_frames(video_path: Path, max_frames: int = MAX_FRAME_NUMS) -> tup
         elif stream.duration is not None and stream.time_base is not None:
             duration = float(stream.duration * stream.time_base)
         for frame in container.decode(video=0):
+            if frame.time is not None and frame.time > MAX_DURATION_SECONDS:
+                break
             frames.append(frame.to_ndarray(format="rgb24"))
     if not frames:
         raise SystemExit(f"video contains no decodable frames: {video_path.name}")

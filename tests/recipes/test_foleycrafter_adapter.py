@@ -7,9 +7,10 @@ import importlib.util
 import io
 import json
 import sys
+import types
 import wave
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import numpy as np
 import pytest
@@ -234,3 +235,128 @@ def test_qualification_job_assertions_pass_for_mono_16k_wav() -> None:
         _wav_bytes(channels=1, rate=16000, frames=16000),
     )
     assert evaluate(definition["assertions"], [output]) == {}
+
+
+def _load_worker_with_fakes(fake_av: Any) -> Any:
+    """Import FoleyCrafter worker.py with lightweight stubs for GPU/ML dependencies."""
+
+    def _module(name: str, **attrs: Any) -> types.ModuleType:
+        mod = types.ModuleType(name)
+        for key, value in attrs.items():
+            setattr(mod, key, value)
+        return mod
+
+    class _NoopCompose:
+        def __init__(self, transforms: Any) -> None:
+            self.transforms = transforms
+
+    class _NoopTransform:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
+
+    stubs: dict[str, types.ModuleType] = {
+        "av": fake_av,
+        "torch": _module("torch"),
+        "torchvision": _module(
+            "torchvision",
+            transforms=_module(
+                "torchvision.transforms",
+                Compose=_NoopCompose,
+                Resize=_NoopTransform,
+                CenterCrop=_NoopTransform,
+                Normalize=_NoopTransform,
+            ),
+        ),
+        "diffusers": _module("diffusers", ControlNetModel=object, PNDMScheduler=object),
+        "diffusers.models": _module("diffusers.models", AutoencoderKL=object),
+        "foleycrafter": _module("foleycrafter"),
+        "foleycrafter.models": _module("foleycrafter.models"),
+        "foleycrafter.models.auffusion_unet": _module(
+            "foleycrafter.models.auffusion_unet", UNet2DConditionModel=object
+        ),
+        "foleycrafter.models.time_detector": _module(
+            "foleycrafter.models.time_detector"
+        ),
+        "foleycrafter.models.time_detector.model": _module(
+            "foleycrafter.models.time_detector.model", VideoOnsetNet=object
+        ),
+        "foleycrafter.pipelines": _module("foleycrafter.pipelines"),
+        "foleycrafter.pipelines.auffusion_pipeline": _module(
+            "foleycrafter.pipelines.auffusion_pipeline",
+            Generator=object,
+            denormalize_spectrogram=object,
+        ),
+        "foleycrafter.pipelines.pipeline_controlnet": _module(
+            "foleycrafter.pipelines.pipeline_controlnet",
+            StableDiffusionControlNetPipeline=object,
+        ),
+        "transformers": _module(
+            "transformers",
+            CLIPImageProcessor=object,
+            CLIPTextModel=object,
+            CLIPTokenizer=object,
+            CLIPVisionModelWithProjection=object,
+        ),
+    }
+    saved = {name: sys.modules.get(name) for name in stubs}
+    try:
+        sys.modules.update(stubs)
+        spec = importlib.util.spec_from_file_location(
+            "foleycrafter_worker_test", ADAPTER / "worker.py"
+        )
+        assert spec
+        assert spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        for name, previous in saved.items():
+            if previous is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = previous
+
+
+def test_read_video_frames_stops_decoding_at_max_duration(tmp_path: Path) -> None:
+    converted: list[float] = []
+
+    class FakeFrame:
+        def __init__(self, timestamp: float, value: int) -> None:
+            self.time = timestamp
+            self._value = value
+
+        def to_ndarray(self, format: str) -> np.ndarray:
+            assert format == "rgb24"
+            converted.append(self.time)
+            return np.full((2, 2, 3), self._value, dtype=np.uint8)
+
+    # 30s video: frames at 0, 5, 10, 10.5, 20, 30s. Decoding must stop after 10.0s.
+    frame_times = [0.0, 5.0, 10.0, 10.5, 20.0, 30.0]
+
+    class FakeContainer:
+        duration = 30 * 1_000_000
+        streams = types.SimpleNamespace(video=[types.SimpleNamespace()])
+
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def decode(self, video: int) -> Any:
+            assert video == 0
+            for idx, t in enumerate(frame_times):
+                yield FakeFrame(t, idx)
+
+    fake_av = types.ModuleType("av")
+    fake_av.time_base = 1_000_000  # type: ignore[attr-defined]
+    fake_av.open = lambda _path: FakeContainer()  # type: ignore[attr-defined]
+
+    worker = _load_worker_with_fakes(fake_av)
+    frames, duration = worker.read_video_frames(tmp_path / "long.mp4", max_frames=6)
+
+    assert converted == [0.0, 5.0, 10.0]
+    assert duration == worker.MAX_DURATION_SECONDS
+    assert frames.shape == (6, 2, 2, 3)
+    # Only frames within the first 10s (values 0, 1, 2) may be sampled.
+    assert int(frames.max()) <= 2
