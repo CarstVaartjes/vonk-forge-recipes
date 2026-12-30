@@ -23,8 +23,12 @@ OVERLAY_MODULES = (
     "vllm.models.hy_v4_flash.tilelang_glp",
     "vllm.models.hy_v4_flash.nvidia.l2_discard",
     "vllm.models.hy_v4_flash.nvidia.sm121_ops",
+    "vllm.models.hy_v4_flash.nvidia.prefill_moe_fp4",
+    "vllm.models.hy_v4_flash.nvidia.sparkspec_core",
     "vllm.models.hy_v4_flash.nvidia.ytree_hy41",
     "vllm.models.hy_v4_flash.nvidia.copy_hy41",
+    "vllm.models.hy_v4_flash.nvidia.sparse_prob_draft",
+    "vllm.models.hy_v4_flash.nvidia.startup_accel",
     "vllm.models.hy_v4_flash.nvidia.model_state",
 )
 

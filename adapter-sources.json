@@ -1209,6 +1209,7 @@
     "adapters/_shared/dacf4766-spark-engine-serve": [
       "adapters/llm/fly9i-spark-engine-ds41-v04/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
+      "adapters/llm/fly9i-spark-engine-qwen-v04/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
     ],
     "adapters/_shared/de77f5ac-launcher": [
@@ -1490,6 +1491,7 @@
       "adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-ds41-v04/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-ds41/peer_watch.py",
+      "adapters/llm/fly9i-spark-engine-qwen-v04/peer_watch.py",
       "adapters/llm/fly9i-spark-engine/peer_watch.py",
       "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/peer_watch.py",
       "adapters/mimo/atakann-nvfp4-vllm-dual/peer_watch.py",
@@ -1590,6 +1592,7 @@
       "adapters/llm/ajensenwaud-muspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
       "adapters/llm/fly9i-spark-engine-ds41-v04/scan-sm121.py",
+      "adapters/llm/fly9i-spark-engine-qwen-v04/scan-sm121.py",
       "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-lfm3/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",

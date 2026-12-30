@@ -2,7 +2,7 @@
 
 ``spark-engine-launch`` writes the creator's spark.env into the cache, prepares a DeepSeek rank's shard and Engram
 hash once (staging renamed into place), passes the start gate, and execs the creator's rank script on a worker; rank 0
-runs its rank script and front end (pure-Rust ``ds41-http`` on v0.4.4, ``ds41_server.py`` / ``openai_server.py`` on
+runs its rank script and front end (pure-Rust ``ds41-http`` on v0.4.6, ``ds41_server.py`` / ``openai_server.py`` on
 v0.3.32) and writes start-ds41.sh's ready file; Qwen4 overlay recipes are assembled with the creator's script,
 symbolic links standing in for its hard links; one Spark runs start-qwen.sh and stops when the engine or front end it
 started ends.
@@ -334,7 +334,20 @@ def test_an_overlay_recipe_is_assembled_with_symbolic_links(launch) -> None:
     )
     assert (assembled / "config.json").is_symlink()
     assert (assembled / "config.json").read_text() == "target/config.json"
-    assert launch.spark_env()["QWEN4_MODEL"] == str(assembled)
+    settings = launch.spark_env()
+    assert settings["QWEN4_MODEL"] == str(assembled)
+    home = launch.cache.parent.parent / "spark-engine"
+    assert settings["SPARK_BIN"] == f"{home}/bin/spark-engine"
+    assert settings["SPARK_PYTHON"] == f"{home}/.venv/bin/python"
+    # The creator's start-qwen.sh defaults the asset directory and Qwen switches; the launcher leaves them alone.
+    for defaulted in (
+        "QWEN_ASSETS",
+        "QWEN4_ASSETS",
+        "QWEN4_MODEL_NAME",
+        "QWEN4_PLE_NVME",
+        "QWEN_MEMGUARD_GIB",
+    ):
+        assert defaulted not in settings
 
 
 @pytest.mark.parametrize(
@@ -354,3 +367,12 @@ def test_one_spark_runs_start_qwen_and_stops_when_its_engine_or_front_end_ends(
     done, log = launch("qwen4-35b-a3b-fp8-fly9i-spark-engine-single")
     assert done.returncode == 1
     assert log == ["start-qwen.sh qwen4", "stop-qwen.sh qwen4"]
+
+
+def test_the_qwen_v04_launcher_refuses_a_multi_spark_placement(launch) -> None:
+    done, log = launch(
+        "qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single",
+        env={"VONK_WORLD_SIZE": "2"},
+    )
+    assert done.returncode == 2
+    assert log == []

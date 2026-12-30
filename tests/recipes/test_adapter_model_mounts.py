@@ -122,17 +122,6 @@ EXCEPTION_GROUPS: tuple[tuple[tuple[str, ...], str, tuple[str, ...], str], ...] 
     ),
     (
         (
-            "qwen3-8-flash-next-exl3-4-05bpw-fly9i-spark-engine-single",
-            "qwen4-35b-a3b-fp8-fly9i-spark-engine-single",
-            "qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single",
-            "qwen4-35b-a3b-fp8-e4ah-x6-fly9i-spark-engine-single",
-        ),
-        "spark-engine-launch",
-        ("/models/drafter",),
-        "Shared launcher's GLM branch (--mode glm/glm3); these recipes run another mode.",
-    ),
-    (
-        (
             "glm-5-3-flash-exl3-tr3-4bpw-fly9i-spark-engine-dual",
             "glm-5-3-flash-exl3-tr3-4bpw-fly9i-spark-engine-triple",
             "glm-5-3-flash-spx1-v1-1-fly9i-spark-engine-dual",
@@ -142,7 +131,7 @@ EXCEPTION_GROUPS: tuple[tuple[tuple[str, ...], str, tuple[str, ...], str], ...] 
         ),
         "spark-engine-launch",
         ("/models/overlay-6bit", "/models/overlay-4bit"),
-        "Shared launcher's Qwen4 overlay branch (--qwen4-recipe E6AH-X6/E4AH-X6); these recipes run without an overlay.",
+        "Launchers' Qwen4 overlay branches (--qwen4-recipe E6AH-X6/E4AH-X6); these recipes run without an overlay.",
     ),
     (
         ("qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single",),

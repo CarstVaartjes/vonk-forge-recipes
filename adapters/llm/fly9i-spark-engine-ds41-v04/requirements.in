@@ -1,4 +1,4 @@
-# fly9i/spark-engine v0.4.4 DeepSeek-V4.1-Flash serving is pure Rust (ds41-serve + ds41-http) with zero Python at
+# fly9i/spark-engine v0.4.6 DeepSeek-V4.1-Flash serving is pure Rust (ds41-serve + ds41-http) with zero Python at
 # serving time, but one-time first-start preparation runs reference/ds41/export_engram.py, which imports torch,
 # numpy, sympy and tokenizers (and the checkpoint's inference/model.py and inference/engram.py) purely on the CPU.
 # PyTorch is installed from PyTorch's CPU index so no CUDA 13.0 GPU wheels or Triton are added to the CUDA 13.5 image.
