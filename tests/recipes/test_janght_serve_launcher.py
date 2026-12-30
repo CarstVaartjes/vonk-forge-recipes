@@ -33,7 +33,8 @@ head -c "$((10 + rank - ${SHORT_PACK:-0}))" /dev/zero > "$out/rank$rank.ds41j"
 FAKE_ENGINE = """#!/bin/bash
 echo "$(basename "$0") $* ENV $DS41J_PREFILL_CHUNK $DS41_MAX_MODEL_LEN $DS41_KV_TOKENS $DS41J_KV_POOL_TOKENS $DS41_MAX_SLOTS" \
   "$DS41_MIN_FREE_MIB $DS41J_RAM_PREFIX_GIB $DS41J_PROFILE $DS41J_ENGRAM_DIR $DS41J_TRIM_OFF $DS41J_TRIM_ON $LD_LIBRARY_PATH" \
-  "$DS41J_CKPT_MAX $DS41_DEFAULT_TOP_P $DS41_DEFAULT_TOP_K" >> "$LOG"
+  "$DS41J_CKPT_MAX $DS41_VISION_HOST_MIB $DS41J_ANSWER_TURNS $DS41J_JOIN_READS $DS41J_PREFIX_SNAPSHOTS $DS41J_RETRY_HEAD" \
+  "$DS41_DEFAULT_TOP_P $DS41_DEFAULT_TOP_K" >> "$LOG"
 """
 CHECKPOINT_FILES = (
     "config.json",
@@ -112,8 +113,8 @@ class Pair:
                 "/opt/vonk/bin/chunk_meet.py": meet,
             },
         )
-        text = text.replace("SIZE0=105694580736", "SIZE0=10").replace(
-            "SIZE1=105299320832", "SIZE1=11"
+        text = text.replace("SIZE0=105824104448", "SIZE0=10").replace(
+            "SIZE1=105428844544", "SIZE1=11"
         )
         launcher.write_text(text)
         (spark / "log").write_text("")
@@ -203,6 +204,11 @@ def test_both_ranks_pack_meet_on_the_smaller_memory_and_start_the_creators_launc
         "0",
         f"{pair.engine}:/usr/local/cuda/lib64",
         "160",
+        "256",
+        "1",
+        "2048",
+        "1",
+        "1",
         "0.95",
         "20",
     ]
@@ -247,7 +253,9 @@ def test_the_options_reach_the_engine(pair: Pair) -> None:
     pair.run(choices={"speed_mode": "on", "vision": "on"})
     for rank in (0, 1):
         argv, env = _engine_line(pair.log(rank))
-        assert env[9:11] == ["0.30", "0.15"], "both ranks trim alike"
+        assert env[9:11] == ["0.30", "0"], (
+            "both ranks trim alike, thinking stays unpruned"
+        )
         assert ("--vision" in argv) is (rank == 0), "only the server reads images"
 
 

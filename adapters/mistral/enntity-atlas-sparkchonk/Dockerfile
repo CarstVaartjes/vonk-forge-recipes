@@ -1,4 +1,4 @@
-# Enntity's SparkChonk 0.8.1 (Enntity/sparkchonk at commit b02b1c19, AGPL-3.0-only) serves Mistral 5 Nano Preview
+# Enntity's SparkChonk 0.8.3 (Enntity/sparkchonk at commit 5bdf7d01, AGPL-3.0-only) serves Mistral 5 Nano Preview
 # (NemoChonk 95B-A7B) text and vision on one Spark with Atlas, Enntity's fork of the Atlas inference engine (Enntity/atlas,
 # AGPL-3.0-only): the native nemochonk runner (Rust with its own CUDA kernels, built into it as sm_121a code) behind
 # the creator's Python front end (Mistral Common tokenizer, image tiling, the OpenAI-compatible loopback API).
@@ -14,9 +14,9 @@
 #     requirements.lock at the kit commit's time (uv --exclude-newer), installed with --require-hashes;
 #   - the creator's front end (install/*.py) byte for byte, the licence texts, the Controller wrapper (atlas-serve) and
 #     the non-root user. The build runs the wrapper's check against the front end and the ldd check on the runner.
-# Kit: https://github.com/Enntity/sparkchonk/tree/b02b1c1996332ad7747dcd572c83961927ebd31d
-ARG ATLAS_COMMIT=9188b2ab72d524ddd45ff5c9d8cac060833265e6
-ARG ATLAS_ARCHIVE_SHA256=2ae353adcda35c2561c40868955765220f2b6dc99871a3ce90d122a2b08bdda8
+# Kit: https://github.com/Enntity/sparkchonk/tree/5bdf7d013ce708a72ccc8ab86743e404894ae49d
+ARG ATLAS_COMMIT=faf00e363ea44d8bd4ac9a2f4fab28107029d432
+ARG ATLAS_ARCHIVE_SHA256=96ad63b442514e8978b9286402cb5082a06e7012ca306e8d81e9a328d00aaba8
 ARG RUSTUP_INIT_SHA256=62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125
 
 FROM docker.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37 AS engine
@@ -53,7 +53,7 @@ FROM docker.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a
 ARG ATLAS_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Enntity/sparkchonk" \
-      org.opencontainers.image.revision="b02b1c1996332ad7747dcd572c83961927ebd31d" \
+      org.opencontainers.image.revision="5bdf7d013ce708a72ccc8ab86743e404894ae49d" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       io.vonk.atlas.source="https://github.com/Enntity/atlas" \
       io.vonk.atlas.revision="${ATLAS_COMMIT}" \

@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/gvecchio",
+      "https://huggingface.co/gvecchio/MatFuse",
+      "https://arxiv.org/abs/2308.11408"
+    ],
+    "summary": "gvecchio is the Hugging Face handle of the first author of the MatFuse research paper (CVPR 2024), which introduces a diffusion model for generating tileable physically based rendering material maps from text, reference images, sketches and colour palettes. The published weights and custom diffusers pipeline live under this handle on Hugging Face under the MIT licence."
+  },
+  "homepage": "https://huggingface.co/gvecchio",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/gvecchio"
+  ],
+  "slug": "gvecchio",
+  "title": "gvecchio"
+}

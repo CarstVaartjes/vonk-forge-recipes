@@ -1033,3 +1033,11 @@ def engine_starting(document: Mapping[str, Any] | None) -> bool:
         document is not None
         and child_phase(dig(document, "progress", "child_progress", "phase")) == "start"
     )
+
+
+def runtime_installing(document: Mapping[str, Any] | None) -> bool:
+    """Whether the load's child is installing its runtime, which can run long between marks."""
+    return (
+        document is not None
+        and dig(document, "progress", "child_progress", "phase") == "runtime-install"
+    )

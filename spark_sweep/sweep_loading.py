@@ -600,13 +600,16 @@ class SweepLoading:
             slot.pop("stall_watch")
         # A held receipt suspends the engine window only, never the no-progress bound: a wait
         # whose forward marks stopped rising for ``held_stall_seconds`` ends like an expired
-        # one. An engine start raises no mark; there the Controller's own stall alarm decides.
+        # one. An engine start or runtime-install can run long without mark rises; there the
+        # Controller's own stall alarm decides.
+        document = self.documents.get(slot["request_key"])
         silent = (
             held
             and progress in (Progress.WAITING, Progress.WAIT_EXPIRED)
             and now - float(slot["watch"]["wait_started_at"])
             > self.cfg.held_stall_seconds
-            and not policy.engine_starting(self.documents.get(slot["request_key"]))
+            and not policy.engine_starting(document)
+            and not policy.runtime_installing(document)
         )
         if progress is Progress.WAIT_EXPIRED or silent:
             # The local window alone never ends a receipt the Controller still works.

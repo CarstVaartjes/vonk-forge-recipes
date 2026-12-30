@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:398e8608a2bc064644a7f5cc6959e9210b0bff94cfc1645727883ec2ebd3d10d",
+      "kind": "tag",
+      "ref": "v1.1",
+      "repo": "myllmbox/hy41-flash-nvfp4-cluster-vllm"
+    }
+  },
+  "kit": {
+    "commit": "2c5060dfcacc6d5b2cece64cbd47b3dc0f6b300a",
+    "repo": "myllmbox/Hy4.1-flash-NVFP4-cluster-recipe"
+  }
+}

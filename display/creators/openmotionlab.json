@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/OpenMotionLab",
+      "https://github.com/OpenMotionLab/MotionGPT3",
+      "https://huggingface.co/OpenMotionLab/motiongpt3"
+    ],
+    "summary": "OpenMotionLab is a GitHub and Hugging Face organisation that publishes open-source research code and pretrained models for human motion understanding and generation, including MotionGPT3. This catalog uses the MotionGPT3 PyTorch inference code from OpenMotionLab's GitHub repository."
+  },
+  "homepage": "https://github.com/OpenMotionLab",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/openmotionlab"
+  ],
+  "slug": "openmotionlab",
+  "title": "OpenMotionLab"
+}

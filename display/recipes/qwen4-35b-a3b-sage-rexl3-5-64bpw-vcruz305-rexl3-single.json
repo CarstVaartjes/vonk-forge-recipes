@@ -1,0 +1,27 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B in vcruz305's SAGE REXL3 5.64 bits-per-weight pack on one DGX Spark with REXL3's rexl3-serve engine, using the creator's default DGX Spark setup: the verified prebuilt sm_121 binary from REXL3 v0.1.6 (SHA-256 checked, version-checked and sm_121-scanned at build time), paired with r0b0tlab's 4.00 bpw EXL3 DFlash2 speculative drafter. The 20.97B-parameter hashed n-gram embedding table (38.15 GiB) stays in unquantized BF16 host memory / page cache. Launch settings match the kit's defaults: 262,144 tokens per request, four concurrent slots, BF16 KV cache, FP8 prefill enabled (REXL3_QWEN4_FP8_PREFILL=1), prefix caching on, reasoning effort high by default (supports xhigh, high, low, off), request and queue timeouts of an hour, and --allow-unvalidated-pack. Text only: vision serving is disabled (--no-vision) in v0.1.6 for qwen4_moe. The creator reports, on one Spark with this pack and drafter: 89.2 tokens per second greedy median (193.6 on code, 89.2 on devops, 87.5 on prose), 88.1 sampled median, 168.4 aggregate tokens per second across four greedy concurrent streams, cold prefill of 2,304 to 2,502 tokens per second from 12K to 67.5K prompt tokens, and 46 GiB used plus 41 GiB buff/cache (74.7 GiB MemAvailable). Memory is an estimate until the hardware try. Differences from the creator's kit: binds the platform address with --allow-keyless-network-bind and runs as the platform's user. Licences, for information: weights and drafter Apache-2.0, engine AGPL-3.0, kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-sage-rexl3-5-64bpw-vcruz305-rexl3-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "exl3",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "rexl3",
+    "sage",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "vcruz305"
+  ],
+  "title": "Qwen4 35B-A3B SAGE REXL3 5.64bpw rexl3-serve single Spark (vcruz305)"
+}

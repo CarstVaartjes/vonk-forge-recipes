@@ -12,9 +12,9 @@
 # the driver library comes from the host), its linux/arm64 image by digest. libibverbs1 + ibverbs-providers: the engine links
 # libibverbs for its RoCE transport over the two ConnectX-7 rails (install.sh requires both); python3: the start meeting.
 # Thin layer on top: the Vonk placement wrapper (janght-serve), the start meeting (chunk_meet.py) and the non-root user.
-ARG OCEANS12_COMMIT=5848264307ae4406b1475ad937dd01ba64b45523
-ARG OCEANS12_ARCHIVE_SHA256=05fcd1150246283bccfb1e5501f2160ed4a768119cac995eac01ce868930e112
-ARG OCEANS12_ENGINE_SHA256=e8e817b2bc246d2a0620e179ac1ba067daeb6da1562105d78d4b38ae3ad35227
+ARG OCEANS12_COMMIT=69e0e95863d19a6653ebea7a60c6c3df4947bd1a
+ARG OCEANS12_ARCHIVE_SHA256=6a09fc10f2b5d94c94c86a41f638879d0ef9e2b587b951d2a774010aba1a02c1
+ARG OCEANS12_ENGINE_SHA256=2533989123742411fbdaf36017ff623e6c2f7296c92051ed373aac831ad4be40
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS engine
 ARG OCEANS12_COMMIT

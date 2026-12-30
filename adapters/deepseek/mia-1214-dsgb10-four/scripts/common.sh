@@ -294,10 +294,12 @@ primary_lan_addr() {
 
 ensure_built() {
   local eng_bin="$ENGINE_DIR/$ENGINE_BUILD_DIR/server/dsgb10_rank"
+  # prepare-weights.sh copies dsw_load to every Spark. A tree built before it was a target below has the engine only.
+  local load_bin="$ENGINE_DIR/$ENGINE_BUILD_DIR/weights/dsw_load"
   local cache="$ENGINE_DIR/$ENGINE_BUILD_DIR/CMakeCache.txt"
   local front_bin="$ENGINE_DIR/frontend/target/release/dsfront"
   local need_eng=0 need_front=0
-  if [[ "$REBUILD" == 1 || ! -x "$eng_bin" ]]; then
+  if [[ "$REBUILD" == 1 || ! -x "$eng_bin" || ! -x "$load_bin" ]]; then
     need_eng=1
   elif [[ "$TP_RANKS" == 8 || -f "$cache" ]] && ! grep -qs "^DSGB10_RANKS:STRING=$TP_RANKS$" "$cache"; then
     need_eng=1
@@ -311,7 +313,7 @@ ensure_built() {
   fi
   if [[ "$need_eng" == 1 ]]; then
     log "Building C++/CUDA engine (sm_121a)..."
-    (cd "$ENGINE_DIR" && cmake -S engine -B "$ENGINE_BUILD_DIR" -DDSGB10_RANKS="$TP_RANKS" && cmake --build "$ENGINE_BUILD_DIR" -j4 --target dsgb10_rank dsw_convert engram_pack dsw_verify)
+    (cd "$ENGINE_DIR" && cmake -S engine -B "$ENGINE_BUILD_DIR" -DDSGB10_RANKS="$TP_RANKS" && cmake --build "$ENGINE_BUILD_DIR" -j4 --target dsgb10_rank dsw_convert engram_pack dsw_verify dsw_load)
   fi
   if [[ "$need_front" == 1 ]]; then
     log "Building Rust frontend (dsfront)..."
@@ -398,11 +400,11 @@ detect_vision_python() {
   local py fallback=""
   for py in "$HOME"/venvs/*/bin/python /usr/bin/python3 "$HOME"/exlr8-venv/bin/python "$HOME"/ablit-venv/bin/python; do
     [[ -x "$py" ]] || continue
-    if "$py" -c "import av, torch, PIL, safetensors; assert torch.cuda.is_available()" >/dev/null 2>&1; then
+    if "$py" -c "import av, numpy, torch, PIL, safetensors; assert torch.cuda.is_available()" >/dev/null 2>&1; then
       printf '%s\n' "$py"
       return
     fi
-    if [[ -z "$fallback" ]] && "$py" -c "import torch, PIL, safetensors; assert torch.cuda.is_available()" >/dev/null 2>&1; then
+    if [[ -z "$fallback" ]] && "$py" -c "import numpy, torch, PIL, safetensors; assert torch.cuda.is_available()" >/dev/null 2>&1; then
       fallback="$py"
     fi
   done
@@ -411,7 +413,7 @@ detect_vision_python() {
     printf '%s\n' "$fallback"
     return
   fi
-  fail E_DEPS "VISION=1 requires a Python with CUDA PyTorch, Pillow, safetensors, and PyAV (set VISION_PYTHON=/path/to/python or VISION=0)."
+  fail E_DEPS "VISION=1 requires a Python with CUDA PyTorch, NumPy, Pillow, safetensors, and PyAV (set VISION_PYTHON=/path/to/python or VISION=0)."
 }
 
 # The address dsfront reaches the vision side-encoder at: loopback on rank 0, or VISION_BIND on VISION_HOST.
@@ -495,8 +497,8 @@ check_vision_host() {
     || fail E_CONFIG "VISION_REMOTE_PYTHON must not contain single quotes."
   vision_ssh "ip -4 -o addr show | grep -qF 'inet $VISION_BIND/'" \
     || fail E_CONFIG "VISION_BIND=$VISION_BIND is not an address of $VISION_HOST."
-  vision_ssh "'$VISION_REMOTE_PYTHON' -c 'import torch, PIL, safetensors, av; assert torch.cuda.is_available()'" \
-    || fail E_DEPS "VISION_REMOTE_PYTHON=$VISION_REMOTE_PYTHON on $VISION_HOST lacks CUDA PyTorch, Pillow, safetensors or PyAV."
+  vision_ssh "'$VISION_REMOTE_PYTHON' -c 'import numpy, torch, PIL, safetensors, av; assert torch.cuda.is_available()'" \
+    || fail E_DEPS "VISION_REMOTE_PYTHON=$VISION_REMOTE_PYTHON on $VISION_HOST lacks CUDA PyTorch, NumPy, Pillow, safetensors or PyAV."
   VISION_HOST_CHECKED=1
 }
 
@@ -669,9 +671,7 @@ build_service_env() {
   addrs=$(detect_listen_addrs)
 
   local margin_gib="${SESSION_MARGIN_GIB:-}"
-  if [[ -z "$margin_gib" ]]; then
-    margin_gib=$([[ "$VISION" == 1 ]] && echo 4 || echo 2)
-  fi
+  [[ -n "$margin_gib" ]] || margin_gib=4  # 2 leaves every box at 2 GiB once the store and the Engram cache fill
   local eargs="--max-ctx $MAX_CTX --slots $SLOTS --big-slots $BIG_SLOTS --session-margin-gib $margin_gib"
   [[ "$ENGRAM_RAM" != 1 ]] || eargs+=" --engram-ram"
   [[ -z ${DSGB10_ENGRAM_RAM:-} ]] || eargs+=" --setenv DSGB10_ENGRAM_RAM=$DSGB10_ENGRAM_RAM"
