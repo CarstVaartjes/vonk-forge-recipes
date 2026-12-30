@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/buaacyw",
+      "https://github.com/buaacyw/MeshAnythingV2",
+      "https://huggingface.co/Yiwen-ntu/MeshAnythingV2"
+    ],
+    "summary": "Research accounts of the MeshAnything authors (buaacyw on GitHub, Yiwen-ntu on Hugging Face), who publish code and checkpoints for autoregressive artist-created 3D mesh generation and adjacent mesh tokenization."
+  },
+  "homepage": "https://github.com/buaacyw",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/buaacyw",
+    "huggingface.co/yiwen-ntu"
+  ],
+  "slug": "buaacyw",
+  "title": "buaacyw"
+}

@@ -1,0 +1,30 @@
+{
+  "alignment": "unspecified",
+  "description": "Single-Spark MeshAnything V2 job: one dense mesh in, a retopologised low-poly artist-style mesh out using Adjacent Mesh Tokenization (AMT). As upstream does, 8,192 surface points with unit normals are sampled from the input mesh and normalised to [-0.9995, 0.9995] to condition the 500M-parameter model (bundled Michelangelo point-cloud encoder plus ShapeOPT decoder), which writes up to 1,600 triangles; there is no face-count knob upstream because the limit is fixed by the model's training and position embeddings. This recipe restores the source mesh's bounding box by inverting the creator's [-0.5, 0.5] normalisation and publishes retopo.glb without colour. Marching-cubes preprocessing (mesh2sdf, which publishes no aarch64 wheel) is omitted, so point clouds are sampled directly from the input mesh. Only model.safetensors and config.json are mounted (350m.pth is an identical copy). ShapeOPTConfig is loaded locally and ShapeOPTDecoder runs PyTorch eager attention with a 4D causal mask in transformers 4.39.3 rather than compiling flash-attn or fetching facebook/opt-350m. Upstream notes about 8 GB VRAM on an A6000. The code repository carries S-Lab License 1.0 (non-commercial) while the weights card says MIT; recorded for information, never gated.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "meshanything-v2-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "sampling": {
+      "description": "Decoding strategy: greedy (default, matches upstream CLI) or sample (top-k 50, top-p 0.95).",
+      "label": "Sampling"
+    },
+    "seed": {
+      "description": "Seeds point-cloud sampling and stochastic decoding.",
+      "label": "Seed"
+    }
+  },
+  "tags": [
+    "executable",
+    "three-d",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "retopology",
+    "mesh-to-mesh",
+    "native"
+  ],
+  "title": "MeshAnything V2 retopology PyTorch single Spark"
+}

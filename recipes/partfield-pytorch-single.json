@@ -1,0 +1,269 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/three-d/partfield"
+      },
+      "dockerfile": "adapters/three-d/partfield/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "partfield-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "mesh-job",
+      "input": {
+        "max_bytes": 268435456,
+        "media_types": [
+          "model/gltf-binary",
+          "model/obj",
+          "model/ply"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "One triangle mesh to segment into semantic parts.",
+            "extensions": [
+              ".glb",
+              ".obj",
+              ".ply"
+            ],
+            "id": "mesh",
+            "label": "Source mesh",
+            "max_file_bytes": 268435456,
+            "max_files": 1,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "model/gltf-binary",
+              "model/obj",
+              "model/ply"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 335544320,
+        "slots": [
+          {
+            "description": "The input mesh at its original coordinates with per-face cluster colours separating semantic parts.",
+            "extensions": [
+              ".glb"
+            ],
+            "id": "segmented",
+            "label": "Segmented mesh",
+            "max_file_bytes": 268435456,
+            "max_files": 1,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "model/gltf-binary"
+            ],
+            "min_files": 1
+          },
+          {
+            "description": "JSON document mapping each triangle face index to its integer cluster label, alongside the cluster count, method and RGB palette.",
+            "extensions": [
+              ".json"
+            ],
+            "id": "labels",
+            "label": "Face labels",
+            "max_file_bytes": 67108864,
+            "max_files": 1,
+            "max_total_bytes": 67108864,
+            "media_types": [
+              "application/json"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "license-7f4e09294a68-c693279643",
+          "id": "primary-001",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-objaverse-463efc8a3afd-6a6db692d9",
+          "id": "primary-002",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "6a2b7369873d4c805661099b568d80831ccf8612bb12ddff5073f8adbfcb3706",
+        "kind": "model",
+        "publisher": "mikaelaangel",
+        "slug": "partfield-objaverse-90b9b1e0"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "nv-tlabs",
+      "mikaelaangel"
+    ],
+    "source_reference": "https://github.com/nv-tlabs/PartField/tree/373025dbd283bb44cc4a6dc78c99994dbc91de32"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "entrypoint",
+        "setting": null,
+        "value": "/opt/vonk/source/run.py"
+      },
+      {
+        "name": "num-clusters",
+        "setting": "num-clusters",
+        "value": null
+      },
+      {
+        "name": "clustering",
+        "setting": "clustering",
+        "value": null
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "clustering": {
+        "allowed_values": [
+          "agglomerative",
+          "kmeans"
+        ],
+        "change_effect": "none",
+        "value": "agglomerative"
+      },
+      "num-clusters": {
+        "change_effect": "none",
+        "maximum": 64,
+        "minimum": 2,
+        "value": 8
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 0
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 1243635822,
+            "image_bytes": 10000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 14000000000,
+            "reserve_bytes": 4000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "mesh-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/tiny.glb",
+            "input_slots": {
+              "mesh": "qualification/fixtures/tiny.glb"
+            },
+            "output_slot": "segmented",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "mesh-job"
+    }
+  }
+}

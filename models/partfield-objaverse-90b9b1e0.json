@@ -1,0 +1,60 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-7f4e09294a68-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7f4e09294a6846de26b25c477f2ae42d38777f2332d14812aa0a26be3b1a1ff5",
+      "size_bytes": 4061
+    },
+    {
+      "id": "readme-e3b0c44298fc-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "id": "model-objaverse-463efc8a3afd-6a6db692d9",
+      "path": "model_objaverse.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "463efc8a3afd3913142aa025e0125c00f16ef452b8de6a132ebe32bbe7877ee4",
+      "size_bytes": 1243631761
+    }
+  ],
+  "format": {
+    "precision": "unspecified",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "nvidia",
+      "slug": "partfield"
+    },
+    "publisher": "mikaelaangel",
+    "slug": "partfield-objaverse-90b9b1e0",
+    "variant": "90b9b1e0",
+    "version": "90b9b1e0"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/mikaelaangel/partfield-ckpt",
+    "revision": "90b9b1e08b6a12fdcb6ee26b4854a26235e1765f"
+  }
+}

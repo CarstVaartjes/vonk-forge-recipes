@@ -1,0 +1,25 @@
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# GB10-proven cu130 torch stack matching adapters/three-d/bpt.
+torch==2.14.0
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# PartField pure-PyTorch inference closure.
+# torch-scatter is replaced with a pure-PyTorch scatter_mean in prepare_upstream.py, and the
+# unused dnnlib_util import (which pulled distutils, boto3, loguru, psutil) is removed.
+# mesh2sdf, tetgen, vtk, pymeshlab, open3d, matplotlib, libigl, potpourri3d are only used by
+# optional remeshing, rendering or PLY point-cloud export helpers that this job does not run.
+numpy==1.26.4
+trimesh==4.5.3
+einops
+scipy
+scikit-learn
+networkx
+yacs
+pyyaml
+
+# vonk-agent-protocol 4.1.0 requirements (wheel installed with --no-deps).
+pydantic==2.13.5
+jsonschema==4.26.0

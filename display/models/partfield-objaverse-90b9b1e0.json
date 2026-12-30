@@ -1,0 +1,35 @@
+{
+  "capabilities": [
+    "segmentation"
+  ],
+  "description": "PartField checkpoint trained on Objaverse (model_objaverse.ckpt): predicts a 448-dimensional per-face feature field over a 3D mesh for clustering into semantic parts. Both the checkpoint and the code repository carry the NVIDIA License (non-commercial research and educational purposes only).",
+  "family_title": "PartField",
+  "identity": {
+    "publisher": "mikaelaangel",
+    "slug": "partfield-objaverse-90b9b1e0"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "nvidia",
+      "mikaelaangel"
+    ],
+    "spdx": "LicenseRef-NVIDIA-License",
+    "url": "https://huggingface.co/mikaelaangel/partfield-ckpt/blob/90b9b1e08b6a12fdcb6ee26b4854a26235e1765f/LICENSE"
+  },
+  "lineage": {
+    "family": "partfield",
+    "generation": "PartField",
+    "line": "partfield",
+    "model": "partfield",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "PartField Objaverse",
+  "tags": [
+    "nvidia",
+    "partfield"
+  ]
+}

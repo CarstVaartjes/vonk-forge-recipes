@@ -1,0 +1,34 @@
+{
+  "capabilities": [
+    "retopology"
+  ],
+  "description": "MeshAnything V2 (500M parameters including the bundled Michelangelo point-cloud encoder, fp32 safetensors): generates artist-style triangle meshes of up to 1,600 faces from a point cloud with normals using Adjacent Mesh Tokenization. The weights card is MIT licensed; the code repository carries S-Lab License 1.0 (non-commercial).",
+  "family_title": "MeshAnything",
+  "identity": {
+    "publisher": "yiwen-ntu",
+    "slug": "meshanything-v2-eaa7704d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Yiwen-ntu"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Yiwen-ntu/MeshAnythingV2/blob/eaa7704d9d0c58456ab415e880e3fb82db9b3c81/README.md"
+  },
+  "lineage": {
+    "family": "meshanything",
+    "generation": "MeshAnything V2",
+    "line": "meshanything-v2",
+    "model": "meshanything-v2",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "MeshAnything V2",
+  "tags": [
+    "yiwen-ntu",
+    "meshanything-v2"
+  ]
+}
