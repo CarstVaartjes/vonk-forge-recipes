@@ -1,0 +1,64 @@
+{
+  "id": "vonk-forge/matfuse-pytorch-single",
+  "recipes": {
+    "assertions": [
+      {
+        "exact": 4,
+        "kind": "file-count"
+      },
+      {
+        "exact": [
+          "diffuse.png",
+          "normal.png",
+          "roughness.png",
+          "specular.png"
+        ],
+        "kind": "file-names"
+      },
+      {
+        "allowed": [
+          "image/png"
+        ],
+        "kind": "media-type"
+      },
+      {
+        "kind": "minimum-bytes",
+        "value": 1
+      },
+      {
+        "format": "png",
+        "kind": "format"
+      },
+      {
+        "bit_depth": 8,
+        "height": 256,
+        "kind": "image-metadata",
+        "media_type": "image/png",
+        "width": 256
+      }
+    ],
+    "inputs": [
+      {
+        "fixture": "generic-prompt-text",
+        "slot": "prompt"
+      }
+    ],
+    "interface": "image-job",
+    "output_limits": {
+      "allowed_media_types": [
+        "image/png"
+      ],
+      "max_file_bytes": 67108864,
+      "max_files": 4,
+      "max_total_bytes": 268435456
+    },
+    "parameters": {
+      "guidance-scale": 4.0,
+      "resolution": 256,
+      "seamless": "on",
+      "seed": 42,
+      "steps": 2
+    },
+    "timeout_seconds": 1800
+  }
+}

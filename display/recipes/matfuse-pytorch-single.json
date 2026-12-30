@@ -1,0 +1,46 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "clip"
+  ],
+  "description": "Tileable PBR material generation on one Spark: MatFuse (gvecchio, CVPR 2024) generates four aligned 8-bit RGB PNG maps (diffuse.png, normal.png, roughness.png and specular.png) from optional text prompt, reference image and sketch inputs. Note that the fourth map is specular rather than metallic, matching the published model. It loads the pinned diffusers safetensors snapshot (skipping the redundant Lightning checkpoints) and runs CLIP ViT-B/16 offline from the pinned sentence-transformers/clip-ViT-B-16 safetensors snapshot through transformers instead of downloading OpenAI CLIP or sentence-transformers weights at runtime. The VAE decoder uses circular latent padding, and the seamless knob additionally switches UNet convolutions with non-zero padding to circular mode for wrap-around denoising. Native training resolution is 256 x 256; 512 and 1024 are also exposed. Seed, steps and guidance scale control generation. Code and weights are under the MIT licence. Memory is an estimate from the 2.71 GB of mounted fp32 weights (loaded as fp16 for the diffusion pipeline and fp32 for CLIP) plus activations.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "matfuse-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "guidance-scale": {
+      "description": "Classifier-free guidance scale; 4.0 matches the creator's example.",
+      "label": "Guidance scale"
+    },
+    "resolution": {
+      "description": "Square output size in pixels (256 is the native training resolution; 512 and 1024 are also supported).",
+      "label": "Resolution"
+    },
+    "seamless": {
+      "description": "Enable circular padding on UNet convolutions with non-zero padding in addition to the pipeline's circular VAE decode padding.",
+      "label": "Seamless tiling"
+    },
+    "seed": {
+      "description": "Noise seed; the same seed and inputs give the same material maps.",
+      "label": "Seed"
+    },
+    "steps": {
+      "description": "DDIM denoising steps (1 to 200; creator default is 50).",
+      "label": "Steps"
+    }
+  },
+  "tags": [
+    "executable",
+    "image",
+    "image-generation",
+    "pbr",
+    "material",
+    "tileable",
+    "pytorch",
+    "single",
+    "spark"
+  ],
+  "title": "MatFuse tileable PBR material generator PyTorch single Spark"
+}

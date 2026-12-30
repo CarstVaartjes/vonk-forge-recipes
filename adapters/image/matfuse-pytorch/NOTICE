@@ -1,0 +1,17 @@
+MatFuse adapter (vonk-forge-recipes)
+
+The model weights and custom diffusers pipeline modules (pipeline_matfuse.py,
+vae_matfuse.py, condition_encoders.py) are mounted read-only from the pinned
+gvecchio/MatFuse Hugging Face snapshot:
+https://huggingface.co/gvecchio/MatFuse/tree/5b8131f9559c5f35b52a5d4e49df380fa7cf3fd5
+Licence: MIT.
+
+Offline image and text condition encoding uses CLIP ViT-B/16 weights mounted
+read-only from the pinned sentence-transformers/clip-ViT-B-16 Hugging Face
+snapshot (repackaging openai/clip-vit-base-patch16 in safetensors format):
+https://huggingface.co/sentence-transformers/clip-ViT-B-16/tree/42c4db70fce292a90130d00f1870933906461299
+
+The adapter wrapper (run.py) is authored for vonk-forge-recipes and replaces
+the lazy online OpenAI CLIP and sentence-transformers downloads with local
+transformers.CLIPModel and CLIPTokenizer loaders against the mounted safetensors
+snapshot.

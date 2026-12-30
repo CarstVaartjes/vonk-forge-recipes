@@ -368,6 +368,7 @@
         "adapters/image/birefnet-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/kindlingai-tessera-qwen-image-2-1-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/marigold-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/image/matfuse-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/rgbx-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/atakann-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
