@@ -5,11 +5,11 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # Python environment (/opt/sglang); PyTorch 2.14.0+cu132 and the fork's requirements/cuda.txt; the aarch64 vLLM
 # wheel the model card pins (WHEEL_COMMIT; sha256-checked here); Mistral's NemoChonk vLLM fork at the commit
 # build.sh checks out (FORK_COMMIT; a digest-checked codeload archive instead of a git clone) with the kit's
-# seven patches/ applied in build.sh's order and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
+# nine patches/ applied in build.sh's order and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
 # scripts/patch-flashinfer.py and its CUTLASS fused-MoE module prebuilt for sm_121a with the kit's environment; the b12x
-# decode MoE kernel patched by scripts/patch-flashinfer-b12x.py; and tuning/fp4-modules.json and
-# tuning/draft-vocab-lean.json at /tuning, where the patched model reads them. The kit's sparse 4-bit expert kernel
-# (moe4/) is built as nemo_moe4. The kit's 2-bit head screen (q2head/)
+# decode MoE kernel patched by scripts/patch-flashinfer-b12x.py; and tuning/fp4-modules.json,
+# tuning/draft-vocab-lean.json and tuning/draft-vocab-lean32k.json at /tuning, where the patched model reads them. The
+# kit's sparse 4-bit expert kernel v2 (moe4/) is built as nemo_moe4. The kit's 2-bit head screen (q2head/)
 # is built (screen.so), and its screening weights are made from the checkpoint at the first start into /outputs/cache by
 # the launcher, where /tuning/q2-head-g64-v1.pt links to them. The requirements resolve against PyPI as of
 # 2026-12-17T21:47:25Z, the time of the kit commit that first pinned them (uv --exclude-newer), so later releases cannot change the build. The kit builds and serves as root, so the
@@ -17,7 +17,7 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # FlashInfer loads before any cache, so the non-root runtime on a read-only root loads it instead of compiling it on
 # its first start. We add the Vonk launcher and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark" \
-      org.opencontainers.image.revision="fff62bd992e371904318fa5fbff9acd93b9506ed" \
+      org.opencontainers.image.revision="c838a8e6bd99325799c5d41e58cb528902e4a37a" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV VIRTUAL_ENV=/opt/sglang PATH=/opt/sglang/bin:$PATH
@@ -41,7 +41,9 @@ RUN mkdir -p /opt/vonk/build/engine \
     && git apply /opt/vonk/build/patches/expert-overlap.diff \
     && git apply /opt/vonk/build/patches/prompt-reading.diff \
     && git apply /opt/vonk/build/patches/drafter-shortcut.diff \
+    && git apply /opt/vonk/build/patches/tuned-drafter.diff \
     && git apply /opt/vonk/build/patches/decode-router.diff \
+    && git apply /opt/vonk/build/patches/mtp-fast-hybrid.diff \
     && curl -fsSL "https://wheels.vllm.ai/${WHEEL_COMMIT}/vllm-0.35.0rc1.dev1031%2Bg5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl" -o "/tmp/${VLLM_WHEEL}" \
     && echo "${VLLM_WHEEL_SHA256}  /tmp/${VLLM_WHEEL}" | sha256sum -c - \
     && uv pip install --python /opt/sglang/bin/python \
@@ -74,7 +76,7 @@ RUN dest="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/
     && mkdir -p "$dest" && cp /opt/vonk/build/moe4/__init__.py "$dest/" \
     && "$CUDA_HOME/bin/nvcc" -gencode arch=compute_121a,code=sm_121a -O3 -std=c++17 -shared -Xcompiler -fPIC,-w /opt/vonk/build/moe4/moe4.cu -o "$dest/libnemo_moe4.so" \
     && python /opt/vonk/build/scan-sm121.py --require "$dest/libnemo_moe4.so"
-COPY tuning/fp4-modules.json tuning/draft-vocab-lean.json /tuning/
+COPY tuning/fp4-modules.json tuning/draft-vocab-lean.json tuning/draft-vocab-lean32k.json /tuning/
 RUN ln -s /outputs/cache/nemochonk/q2-head-g64-v1.pt /tuning/q2-head-g64-v1.pt
 
 COPY cap-vllm-media.py /tmp/cap-vllm-media.py

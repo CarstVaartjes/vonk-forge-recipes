@@ -8,7 +8,7 @@
     "text-generation",
     "tool-use"
   ],
-  "description": "sojufx's Lean checkpoint of Mistral AI's Mistral 5 Nano Preview (NemoChonk 95B-A7B, jointly pretrained with NVIDIA), made for shorter thinking: 75% of the change that detectivevoke's Mistral-5-Nano-Concise fine-tune makes to Mistral's weights, added to 312 trunk matrices in BF16, inside the creator's NVFP4 repack of the routed experts. The creator did no training. 95.2B total and 6.7B active parameters, a 1,048,576-token context window, text and image in, text out, tool calling, and reasoning effort low, high or max (it cannot be switched off). The creator reports about 60% fewer output tokens than the original on 164 coding tasks (160 right against 159) and 60 maths questions (59 right for both). Mistral-format checkpoint (consolidated safetensors, params.json, tekken.json), 66.3 GB, which Mistral's own engine does not load without the creator's patches. Weights are under the Mistral 5 Ecosystem Open-Weight License, a modified MIT licence with conditions on model-as-a-service use and on organisations above $1B revenue; the licence is information, not a gate.",
+  "description": "sojufx's Lean checkpoint of Mistral AI's Mistral 5 Nano Preview (NemoChonk 95B-A7B, jointly pretrained with NVIDIA), made for shorter thinking: 75% of the change that detectivevoke's Mistral-5-Nano-Concise fine-tune makes to Mistral's weights, added to 312 trunk matrices in BF16, inside the creator's NVFP4 repack of the routed experts. The creator did no training of the base weights; the optional 145 MB Lean MTP drafter (drafter/drafter5.safetensors) was fine-tuned on Lean's own outputs. 95.2B total and 6.7B active parameters, a 1,048,576-token context window, text and image in, text out, tool calling, and reasoning effort low, high or max (it cannot be switched off). The creator reports about 60% fewer output tokens than the original on 164 coding tasks (160 right against 159) and 60 maths questions (59 right for both). Mistral-format checkpoint (consolidated safetensors, params.json, tekken.json) plus the retrained drafter, 66.4 GB, which Mistral's own engine does not load without the creator's patches. Weights are under the Mistral 5 Ecosystem Open-Weight License, a modified MIT licence with conditions on model-as-a-service use and on organisations above $1B revenue; the licence is information, not a gate.",
   "family_title": "Mistral",
   "identity": {
     "publisher": "sojufx",
@@ -22,7 +22,7 @@
       "Mistral AI (pretrained jointly with NVIDIA)"
     ],
     "spdx": "LicenseRef-Mistral-5-Ecosystem-Open-Weight-License",
-    "url": "https://huggingface.co/sojufx/NemoChonk-Nano-95B-A7B-Lean-NVFP4/blob/ed31b9a6be13e378f381eb437809159838b1fe8e/LICENSE.md"
+    "url": "https://huggingface.co/sojufx/NemoChonk-Nano-95B-A7B-Lean-NVFP4/blob/24129abe1c2233dac6811a4b6269e0f6fde41632/LICENSE.md"
   },
   "lineage": {
     "base_model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",

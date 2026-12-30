@@ -1,0 +1,438 @@
+--- a/vllm/models/mistral/mistral_large5/nvidia/nvfp4_routed_experts.py
++++ b/vllm/models/mistral/mistral_large5/nvidia/nvfp4_routed_experts.py
+@@ -118,7 +118,13 @@
+         layer.w13_input_scale.data.fill_(1.0)
+         layer.w2_input_scale.data.fill_(1.0)
+         super().process_weights_after_loading(layer)
+-        if os.environ.get("NEMO_MOE4") == "1" and TEXT_LAYER.search(layer.layer_name):
++        if os.environ.get("NEMO_MOE4") == "1" and (
++            TEXT_LAYER.search(layer.layer_name)
++            or (
++                os.environ.get("NEMO_MOE4_MTP") == "1"
++                and ".layers.40." in layer.layer_name
++            )
++        ):
+             from nemo_moe4 import attach
+ 
+             attach(self, layer)
+@@ -274,6 +280,17 @@
+         return logits if bias is None else logits + bias.to(dtype)
+ 
+ 
++MTP_NVFP4_AMAX = {
++    "model.eagle_linear": 32.0,
++    "model.layers.40.self_attn.qkv_proj": 16.0,
++    "model.layers.40.self_attn.o_proj": 64.0,
++    "model.layers.40.mlp.routed_expert_down_proj": 32.0,
++    "model.layers.40.mlp.routed_expert_up_proj": 80.0,
++    "model.layers.40.mlp.shared_experts.w1": 40.0,
++    "model.layers.40.mlp.shared_experts.w2": 256.0,
++}
++
++
+ class MistralNvfp4RoutedExpertsConfig(QuantizationConfig):
+     def __init__(self, fp8_trunk: bool = True) -> None:
+         super().__init__()
+@@ -281,6 +298,7 @@
+         self.fp8_head = os.environ.get("NEMO_FP8_HEAD", "1") == "1"
+         self.trunk = os.environ.get("NEMO_TRUNK", "fp8" if fp8_trunk else "bf16")
+         self.calibrate = os.environ.get("NEMO_CALIBRATE") == "1"
++        self.mtp_nvfp4 = os.environ.get("NEMO_MTP_NVFP4") == "1"
+         self.fp4_modules = (
+             json.loads(Path("/tuning/fp4-modules.json").read_text())
+             if self.trunk == "nvfp4" else {}
+@@ -321,6 +339,9 @@
+             ):
+                 if prefix in self.fp4_modules:
+                     return MistralNvfp4Linear(self.fp4_modules[prefix])
++                if self.mtp_nvfp4 and prefix in MTP_NVFP4_AMAX:
++                    print(f"[mtp-nvfp4] quantizing {prefix} (amax={MTP_NVFP4_AMAX[prefix]})", flush=True)
++                    return MistralNvfp4Linear(MTP_NVFP4_AMAX[prefix])
+                 if self.calibrate and TEXT_LAYER.search(prefix) and ".indexer." not in prefix:
+                     return CalibratingFp8Linear(prefix)
+                 return Fp8PtpcOnlineLinearMethod()
+--- a/vllm/v1/worker/gpu/spec_decode/mtp/speculator.py
++++ b/vllm/v1/worker/gpu/spec_decode/mtp/speculator.py
+@@ -6,14 +6,24 @@
+ import os
+ from dataclasses import replace
+ from pathlib import Path
++from typing import Any, Iterable
+ 
+ import torch
+ import torch.nn as nn
+ 
+ from vllm.logger import init_logger
++from vllm.triton_utils import tl, triton
+ from vllm.v1.worker.gpu.sample.greedy_argmax import greedy_argmax
+-from vllm.v1.worker.gpu.spec_decode.draft_logits import DraftLogitsCache
++from vllm.v1.worker.gpu.sample.gumbel import gumbel_sample
++from vllm.v1.worker.gpu.spec_decode.draft_logits import (
++    DraftLogitsCache,
++    draft_logits_row,
++)
+ from vllm.v1.worker.gpu.spec_decode.eagle.utils import load_eagle_model
++from vllm.v1.worker.gpu.spec_decode.suffix.speculator import (
++    SuffixSpeculator,
++    _NUM_LEN_BUCKETS,
++)
+ from vllm.v1.worker.gpu.spec_decode.target_dependent_ar.speculator import (
+     TargetDependentARSpeculator,
+ )
+@@ -21,6 +31,50 @@
+ logger = init_logger(__name__)
+ 
+ 
++@triton.jit
++def _scatter_draft_logits_if_stochastic_kernel(
++    subset_logits_ptr,
++    subset_stride_0,
++    token_ids_ptr,
++    logits_cache_ptr,
++    logits_cache_stride_0,
++    logits_cache_stride_1,
++    logits_cache_col_ptr,
++    logits_cache_row_mapping_ptr,
++    idx_mapping_ptr,
++    temperature_ptr,
++    subset_vocab_size,
++    BLOCK_SIZE: tl.constexpr,
++    PER_TOKEN_COL: tl.constexpr,
++):
++    token_idx = tl.program_id(0).to(tl.int64)
++    req_state_idx = tl.load(idx_mapping_ptr + token_idx).to(tl.int64)
++    if req_state_idx < 0:
++        return
++    temp = tl.load(temperature_ptr + req_state_idx).to(tl.float32)
++    if temp == 0.0:
++        return
++    row = draft_logits_row(req_state_idx, logits_cache_row_mapping_ptr)
++    if row < 0:
++        return
++    if PER_TOKEN_COL:
++        col = tl.load(logits_cache_col_ptr + token_idx).to(tl.int64)
++    else:
++        col = tl.load(logits_cache_col_ptr).to(tl.int64)
++    block_idx = tl.program_id(1)
++    offs = block_idx * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
++    mask = offs < subset_vocab_size
++    vals = tl.load(subset_logits_ptr + token_idx * subset_stride_0 + offs, mask=mask)
++    tids = tl.load(token_ids_ptr + offs, mask=mask, other=0).to(tl.int64)
++    dst_ptr = (
++        logits_cache_ptr
++        + row * logits_cache_stride_0
++        + col * logits_cache_stride_1
++        + tids
++    )
++    tl.store(dst_ptr, vals.to(logits_cache_ptr.dtype.element_ty), mask=mask)
++
++
+ class ReducedDraftHead(nn.Module):
+     @torch.no_grad()
+     def __init__(self, model: nn.Module, path: str) -> None:
+@@ -52,6 +106,55 @@
+             raise ValueError("Invalid NEMO_DRAFT_VOCAB IDs or incompatible FP8 weights")
+         ids = torch.tensor(sorted(ids), dtype=torch.long, device=head.weight.device)
+         self.register_buffer("token_ids", ids, persistent=False)
++        self.nvfp4_kernel = None
++        if os.environ.get("NEMO_DRAFT_HEAD_NVFP4") == "1" and len(ids) % 32 == 0:
++            from vllm.model_executor.kernels.linear.nvfp4.flashinfer import (
++                FlashInferCutlassNvFp4LinearKernel,
++                NvFp4LinearLayerConfig,
++            )
++            from vllm.model_executor.layers.quantization.online.nvfp4 import (
++                _quantize_nvfp4,
++            )
++
++            w_fp8 = head.weight.detach().t().view(torch.uint8).index_select(0, ids).view(head.weight.dtype)
++            s_fp8 = head.weight_scale.detach().reshape(-1).index_select(0, ids).unsqueeze(1)
++            w_bf16 = (w_fp8.to(torch.float32) * s_fp8.to(torch.float32)).to(torch.bfloat16).contiguous()
++            del w_fp8, s_fp8
++            amax = w_bf16.abs().amax().float()
++            packed, scales, wscale = _quantize_nvfp4(w_bf16, amax)
++            act_amax = float(os.environ.get("NEMO_DRAFT_HEAD_AMAX", "32.0"))
++            input_scale = torch.tensor(
++                max(act_amax, 1e-6) / 2688.0,
++                dtype=torch.float32,
++                device=w_bf16.device,
++            )
++            self.output_size_per_partition = len(ids)
++            self.weight = nn.Parameter(packed, requires_grad=False)
++            self.weight_scale = nn.Parameter(scales, requires_grad=False)
++            self.input_global_scale_inv = nn.Parameter(
++                input_scale.reciprocal(), requires_grad=False
++            )
++            self.alpha = nn.Parameter(input_scale * wscale, requires_grad=False)
++            self.nvfp4_kernel = FlashInferCutlassNvFp4LinearKernel(
++                NvFp4LinearLayerConfig()
++            )
++            self.nvfp4_kernel.process_weights_after_loading(self)
++            # Quick numerical self-check against exact BF16 dequantized subset.
++            x_chk = torch.randn(2, w_bf16.shape[1], dtype=torch.bfloat16, device=w_bf16.device)
++            y_nv = self.nvfp4_kernel.apply_weights(self, x_chk, None).float()
++            y_ref = (x_chk @ w_bf16.t()).float()
++            cos = torch.cosine_similarity(y_nv, y_ref, dim=-1).min().item()
++            del w_bf16, x_chk, y_nv, y_ref
++            torch.cuda.empty_cache()
++            self.tp_size = 1
++            logger.info(
++                "Enabled reduced NVFP4 MTP head: %d/%d tokens (amax=%.1f, cos=%.4f)",
++                len(ids),
++                self.vocab_size,
++                act_amax,
++                cos,
++            )
++            return
+         weight = head.weight.detach().t().view(torch.uint8).index_select(0, ids)
+         self.register_buffer("weight", weight.contiguous().view(head.weight.dtype).t(), persistent=False)
+         self.register_buffer("weight_scale", head.weight_scale.detach().index_select(0, ids).contiguous(), persistent=False)
+@@ -66,6 +169,13 @@
+         logger.info("Enabled reduced FP8 MTP head: %d/%d tokens", len(ids), self.vocab_size)
+ 
+     def subset_logits(self, hidden_states: torch.Tensor) -> torch.Tensor:
++        if self.nvfp4_kernel is not None:
++            logits = self.nvfp4_kernel.apply_weights(self, hidden_states, None)
++            if self.processor.scale != 1.0:
++                logits = logits * self.processor.scale
++            if self.processor.soft_cap is not None:
++                logits = self.processor.soft_cap * torch.tanh(logits / self.processor.soft_cap)
++            return logits
+         return self.processor(self, hidden_states)
+ 
+     def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+@@ -77,6 +187,52 @@
+ class MTPSpeculator(TargetDependentARSpeculator):
+     share_mtp_topk_indices: bool = False
+     reduced_head: ReducedDraftHead | None = None
++    suffix_spec: SuffixSpeculator | None = None
++
++    def __init__(self, vllm_config, device: torch.device, req_states=None) -> None:
++        super().__init__(vllm_config, device)
++        self.suffix_spec = None
++        if os.environ.get("NEMO_SUFFIX_HYBRID") == "1" and req_states is not None:
++            # GPU-resident Triton SuffixSpeculator with local + cross-request corpus.
++            self.suffix_spec = SuffixSpeculator(vllm_config, device, req_states)
++            # Enable internal adaptive bookkeeping so _suffix_finalize_kernel writes
++            # last_bucket (source + match-length bucket) with zero host sync.
++            self.suffix_spec.enable_adaptive_verification = True
++            # Bucket mapping: 0..5 -> match len 1..6, 6 -> 7..10, 7 -> 11..20, 8 -> 21+.
++            self._suffix_local_min_bucket = int(os.environ.get("NEMO_SUFFIX_LOCAL_MIN_BUCKET", "3"))
++            self._suffix_corpus_min_bucket = int(os.environ.get("NEMO_SUFFIX_CORPUS_MIN_BUCKET", "5"))
++            self._suffix_min_valid = int(os.environ.get("NEMO_SUFFIX_MIN_VALID", "2"))
++            self._suffix_max_reqs = int(os.environ.get("NEMO_SUFFIX_MAX_REQS", "2"))
++            self._mtp_max_steps = int(os.environ.get("NEMO_MTP_MAX_STEPS", "0"))
++            self._suffix_burst_only = os.environ.get("NEMO_SUFFIX_BURST_ONLY") == "1"
++            self._suffix_num_buckets = int(_NUM_LEN_BUCKETS)
++            logger.info(
++                "Enabled Hybrid GPU Suffix + MTP speculator "
++                "(local_min_bucket=%d, corpus_min_bucket=%d, min_valid=%d, max_reqs=%d, mtp_max_steps=%d, burst_only=%s, corpus_tokens=%d)",
++                self._suffix_local_min_bucket,
++                self._suffix_corpus_min_bucket,
++                self._suffix_min_valid,
++                self._suffix_max_reqs,
++                self._mtp_max_steps,
++                self._suffix_burst_only,
++                self.suffix_spec.corpus_len,
++            )
++        self._fast_draft_sample = os.environ.get("NEMO_FAST_DRAFT_SAMPLE", "1") == "1"
++
++    def add_request(self, req_index: int, new_req_data) -> None:
++        super().add_request(req_index, new_req_data)
++        if self.suffix_spec is not None:
++            self.suffix_spec.add_request(req_index, new_req_data)
++
++    def reset_state(self) -> None:
++        super().reset_state()
++        if self.suffix_spec is not None:
++            self.suffix_spec.reset_state()
++
++    def on_requests_finished(self, finished_req_ids: Iterable[str]) -> None:
++        super().on_requests_finished(finished_req_ids)
++        if self.suffix_spec is not None:
++            self.suffix_spec.on_requests_finished(finished_req_ids)
+ 
+     def load_draft_model(
+         self,
+@@ -113,6 +269,13 @@
+             return self.reduced_head(hidden_states)
+         return super().compute_draft_logits(hidden_states, spec_step_idx)
+ 
++    def _init_draft_logits(self, target_model: nn.Module) -> None:
++        super()._init_draft_logits(target_model)
++        if self.draft_logits is not None:
++            # Ensure non-draft-vocab positions start at -inf so sparse 49k scatter
++            # leaves all out-of-subset logits permanently at -inf.
++            self.draft_logits.values.fill_(float("-inf"))
++
+     def sample_draft(
+         self,
+         hidden_states: torch.Tensor,
+@@ -125,14 +288,165 @@
+         spec_step_idx: int = 0,
+         num_steps: int = 1,
+     ) -> torch.Tensor:
+-        if self.reduced_head is not None and draft_logits is None and self.acceptance_estimator is None:
+-            indices = greedy_argmax(self.reduced_head.subset_logits(hidden_states))
+-            return self.reduced_head.token_ids[indices]
++        if self.reduced_head is not None and self.acceptance_estimator is None:
++            if draft_logits is None:
++                indices = greedy_argmax(self.reduced_head.subset_logits(hidden_states))
++                return self.reduced_head.token_ids[indices]
++            if self._fast_draft_sample and self.draft_watermarker is None:
++                subset_logits = self.reduced_head.subset_logits(hidden_states)
++                num_tokens, subset_vocab = subset_logits.shape
++                block_size = 1024
++                _scatter_draft_logits_if_stochastic_kernel[
++                    (num_tokens, triton.cdiv(subset_vocab, block_size))
++                ](
++                    subset_logits,
++                    subset_logits.stride(0),
++                    self.reduced_head.token_ids,
++                    draft_logits.values,
++                    draft_logits.values.stride(0),
++                    draft_logits.values.stride(1),
++                    draft_step,
++                    draft_logits.row_mapping,
++                    idx_mapping,
++                    temperature,
++                    subset_vocab,
++                    BLOCK_SIZE=block_size,
++                    PER_TOKEN_COL=draft_step.dim() > 0,
++                )
++                sampled_sub = gumbel_sample(
++                    subset_logits,
++                    idx_mapping,
++                    temperature,
++                    seeds,
++                    sample_src_positions,
++                    apply_temperature=True,
++                    is_drafting=True,
++                    logits_cache=None,
++                    use_fp64=self.use_fp64_gumbel,
++                )
++                return self.reduced_head.token_ids[sampled_sub]
+         return super().sample_draft(
+             hidden_states, sample_src_positions, idx_mapping, temperature, seeds,
+             draft_step, draft_logits, spec_step_idx, num_steps,
+         )
+ 
++    @torch.inference_mode()
++    def propose(
++        self,
++        input_batch,
++        attn_metadata: Any,
++        slot_mappings: Any,
++        last_hidden_states: torch.Tensor,
++        aux_hidden_states: list[torch.Tensor] | None,
++        num_sampled: torch.Tensor,
++        num_rejected: torch.Tensor,
++        last_sampled: torch.Tensor,
++        next_prefill_tokens: torch.Tensor,
++        temperature: torch.Tensor,
++        seeds: torch.Tensor,
++        dp_sync_state=None,
++        dummy_run: bool = False,
++        skip_attn_for_dummy_run: bool = False,
++        mm_inputs=None,
++        is_profile: bool = False,
++        num_speculative_tokens: int | None = None,
++    ) -> torch.Tensor:
++        # Cap MTP autoregressive steps during Suffix burst steps so we never waste
++        # GPU time running MTP steps 3..6 when Suffix fills those burst slots.
++        mtp_k = num_speculative_tokens
++        if (
++            self.suffix_spec is not None
++            and self.draft_logits is None
++            and not dummy_run
++            and not is_profile
++            and self._mtp_max_steps > 0
++            and mtp_k is not None
++            and mtp_k > self._mtp_max_steps
++        ):
++            mtp_k = self._mtp_max_steps
++        mtp_drafts = super().propose(
++            input_batch,
++            attn_metadata,
++            slot_mappings,
++            last_hidden_states,
++            aux_hidden_states,
++            num_sampled,
++            num_rejected,
++            last_sampled,
++            next_prefill_tokens,
++            temperature,
++            seeds,
++            dp_sync_state=dp_sync_state,
++            dummy_run=dummy_run,
++            skip_attn_for_dummy_run=skip_attn_for_dummy_run,
++            mm_inputs=mm_inputs,
++            is_profile=is_profile,
++            num_speculative_tokens=mtp_k,
++        )
++        if self.suffix_spec is None or dummy_run or is_profile:
++            return mtp_drafts
++        # When scheduler.py drives dynamic K bursts on CPU, skip the expensive
++        # 4096-block Triton UVA scan completely on non-burst K<=2 steps (prose & c4)!
++        if self._suffix_burst_only and (num_speculative_tokens is None or num_speculative_tokens <= 2):
++            return mtp_drafts
++
++        num_reqs = input_batch.num_reqs
++        if num_reqs == 0 or (self._suffix_max_reqs > 0 and num_reqs > self._suffix_max_reqs):
++            return mtp_drafts
++
++        suffix_drafts = self.suffix_spec.propose(
++            input_batch,
++            attn_metadata,
++            slot_mappings,
++            last_hidden_states,
++            aux_hidden_states,
++            num_sampled,
++            num_rejected,
++            last_sampled,
++            next_prefill_tokens,
++            temperature,
++            seeds,
++            dp_sync_state=dp_sync_state,
++            dummy_run=False,
++            skip_attn_for_dummy_run=skip_attn_for_dummy_run,
++            mm_inputs=mm_inputs,
++            is_profile=False,
++            num_speculative_tokens=num_speculative_tokens,
++        )
++
++        # Pure-GPU mask with zero host synchronization.
++        idx = input_batch.idx_mapping
++        bucket = self.suffix_spec.last_bucket[idx]
++        n_b = self._suffix_num_buckets
++        is_corpus = bucket >= n_b
++        len_bucket = bucket % n_b
++        min_b = torch.where(
++            is_corpus,
++            self._suffix_corpus_min_bucket,
++            self._suffix_local_min_bucket,
++        )
++        active_k = mtp_drafts.shape[1]
++        min_valid = min(self._suffix_min_valid, active_k)
++        num_valid = self.suffix_spec.num_valid[:num_reqs]
++        use_suffix = (
++            (bucket >= 0)
++            & (len_bucket >= min_b)
++            & (num_valid >= min_valid)
++        )
++        if self.draft_logits is not None:
++            # Only override greedy rows (temp == 0); stochastic rows need draft_logits from MTP.
++            use_suffix = use_suffix & (temperature[idx] == 0.0)
++        # Per-position blend: take Suffix for valid continuation slots, keep MTP for
++        # any remaining MTP-filled slots, and NEVER leave -1 in unfilled burst slots (>= mtp_k).
++        mtp_filled = mtp_k if mtp_k is not None else active_k
++        pos = torch.arange(active_k, device=mtp_drafts.device)[None, :]
++        use_pos = (use_suffix[:, None] & (pos < num_valid[:, None])) | (pos >= mtp_filled)
++        return torch.where(
++            use_pos,
++            suffix_drafts[:, :active_k],
++            mtp_drafts,
++        )
++
+     def on_prefill_begin(self, num_reqs: int) -> None:
+         # Step 0 computes its own top-k. Unconditional, so a step that died
+         # midway cannot leave reuse mode on.

@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "fff62bd992e371904318fa5fbff9acd93b9506ed",
+    "commit": "c838a8e6bd99325799c5d41e58cb528902e4a37a",
     "repo": "sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark"
   }
 }

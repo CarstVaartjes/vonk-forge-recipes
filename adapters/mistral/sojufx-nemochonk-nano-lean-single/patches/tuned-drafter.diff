@@ -1,0 +1,45 @@
+--- a/vllm/models/mistral/mistral_large5/nvidia/mtp.py
++++ b/vllm/models/mistral/mistral_large5/nvidia/mtp.py
+@@ -7,6 +7,8 @@
+ from typing import ClassVar
+ 
+ import regex as re
++import os
++
+ import torch
+ from torch import nn
+ from transformers import PreTrainedConfig
+@@ -50,6 +52,25 @@
+ from vllm.platforms import current_platform
+ 
+ _MTP_LAYER_WEIGHT = re.compile(r"^mtp_layers\.(\d+)\.(.+)$")
++
++
++def _tuned_drafter(weights):
++    """Swap in fine-tuned drafter tensors (same names, shapes and dtypes) from the file in NEMO_DRAFTER."""
++    path = os.environ.get("NEMO_DRAFTER")
++    if not path:
++        yield from weights
++        return
++    from safetensors.torch import load_file
++
++    tuned = load_file(path)
++    for name, tensor in weights:
++        new = tuned.pop(name, None)
++        if new is not None:
++            assert new.shape == tensor.shape and new.dtype == tensor.dtype, name
++            tensor = new.to(tensor.device)
++        yield name, tensor
++    assert not tuned, f"unused drafter tensors: {sorted(tuned)}"
++    print(f"[drafter] fine-tuned weights loaded from {path}", flush=True)
+ 
+ 
+ def map_ml5_mtp_weight_name(
+@@ -484,6 +505,7 @@
+                 (name, w) for name, w in weights if self.is_checkpoint_tensor_used(name)
+             )
+         latent_shortcut = bool(getattr(self.config, "latent_moe_shortcut", False))
++        mtp_weights = _tuned_drafter(mtp_weights)
+         prepared = prepare_ml5_weights(
+             self,
+             self.packed_modules_mapping,

@@ -52,7 +52,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "4059b8c1241c68a1ec488d96d73c7c5a6517b9cf383d88639bd995a5a77a71ca",
+        "content_sha256": "39b9ae6a89a291f75a72151df95e01877c7ec4329c1824354ae57f33913a6676",
         "kind": "model",
         "publisher": "sojufx",
         "slug": "mistral-5-nano-95b-a7b-lean-nvfp4-sojufx-ed31b9a6"
@@ -64,7 +64,7 @@
       "choices": [
         {
           "default": true,
-          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: all 200 trunk projections quantized to NVFP4 at load, only the sparse-attention indexer FP8. The creator reports 98.9 tok/s for one user and 222.7 for four users (code prompts).",
+          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: all 200 trunk projections quantized to NVFP4 at load, only the sparse-attention indexer FP8. The creator reports 115.3 tokens a second for one user on code edits (up to 128.7 on structured JSON) and 231.4 in total for four users on prose, on one Spark at temperature 0 with 512 output tokens.",
           "label": "NVFP4 trunk (default)",
           "value": "nvfp4"
         },
@@ -77,7 +77,7 @@
           "value": "fp8"
         }
       ],
-      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 49K-vocab drafter head, the sparse 4-bit decode experts, the 2-bit head screen, the fused GDP linear-attention kernels, 6 to 10 experts per token (adaptive top-k), the 1,048,576-token context and gpu-memory-utilization 0.75.",
+      "help": "Trunk precision (start.sh TRUNK). Both keep the NVFP4 routed experts, FP8 output head with FP32 logits, retrained Lean drafter at MTP depth 2 (1 at 3-4 users), 32K draft vocabulary in NVFP4 with fast sparse sampling, Hybrid GPU Suffix speculator, sparse 4-bit decode experts for 1-16 tokens, 2-bit head screen, fused GDP kernels, 5-10 experts per token (adaptive top-k, 87% mass), 1,048,576-token context and gpu-memory-utilization 0.75.",
       "label": "Trunk precision",
       "name": "trunk"
     }
@@ -92,11 +92,11 @@
       "FlashInfer contributors (CUTLASS NVFP4 fused MoE, Apache-2.0)",
       "SGLang contributors (base image, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/tree/fff62bd992e371904318fa5fbff9acd93b9506ed"
+    "source_reference": "https://github.com/sojufx/Mistral5-Nano-Lean-NVFP4-DGX-Spark/tree/c838a8e6bd99325799c5d41e58cb528902e4a37a"
   },
   "release": {
-    "released_at": "2026-12-26",
-    "version": "1.0.0"
+    "released_at": "2026-12-29",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -198,7 +198,7 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1,\"draft_sample_method\":\"probabilistic\"}"
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":2,\"num_speculative_tokens_per_batch_size\":[[1,2,2],[3,4,1]],\"draft_sample_method\":\"probabilistic\"}"
       }
     ],
     "engine": "vllm",
@@ -241,12 +241,20 @@
         "value": "1"
       },
       {
+        "name": "NEMO_MOE4_MTP",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_MTP_NVFP4",
+        "value": "1"
+      },
+      {
         "name": "NEMO_KEEP_ROWS",
         "value": "14"
       },
       {
         "name": "NEMO_MEMORY_CAP",
-        "value": "0.79"
+        "value": "0.83"
       },
       {
         "name": "NEMO_OVERLAP",
@@ -257,8 +265,40 @@
         "value": "experts"
       },
       {
+        "name": "NEMO_DRAFTER",
+        "value": "/models/drafter/drafter5.safetensors"
+      },
+      {
         "name": "NEMO_DRAFT_VOCAB",
-        "value": "/tuning/draft-vocab-lean.json"
+        "value": "/tuning/draft-vocab-lean32k.json"
+      },
+      {
+        "name": "NEMO_FAST_DRAFT_SAMPLE",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_DRAFT_HEAD_NVFP4",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_DRAFT_HEAD_AMAX",
+        "value": "32.0"
+      },
+      {
+        "name": "NEMO_SUFFIX_HYBRID",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_SUFFIX_LOCAL_MIN_BUCKET",
+        "value": "3"
+      },
+      {
+        "name": "NEMO_SUFFIX_CORPUS_MIN_BUCKET",
+        "value": "5"
+      },
+      {
+        "name": "NEMO_SUFFIX_MAX_REQS",
+        "value": "2"
       },
       {
         "name": "VLLM_ML5_FAST_GDP_DECODE",
@@ -302,11 +342,11 @@
       },
       {
         "name": "VLLM_ML5_MOE_TOPK_MIN",
-        "value": "6"
+        "value": "5"
       },
       {
         "name": "VLLM_ML5_MOE_TOPK_CUM_MASS",
-        "value": "0.90"
+        "value": "0.87"
       },
       {
         "name": "VLLM_ML5_MOE_ADAPTIVE_EXCLUDE_LAYERS",
@@ -357,7 +397,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 66254747629,
+            "artifact_bytes": 66405783565,
             "image_bytes": 50000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 33127373814
