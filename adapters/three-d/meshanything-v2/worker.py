@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import trimesh
-from safetensors.torch import load_file
+from safetensors.torch import load_model
 
 from MeshAnything.models.meshanything_v2 import MeshAnythingV2
 
@@ -48,12 +48,7 @@ def sample_normalized_pc_normal(mesh: trimesh.Trimesh, num_points: int = PC_NUM)
 
 def build_model(config_path: Path, checkpoint_path: Path) -> MeshAnythingV2:
     model = MeshAnythingV2(config={"opt_config_path": str(config_path)})
-    state_dict = load_file(str(checkpoint_path), device="cpu")
-    missing, unexpected = model.load_state_dict(state_dict, strict=False)
-    if unexpected:
-        raise SystemExit(f"unexpected checkpoint keys: {unexpected[:8]}")
-    if missing:
-        raise SystemExit(f"missing checkpoint keys: {missing[:8]}")
+    load_model(model, str(checkpoint_path), strict=True, device="cpu")
     return model.eval().half().cuda()
 
 
