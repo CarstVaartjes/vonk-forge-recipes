@@ -329,8 +329,10 @@ class SweepFailure:
         now = self.clock.now()
         entry = self.state.entry(key)
         slot = None if from_download else self.state.slots.get(key)
-        if slot is not None and slot.get("phase") in HOLD_SLOT_PHASES:
-            # A held lane already passed: what ends it is no verdict on the recipe.
+        if slot is not None and (
+            slot.get("phase") in HOLD_SLOT_PHASES or slot.get("probe_only")
+        ):
+            # A held or probe-only lane already passed: what ends it is no verdict on the recipe.
             self._end_hold(key, slot, HoldEnd.PREEMPTED, failure.describe())
             return
         accepted = AcceptedRequest.read(

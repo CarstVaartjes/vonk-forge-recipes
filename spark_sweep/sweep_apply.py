@@ -28,6 +28,8 @@ class SweepApply:
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         placements: Sequence[policy.Placement],
         now: float,
+        *,
+        probe_only: bool = False,
     ) -> bool | None:
         """Return False when the shared profile cannot be edited this pass."""
         if len(placements) > 1:
@@ -82,6 +84,13 @@ class SweepApply:
                     if remaining:
                         self._apply(remaining, now)
                     return None
+                if probe_only:
+                    self._rollback(added, f"probe-only profile edit failed: {error}")
+                    self._set_probe_backfill_done(recipe.key)
+                    self.state.event(
+                        f"probe-only backfill of {recipe.key} skipped: profile edit failed: {error}"
+                    )
+                    continue
                 # An explicit recipe-data code on the recipe's own data.
                 refused = verdict.refused_field(str(error))
                 self._record_failure(
@@ -115,6 +124,15 @@ class SweepApply:
         document = review.document if isinstance(review.document, dict) else {}
         if review.is_transport_error or review.is_error_document or not document:
             self._rollback(added, f"review failed: {review.error_text}")
+            if probe_only:
+                for placement in added:
+                    self._set_probe_backfill_done(placement.recipe.key)
+                    self.state.event(
+                        f"probe-only backfill of {placement.recipe.key} skipped: "
+                        f"review failed: {review.error_text}"
+                    )
+                self.state.save()
+                return None
             if verdict.reply_disposition(review) is Disposition.WAIT:
                 # A failed observation says nothing about the recipe. Back off
                 # this review topology, leaving independent reviews eligible.
@@ -153,6 +171,13 @@ class SweepApply:
                 unnamed + wrong, "review names another or no recipe revision"
             )
             for placement in unnamed:
+                if probe_only:
+                    self._set_probe_backfill_done(placement.recipe.key)
+                    self.state.event(
+                        f"probe-only backfill of {placement.recipe.key} skipped: "
+                        "review names no recipe revision"
+                    )
+                    continue
                 # An unreadable reply says nothing about the recipe: back off this topology.
                 self.state.entry(placement.recipe.key).pop("not_before", None)
                 self.note_infra(
@@ -160,6 +185,13 @@ class SweepApply:
                     "the review names no recipe revision for " + placement.recipe.key,
                 )
             for placement in wrong:
+                if probe_only:
+                    self._set_probe_backfill_done(placement.recipe.key)
+                    self.state.event(
+                        f"probe-only backfill of {placement.recipe.key} skipped: "
+                        "review names another recipe revision"
+                    )
+                    continue
                 self._revision_mismatch(
                     placement.recipe,
                     reviewed[self._alias(placement.recipe)],
@@ -195,6 +227,18 @@ class SweepApply:
         if reused:
             held = [aliases[alias] for alias in reused]
             names = sorted(str(r.get("previous_alias") or a) for a, r in reused.items())
+            if probe_only:
+                self._rollback(
+                    held, f"probe-only backfill will not clear running {names}"
+                )
+                for placement in held:
+                    self._set_probe_backfill_done(placement.recipe.key)
+                    self.state.event(
+                        f"probe-only backfill of {placement.recipe.key} skipped: "
+                        f"run already kept ({', '.join(names)})"
+                    )
+                self.state.save()
+                return None
             self._rollback(
                 held, f"already running, a test needs a fresh start: {names}"
             )
@@ -258,6 +302,15 @@ class SweepApply:
             self._rollback(
                 storage_blocked, "storage does not fit after eviction: re-planning"
             )
+            if probe_only:
+                for placement in storage_blocked:
+                    self._set_probe_backfill_done(placement.recipe.key)
+                    self.state.event(
+                        f"probe-only backfill of {placement.recipe.key} skipped: "
+                        "storage does not fit"
+                    )
+                self.state.save()
+                return None
             for placement in storage_blocked:
                 entry = self.state.entry(placement.recipe.key)
                 entry["storage_wait"] = SweepStorageWait(
@@ -287,6 +340,20 @@ class SweepApply:
             document.get("allowed") is True
             or document.get("waits_for_preparation") is True
         ):
+            if probe_only:
+                self._rollback(
+                    added,
+                    "probe-only review blocked: "
+                    + ", ".join(p.recipe.key for p in added),
+                )
+                for placement in added:
+                    self._set_probe_backfill_done(placement.recipe.key)
+                    self.state.event(
+                        f"probe-only backfill of {placement.recipe.key} skipped: "
+                        "review blocked"
+                    )
+                self.state.save()
+                return None
             self._blocked(document, aliases, added, now)
             admitted = {
                 decision.get("alias")
@@ -322,7 +389,7 @@ class SweepApply:
             "adopted_cleanup_requests": cleanup_requests,
         }
         for placement in added:
-            self._open_slot(placement, key, now)
+            self._open_slot(placement, key, now, probe_only=probe_only)
             self.state.entry(placement.recipe.key).pop("revision_mismatches", None)
             self.state.slots[placement.recipe.key]["ran_revision"] = reviewed[
                 self._alias(placement.recipe)
@@ -338,6 +405,18 @@ class SweepApply:
                 self.note_infra("load-submit", str(error))
                 # Unknown admission is resolved by request UUID before any edit or replay.
                 self.state.data["loads"][key]["state"] = "observing"
+                return None
+            if probe_only:
+                self.state.data["loads"].pop(key, None)
+                for placement in added:
+                    self._set_probe_backfill_done(placement.recipe.key)
+                    self.state.slots.pop(placement.recipe.key, None)
+                    self.state.event(
+                        f"probe-only backfill of {placement.recipe.key} skipped: "
+                        f"load refused: {error}"
+                    )
+                self._rollback(added, f"probe-only load refused: {error}")
+                self.state.save()
                 return None
             # A recipe-data refusal of the reviewed load: record the verdict with the
             # refusal as evidence; the same placement is never resubmitted unchanged.

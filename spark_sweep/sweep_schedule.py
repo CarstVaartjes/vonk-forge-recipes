@@ -59,7 +59,8 @@ class SweepSchedule:
         for key, slot in list(self.state.slots.items()):
             if slot["phase"] != "finished":
                 continue
-            pending.setdefault(slot["alias"], {"attempts": 0, "next_check": 0.0})
+            if not slot.get("probe_reused"):
+                pending.setdefault(slot["alias"], {"attempts": 0, "next_check": 0.0})
             self.futures.pop(key, None)
             stop = self.smoke_stops.pop(key, None)
             if stop is not None:
@@ -609,6 +610,7 @@ class SweepSchedule:
         self.release_orphan_load()
         candidates = self.ready_candidates()
         if not candidates:
+            self._schedule_probe_backfill(now, allow_load=True)
             return
         if not self._take_over(now, place_ready=True):
             return
@@ -616,7 +618,7 @@ class SweepSchedule:
         # Each plan consumes a candidate; retries happen on a later tick.
         for _ in range(len(candidates)):
             if not candidates:
-                return
+                break
             if attempted:
                 self._observe_owner(self.clock.now())
                 if self.paused or self.owner_status.new_activity:
@@ -697,6 +699,7 @@ class SweepSchedule:
                             )
                 return
             candidates = [r for r in self.ready_candidates() if r.key not in attempted]
+        self._schedule_probe_backfill(now, allow_load=False)
 
     def _reserve_for_dual(self: Sweep, recipe: Recipe, free: set[str]) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """Name why a free lane stays empty: the dual at the head (boosted ones lead ready
