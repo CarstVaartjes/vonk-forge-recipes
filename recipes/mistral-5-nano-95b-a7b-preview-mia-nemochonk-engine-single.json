@@ -63,11 +63,11 @@
       "MiaAI-Lab (nemochonk-engine, Apache-2.0)",
       "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark/tree/771f3318552337db2d72003996c1f6b4ac14e70e"
+    "source_reference": "https://github.com/MiaAI-Lab/NemoChonk-Nano-Mistral-5-Nano-DGX-RTX-Spark/tree/394dcc02afbbe090d815558cba07b7d7b28b88bb"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "1.03"
+    "released_at": "2026-12-26",
+    "version": "1.04"
   },
   "runtime": {
     "arguments": [
