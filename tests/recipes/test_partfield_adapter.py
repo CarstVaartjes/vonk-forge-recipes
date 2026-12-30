@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 import types
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -470,3 +471,11 @@ def test_build_face_adjacency_bridges_disconnected_components(
         csgraph=adj, directed=False
     )
     assert n_comp == 1
+
+
+def test_checkpoint_globals_maps_cfgnode_to_ordered_dict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real PyTorch WeightsUnpickler round-trip runs in the Dockerfile build smoke."""
+    worker = _load_worker_for_adjacency(monkeypatch, {})
+    assert [(OrderedDict, "yacs.config.CfgNode")] == worker.CHECKPOINT_GLOBALS
