@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/hy4-1-flash-nvfp4-myllmbox-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "30b5f6e8d297298aa08c46e816643d6a0091b4b88393cd876a12094ef2cdb922",
+        "source_bundle_sha256": "cd9bac6b6a9f23bca92a238967ec8bdc56d7901e9acee6d22d03650c065b5452",
+        "runtime_image": {
+          "build_key": "420c3c60a4152329c23a09ba20e70105fc2bce16b55d7737048f3446b9374712",
+          "image_digest": "sha256:924270f3a045440d1e4c8463df4e9668fc046a3df86989782b46a956b5c3f9aa"
+        },
+        "model_digests": [
+          "8271f92c4eed61c6a5e9a943147f87b058e2228fa9088570a33c601d537c8b86"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "12a1384116d1a9d8475ca8f4271b9d40e538f4dbfc9adbe8711e7eb1d907239f"
+      ],
+      "tested_at": "2026-12-30T22:17:27.010169Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "30b5f6e8d297298aa08c46e816643d6a0091b4b88393cd876a12094ef2cdb922",
+      "role": "entrypoint",
+      "steady_bytes": 112203255808
+    },
+    {
+      "content_sha256": "30b5f6e8d297298aa08c46e816643d6a0091b4b88393cd876a12094ef2cdb922",
+      "role": "worker",
+      "steady_bytes": 110483091456
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "30b5f6e8d297298aa08c46e816643d6a0091b4b88393cd876a12094ef2cdb922",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-30T22:18:57.254775Z",
+      "cold_first_request_ms": 1386.1,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 255.2,
+            "tokens_per_second": 31.99,
+            "last_token_ms": 16228.4,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 247.0,
+            "tokens_per_second": 25.67,
+            "last_token_ms": 20150.7,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 8014,
+            "ttft_ms": 4433.8,
+            "prefill_tokens_per_second": 1807.5,
+            "replay_ttft_ms": 249.5,
+            "replay_speedup": 17.77
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 32111,
+            "ttft_ms": 16069.7,
+            "prefill_tokens_per_second": 1998.24,
+            "replay_ttft_ms": 330.6,
+            "replay_speedup": 48.61
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 16157.8
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 1024,
+            "aggregate_tokens_per_second": 59.1,
+            "max_gap_ms": 1004.9,
+            "last_token_ms": 17328.0
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 592.4
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 315.7,
+            "output_tokens": 2
+          }
+        }
+      ]
+    }
+  ]
+}

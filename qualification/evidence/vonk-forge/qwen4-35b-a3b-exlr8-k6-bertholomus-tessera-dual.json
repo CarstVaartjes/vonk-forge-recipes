@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-exlr8-k6-bertholomus-tessera-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "bc34ef40c4a8c9c46b0edcc5870e1e8841150f282fb0d2d06ad82be85cb91e93",
+        "source_bundle_sha256": "35b5701bf499628cc67a7c34d6ab85b9201d12da076a0bc90e02b134c99850a9",
+        "runtime_image": {
+          "build_key": "8a0db5c6f9ef1126a4f459b7c74118aa0b06545fe890013610763b00f51c9f28",
+          "image_digest": "sha256:62b6c29505e2e969b407f00ca3695f0ff18e811da4e76407c3691dd94faad248"
+        },
+        "model_digests": [
+          "92a081df7e18047e446b14b4b05565fd8554c39041e488d5ee6d62a3c8a272cd",
+          "e8d04fcafaf6599e65be6acf8ac3180b831c9d983c3c3cd6d857c05241618f62"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "de4c847b201047facc2360ada7a6cd2ebb92f929fe1aae4d25fa124a4cdaa2fc"
+      ],
+      "tested_at": "2026-12-30T21:55:10.362796Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "bc34ef40c4a8c9c46b0edcc5870e1e8841150f282fb0d2d06ad82be85cb91e93",
+      "role": "entrypoint",
+      "steady_bytes": 69827883008
+    },
+    {
+      "content_sha256": "bc34ef40c4a8c9c46b0edcc5870e1e8841150f282fb0d2d06ad82be85cb91e93",
+      "role": "worker",
+      "steady_bytes": 68622159872
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "bc34ef40c4a8c9c46b0edcc5870e1e8841150f282fb0d2d06ad82be85cb91e93",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-30T21:55:44.418336Z",
+      "cold_first_request_ms": 6688.6,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 125.0,
+            "tokens_per_second": 127.25,
+            "last_token_ms": 4140.9,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 113.8,
+            "tokens_per_second": 112.51,
+            "last_token_ms": 4655.6,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7801,
+            "ttft_ms": 1322.9,
+            "prefill_tokens_per_second": 5896.76,
+            "replay_ttft_ms": 52.7,
+            "replay_speedup": 25.1
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 31306,
+            "ttft_ms": 4421.5,
+            "prefill_tokens_per_second": 7080.37,
+            "replay_ttft_ms": 135.4,
+            "replay_speedup": 32.64
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 4512.7
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 1024,
+            "aggregate_tokens_per_second": 149.69,
+            "max_gap_ms": 398.8,
+            "last_token_ms": 6840.6
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 354.4
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 161.5,
+            "output_tokens": 1
+          }
+        }
+      ]
+    }
+  ]
+}
