@@ -10,6 +10,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from recipe_tooling.qualification.memory_need.args import declares_own_memory
 from recipe_tooling.qualification.memory_need.constants import OS_FLOOR_BYTES
 from recipe_tooling.qualification.memory_need.evidence import (
     holds_within,
@@ -215,13 +216,18 @@ def measurement(
     had to itself count, only roles the recipe declares; a role keeps the largest
     use over its Sparks. Measuring never costs a verdict: anything it cannot tell
     apart or compute is "not measured". A job recipe is never measured: the sample
-    is taken after the job finished, so it reads idle, not a serving peak.
+    is taken after the job finished, so it reads idle, not a serving peak. A
+    launch running an option choice with its own role ``memory`` block is never
+    measured either: rows are keyed ``(content_sha256, role)`` and describe the
+    default launch only.
     """
     if not observed or recipe is None or never_measured(recipe):
         return ()
     try:
         assignment = intended_assignment(application, alias)
         launch = recipe.with_option_choices(assignment.option_choices)
+        if declares_own_memory(recipe, launch):
+            return ()
         budget = vllm_budget_bytes(launch)
     except (StopIteration, ValueError, TypeError, ArithmeticError):
         return ()

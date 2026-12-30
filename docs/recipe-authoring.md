@@ -891,10 +891,17 @@ the new recipe's, and content that ran other model digests (a weight switch) car
 The whole-catalog run (no `--base`) lists a lower peak as a `WARNING` and stays advisory
 permanently. It is checked for admissibility
 on an idle Spark.
-A creator's lowest MemAvailable is subtracted from the total memory that creator reports, and from a Spark's
-130,663,231,488 bytes only when it reports none. An engine that sizes itself to the free memory declares the
-creator's measured peak, not the ceiling it may grow to. A job recipe whose request sets the resolution or length
-declares the peak of the creator's documented default until the try measures it.
+A creator's lowest `MemAvailable` is converted against the total memory that creator reports (for example
+123.79 GiB usable, not our 121.69 GiB `SPARK_MEMORY_BYTES`), falling back to a Spark's
+130,663,231,488 bytes only when the creator reports none, then subtracting the 2 GiB platform OS floor
+(`creator_low_peak_bytes` / `measured_peak_bytes(total - lowest_mem_available)` =
+`max(0, total - lowest_mem_available - 2 GiB)`), matching how our own measurements convert to `peak_bytes`.
+An engine that sizes itself to the free memory declares the creator's measured peak, not the ceiling it may
+grow to; once our sweep measures a serving run, that measured peak wins and `carried_peaks` carries it forward
+for every engine (`check-recipe-memory-need --base` fails a touched recipe declaring less). A job recipe whose
+request sets the resolution or length declares the peak of the creator's documented default and stays an
+estimate (the sweep's post-run sample reads idle, never a job peak, so job recipes record no `measured_memory`
+row).
 An honest peak that is not admissible is an estimate; the
 try decides, so it warns and never blocks. Never shave the number. Before the
 first try, compare selected weights per rank plus loading overhead with usable
@@ -2067,8 +2074,9 @@ build anything.
 **Memory per choice.** When a choice changes what a role uses (a smaller pool for
 sharing the Spark, wider weights, a longer context), give it that role's own
 `memory` block, sourced like any peak (memory section): the creator's lowest
-MemAvailable for that preset, or the creator's stated total. It stays an estimate: the sweep
-measures the default launch only. It replaces the role's whole block for that choice
+MemAvailable for that preset (converted against the creator's own reference total less the 2 GiB OS floor),
+or the creator's stated total. It stays an estimate: the sweep measures the default launch only and records no
+`measured_memory` row when a launch runs a choice with its own `memory` block. It replaces the role's whole block for that choice
 (`with_option_choices` merges it into `topology.roles`), so admission, the fleet
 profile capacity and every offline memory check judge that choice on it. The
 role's own block stays the default launch's, which is what the sweep measures:

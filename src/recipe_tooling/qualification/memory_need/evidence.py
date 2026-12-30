@@ -96,6 +96,30 @@ def measured_peak_bytes(used_bytes: int) -> int:
     return max(0, used_bytes - OS_FLOOR_BYTES)
 
 
+def creator_low_peak_bytes(
+    lowest_mem_available_bytes: int,
+    *,
+    reference_total_bytes: int | None = None,
+) -> int:
+    """A role's peak from a creator's lowest reported ``MemAvailable``.
+
+    Subtracts ``lowest_mem_available_bytes`` from the total memory the creator
+    reports (falling back to ``TOTAL_BYTES`` / ``SPARK_MEMORY_BYTES`` only when
+    the creator reports none), then applies the same OS-floor conversion as
+    :func:`measured_peak_bytes`.
+    """
+    if lowest_mem_available_bytes < 0:
+        raise ValueError("lowest_mem_available_bytes must be non-negative")
+    total = TOTAL_BYTES if reference_total_bytes is None else reference_total_bytes
+    if total <= 0:
+        raise ValueError("reference_total_bytes must be positive")
+    if lowest_mem_available_bytes > total:
+        raise ValueError(
+            "lowest_mem_available_bytes cannot exceed reference_total_bytes"
+        )
+    return measured_peak_bytes(total - lowest_mem_available_bytes)
+
+
 def holds_within(declared_bytes: int, used_bytes: int) -> bool:
     """Whether a Spark's observed use (OS included) fits a role's declared peak.
 

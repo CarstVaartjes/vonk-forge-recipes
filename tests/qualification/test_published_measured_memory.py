@@ -16,10 +16,13 @@ from recipe_tooling.qualification.memory_need import evidence as memory_evidence
 from recipe_tooling.qualification.memory_need.args import memory_variants
 from recipe_tooling.qualification.memory_need.constants import (
     ADMISSION_MAXIMUM_PEAK_BYTES,
+    GIB,
     OS_FLOOR_BYTES,
+    SPARK_MEMORY_BYTES,
 )
 from recipe_tooling.qualification.memory_need.evidence import (
     carried_peaks,
+    creator_low_peak_bytes,
     holds_within,
     lowered_peaks,
     measured_peak_bytes,
@@ -444,3 +447,51 @@ def test_a_row_measured_under_a_larger_budget_carries_nothing() -> None:
     assert carried_peaks(recipe, smaller, digest_of(VLLM_DUAL)) == {}
     same = replaced_content(VLLM_DUAL, 90 * GB, budget=budget)
     assert carried_peaks(recipe, same, digest_of(VLLM_DUAL))
+
+
+def test_creator_low_conversion_uses_creator_reference_total_and_os_floor() -> None:
+    low = 10 * GIB
+    # Creator reporting 123.79 GiB usable converts ~2.1 GiB higher than Spark total.
+    creator_total = int(123.79 * GIB)
+    expected = creator_total - low - OS_FLOOR_BYTES
+    assert creator_low_peak_bytes(low, reference_total_bytes=creator_total) == expected
+    assert creator_low_peak_bytes(low) == SPARK_MEMORY_BYTES - low - OS_FLOOR_BYTES
+    assert (
+        creator_low_peak_bytes(low, reference_total_bytes=creator_total)
+        - creator_low_peak_bytes(low)
+        == creator_total - SPARK_MEMORY_BYTES
+    )
+    # Clamps at zero when the OS floor covers the reported use.
+    assert (
+        creator_low_peak_bytes(
+            creator_total - OS_FLOOR_BYTES + 1, reference_total_bytes=creator_total
+        )
+        == 0
+    )
+
+
+@pytest.mark.parametrize(
+    ("low", "total"),
+    [
+        (-1, 100 * GIB),
+        (10 * GIB, 0),
+        (10 * GIB, -1),
+        (101 * GIB, 100 * GIB),
+    ],
+)
+def test_creator_low_conversion_rejects_invalid_inputs(low: int, total: int) -> None:
+    with pytest.raises(ValueError):
+        creator_low_peak_bytes(low, reference_total_bytes=total)
+
+
+def test_carried_peaks_enforce_measured_peak_for_self_sizing_engines() -> None:
+    slug = "ling-3-2-air-nvfp4a16-mtp-enntity-atlas-single"
+    recipe = declaring(slug, 40 * GB)
+    assert recipe.runtime.engine not in {"vllm", "sglang"}
+    evidence = replaced_content(slug, 90 * GB)
+    measure = measured_peak_bytes(90 * GB)
+    role = recipe.topology.roles[0].name
+    assert carried_peaks(recipe, evidence, digest_of(slug)) == {role: measure}
+    (message,) = lowered_peaks(recipe, digest_of(slug), evidence)
+    assert str(measure) in message
+    assert lowered_peaks(declaring(slug, measure), digest_of(slug), evidence) == []
