@@ -1,0 +1,284 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/three-d/puppeteer"
+      },
+      "dockerfile": "adapters/three-d/puppeteer/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "huggingface.co",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "puppeteer-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "mesh-job",
+      "input": {
+        "max_bytes": 268435456,
+        "media_types": [
+          "model/gltf-binary",
+          "model/obj"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "One unrigged GLB or OBJ triangle mesh to rig and skin with Puppeteer.",
+            "extensions": [
+              ".glb",
+              ".obj"
+            ],
+            "id": "mesh",
+            "label": "Mesh",
+            "max_file_bytes": 268435456,
+            "max_files": 1,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "model/gltf-binary",
+              "model/obj"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 536870912,
+        "slots": [
+          {
+            "description": "Rigged and skinned binary glTF 2.0 mesh with predicted skeleton hierarchy and up to four bone influences per vertex.",
+            "extensions": [
+              ".glb"
+            ],
+            "id": "mesh",
+            "label": "Rigged mesh",
+            "max_file_bytes": 536870912,
+            "max_files": 1,
+            "max_total_bytes": 536870912,
+            "media_types": [
+              "model/gltf-binary"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "puppeteer-skeleton-w-diverse-pose-2af9a75294b3-f8df8dfdcc",
+          "id": "primary-001",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "puppeteer-skin-w-diverse-pose-depth1-75e36a7138b3-f62d87ab65",
+          "id": "primary-002",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "f823f0870fa19a91964cf5dc82b03dff81d763c4fc2751e1b71e6f8bfc05dbb4",
+        "kind": "model",
+        "publisher": "seed3d",
+        "slug": "puppeteer"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "shapevae-256-0391b81c3624-948d4bbd7f",
+          "id": "michelangelo-001",
+          "mount": {
+            "target": "/models/michelangelo"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "michelangelo",
+      "model": {
+        "content_sha256": "35529937beccafef7be2dddaca0def37f7af9e0c011231b8d107d9d85f06f1f0",
+        "kind": "model",
+        "publisher": "maikou",
+        "slug": "michelangelo-shapevae-256"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "model-objaverse-463efc8a3afd-6a6db692d9",
+          "id": "partfield-001",
+          "mount": {
+            "target": "/models/partfield"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "partfield",
+      "model": {
+        "content_sha256": "9d0eef4cf239d14bef7190e26dca71143c07622174ccabb4273026f3d8fd36e8",
+        "kind": "model",
+        "publisher": "mikaelaangel",
+        "slug": "partfield-objaverse"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "seed3d",
+      "maikou",
+      "mikaelaangel"
+    ],
+    "source_reference": "https://github.com/Seed3D/Puppeteer/tree/1c0f9fc6ad209667a0ec5ceac9b59964938a8b51"
+  },
+  "release": {
+    "released_at": "2026-12-30",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "model/gltf-binary"
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
+        "value": null
+      },
+      {
+        "name": "marching-cubes",
+        "setting": "marching_cubes",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "marching_cubes": {
+        "allowed_values": [
+          "true",
+          "false"
+        ],
+        "change_effect": "none",
+        "value": "true"
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 0
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 11278253011,
+            "image_bytes": 18000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 6000000000
+          },
+          "memory": {
+            "peak_bytes": 24000000000,
+            "reserve_bytes": 4000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "mesh-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/tiny.glb",
+            "input_slots": {
+              "mesh": "qualification/fixtures/tiny.glb"
+            },
+            "output_slot": "mesh",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "mesh-job"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Isabella98Liu",
+      "https://github.com/Isabella98Liu/RigAnything",
+      "https://huggingface.co/Isabellaliu/RigAnything"
+    ],
+    "summary": "Isabella98Liu is the GitHub handle of the author who publishes RigAnything (ACM SIGGRAPH TOG 2025), a template-free autoregressive rigging model for 3D assets. The inference code lives in the Isabella98Liu/RigAnything repository and the weights are published under the Isabellaliu handle on Hugging Face, released under the Adobe Research License."
+  },
+  "homepage": "https://github.com/Isabella98Liu",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/isabella98liu",
+    "huggingface.co/isabellaliu"
+  ],
+  "slug": "isabella98liu",
+  "title": "Isabella98Liu"
+}

@@ -1,0 +1,27 @@
+Puppeteer adapter third-party notices
+
+Upstream sources (all fetched and SHA-256 verified at image build time):
+  1. https://github.com/Seed3D/Puppeteer
+     Commit:  1c0f9fc6ad209667a0ec5ceac9b59964938a8b51
+     License: Apache-2.0
+  2. https://github.com/ChaoyueSong/Michelangelo (submodule skeleton/third_partys/Michelangelo)
+     Commit:  c88949f294fffccf40b191357ce669cae8694fd9
+     License: GPL-3.0
+  3. https://github.com/ChaoyueSong/PartField (submodule skinning/third_partys/PartField)
+     Commit:  9bdf4770bef0163e277ee8fd85644642ab6f6b2b
+     License: NVIDIA License (noncommercial research use only)
+
+Config-only file fetched and SHA-256 verified at image build time:
+  - https://huggingface.co/facebook/opt-350m (revision 08ab08cc4b72ff5593870b5d527cf4230323703c):
+    config.json only (no weights).
+
+The adapter files (run.py, Dockerfile, requirements.in, requirements.lock) run both rigging
+stages (skeleton generation and topology-aware skinning) directly without torchrun/DDP,
+provide a pure-PyTorch torch_scatter shim (replacing the unavailable aarch64/cu13 wheel), stub
+unused PartField dataloader/boto3 imports, and export a rigged glTF 2.0 binary via pygltflib
+instead of bpy.
+
+Model weights are not part of this build context and are mounted by the recipe from:
+  - https://huggingface.co/Seed3D/Puppeteer (revision d83b1b73cd2e1507968d3eade2d6314082c82763, Apache-2.0)
+  - https://huggingface.co/Maikou/Michelangelo (revision 8a69a699a63f6876b2948b2d771f136bb7d5c066, LGPL-3.0-only)
+  - https://huggingface.co/mikaelaangel/partfield-ckpt (revision 90b9b1e08b6a12fdcb6ee26b4854a26235e1765f, NVIDIA License)

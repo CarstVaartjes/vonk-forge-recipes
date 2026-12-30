@@ -1,0 +1,43 @@
+--extra-index-url https://download.pytorch.org/whl/cu132
+
+# Exact GB10-proven torch + CUDA 13.2 stack matching adapters/three-d/skintokens so
+# flash-attn==2.8.3.post1 compiles cleanly for sm_120 (runs on sm_121).
+torch==2.13.0
+torchvision==0.28.0
+
+# Build dependencies for flash-attn (no aarch64 CUDA 13 wheel) and mesh2sdf (C++ pybind11 sdist).
+packaging==26.3
+psutil==7.2.2
+ninja==1.13.2
+pybind11
+setuptools
+wheel
+
+# Core inference dependencies for Seed3D/Puppeteer (skeleton + skinning stages) and its
+# Michelangelo and PartField submodules. Upstream pins transformers==4.46.1 because
+# SkeletonOPTConfig/SkeletonOPTDecoder subclass OPTDecoder/OPTDecoderLayer internals.
+transformers==4.46.1
+accelerate==1.1.1
+diffusers==0.31.0
+numpy==1.26.4
+trimesh==4.5.3
+scipy
+scikit-image
+einops==0.8.2
+omegaconf==2.3.1
+timm
+lightning==2.6.6
+pyyaml
+tqdm
+easydict
+yacs
+pytz
+loguru
+pygltflib
+opencv-python-headless
+# Built from sdist with --no-build-isolation in the Dockerfile; omit torch-scatter (replaced by
+# a pure-PyTorch shim in run.py), tetgen, vtk, pymeshlab, libigl, boto3, pyrender, xformers and bpy.
+
+# vonk-agent-protocol 4.1.0 requirements (wheel installed with --no-deps).
+pydantic==2.13.5
+jsonschema==4.26.0

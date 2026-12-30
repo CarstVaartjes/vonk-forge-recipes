@@ -1,0 +1,27 @@
+{
+  "capabilities": [
+    "3d-generation"
+  ],
+  "description": "Immutable public snapshot of mikaelaangel/partfield-ckpt at 90b9b1e0: helper checkpoint model_objaverse.ckpt (about 1.2 GB) used by Puppeteer's skinning stage for per-point part features. NVIDIA License (noncommercial research and educational use only); shown for information and nothing here gates on it.",
+  "family_title": "PartField",
+  "identity": {
+    "publisher": "mikaelaangel",
+    "slug": "partfield-objaverse"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "mikaelaangel"
+    ],
+    "spdx": "LicenseRef-NVIDIA-License",
+    "url": "https://huggingface.co/mikaelaangel/partfield-ckpt/blob/90b9b1e08b6a12fdcb6ee26b4854a26235e1765f/LICENSE"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "PartField Objaverse",
+  "tags": [
+    "mikaelaangel",
+    "partfield"
+  ]
+}

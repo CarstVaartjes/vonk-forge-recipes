@@ -1,0 +1,96 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-ae2a79a06a4b-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ae2a79a06a4bc377d206ee522b5b62a28eb66cdb90c163e0825e207337ff6f64",
+      "size_bytes": 2359
+    },
+    {
+      "id": "puppeteer-skeleton-w-diverse-pose-2af9a75294b3-f8df8dfdcc",
+      "path": "skeleton_ckpts/puppeteer_skeleton_w_diverse_pose.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2af9a75294b34adde314e20a3142e025925377f31637d232456fd09acb714b43",
+      "size_bytes": 4399390278
+    },
+    {
+      "id": "puppeteer-skeleton-w-diverse-pose-bone--528613b417c1-de1a93432d",
+      "path": "skeleton_ckpts/puppeteer_skeleton_w_diverse_pose_bone_token.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "528613b417c121dccf7b970ba108c764622edc38985f676a6d73536a1a642388",
+      "size_bytes": 4401810962
+    },
+    {
+      "id": "puppeteer-skeleton-wo-diverse-pose-c811cddfb6ff-7ad4e51311",
+      "path": "skeleton_ckpts/puppeteer_skeleton_wo_diverse_pose.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c811cddfb6ff9c5f2dc6abd3666a74a4188ecd31605bcce3223630148505fc2b",
+      "size_bytes": 4399390150
+    },
+    {
+      "id": "puppeteer-skin-w-diverse-pose-depth1-75e36a7138b3-f62d87ab65",
+      "path": "skinning_ckpts/puppeteer_skin_w_diverse_pose_depth1.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "75e36a7138b3fa859ce6e62699f3856ac231968e4a65c13810a7c45a8aacc1b2",
+      "size_bytes": 1701065999
+    },
+    {
+      "id": "puppeteer-skin-w-diverse-pose-depth2-a92f14dcbbbc-fa1e47e6fe",
+      "path": "skinning_ckpts/puppeteer_skin_w_diverse_pose_depth2.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a92f14dcbbbcddc82a5cb58abdd1ce9ecddeaee8bcaafb21c8c8e792caf27a31",
+      "size_bytes": 2220982436
+    },
+    {
+      "id": "puppeteer-skin-wo-diverse-pose-depth1-c8b9f340ebe1-8d56d449dc",
+      "path": "skinning_ckpts/puppeteer_skin_wo_diverse_pose_depth1.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c8b9f340ebe1ec0d633c1d30e54dbbc9747c5d854b399dd7fcb8c5b4163675bb",
+      "size_bytes": 1701065999
+    }
+  ],
+  "format": {
+    "precision": "fp16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "seed3d",
+      "slug": "puppeteer-d83b1b73"
+    },
+    "publisher": "seed3d",
+    "slug": "puppeteer",
+    "variant": "Puppeteer",
+    "version": "Puppeteer"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Seed3D/Puppeteer",
+    "revision": "d83b1b73cd2e1507968d3eade2d6314082c82763"
+  }
+}

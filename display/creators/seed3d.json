@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Seed3D",
+      "https://github.com/Seed3D/Puppeteer",
+      "https://huggingface.co/Seed3D/Puppeteer"
+    ],
+    "summary": "Seed3D is the GitHub and Hugging Face organisation of ByteDance Seed's 3D research group. Its open-source releases include Puppeteer (NeurIPS 2025), an automatic rigging and animation framework for 3D assets built with Articulation-XL2.0, published under the Apache-2.0 licence."
+  },
+  "homepage": "https://github.com/Seed3D",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/seed3d",
+    "huggingface.co/seed3d"
+  ],
+  "slug": "seed3d",
+  "title": "Seed3D"
+}

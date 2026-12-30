@@ -1,0 +1,24 @@
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# Upstream runs on PyTorch with CUDA 12.x; no cu12x aarch64 sm_121 build exists, so use the
+# GB10-proven torch 2.14.0 on cu130 stack (matching adapters/three-d/bpt).
+torch==2.14.0
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# Inference imports of Isabella98Liu/RigAnything (model/ package) and our pure-Python glTF exporter.
+# bpy (no aarch64 wheel), open3d, pymeshlab, wandb, boto3, nvitop, videoio, plotly, matplotlib,
+# lpips, pytorch-msssim, kornia, jaxtyping, transformers, rich and apted are omitted.
+numpy==1.26.4
+einops
+easydict
+pyyaml
+trimesh==4.5.3
+scipy
+pygltflib
+tqdm
+
+# vonk-agent-protocol 4.1.0 requirements (wheel installed with --no-deps).
+pydantic==2.13.5
+jsonschema==4.26.0

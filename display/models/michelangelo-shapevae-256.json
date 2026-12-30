@@ -1,0 +1,27 @@
+{
+  "capabilities": [
+    "3d-generation"
+  ],
+  "description": "Immutable public snapshot of Maikou/Michelangelo at 8a69a699: helper checkpoint shapevae-256.ckpt (about 3.9 GB) used by Puppeteer as its frozen 3D shape encoder. LGPL-3.0.",
+  "family_title": "Michelangelo",
+  "identity": {
+    "publisher": "maikou",
+    "slug": "michelangelo-shapevae-256"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "maikou"
+    ],
+    "spdx": "LGPL-3.0-only",
+    "url": "https://huggingface.co/Maikou/Michelangelo/blob/8a69a699a63f6876b2948b2d771f136bb7d5c066/README.md"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "Michelangelo shapevae-256",
+  "tags": [
+    "maikou",
+    "michelangelo"
+  ]
+}

@@ -1,0 +1,15 @@
+RigAnything adapter third-party notices
+
+Upstream source:
+  Repository: https://github.com/Isabella98Liu/RigAnything
+  Commit:     d03cdb21dd134fa81df6b0947522469db3f78bd2
+  License:    Adobe Research License (noncommercial research use only; see LICENSE)
+
+The Dockerfile fetches the upstream source tarball at build time and verifies its SHA-256.
+The adapter files (run.py, Dockerfile, requirements.in, requirements.lock) replace bpy-based
+mesh loading and GLB export with trimesh and pygltflib for headless aarch64 execution, and fix
+the bf16/fp16 dtype mismatch in CustomCausalAttention.forward when running under bf16 autocast.
+
+Model weights are not part of this build context and are mounted by the recipe from:
+  https://huggingface.co/Isabellaliu/RigAnything (revision 30df7c0c390db1d5453c5af12da8d227c5025db6)
+under the same Adobe Research License.

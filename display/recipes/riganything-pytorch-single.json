@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "Template-free autoregressive 3D rigging on one Spark: RigAnything (Isabella98Liu, ACM SIGGRAPH TOG 2025) takes an unrigged GLB or OBJ triangle mesh and predicts a skeleton hierarchy (up to 64 joints) and per-vertex skinning weights without a fixed template, exporting a rigged and skinned binary glTF 2.0 mesh. Mesh loading and glTF export use trimesh and pygltflib instead of Blender's bpy (no aarch64 PyPI wheel), and the adapter keeps cached attention keys/values aligned with bfloat16 queries during autocast. The seed knob controls surface sampling and diffusion noise; upstream defaults to 777. The weights carry the Adobe Research License for noncommercial research use only; shown for information and nothing here gates on it. Memory is an estimate from the 2.3 GB checkpoint and autoregressive diffusion inference; the hardware try decides.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "riganything-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "seed": {
+      "description": "Random seed for surface sampling and joint diffusion; the same seed and mesh reproduce the same rig. Upstream default is 777.",
+      "label": "Seed"
+    }
+  },
+  "tags": [
+    "executable",
+    "three-d",
+    "rigging",
+    "pytorch-pipeline",
+    "single",
+    "spark"
+  ],
+  "title": "RigAnything auto-rigging PyTorch single Spark"
+}
