@@ -353,6 +353,7 @@ MINIMAL_MEDIA_PARAMETERS = {
         "clustering": "agglomerative",
         "seed": 0,
     },
+    "partuv-pytorch-single": {"threshold": 1.25, "method": "abf", "seed": 42},
     "ltx-2-19b-dev-fp4-pytorch-single": {"num-frames": 1, "num-inference-steps": 2},
     "fasth3-8step-v2-drowzeys-tensorfold-single": {"num-frames": 124},
     "fasth3-qad-v2-atakann-pytorch-single": {"num-frames": 124},

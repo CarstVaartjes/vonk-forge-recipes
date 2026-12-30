@@ -390,6 +390,7 @@
         "adapters/three-d/motiongpt3/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/partcrafter/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/partfield/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/three-d/partuv/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/atakann-fasth3-fastvideo/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/atakann-loopdvr-seg/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/drowzeys-fasth3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -1388,6 +1389,7 @@
       "adapters/three-d/meshanything-v2/glb_validation.py",
       "adapters/three-d/partcrafter/glb_validation.py",
       "adapters/three-d/partfield/glb_validation.py",
+      "adapters/three-d/partuv/glb_validation.py",
       "adapters/three-d/skintokens/glb_validation.py",
       "adapters/three-d/step1x-3d/glb_validation.py",
       "adapters/three-d/trellis2-native/glb_validation.py",
@@ -1647,6 +1649,7 @@
       "adapters/qwen/vcruz305-rexl3-qwen4-single/scan-sm121.py",
       "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
+      "adapters/three-d/partuv/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
     ],
     "adapters/_shared/sparkling-atlas-serve": [

@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/EricWang12",
+      "https://github.com/EricWang12/PartUV"
+    ],
+    "summary": "EricWang12 is the GitHub account that publishes PartUV, the official implementation of the SIGGRAPH Asia 2025 paper on part-based UV unwrapping of 3D meshes, together with its Python/CUDA pipeline and packing scripts."
+  },
+  "homepage": "https://github.com/EricWang12/PartUV",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/ericwang12"
+  ],
+  "slug": "ericwang12",
+  "title": "EricWang12"
+}

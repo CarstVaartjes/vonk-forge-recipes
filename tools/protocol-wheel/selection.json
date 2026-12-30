@@ -133,6 +133,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/three-d/partuv",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/video/atakann-fasth3-fastvideo",
       "wheel_directory": ""
     },

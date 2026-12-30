@@ -1,0 +1,16 @@
+{
+  "ours": [
+    "glb_validation.py",
+    "pack_atlas.py",
+    "patches/prepare_upstream.py",
+    "requirements.in",
+    "requirements.lock",
+    "run.py",
+    "scan-sm121.py",
+    "vonk_agent_protocol-4.1.0-py3-none-any.whl"
+  ],
+  "source": {
+    "commit": "46bad07092a9396f00d7e04ea90369ded7de3d18",
+    "repo": "EricWang12/PartUV"
+  }
+}
