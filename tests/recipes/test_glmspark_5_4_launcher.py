@@ -7,8 +7,8 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from repo_root import ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
 LAUNCHER = (
     ROOT / "adapters/glm/ajensenwaud-glmspark-5-4-tensorfold-triple/tensorfold-serve"
 )
