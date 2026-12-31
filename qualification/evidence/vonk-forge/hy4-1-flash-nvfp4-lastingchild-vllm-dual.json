@@ -30,6 +30,36 @@
         "topology": "multi"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "a7efaac15f70ff5fa83288346ebfe9af90c48ac94e00b0cf3b18b117dbc9d152",
+        "source_bundle_sha256": "7adb44ab6a39840f033fbb4b41b618801e48905f9a55b811daf3e88136a967d1",
+        "runtime_image": {
+          "build_key": "69a6913e55909f191cd984e48e768a3d95121458e69bff5e0fdb27039bdabb25",
+          "image_digest": "sha256:bbb6ace538b8c3485424b49a4c0c264df78a74f3d84fe4e163d7704328ceac52"
+        },
+        "model_digests": [
+          "93018da205af81c55eb39f8ef565985b9fdb8588877774d9bdf6c832efee3e5c"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.serving_assertion",
+      "cause_summary": "Serving checks failed; needs fix",
+      "evidence_refs": [
+        "4b135bfd3a8c1b29e4a42d13778f54482bdf8e762a59281d1b828a49a2f94d67"
+      ],
+      "tested_at": "2026-12-30T22:43:18.545283Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [
