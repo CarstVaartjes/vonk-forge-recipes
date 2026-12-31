@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/deepseek-v4-1-flash-1214-trellismx-flare-reederey87-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "cee7148c0e24b050c8b5e32db0b505cf84cbdd7d5159ef34bc6aad9eee89649a",
+        "source_bundle_sha256": "2eaf926d02c2bb0d77d1ec84ffe572377c0b638bc6184dea0403885a69b9a38a",
+        "runtime_image": {
+          "build_key": "83179aff1a71206d68384dc864e6e5192e0e21f1d011d1cb246e0180ca825b0b",
+          "image_digest": "sha256:ad6ad19bb5f7ed58654de9a6e0bab64ece2f8ebce933b00b712904240bbd9469"
+        },
+        "model_digests": [
+          "3e7b149ea8148b3e79350b6043b361777d747eef35a3992bb76428327be86153"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.recipe_failure",
+      "cause_summary": "Recipe checks failed; needs fix",
+      "evidence_refs": [
+        "792f321be09e393200991fb95e776fda66dc26087ca7150b759366999ac4b64e"
+      ],
+      "tested_at": "2026-12-31T04:42:59.467359Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ]
+}
