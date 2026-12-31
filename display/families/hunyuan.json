@@ -62,6 +62,23 @@
     {
       "about": {
         "sources": [
+          "https://github.com/Tencent-Hunyuan/Hunyuan3D-Part",
+          "https://huggingface.co/tencent/Hunyuan3D-Part"
+        ],
+        "summary": "Hunyuan3D-Part combines P3-SAM for native 3D part segmentation and bounding-box detection with a light release of X-Part for structure-coherent, part-level 3D mesh generation from a holistic input mesh."
+      },
+      "models": [
+        {
+          "slug": "hunyuan3d-part",
+          "title": "Hunyuan3D-Part"
+        }
+      ],
+      "slug": "hunyuan3d-part",
+      "title": "Hunyuan3D Part"
+    },
+    {
+      "about": {
+        "sources": [
           "https://huggingface.co/tencent/HunyuanOCR",
           "https://github.com/Tencent-Hunyuan/HunyuanOCR"
         ],

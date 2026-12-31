@@ -1,0 +1,5 @@
+# Source-only package installed after requirements.lock with:
+#   pip install --no-deps --no-build-isolation --require-hashes -r requirements-sdist.txt
+# Its build backends (scikit-build-core, pybind11, cmake, ninja) and runtime dependency
+# (numpy) are pinned in requirements.lock.
+fpsample @ https://files.pythonhosted.org/packages/51/0d/c58b12e5dd6c0880b7f420d32af317e5817c54369019c0a04eb350b47ea2/fpsample-1.0.2.tar.gz#sha256=5e25f97c03412d243767fb9e47f7b6d6c736c7ce1e9d51918894e3fd327749f2

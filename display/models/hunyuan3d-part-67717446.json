@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "3d-generation",
+    "segmentation"
+  ],
+  "description": "Tencent Hunyuan3D-Part at 67717446: native 3D part segmentation (P3-SAM) and bounding-box-guided part-level mesh generation (X-Part light release) stored as safetensors checkpoints including the embedded Sonata backbone weights.",
+  "family_title": "Hunyuan3D",
+  "identity": {
+    "publisher": "tencent",
+    "slug": "hunyuan3d-part-67717446"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "tencent"
+    ],
+    "spdx": "LicenseRef-Tencent-Hunyuan-3D-Part-Community-License",
+    "territorial_restrictions": {
+      "denied_jurisdictions": [
+        "EU",
+        "GB",
+        "KR"
+      ],
+      "notice": "The upstream Tencent Hunyuan 3D-Part Community License does not apply in the European Union, United Kingdom, or South Korea."
+    },
+    "url": "https://huggingface.co/tencent/Hunyuan3D-Part/blob/677174466c53571e8bacd5050dff5948734a1a4d/LICENSE.txt"
+  },
+  "lineage": {
+    "family": "hunyuan",
+    "generation": "Hunyuan3D",
+    "line": "hunyuan3d-part",
+    "model": "hunyuan3d-part",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "Hunyuan3D-Part",
+  "tags": [
+    "tencent",
+    "three-d",
+    "candidate"
+  ]
+}

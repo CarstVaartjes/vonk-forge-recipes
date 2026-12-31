@@ -1,0 +1,51 @@
+{
+  "alignment": "unspecified",
+  "description": "Single-Spark Hunyuan3D-Part job: one triangle mesh in, a multi-part GLB (parts.glb) and JSON part summary (parts.json) out. Supports both full P3-SAM + X-Part part generation (generate mode, the default) and P3-SAM-only part segmentation (segment mode). Replaces Sonata's spconv.pytorch SubMConv3d and torch_scatter.segment_csr calls with an exact pure-PyTorch compatibility layer, disables flash_attn in sonata.json, and omits the separate facebook/sonata download because all 453 Sonata keys are already stored inside the pinned safetensors checkpoints. Builds fpsample from sdist for CPU farthest-point prompt sampling and installs pymeshlab 2025.7.post1 for aarch64 compatibility. Loads all weights exclusively from safetensors with zero pickle deserialization and zero Hugging Face network calls. The Tencent Hunyuan 3D-Part Community License does not apply in the European Union, United Kingdom or South Korea; recorded for information, never gated.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hunyuan3d-part-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "guidance-scale": {
+      "description": "Classifier-free guidance scale for X-Part generation; negative values disable CFG (upstream default -1.0).",
+      "label": "Guidance scale"
+    },
+    "mode": {
+      "description": "Pipeline mode: generate runs P3-SAM bbox estimation followed by X-Part part generation; segment runs P3-SAM part segmentation only.",
+      "label": "Mode"
+    },
+    "num-inference-steps": {
+      "description": "Number of flow-matching denoising steps in X-Part generate mode (upstream default 50).",
+      "label": "Inference steps"
+    },
+    "octree-resolution": {
+      "description": "Marching-cubes extraction grid resolution for X-Part generate mode (minimum 256, upstream default 512).",
+      "label": "Octree resolution"
+    },
+    "prompt-num": {
+      "description": "Number of farthest-point-sampled prompt points passed to P3-SAM (upstream default 400).",
+      "label": "Prompt points"
+    },
+    "seed": {
+      "description": "Seeds point sampling, X-Part diffusion noise and per-part coloring (upstream default 42).",
+      "label": "Seed"
+    },
+    "threshold": {
+      "description": "P3-SAM post-processing mask merging threshold (upstream default 0.95).",
+      "label": "Mask threshold"
+    }
+  },
+  "tags": [
+    "executable",
+    "hunyuan3d",
+    "three-d",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "segmentation",
+    "mesh-to-mesh",
+    "native"
+  ],
+  "title": "Hunyuan3D-Part 3D part segmentation and generation PyTorch single Spark"
+}
