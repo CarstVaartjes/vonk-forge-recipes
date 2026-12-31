@@ -1,0 +1,25 @@
+{
+  "about": {
+    "differs": "Unlike its successor SkinTokens (which predicts skeleton and skinning weights jointly in one sequence), UniRig runs two separate stages: an autoregressive OPT-350m-based skeleton generator and a PTv3Object bone-point cross-attention skinning predictor.",
+    "sources": [
+      "https://huggingface.co/VAST-AI/UniRig"
+    ],
+    "summary": "UniRig is a template-free 3D automatic rigging model published by VAST-AI (SIGGRAPH 2025). Given an unrigged 3D mesh, it predicts a hierarchical skeleton and per-vertex skinning weights so humans, animals, and diverse objects can be posed and animated.",
+    "trade_offs": "Both checkpoints together are about 5.8 GB and run sequentially to fit on a single GPU. It rigs an existing mesh rather than creating 3D geometry. Its vendored Michelangelo shape encoder carries GPL-3.0-only; the UniRig weights and code are MIT."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "unirig-articulation-xl",
+          "title": "UniRig (Articulation-XL2.0)"
+        }
+      ],
+      "slug": "unirig",
+      "title": "UniRig"
+    }
+  ],
+  "slug": "unirig",
+  "title": "UniRig"
+}

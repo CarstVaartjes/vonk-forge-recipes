@@ -1,0 +1,41 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "material-refiner",
+    "controlnet-depth",
+    "sd-v1-5"
+  ],
+  "description": "Single-Spark Material Anything PBR material generation job: takes a textured or untextured 3D mesh (.glb or .obj) and an optional text prompt, runs progressive multi-view material estimation across 10 Objaverse views with confidence masks, bakes cosine-weighted UV atlases, optionally applies the UV-space material refiner, dilates UV gutters with exact Euclidean Voronoi propagation, and exports one self-contained PBR GLB containing albedo, packed roughness/metallic (R=255, G=roughness, B=metallic), and a tangent-space normal map derived from the generated bump map. Replaces upstream kaolin rasterization with PyTorch3D, CuPy JFA with SciPy distance_transform_edt, and legacy pickled ControlNet with safetensors SD 1.5 ControlNet Depth (used only when the input mesh has no base-color texture); unused bpy video and removed SD 2 inpainting post-process branches are omitted. Upstream Material Anything does not accept reference images directly; use hunyuan3d-2-1-paint-pytorch-single for image-referenced painting. Upstream repository root is MIT-licensed and acknowledges Text2Tex (CC BY-NC-SA 3.0) for helper modules (upstream provenance issue #18 remains open); estimator and refiner weights are Apache-2.0 and SD 1.5/ControlNet Depth are OpenRAIL. Recorded for information, never gated. Memory is an estimate; the hardware try decides.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "material-anything-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "num-steps": {
+      "description": "Number of diffusion denoising steps for material estimation, UV refinement, and untextured ControlNet coarse texturing.",
+      "label": "Diffusion steps"
+    },
+    "seed": {
+      "description": "Base random seed applied across PyTorch, NumPy, view estimation, UV refinement, and optional ControlNet generation.",
+      "label": "Seed"
+    },
+    "uv-refine": {
+      "description": "Run the UV-space Material Anything refiner on the baked PBR atlases before Voronoi dilation.",
+      "label": "UV refinement"
+    }
+  },
+  "tags": [
+    "executable",
+    "material-anything",
+    "material-estimation",
+    "texturing",
+    "pbr",
+    "three-d",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "native"
+  ],
+  "title": "Material Anything UV-refined PBR materials PyTorch single Spark"
+}

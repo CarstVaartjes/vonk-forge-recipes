@@ -21,7 +21,7 @@
       "Vontra"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/Vontra/Qwen3.8-27B-MLX-4bit/blob/70ae7fac63274ff2eac54152031433374cb80f2f/LICENSE"
+    "url": "https://huggingface.co/TensorFold/Qwen3.8-27B-MLX-4bit/blob/70ae7fac63274ff2eac54152031433374cb80f2f/LICENSE"
   },
   "lineage": {
     "base_model": "Qwen/Qwen3.8-27B",

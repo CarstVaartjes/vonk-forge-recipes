@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/3DTopia",
+      "https://github.com/3DTopia/MaterialAnything",
+      "https://huggingface.co/xanderhuang/material_estimator",
+      "https://huggingface.co/xanderhuang/material_refiner"
+    ],
+    "summary": "3DTopia publishes open 3D generation and material research repositories, including Material Anything (CVPR 2025 Highlight), which estimates delit albedo, roughness, metallic, and bump PBR maps across textured and untextured 3D meshes with a UV-space diffusion refiner."
+  },
+  "homepage": "https://github.com/3DTopia",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/3dtopia"
+  ],
+  "slug": "3dtopia",
+  "title": "3DTopia"
+}

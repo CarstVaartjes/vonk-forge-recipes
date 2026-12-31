@@ -1,0 +1,33 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [],
+  "description": "Template-free 3D auto-rigging and skinning on one Spark: UniRig (VAST-AI / Tsinghua, SIGGRAPH 2025) runs its two-stage Articulation-XL2.0 pipeline (autoregressive OPT-350m-based skeleton generation conditioned on Michelangelo shape latents, then PTv3Object bone-point cross-attention skinning) in separate subprocesses to release skeleton memory before skinning, exporting a rigged and skinned binary glTF 2.0 mesh. Pure-PyTorch and pure-NumPy shims in the adapter replace unavailable Linux aarch64 / CUDA 13 dependencies (spconv.SubMConv3d in KRSC weight layout, torch_scatter.segment_csr, torch_cluster.fps, flash_attn via SDPA, and pyrender/open3d voxelization), and pygltflib replaces bpy for headless GLB export. UniRig code and checkpoints are MIT; its vendored Michelangelo encoder is GPL-3.0-only. Memory is an estimate for the two sequential stages; the hardware try decides.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "unirig-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "num_beams": {
+      "description": "Beam width for autoregressive skeleton generation (upstream default is 15).",
+      "label": "Beam width"
+    },
+    "seed": {
+      "description": "Random seed for skeleton generation and surface sampling; upstream default is 0.",
+      "label": "Seed"
+    },
+    "voxel_grid": {
+      "description": "Voxel grid resolution used to compute geodesic voxel skinning priors before neural refinement.",
+      "label": "Voxel grid"
+    }
+  },
+  "tags": [
+    "executable",
+    "three-d",
+    "rigging",
+    "pytorch-pipeline",
+    "single",
+    "spark"
+  ],
+  "title": "UniRig auto-rigging PyTorch single Spark"
+}

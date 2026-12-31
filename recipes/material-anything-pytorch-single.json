@@ -1,0 +1,320 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/three-d/material-anything"
+      },
+      "dockerfile": "adapters/three-d/material-anything/Dockerfile",
+      "network": {
+        "hosts": [
+          "github.com",
+          "codeload.github.com",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "material-anything-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "mesh-job",
+      "input": {
+        "max_bytes": 251674624,
+        "media_types": [
+          "model/gltf-binary",
+          "model/obj",
+          "text/plain"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "Textured or untextured 3D mesh (.glb or .obj). Existing UVs and baseColorTexture are preserved when present; otherwise UVs are unwrapped with xatlas and coarse RGB views are synthesized with SD 1.5 ControlNet Depth.",
+            "extensions": [
+              ".glb",
+              ".obj"
+            ],
+            "id": "mesh",
+            "label": "3D mesh",
+            "max_file_bytes": 251658240,
+            "max_files": 1,
+            "max_total_bytes": 251658240,
+            "media_types": [
+              "model/gltf-binary",
+              "model/obj"
+            ],
+            "min_files": 1
+          },
+          {
+            "description": "Optional UTF-8 text prompt used for coarse depth-conditioned view generation when the input mesh has no base-color texture.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "prompt",
+            "label": "Prompt",
+            "max_file_bytes": 16384,
+            "max_files": 1,
+            "max_total_bytes": 16384,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 0
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 536870912,
+        "slots": [
+          {
+            "description": "One self-contained PBR GLB with embedded baseColorTexture (albedo), metallicRoughnessTexture (R=255, G=roughness, B=metallic), and normalTexture derived from the generated bump map.",
+            "extensions": [
+              ".glb"
+            ],
+            "id": "mesh",
+            "label": "PBR mesh",
+            "max_file_bytes": 536870912,
+            "max_files": 1,
+            "max_total_bytes": 536870912,
+            "media_types": [
+              "model/gltf-binary"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "est-",
+        "include": "*",
+        "mount": {
+          "target": "/models/material-estimator"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "5a57cc510e9c7280e0c46d9946943f369585b5f6c4787c3daae00d68716cdbd3",
+        "kind": "model",
+        "publisher": "xanderhuang",
+        "slug": "material-estimator-dcd4e4c2"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "ref-",
+        "include": "*",
+        "mount": {
+          "target": "/models/material-refiner"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "material-refiner",
+      "model": {
+        "content_sha256": "eb668033a88419269a94592fa32f429c725b6f1f4ba4bb9690ad9007b3d2d03d",
+        "kind": "model",
+        "publisher": "xanderhuang",
+        "slug": "material-refiner-489b7c4a"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "cnd-",
+        "include": "*",
+        "mount": {
+          "target": "/models/controlnet-depth"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "controlnet-depth",
+      "model": {
+        "content_sha256": "097503dc3997d7b9f45c73526bf58ad2aa741afe1c31a7f14c5af0cb56cc3ea7",
+        "kind": "model",
+        "publisher": "lllyasviel",
+        "slug": "sd-controlnet-depth-35e42a3e"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "sd15-",
+        "include": "*",
+        "mount": {
+          "target": "/models/sd-v1-5"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "sd-v1-5",
+      "model": {
+        "content_sha256": "0a14626dc08a6969eaba63eb79dbfb7773f2b72179f3e89405fcb7de1ff96e6d",
+        "kind": "model",
+        "publisher": "stable-diffusion-v1-5",
+        "slug": "stable-diffusion-v1-5-451f4fe1"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "3DTopia",
+      "xanderhuang",
+      "lllyasviel",
+      "runwayml"
+    ],
+    "source_reference": "https://github.com/3DTopia/MaterialAnything/tree/be3d6b32a195f968540abc2ee106dc02d4b07479"
+  },
+  "release": {
+    "released_at": "2026-12-31",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "entrypoint",
+        "setting": null,
+        "value": "/opt/vonk/source/run.py"
+      },
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "model/gltf-binary"
+      },
+      {
+        "name": "seed",
+        "setting": "seed",
+        "value": null
+      },
+      {
+        "name": "num-steps",
+        "setting": "num-steps",
+        "value": null
+      },
+      {
+        "name": "uv-refine",
+        "setting": "uv-refine",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "num-steps": {
+        "change_effect": "none",
+        "maximum": 100,
+        "minimum": 1,
+        "value": 50
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": 0,
+        "value": 42
+      },
+      "uv-refine": {
+        "allowed_values": [
+          "on",
+          "off"
+        ],
+        "change_effect": "none",
+        "value": "on"
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 12734116923,
+            "image_bytes": 20000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 32000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "mesh-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/tiny.glb",
+            "input_slots": {
+              "mesh": "qualification/fixtures/tiny.glb"
+            },
+            "output_slot": "mesh",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "mesh-job"
+    }
+  }
+}

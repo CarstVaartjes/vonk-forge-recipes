@@ -1,7 +1,7 @@
 # Blackwellboy's Ocean's 12 B.E. (Blackwellboy/dsv41-1214-oceans12-be): dealignai's uncensored DeepSeek-V4.1-Flash-1214 JANGHT 3.0
 # on two DGX Sparks with a tuned build of jjang-ai's janght-cuda engine (MIT): libds41j.so (the ds41j CUDA engine), ds41j_pack
-# (the packer that cuts one share per Spark from the Hugging Face checkpoint), ds41j_worker (rank 1) and ds41-serve (rank 0's
-# OpenAI/Anthropic server, which janght-cuda derives from knapcio's ds41-fast, MIT).
+# (the packer that cuts one share per Spark from the Hugging Face checkpoint), ds41j_worker (rank 1) and janght-serve (rank 0's
+# OpenAI/Anthropic API server from janght-cuda; earlier builds used ds41-serve from knapcio's ds41-fast).
 #
 # The creator ships no source for his build and no image: the prebuilt aarch64 CUDA 13 files are one archive in his repository,
 # engine/oceans12-engine.tar.gz, which his install.sh checks against engine/engine.sha256 and unpacks. This does the same: it
@@ -12,9 +12,9 @@
 # the driver library comes from the host), its linux/arm64 image by digest. libibverbs1 + ibverbs-providers: the engine links
 # libibverbs for its RoCE transport over the two ConnectX-7 rails (install.sh requires both); python3: the start meeting.
 # Thin layer on top: the Vonk placement wrapper (janght-serve), the start meeting (chunk_meet.py) and the non-root user.
-ARG OCEANS12_COMMIT=69e0e95863d19a6653ebea7a60c6c3df4947bd1a
-ARG OCEANS12_ARCHIVE_SHA256=6a09fc10f2b5d94c94c86a41f638879d0ef9e2b587b951d2a774010aba1a02c1
-ARG OCEANS12_ENGINE_SHA256=2533989123742411fbdaf36017ff623e6c2f7296c92051ed373aac831ad4be40
+ARG OCEANS12_COMMIT=e716b0cc6e5731fcf86a291026934d7b1eea8c6b
+ARG OCEANS12_ARCHIVE_SHA256=5cd474cb2baab3e1b6cca21a175b7e55cc81200d502562f1907839239e4572bf
+ARG OCEANS12_ENGINE_SHA256=4df75dfd6d7d215d585b6af3a32a6098da5b5ca139b1495b74d4e7af75349f4e
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS engine
 ARG OCEANS12_COMMIT
@@ -33,8 +33,8 @@ RUN test "$(uname -m)" = aarch64 \
     && grep -q "^${OCEANS12_ENGINE_SHA256}  oceans12-engine.tar.gz\$" /src/engine/engine.sha256 \
     && echo "${OCEANS12_ENGINE_SHA256}  /src/engine/oceans12-engine.tar.gz" | sha256sum -c - \
     && tar -xzf /src/engine/oceans12-engine.tar.gz -C /opt/janght \
-    && for f in ds41-serve ds41j_pack ds41j_worker libds41j.so; do test -f "/opt/janght/$f"; done \
-    && chmod 0755 /opt/janght/ds41-serve /opt/janght/ds41j_pack /opt/janght/ds41j_worker /opt/janght/libds41j.so
+    && for f in janght-serve ds41j_pack ds41j_worker libds41j.so; do test -f "/opt/janght/$f"; done \
+    && chmod 0755 /opt/janght/janght-serve /opt/janght/ds41j_pack /opt/janght/ds41j_worker /opt/janght/libds41j.so
 # Build-time sm_121 kernel scan (scan-sm121.py; rules in docs/recipe-authoring.md): the engine's device code must carry an image
 # a GB10 loads.
 COPY scan-sm121.py /opt/vonk-build/scan-sm121.py
@@ -56,10 +56,10 @@ RUN apt-get update \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 COPY --from=engine /opt/janght/ /opt/janght/
 COPY --from=engine /src/NOTICE.md /src/licenses/ds41-fast.txt /src/licenses/janght-cuda.txt \
-     /src/licenses/webp-reader.txt /usr/share/doc/oceans12/
+     /src/licenses/janght-serve-packages.txt /usr/share/doc/oceans12/
 # libcuda (the driver) comes from the host at run time; ds41j_worker finds libds41j.so through LD_LIBRARY_PATH, as the creator
 # starts it.
-RUN ! LD_LIBRARY_PATH=/opt/janght ldd /opt/janght/libds41j.so /opt/janght/ds41-serve /opt/janght/ds41j_worker \
+RUN ! LD_LIBRARY_PATH=/opt/janght ldd /opt/janght/libds41j.so /opt/janght/janght-serve /opt/janght/ds41j_worker \
       /opt/janght/ds41j_pack | grep "not found" | grep -v -e libcuda.so -e libnvidia
 COPY --chmod=0755 janght-serve /opt/vonk/bin/janght-serve
 COPY --chmod=0644 chunk_meet.py /opt/vonk/bin/chunk_meet.py

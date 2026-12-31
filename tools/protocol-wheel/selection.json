@@ -117,6 +117,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/three-d/material-anything",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/three-d/meshanything-v2",
       "wheel_directory": ""
     },
@@ -146,6 +150,10 @@
     },
     {
       "context": "adapters/three-d/riganything",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/three-d/unirig",
       "wheel_directory": ""
     },
     {

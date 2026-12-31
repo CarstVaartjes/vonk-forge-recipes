@@ -2,7 +2,7 @@
 
 ``janght-serve`` packs this rank's half once from the read-only checkpoint (staged, then renamed into place), meets the
 other rank to agree on the creator's prompt-reading chunk from the smaller MemAvailable of the two Sparks (the meeting is
-the start gate), and runs ds41-serve (rank 0) or ds41j_worker (rank 1) with the creator's environment.
+the start gate), and runs janght-serve (rank 0) or ds41j_worker (rank 1) with the creator's environment.
 """
 
 import importlib.util
@@ -33,8 +33,11 @@ head -c "$((10 + rank - ${SHORT_PACK:-0}))" /dev/zero > "$out/rank$rank.ds41j"
 FAKE_ENGINE = """#!/bin/bash
 echo "$(basename "$0") $* ENV $DS41J_PREFILL_CHUNK $DS41_MAX_MODEL_LEN $DS41_KV_TOKENS $DS41J_KV_POOL_TOKENS $DS41_MAX_SLOTS" \
   "$DS41_MIN_FREE_MIB $DS41J_RAM_PREFIX_GIB $DS41J_PROFILE $DS41J_ENGRAM_DIR $DS41J_TRIM_OFF $DS41J_TRIM_ON $LD_LIBRARY_PATH" \
-  "$DS41J_CKPT_MAX $DS41_VISION_HOST_MIB $DS41J_ANSWER_TURNS $DS41J_JOIN_READS $DS41J_PREFIX_SNAPSHOTS $DS41J_RETRY_HEAD" \
-  "$DS41_DEFAULT_TOP_P $DS41_DEFAULT_TOP_K" >> "$LOG"
+  "$DS41J_CKPT_MAX $DS41J_GRAPH_SETS $DS41J_ENGRAM_CACHE_MIB $MALLOC_MMAP_THRESHOLD_ $DS41_VISION_HOST_MIB" \
+  "$DS41J_ANSWER_TURNS $DS41J_JOIN_READS $DS41J_COPY_MS $DS41J_SPARK_MOE_GROUPED $DS41J_PF_ALIGN" \
+  "$DS41J_PF_JANGHT_FP4 $DS41J_PF_MXFP4_K64 $DS41J_PF_DENSE_NVFP4 $DS41J_PF_ATTN_NVFP4" \
+  "$DS41J_PF_LEAN $DS41J_PF_OUT_HOIST $DS41J_PF_PIECES $DS41J_MOE_SPLIT $DS41J_FINISH_TOGETHER" \
+  "$DS41_DEFAULT_TOP_P $DS41_DEFAULT_TOP_K ${DS41J_PREFIX_SNAPSHOTS:-unset} ${DS41J_RETRY_HEAD:-unset}" >> "$LOG"
 """
 CHECKPOINT_FILES = (
     "config.json",
@@ -76,7 +79,7 @@ class Pair:
             (self.ckpt / name).write_text(f'{{"{name}": 1}}')
         engine = tmp_path / "janght"
         _fake(engine / "ds41j_pack", FAKE_PACK)
-        _fake(engine / "ds41-serve", FAKE_ENGINE)
+        _fake(engine / "janght-serve", FAKE_ENGINE)
         _fake(engine / "ds41j_worker", FAKE_ENGINE)
         self.engine = engine
         self.bin = tmp_path / "bin"
@@ -163,7 +166,7 @@ def pair(tmp_path: Path) -> Pair:
 
 def _engine_line(log: list[str]) -> tuple[list[str], list[str]]:
     line = next(
-        entry for entry in log if entry.startswith(("ds41-serve ", "ds41j_worker "))
+        entry for entry in log if entry.startswith(("janght-serve ", "ds41j_worker "))
     )
     words = line.split()
     return words[1 : words.index("ENV")], words[words.index("ENV") + 1 :]
@@ -203,14 +206,29 @@ def test_both_ranks_pack_meet_on_the_smaller_memory_and_start_the_creators_launc
         "0",
         "0",
         f"{pair.engine}:/usr/local/cuda/lib64",
-        "160",
+        "64",
+        "32",
+        "256",
+        "1048576",
         "256",
         "1",
         "2048",
+        "31.5,49.2,71.0,90.0,105.5,149.0",
+        "2",
+        "16",
+        "0",
+        "0",
+        "0",
+        "0",
         "1",
         "1",
+        "2",
+        "3",
+        "2",
         "0.95",
         "20",
+        "unset",
+        "unset",
     ]
     serve, env = _engine_line(pair.log(0))
     assert env == expected_env

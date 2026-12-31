@@ -118,10 +118,10 @@
       "MiaAI-Lab",
       "drowzeys (Keys)"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/2e698ac023dcfc1324e90c1f2e87aa4ae5c071f3"
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/277beedba39877b0e10c00121c728d6782bdf1d7"
   },
   "release": {
-    "released_at": "2026-12-28",
+    "released_at": "2026-12-30",
     "version": "1.10.0"
   },
   "runtime": {

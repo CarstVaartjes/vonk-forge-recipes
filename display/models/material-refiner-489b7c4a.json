@@ -1,0 +1,30 @@
+{
+  "capabilities": [
+    "material-estimation"
+  ],
+  "description": "Immutable public snapshot of xanderhuang/material_refiner at 489b7c4a: Material Anything's UV-space triple-head Stable Diffusion 2.1 refiner in safetensors format, conditioned on canonical 3D UV coordinate maps and baked albedo, roughness/metallic, and bump atlases. Apache-2.0.",
+  "family_title": "Material Anything",
+  "identity": {
+    "publisher": "xanderhuang",
+    "slug": "material-refiner-489b7c4a"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "xanderhuang",
+      "3DTopia"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/xanderhuang/material_refiner/blob/489b7c4a2937392af2efb74931194af7f0040b06/README.md"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "Material Anything UV Refiner",
+  "tags": [
+    "material-anything",
+    "xanderhuang",
+    "pbr",
+    "three-d"
+  ]
+}

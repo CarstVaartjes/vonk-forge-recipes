@@ -1,0 +1,61 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-28bd016e7f51-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "28bd016e7f515d116e5a5f373818922c4864f8b70f18455c861ea337bbbf433c",
+      "size_bytes": 2947
+    },
+    {
+      "id": "model-d8cf9b42d56e-15a34f0b12",
+      "path": "skeleton/articulation-xl_quantization_256/model.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d8cf9b42d56e7bc316d293597ecf8c4c39a8631cdd44a261ecf388242fabd0f4",
+      "size_bytes": 1439617174
+    },
+    {
+      "id": "model-9d40cf42fb9d-8a40ca665f",
+      "path": "skin/articulation-xl/model.ckpt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9d40cf42fb9d4c10d8b373d9f4f557c6fbbc5ebacae7ae6b3dce5a0d8a18bc33",
+      "size_bytes": 4375464854
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "vast-ai",
+      "slug": "unirig"
+    },
+    "publisher": "vast-ai",
+    "slug": "unirig",
+    "variant": "Articulation-XL2.0",
+    "version": "Articulation-XL2.0"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "repository": "https://huggingface.co/VAST-AI/UniRig",
+    "revision": "36842e2b5947e9e60f89275b83208c8e74071c63"
+  }
+}

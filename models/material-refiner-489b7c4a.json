@@ -1,0 +1,159 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-4bcf87ecfbbb-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4bcf87ecfbbb8e07a01b21415a970c8b53a5283bf6872b657040d3f45c9241f7",
+      "size_bytes": 31
+    },
+    {
+      "id": "preprocessor-config-ce945ef831c9-ace603b1da",
+      "path": "feature_extractor/preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ce945ef831c9972c135b5b198a03d8eeb70478cd69c0238f24caf1903a9965e6",
+      "size_bytes": 780
+    },
+    {
+      "id": "model-index-a495db652ccf-ee03ace9a3",
+      "path": "model_index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a495db652ccf4ff6470ab73e4636d3a1d8ed22f16900d4096c10de9ae7e57cf9",
+      "size_bytes": 662
+    },
+    {
+      "id": "scheduler-config-228935535813-67ecb3dc37",
+      "path": "scheduler/scheduler_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2289355358138a09efdb5a92d18162b4195b16cc93ee81bffd51d1327a4e59a7",
+      "size_bytes": 525
+    },
+    {
+      "id": "config-3d8aba9fe6ca-bcfd37e83e",
+      "path": "text_encoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3d8aba9fe6ca9d3bdf611e6399f12f71ac0c3a35930db080de8ef9778d95ebe2",
+      "size_bytes": 610
+    },
+    {
+      "id": "model-bc1827c46545-c8edafe2db",
+      "path": "text_encoder/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "bc1827c465450322616f06dea41596eac7d493f4e95904dcb51f0fc745c4e13f",
+      "size_bytes": 680820392
+    },
+    {
+      "id": "merges-9fd691f7c803-ebbb0f71ea",
+      "path": "tokenizer/merges.txt",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "size_bytes": 524619
+    },
+    {
+      "id": "special-tokens-map-f118ab3a9832-9a6c011314",
+      "path": "tokenizer/special_tokens_map.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+      "size_bytes": 460
+    },
+    {
+      "id": "tokenizer-config-516314ccab66-47a6faaf45",
+      "path": "tokenizer/tokenizer_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "516314ccab66918d7cb647480ac27abd3520d14e1e5825aac99f50c851c16071",
+      "size_bytes": 855
+    },
+    {
+      "id": "vocab-e089ad92ba36-8c35116cc3",
+      "path": "tokenizer/vocab.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "size_bytes": 1059962
+    },
+    {
+      "id": "config-3a1499e68fe2-479c438b53",
+      "path": "unet/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3a1499e68fe20305ec04830a94a94b798a3dbb72d5117fad02d4826bade75ece",
+      "size_bytes": 1962
+    },
+    {
+      "id": "diffusion-pytorch-model-a9ff8da2ed0c-8fb9f5bde2",
+      "path": "unet/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a9ff8da2ed0c78aae09a87cc5ba86445276cd7cddb9f7515a4c804b0fdb63f7f",
+      "size_bytes": 3727601824
+    },
+    {
+      "id": "config-85079115d60d-101abd63da",
+      "path": "vae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "85079115d60d48872952fcb69d71b8965dac8e0d23e524f094b82dcfe80502ba",
+      "size_bytes": 703
+    },
+    {
+      "id": "diffusion-pytorch-model-3e4c08995484-86e9ee3b4f",
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3e4c08995484ee61270175e9e7a072b66a6e4eeb5f0c266667fe1f45b90daf9a",
+      "size_bytes": 167335342
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "xanderhuang",
+      "slug": "material-refiner-489b7c4a"
+    },
+    "publisher": "xanderhuang",
+    "slug": "material-refiner-489b7c4a",
+    "variant": "489b7c4a",
+    "version": "489b7c4a"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/xanderhuang/material_refiner",
+    "revision": "489b7c4a2937392af2efb74931194af7f0040b06"
+  }
+}

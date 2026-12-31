@@ -340,6 +340,7 @@ MINIMAL_MEDIA_PARAMETERS = {
     "meshanything-v2-pytorch-single": {"sampling": "greedy", "seed": 0},
     "puppeteer-pytorch-single": {"marching_cubes": "true", "seed": 0},
     "riganything-pytorch-single": {"seed": 777},
+    "unirig-pytorch-single": {"num_beams": 1, "seed": 0, "voxel_grid": 32},
     "hunyuan-video-15-distilled-diffusers-single": {
         "num-frames": 1,
         "num-inference-steps": 2,
@@ -357,6 +358,11 @@ MINIMAL_MEDIA_PARAMETERS = {
         "prompt-num": 400,
         "threshold": 0.95,
         "seed": 42,
+    },
+    "material-anything-pytorch-single": {
+        "num-steps": 2,
+        "seed": 42,
+        "uv-refine": "on",
     },
     "partcrafter-pytorch-single": {"num-parts": 2, "seed": 0},
     "partfield-pytorch-single": {

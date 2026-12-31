@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "3d-generation"
+  ],
+  "description": "Immutable public snapshot at 36842e2b containing the Articulation-XL2.0 skeleton and skinning checkpoints.",
+  "family_title": "UniRig",
+  "identity": {
+    "publisher": "vast-ai",
+    "slug": "unirig"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vast-ai"
+    ],
+    "spdx": "MIT",
+    "territorial_restrictions": null,
+    "url": "https://huggingface.co/VAST-AI/UniRig/blob/36842e2b5947e9e60f89275b83208c8e74071c63/README.md"
+  },
+  "lineage": {
+    "family": "unirig",
+    "generation": "UniRig",
+    "line": "unirig",
+    "model": "unirig-articulation-xl",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "UniRig",
+  "tags": [
+    "vast-ai",
+    "three-d",
+    "rigging",
+    "candidate"
+  ]
+}

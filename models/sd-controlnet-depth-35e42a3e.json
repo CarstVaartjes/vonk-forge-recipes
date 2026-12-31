@@ -1,0 +1,60 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-b2a460eec207-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b2a460eec2071476f62eec9213358eeecc0d825a38bb0c993ee27b0f325ff4b6",
+      "size_bytes": 1529
+    },
+    {
+      "id": "readme-936e4e93bed1-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "936e4e93bed1e1eba462e0b4c025fa6d008d12664cc17adb3e7e5675efea5442",
+      "size_bytes": 11472
+    },
+    {
+      "id": "config-dbeca6e56d93-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "dbeca6e56d9319a78d6a63758887334a6143bd270e590864b8182b0139d1a18c",
+      "size_bytes": 920
+    },
+    {
+      "id": "diffusion-pytorch-model-4fce65f38e8f-5484ca898a",
+      "path": "diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4fce65f38e8f034093a37fa7855e5f083c0467774749aa463ad3bdd17e9f462f",
+      "size_bytes": 1445157124
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "lllyasviel",
+      "slug": "sd-controlnet-depth-35e42a3e"
+    },
+    "publisher": "lllyasviel",
+    "slug": "sd-controlnet-depth-35e42a3e",
+    "variant": "35e42a3e",
+    "version": "35e42a3e"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/lllyasviel/sd-controlnet-depth",
+    "revision": "35e42a3ea49845b3c76f202f145f257b9fb1b7d4"
+  }
+}

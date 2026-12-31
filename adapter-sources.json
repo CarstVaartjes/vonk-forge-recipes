@@ -386,6 +386,7 @@
         "adapters/three-d/hunyuan3d-part/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/hy-motion/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/kimodo/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/three-d/material-anything/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/meshanything-v2/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/motionbricks/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/motiongpt3/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -394,6 +395,7 @@
         "adapters/three-d/partuv/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/puppeteer/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/riganything/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/three-d/unirig/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/atakann-fasth3-fastvideo/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/atakann-loopdvr-seg/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/drowzeys-fasth3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -1390,6 +1392,7 @@
       "adapters/three-d/bpt/glb_validation.py",
       "adapters/three-d/hunyuan3d-2-1/glb_validation.py",
       "adapters/three-d/hunyuan3d-omni/glb_validation.py",
+      "adapters/three-d/material-anything/glb_validation.py",
       "adapters/three-d/meshanything-v2/glb_validation.py",
       "adapters/three-d/partcrafter/glb_validation.py",
       "adapters/three-d/hunyuan3d-part/glb_validation.py",
@@ -1400,7 +1403,8 @@
       "adapters/three-d/skintokens/glb_validation.py",
       "adapters/three-d/step1x-3d/glb_validation.py",
       "adapters/three-d/trellis2-native/glb_validation.py",
-      "adapters/three-d/triposg/glb_validation.py"
+      "adapters/three-d/triposg/glb_validation.py",
+      "adapters/three-d/unirig/glb_validation.py"
     ],
     "adapters/_shared/inkling-forced-tool-grammar.py": [
       "adapters/inkling/atakann-inkling2-mini-sglang-single/inkling-forced-tool-grammar.py",
