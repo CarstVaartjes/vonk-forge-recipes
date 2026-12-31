@@ -637,8 +637,12 @@ def _skeleton_checkpoint_globals() -> list[Any]:
 
 
 def _skin_checkpoint_globals() -> list[Any]:
-    """Minimal safe globals observed in ``skin/articulation-xl/model.ckpt``."""
-    return [OrderedDict, Box]
+    """Minimal safe globals observed in ``skin/articulation-xl/model.ckpt``.
+
+    Maps ``box.box.Box`` (a ``dict`` subclass rejected by ``WeightsUnpickler`` on ``SETITEM``)
+    to ``collections.OrderedDict``; inference reads only ``checkpoint["state_dict"]``.
+    """
+    return [OrderedDict, (OrderedDict, "box.box.Box")]
 
 
 def _load_state_dict(ckpt_path: Path, safe_globs: list[Any]) -> dict[str, torch.Tensor]:

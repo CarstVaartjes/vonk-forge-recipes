@@ -244,7 +244,10 @@ def test_all_shims_register_modules_with_spec(
 
 def test_checkpoint_safe_globals_contracts(adapter: Any) -> None:
     assert adapter._skeleton_checkpoint_globals() == [OrderedDict]
-    assert adapter._skin_checkpoint_globals() == [OrderedDict, adapter.Box]
+    assert adapter._skin_checkpoint_globals() == [
+        OrderedDict,
+        (OrderedDict, "box.box.Box"),
+    ]
 
 
 def test_sanitize_skeleton_enforces_root_and_topological_order(adapter: Any) -> None:
