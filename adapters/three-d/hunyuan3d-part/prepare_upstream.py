@@ -12,8 +12,11 @@ instead of silently running unpatched code:
    - resolve ``../P3-SAM`` relative to ``__file__`` instead of the process working directory;
    - drop the hardcoded ``point_num = 100000`` / ``prompt_num = 400`` overrides inside
      ``mesh_sam`` so caller-provided controls take effect (defaults remain 100000 / 400);
-   - use ceiling division ``(prompt_num + bs - 1) // bs`` so multiples of 64 do not issue an
-     empty prompt batch.
+   - lower the prompt batch size ``bs = 64`` to ``bs = 8`` so P3-SAM's ``YSAM.forward``
+     (which promotes concatenated ``[100000, bs, ...]`` tensors to fp32) stays well within
+     the container memory budget;
+   - use ceiling division ``(prompt_num + bs - 1) // bs`` so multiples of ``bs`` do not issue
+     an empty prompt batch.
 """
 
 from __future__ import annotations
@@ -68,6 +71,11 @@ def patch_auto_mask_api(root: Path) -> None:
         path,
         "    point_num = 100000\n    prompt_num = 400\n",
         "    # point_num and prompt_num come from mesh_sam arguments.\n",
+    )
+    replace_exact(
+        path,
+        "        bs = 64\n",
+        "        bs = 8\n",
     )
     replace_exact(
         path,
