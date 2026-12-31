@@ -1,0 +1,292 @@
+diff --git a/vllm/models/mistral/mistral_large5/nvidia/gdp.py b/vllm/models/mistral/mistral_large5/nvidia/gdp.py
+index 87fa984..18ec421 100644
+--- a/vllm/models/mistral/mistral_large5/nvidia/gdp.py
++++ b/vllm/models/mistral/mistral_large5/nvidia/gdp.py
+@@ -7,6 +7,7 @@ per token (Gated DeltaProduct, `linear_num_householder > 1`): the linear-attenti
+ mixer of ML5 and of native trunks whose ragged_attention has GDP layers.
+ KDA is in `mistral_kda_linear_attn`."""
+ 
++import ctypes
+ import functools
+ import inspect
+ import os
+@@ -102,6 +103,167 @@ from vllm.v1.attention.backends.utils import NULL_BLOCK_ID
+ 
+ logger = init_logger(__name__)
+ 
++_NEMO_GDP_CUDA = os.environ.get("NEMO_GDP_CUDA") == "1"
++_NEMO_GDP_CUDA_REC = _NEMO_GDP_CUDA and os.environ.get("NEMO_GDP_CUDA_REC", "1") == "1"
++_NEMO_GDP_CUDA_NORM = _NEMO_GDP_CUDA and os.environ.get("NEMO_GDP_CUDA_NORM", "1") == "1"
++_GDP_CUDA_LIB = None
++_GDP_REC_LOGGED = False
++_GDP_NORM_LOGGED = False
++
++
++def _get_gdp_cuda_lib():
++    global _GDP_CUDA_LIB
++    if _GDP_CUDA_LIB is None:
++        path = os.environ.get(
++            "NEMO_GDP_CUDA_LIB",
++            "/opt/sglang/lib/python3.12/site-packages/nemo_gdp_cuda/libnemo_gdp_cuda.so",
++        )
++        lib = ctypes.CDLL(path)
++        lib.gdp_rec_w4r4_run.argtypes = (
++            [ctypes.c_void_p] * 12
++            + [ctypes.c_int] * 5
++            + [ctypes.c_int64] * 16
++            + [ctypes.c_float]
++            + [ctypes.c_int] * 3
++            + [ctypes.c_void_p]
++        )
++        lib.gdp_rec_w4r4_run.restype = ctypes.c_int
++        lib.rmsnorm_gated_64_run.argtypes = (
++            [ctypes.c_void_p] * 4
++            + [ctypes.c_int] * 2
++            + [ctypes.c_int64] * 3
++            + [ctypes.c_float, ctypes.c_int, ctypes.c_void_p]
++        )
++        lib.rmsnorm_gated_64_run.restype = ctypes.c_int
++        _GDP_CUDA_LIB = lib
++    return _GDP_CUDA_LIB
++
++
++def _try_gdp_decode_cuda(
++    q: torch.Tensor,
++    k: torch.Tensor,
++    v: torch.Tensor,
++    g: torch.Tensor,
++    beta: torch.Tensor,
++    state: torch.Tensor,
++    state_indices: torch.Tensor,
++    query_start_loc: torch.Tensor,
++    num_accepted_tokens: torch.Tensor | None,
++    output: torch.Tensor,
++    a_log: torch.Tensor | None,
++    dt_bias: torch.Tensor | None,
++    decay_lower_bound: float | None,
++) -> bool:
++    global _GDP_REC_LOGGED
++    num_tokens = q.shape[0]
++    heads = q.shape[1] if q.ndim == 3 else 0
++    if (
++        a_log is None
++        or dt_bias is None
++        or heads <= 0
++        or q.shape != (num_tokens, heads, 128)
++        or k.shape != (num_tokens, heads, 3, 128)
++        or v.shape != (num_tokens, heads, 3, 64)
++        or g.shape != (num_tokens, heads)
++        or beta.shape != (num_tokens, heads, 3)
++        or output.shape != (num_tokens, heads, 64)
++        or state.shape[1:] != (heads, 64, 128)
++        or state.dtype != torch.float32
++        or q.dtype != torch.bfloat16
++        or k.dtype != torch.bfloat16
++        or v.dtype != torch.bfloat16
++        or output.dtype != torch.bfloat16
++        or g.dtype not in (torch.bfloat16, torch.float32)
++        or beta.dtype not in (torch.bfloat16, torch.float32)
++        or a_log.dtype != torch.float32
++        or dt_bias.dtype != torch.float32
++        or not a_log.is_contiguous()
++        or not dt_bias.is_contiguous()
++        or not output.is_contiguous()
++        or q.stride(2) != 1
++        or k.stride(3) != 1
++        or v.stride(3) != 1
++        or state.stride()[1:] != (64 * 128, 128, 1)
++        or state_indices.ndim != 2
++        or state_indices.dtype != torch.int32
++        or query_start_loc.dtype != torch.int32
++        or not query_start_loc.is_contiguous()
++        or (
++            num_accepted_tokens is not None
++            and (
++                num_accepted_tokens.dtype != torch.int32
++                or not num_accepted_tokens.is_contiguous()
++            )
++        )
++        or (q.data_ptr() & 7) != 0
++        or (k.data_ptr() & 7) != 0
++        or (q.stride(0) & 3) != 0
++        or (q.stride(1) & 3) != 0
++        or (k.stride(0) & 3) != 0
++        or (k.stride(1) & 3) != 0
++        or (k.stride(2) & 3) != 0
++        or (state.data_ptr() & 15) != 0
++        or (state.stride(0) & 3) != 0
++    ):
++        return False
++    num_seqs, window = state_indices.shape
++    if num_seqs <= 0 or not (1 <= window <= 4):
++        return False
++    if num_accepted_tokens is None and window != 1:
++        return False
++    lib = _get_gdp_cuda_lib()
++    has_lb = 1 if decay_lower_bound is not None else 0
++    lb_val = float(decay_lower_bound) if has_lb else 0.0
++    rc = lib.gdp_rec_w4r4_run(
++        q.data_ptr(),
++        k.data_ptr(),
++        v.data_ptr(),
++        g.data_ptr(),
++        beta.data_ptr(),
++        a_log.data_ptr(),
++        dt_bias.data_ptr(),
++        state.data_ptr(),
++        state_indices.data_ptr(),
++        query_start_loc.data_ptr(),
++        num_accepted_tokens.data_ptr() if num_accepted_tokens is not None else 0,
++        output.data_ptr(),
++        num_seqs,
++        state.shape[0],
++        num_tokens,
++        heads,
++        window,
++        q.stride(0),
++        q.stride(1),
++        k.stride(0),
++        k.stride(1),
++        k.stride(2),
++        v.stride(0),
++        v.stride(1),
++        v.stride(2),
++        g.stride(0),
++        g.stride(1),
++        beta.stride(0),
++        beta.stride(1),
++        beta.stride(2),
++        state_indices.stride(0),
++        state_indices.stride(1),
++        state.stride(0),
++        lb_val,
++        has_lb,
++        1 if g.dtype == torch.float32 else 0,
++        1 if beta.dtype == torch.float32 else 0,
++        torch.cuda.current_stream().cuda_stream,
++    )
++    if rc != 0:
++        raise RuntimeError(f"gdp_rec_w4r4_run failed: {rc}")
++    if not _GDP_REC_LOGGED:
++        _GDP_REC_LOGGED = True
++        print(
++            f"[gdp-cuda] gdp_rec_w4r4 active (H={heads}, B={num_seqs}, W={window})",
++            flush=True,
++        )
++    return True
++
+ # Largest decode batch whose decay/beta projection runs on ll_bf16_gemm rather
+ # than cuBLAS (split-K wins up to 32 rows for ML5's K >= 2048 shapes).
+ LL_BF16_DISPATCH_MAX_TOKENS = 32
+@@ -1557,6 +1719,22 @@ class MistralGDPAttention(GatedDeltaNetAttention):
+             g, beta = decay, beta_logits
+         else:
+             g, beta = self._gates(decay, beta_logits)
++        if _NEMO_GDP_CUDA_REC and fuse and _try_gdp_decode_cuda(
++            q,
++            k,
++            v,
++            g,
++            beta,
++            ssm_state,
++            state_indices,
++            query_start_loc,
++            num_accepted_tokens,
++            output,
++            a_log=self.A_log,
++            dt_bias=self.dt_bias,
++            decay_lower_bound=self.decay_lower_bound,
++        ):
++            return
+         if fast_decode and try_gdp_decode_triton(
+             q,
+             k,
+@@ -1811,10 +1989,87 @@ class MistralGDPAttention(GatedDeltaNetAttention):
+         )
+         # In the compiled graph: the norm's custom op still picks its launch
+         # configuration from the batch size at run time.
+-        output, _ = call_row_parallel(self.o_proj, self.o_norm(output, gate))
++        if (
++            _NEMO_GDP_CUDA_NORM
++            and self.head_v_dim == 64
++            and not self.o_norm.norm_before_gate
++            and self.o_norm.activation in ("silu", "swish")
++        ):
++            normed = torch.ops.vllm.nemo_rms_norm_gated_64(
++                output, gate, self.o_norm.weight, float(self.o_norm.eps)
++            )
++        else:
++            normed = self.o_norm(output, gate)
++        output, _ = call_row_parallel(self.o_proj, normed)
+         return output
+ 
+ 
++def nemo_rms_norm_gated_64(
++    x: torch.Tensor,
++    z: torch.Tensor,
++    weight: torch.Tensor,
++    eps: float,
++) -> torch.Tensor:
++    global _GDP_NORM_LOGGED
++    if (
++        x.is_cuda
++        and x.ndim == 2
++        and z.ndim == 2
++        and x.shape == z.shape
++        and x.dtype == torch.bfloat16
++        and z.dtype == torch.bfloat16
++        and x.stride(-1) == 1
++        and z.stride(-1) == 1
++        and weight.dtype in (torch.bfloat16, torch.float32)
++        and weight.is_contiguous()
++        and (x.shape[1] & 63) == 0
++    ):
++        out = x.new_empty(x.shape)
++        num_tokens, hidden = x.shape
++        if num_tokens > 0:
++            lib = _get_gdp_cuda_lib()
++            rc = lib.rmsnorm_gated_64_run(
++                x.data_ptr(),
++                z.data_ptr(),
++                weight.data_ptr(),
++                out.data_ptr(),
++                num_tokens,
++                hidden >> 6,
++                x.stride(0),
++                z.stride(0),
++                out.stride(0),
++                float(eps),
++                1 if weight.dtype == torch.float32 else 0,
++                torch.cuda.current_stream().cuda_stream,
++            )
++            if rc != 0:
++                raise RuntimeError(f"rmsnorm_gated_64_run failed: {rc}")
++            if not _GDP_NORM_LOGGED:
++                _GDP_NORM_LOGGED = True
++                print(
++                    f"[gdp-cuda] rmsnorm_gated_64 active (T={num_tokens}, H={hidden >> 6})",
++                    flush=True,
++                )
++        return out
++    return torch.ops.vllm.fla_rms_norm_gated(x, z, weight, eps, 64, False, "silu")
++
++
++def _nemo_rms_norm_gated_64_fake(
++    x: torch.Tensor,
++    z: torch.Tensor,
++    weight: torch.Tensor,
++    eps: float,
++) -> torch.Tensor:
++    return x.new_empty(x.shape)
++
++
++direct_register_custom_op(
++    op_name="nemo_rms_norm_gated_64",
++    op_func=nemo_rms_norm_gated_64,
++    fake_impl=_nemo_rms_norm_gated_64_fake,
++)
++
++
+ def mistral_large5_gdp_decay_beta(
+     hidden_states: torch.Tensor, layer_name: LayerNameType, num_outputs: int
+ ) -> torch.Tensor:

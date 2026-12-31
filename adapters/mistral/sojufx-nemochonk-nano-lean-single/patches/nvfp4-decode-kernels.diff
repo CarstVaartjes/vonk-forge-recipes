@@ -1,0 +1,489 @@
+diff --git a/vllm/models/mistral/mistral_large5/nvidia/nvfp4_routed_experts.py b/vllm/models/mistral/mistral_large5/nvidia/nvfp4_routed_experts.py
+index 25d2fbb..04cea0f 100644
+--- a/vllm/models/mistral/mistral_large5/nvidia/nvfp4_routed_experts.py
++++ b/vllm/models/mistral/mistral_large5/nvidia/nvfp4_routed_experts.py
+@@ -1,3 +1,4 @@
++import ctypes
+ import os
+ import json
+ import re
+@@ -11,6 +12,7 @@ from vllm.model_executor.kernels.linear.nvfp4.flashinfer import (
+     FlashInferCutlassNvFp4LinearKernel,
+     NvFp4LinearLayerConfig,
+ )
++from vllm.utils.torch_utils import direct_register_custom_op
+ from vllm.model_executor.layers.fused_moe import RoutedExperts
+ from vllm.model_executor.layers.linear import LinearBase, UnquantizedLinearMethod
+ from vllm.model_executor.layers.quantization.base_config import (
+@@ -72,10 +74,249 @@ def save_calibration():
+         Path("/tuning/calibration.json").write_text(json.dumps(values, indent=2))
+ 
+ 
++_NEMO_SPARSE_W2 = os.environ.get("NEMO_SPARSE_W2") == "1"
++_NEMO_SPARSE_W2_CUT = float(os.environ.get("NEMO_SPARSE_W2_CUT", "0.001"))
++_NEMO_SPARSE_W2_MAX_M = int(os.environ.get("NEMO_SPARSE_W2_MAX_M", "6"))
++_SPARSE_W2_LIB = None
++_SPARSE_W2_PART = None
++_SPARSE_W2_LOGGED = False
++
++_NEMO_DENSE_NVFP4 = os.environ.get("NEMO_DENSE_NVFP4") == "1"
++_NEMO_DENSE_NVFP4_MAX_M = int(os.environ.get("NEMO_DENSE_NVFP4_MAX_M", "6"))
++_DENSE_NVFP4_LIB = None
++_DENSE_NVFP4_LOGGED = False
++
++
++def _get_dense_nvfp4_lib():
++    global _DENSE_NVFP4_LIB
++    if _DENSE_NVFP4_LIB is None:
++        path = os.environ.get(
++            "NEMO_DENSE_NVFP4_LIB",
++            "/opt/sglang/lib/python3.12/site-packages/nemo_dense_nvfp4/libnemo_dense_nvfp4.so",
++        )
++        lib = ctypes.CDLL(path)
++        lib.dense_nvfp4_r1_run.argtypes = (
++            [ctypes.c_void_p] * 4
++            + [ctypes.c_int] * 3
++            + [ctypes.c_float, ctypes.c_void_p]
++        )
++        lib.dense_nvfp4_r1_run.restype = ctypes.c_int
++        _DENSE_NVFP4_LIB = lib
++    return _DENSE_NVFP4_LIB
++
++
++def nemo_dense_nvfp4_linear(
++    x: torch.Tensor,
++    w_packed: torch.Tensor,
++    w_scale_swizzled: torch.Tensor,
++    input_global_scale_inv: torch.Tensor,
++    alpha: torch.Tensor,
++    w_raw_sc: torch.Tensor,
++    w_scale: float,
++    output_size: int,
++    max_m: int,
++) -> torch.Tensor:
++    global _DENSE_NVFP4_LOGGED
++    if (
++        x.is_cuda
++        and x.ndim == 2
++        and x.dtype == torch.bfloat16
++        and 1 <= x.shape[0] <= max_m
++        and x.is_contiguous()
++    ):
++        M, K = x.shape
++        N = output_size
++        out = x.new_empty((M, N))
++        rc = _get_dense_nvfp4_lib().dense_nvfp4_r1_run(
++            x.data_ptr(),
++            w_packed.data_ptr(),
++            w_raw_sc.data_ptr(),
++            out.data_ptr(),
++            M,
++            N,
++            K,
++            float(w_scale),
++            torch.cuda.current_stream().cuda_stream,
++        )
++        if rc != 0:
++            raise RuntimeError(f"dense_nvfp4_r1_run failed: {rc}")
++        if not _DENSE_NVFP4_LOGGED:
++            _DENSE_NVFP4_LOGGED = True
++            print(
++                f"[dense-nvfp4] active (M={M}, N={N}, K={K}, max_m={max_m})",
++                flush=True,
++            )
++        return out
++    from vllm.model_executor.kernels.linear.nvfp4.flashinfer import (
++        flashinfer_scaled_fp4_mm,
++        slice_nvfp4_output,
++    )
++    from vllm._custom_ops import scaled_fp4_quant
++
++    orig_shape = x.shape
++    x_fp4, x_scale = scaled_fp4_quant(
++        x,
++        input_global_scale_inv,
++        is_sf_swizzled_layout=True,
++        padded_n=w_packed.shape[1] * 2,
++    )
++    out = flashinfer_scaled_fp4_mm(
++        x_fp4,
++        w_packed,
++        x_scale,
++        w_scale_swizzled,
++        alpha,
++        x.dtype,
++        backend="cutlass",
++    )
++    out = slice_nvfp4_output(out, output_size)
++    return out.view(*orig_shape[:-1], output_size)
++
++
++def _nemo_dense_nvfp4_linear_fake(
++    x: torch.Tensor,
++    w_packed: torch.Tensor,
++    w_scale_swizzled: torch.Tensor,
++    input_global_scale_inv: torch.Tensor,
++    alpha: torch.Tensor,
++    w_raw_sc: torch.Tensor,
++    w_scale: float,
++    output_size: int,
++    max_m: int,
++) -> torch.Tensor:
++    return x.new_empty((*x.shape[:-1], output_size))
++
++
++direct_register_custom_op(
++    op_name="nemo_dense_nvfp4_linear",
++    op_func=nemo_dense_nvfp4_linear,
++    fake_impl=_nemo_dense_nvfp4_linear_fake,
++)
++
++
++def _get_sparse_w2_lib():
++    global _SPARSE_W2_LIB
++    if _SPARSE_W2_LIB is None:
++        path = os.environ.get(
++            "NEMO_SPARSE_W2_LIB",
++            "/opt/sglang/lib/python3.12/site-packages/nemo_sparse_w2/libsparse_w2.so",
++        )
++        lib = ctypes.CDLL(path)
++        lib.sparse_w2_pack.argtypes = [ctypes.c_void_p] * 3 + [ctypes.c_int] * 2 + [ctypes.c_float, ctypes.c_void_p]
++        lib.sparse_w2_pack.restype = ctypes.c_int
++        lib.sparse_w2_run.argtypes = [ctypes.c_void_p] * 5 + [ctypes.c_int] * 3 + [ctypes.c_float] * 2 + [ctypes.c_int, ctypes.c_void_p]
++        lib.sparse_w2_run.restype = ctypes.c_int
++        _SPARSE_W2_LIB = lib
++    return _SPARSE_W2_LIB
++
++
++def _get_sparse_w2_part(device, n_out):
++    global _SPARSE_W2_PART
++    if _SPARSE_W2_PART is None or _SPARSE_W2_PART.shape[2] < n_out or _SPARSE_W2_PART.device != device:
++        _SPARSE_W2_PART = torch.empty((24, 8, n_out), device=device, dtype=torch.float32)
++    return _SPARSE_W2_PART
++
++
++def nemo_sparse_w2_linear(
++    x: torch.Tensor,
++    w_packed: torch.Tensor,
++    w_scale_swizzled: torch.Tensor,
++    input_global_scale_inv: torch.Tensor,
++    alpha: torch.Tensor,
++    w_col: torch.Tensor,
++    w_sc: torch.Tensor,
++    w_scale: float,
++    output_size: int,
++) -> torch.Tensor:
++    global _SPARSE_W2_LOGGED
++    if (
++        x.is_cuda
++        and x.ndim == 2
++        and x.dtype == torch.bfloat16
++        and 1 <= x.shape[0] <= _NEMO_SPARSE_W2_MAX_M
++        and x.is_contiguous()
++    ):
++        M, K = x.shape
++        N = output_size
++        out = x.new_empty((M, N))
++        part = _get_sparse_w2_part(x.device, N)
++        lib = _get_sparse_w2_lib()
++        rc = lib.sparse_w2_run(
++            x.data_ptr(),
++            w_col.data_ptr(),
++            w_sc.data_ptr(),
++            part.data_ptr(),
++            out.data_ptr(),
++            M,
++            N,
++            K,
++            float(w_scale),
++            _NEMO_SPARSE_W2_CUT,
++            0,  # auto SPLIT_K: 24 for M<=3, 16 for M>=4
++            torch.cuda.current_stream().cuda_stream,
++        )
++        if rc != 0:
++            raise RuntimeError(f"sparse_w2_run failed: {rc}")
++        if not _SPARSE_W2_LOGGED:
++            _SPARSE_W2_LOGGED = True
++            print(
++                f"[sparse-w2] active (M={M}, N={N}, K={K}, cut={_NEMO_SPARSE_W2_CUT})",
++                flush=True,
++            )
++        return out
++    # Prefill / fallback: exact FlashInfer CUTLASS NVFP4 path
++    from vllm.model_executor.kernels.linear.nvfp4.flashinfer import (
++        flashinfer_scaled_fp4_mm,
++        slice_nvfp4_output,
++    )
++    from vllm._custom_ops import scaled_fp4_quant
++
++    orig_shape = x.shape
++    x_fp4, x_scale = scaled_fp4_quant(
++        x,
++        input_global_scale_inv,
++        is_sf_swizzled_layout=True,
++        padded_n=w_packed.shape[1] * 2,
++    )
++    out = flashinfer_scaled_fp4_mm(
++        x_fp4,
++        w_packed,
++        x_scale,
++        w_scale_swizzled,
++        alpha,
++        x.dtype,
++        backend="cutlass",
++    )
++    out = slice_nvfp4_output(out, output_size)
++    return out.view(*orig_shape[:-1], output_size)
++
++
++def _nemo_sparse_w2_linear_fake(
++    x: torch.Tensor,
++    w_packed: torch.Tensor,
++    w_scale_swizzled: torch.Tensor,
++    input_global_scale_inv: torch.Tensor,
++    alpha: torch.Tensor,
++    w_col: torch.Tensor,
++    w_sc: torch.Tensor,
++    w_scale: float,
++    output_size: int,
++) -> torch.Tensor:
++    return x.new_empty((*x.shape[:-1], output_size))
++
++
++direct_register_custom_op(
++    op_name="nemo_sparse_w2_linear",
++    op_func=nemo_sparse_w2_linear,
++    fake_impl=_nemo_sparse_w2_linear_fake,
++)
++
++
+ class MistralNvfp4Linear(OnlineLinearBase):
+-    def __init__(self, activation_amax):
++    def __init__(self, activation_amax, prefix: str = ""):
+         super().__init__()
+         self.activation_amax = activation_amax
++        self.prefix = prefix
+ 
+     def create_weights(self, layer, *args, **kwargs):
+         super().create_weights(layer, *args, **kwargs)
+@@ -87,6 +328,53 @@ class MistralNvfp4Linear(OnlineLinearBase):
+         weight = self.get_weight_for_quantization(layer)
+         amax = weight.abs().amax().float()
+         packed, scales, weight_scale = _quantize_nvfp4(weight, amax)
++        if (
++            _NEMO_SPARSE_W2
++            and self.prefix.endswith(".w2")
++            and weight.dtype == torch.bfloat16
++            and weight.ndim == 2
++            and weight.shape[0] % 256 == 0
++            and weight.shape[1] % 32 == 0
++        ):
++            N, K = weight.shape
++            w_col = torch.empty((N // 256, K, 128), device=weight.device, dtype=torch.uint8)
++            w_sc = torch.empty((N // 256, K, 16), device=weight.device, dtype=torch.uint8)
++            g_scale = float(2688.0 / max(amax.item(), 1e-12))
++            rc = _get_sparse_w2_lib().sparse_w2_pack(
++                weight.contiguous().data_ptr(),
++                w_col.data_ptr(),
++                w_sc.data_ptr(),
++                N,
++                K,
++                g_scale,
++                torch.cuda.current_stream().cuda_stream,
++            )
++            if rc != 0:
++                raise RuntimeError(f"sparse_w2_pack failed: {rc}")
++            layer._sparse_w2_col = w_col
++            layer._sparse_w2_sc = w_sc
++            layer._sparse_w2_scale = 1.0 / g_scale
++        raw_sc_dense = None
++        dense_meta = None
++        _dense_non_overlap = (
++            self.prefix.endswith(".routed_expert_down_proj")
++            or self.prefix.endswith(".routed_expert_up_proj")
++            or self.prefix.startswith("model.eagle_linear")
++            or ".layers.40." in self.prefix
++            or ".layers.0." in self.prefix
++            or ".layers.1." in self.prefix
++        )
++        if (
++            _NEMO_DENSE_NVFP4
++            and (os.environ.get("NEMO_DENSE_NVFP4_ALL") == "1" or _dense_non_overlap)
++            and not hasattr(layer, "_sparse_w2_col")
++            and weight.dtype == torch.bfloat16
++            and weight.ndim == 2
++            and (weight.shape[0] & 7) == 0
++            and (weight.shape[1] & 255) == 0
++        ):
++            raw_sc_dense = scales.view(torch.uint8).contiguous().clone()
++            dense_meta = (weight.shape[0], weight.shape[1], float(weight_scale.item()))
+         input_scale = torch.tensor(
+             max(self.activation_amax, 1e-6) / 2688.0,
+             dtype=torch.float32, device=weight.device,
+@@ -96,10 +384,43 @@ class MistralNvfp4Linear(OnlineLinearBase):
+         replace_parameter(layer, "input_global_scale_inv", input_scale.reciprocal())
+         replace_parameter(layer, "alpha", input_scale * weight_scale)
+         self.kernel.process_weights_after_loading(layer)
++        if (
++            raw_sc_dense is not None
++            and dense_meta is not None
++            and layer.weight.shape == (dense_meta[0], dense_meta[1] // 2)
++            and layer.weight.is_contiguous()
++        ):
++            layer._dense_nvfp4_sc = raw_sc_dense
++            layer._dense_nvfp4_scale = dense_meta[2]
++            layer._dense_nvfp4_max_m = 8 if dense_meta[0] <= 1024 else _NEMO_DENSE_NVFP4_MAX_M
+         self.release_requantization_source_weights(layer)
+         layer._already_called_process_weights_after_loading = True
+ 
+     def apply(self, layer, x, bias=None):
++        if bias is None and hasattr(layer, "_sparse_w2_col") and isinstance(x, torch.Tensor):
++            return torch.ops.vllm.nemo_sparse_w2_linear(
++                x,
++                layer.weight,
++                layer.weight_scale,
++                layer.input_global_scale_inv,
++                layer.alpha,
++                layer._sparse_w2_col,
++                layer._sparse_w2_sc,
++                layer._sparse_w2_scale,
++                layer.output_size_per_partition,
++            )
++        if bias is None and hasattr(layer, "_dense_nvfp4_sc") and isinstance(x, torch.Tensor):
++            return torch.ops.vllm.nemo_dense_nvfp4_linear(
++                x,
++                layer.weight,
++                layer.weight_scale,
++                layer.input_global_scale_inv,
++                layer.alpha,
++                layer._dense_nvfp4_sc,
++                layer._dense_nvfp4_scale,
++                layer.output_size_per_partition,
++                layer._dense_nvfp4_max_m,
++            )
+         return self.kernel.apply_weights(layer, x, bias)
+ 
+ 
+@@ -131,6 +452,23 @@ class MistralNvfp4FusedMoE(ModelOptNvFp4FusedMoE):
+         elif os.environ.get("NEMO_B12X_DECODE") == "1":
+             self._init_b12x_decode(layer)
+ 
++    def _check_skip(self, layer, x, weights, ids):
++        best = ids.gather(1, weights.argmax(dim=1, keepdim=True))
++        full = torch.where(ids < 0, best, ids)
++        order = (ids < 0).int().argsort(dim=1, stable=True)
++        run = lambda w, i: super(MistralNvfp4FusedMoE, self).apply(layer, x, w, i, None, None).clone().float()
++        old, old2, new = run(weights, full), run(weights, full), run(weights, ids)
++        packed = run(weights.gather(1, order), ids.gather(1, order))
++        n = x.shape[0] // 64 * 8  # sparse 4-bit kernel as referee
++        ref = torch.cat([self._moe4.run(x[a:a + 8], weights[a:a + 8], ids[a:a + 8]).clone() for a in range(0, n, 8)]).float()
++        rel = lambda a, b: ((a - b).norm() / b.norm()).item()
++        per = (new - old).norm(dim=1) / old.norm(dim=1).clamp_min(1e-9)
++        hit = (ids < 0).any(1)
++        print(f"[skip] {layer.layer_name} rows {x.shape[0]} experts {ids.unique().numel()} kept {(ids >= 0).float().mean().item():.3f} "
++              f"new-old {rel(new, old):.1e} repeat {rel(old2, old):.1e} packed-old {rel(packed, old):.1e} | to referee old {rel(old[:n], ref):.4f} "
++              f"new {rel(new[:n], ref):.4f} packed {rel(packed[:n], ref):.4f} | rows off>1% {(per > .01).float().mean().item():.4f} "
++              f"max {per.max().item():.3f} of them pruned {hit[per > .01].float().mean().item():.2f}", flush=True)
++
+     def _init_b12x_decode(self, layer):
+         from flashinfer.cute_dsl.utils import convert_sf_to_mma_layout
+         from flashinfer.fused_moe.cute_dsl.b12x_moe import B12xMoEWrapper
+@@ -168,13 +506,15 @@ class MistralNvfp4FusedMoE(ModelOptNvFp4FusedMoE):
+ 
+     def apply(self, layer, x, topk_weights, topk_ids, shared_experts, shared_experts_input):
+         moe4 = getattr(self, "_moe4", None)
+-        if moe4 is not None and 1 <= x.shape[0] <= 16 and shared_experts is None:
++        if moe4 is not None and 1 <= x.shape[0] <= 8 and shared_experts is None:
+             return moe4.run(x, topk_weights, topk_ids)
+         if moe4 is not None:
+             moe4.expand(topk_ids)
+-        if shared_experts is None and (moe4 is not None or x.shape[0] > 8):
++        if PROMPT_SKIP and moe4 is not None and shared_experts is None:
+             # FlashInfer leaves slots marked -1 out of its expert buckets, so pruned experts cost nothing.
+-            # Pointing them at another expert puts the same token in one bucket twice, which garbled some rows.
++            if PROMPT_CHECK and layer.layer_name not in _CHECKED and topk_ids.unique().numel() > 300:
++                _CHECKED.add(layer.layer_name)
++                self._check_skip(layer, x, topk_weights, topk_ids)
+             return super().apply(layer, x, topk_weights, topk_ids, None, None)
+         if os.environ.get("VLLM_ML5_MOE_ADAPTIVE_TOPK") == "1":
+             # Pruned slots (-1) reuse the row's top expert with weight 0, so the
+@@ -202,39 +542,57 @@ class MistralNvfp4FusedMoE(ModelOptNvFp4FusedMoE):
+             moe_dispatch._FORCED_BACKEND = previous
+ 
+ 
+-DECODE_GATE = os.environ.get("NEMO_DECODE_GATE", "1") == "1"
++PROMPT_SKIP = os.environ.get("NEMO_PROMPT_SKIP") == "1"
++PROMPT_GATE = os.environ.get("NEMO_PROMPT_GATE") == "1"
++PROMPT_CHECK = os.environ.get("NEMO_PROMPT_CHECK") == "1"
++PROMPT_ROWS = 64
++DECODE_GATE = os.environ.get("NEMO_DECODE_GATE") == "1"
++_CHECKED = set()
++
++
++def _note(what, rows):
++    if (what, rows) not in _CHECKED:
++        _CHECKED.add((what, rows))
++        print(f"[gate] {what}, rows {rows}, capturing {torch.cuda.is_current_stream_capturing()}", flush=True)
+ 
+ 
+-def _patch_router():
+-    """Expert router: BF16 x BF16 -> FP32 on tensor cores. The FP32 weights hold BF16 values, so products are exact."""
++def _patch_gate():
++    """Prompt router: BF16 x BF16 -> FP32 on tensor cores. The FP32 weights hold BF16 values, so products are exact."""
+     from vllm.model_executor.layers.fused_moe.router.gate_linear import GateLinear
+ 
+     stock = GateLinear.forward
+ 
+     def forward(self, x):
+         rows = x.shape[0]
+-        if (rows < 64 and not DECODE_GATE) or x.dtype != torch.bfloat16 or self.weight.dtype != torch.float32:
++        if (rows < PROMPT_ROWS and not DECODE_GATE) or x.dtype != torch.bfloat16 or self.weight.dtype != torch.float32:
+             return stock(self, x)
+         small = getattr(self, "_nemo_bf16", None)
+         if small is None:
+             if torch.cuda.is_current_stream_capturing():
+-                return stock(self, x)  # never allocate the copy inside a CUDA graph
++                _note("stock router captured", rows)
++                return stock(self, x)
+             small = self.weight.data.to(torch.bfloat16)
+             if not torch.equal(small.float(), self.weight.data):
+                 raise RuntimeError("router weights are not BF16 values")
+             self._nemo_bf16 = small
+-        if rows <= 4 and x.dim() == 2:
+-            # Up to 4 rows (decode), a dot-product kernel is the fastest.
++            if PROMPT_CHECK:
++                old, new = stock(self, x)[0], torch.mm(x, small.t(), out_dtype=torch.float32)
++                same = (old.topk(10).indices.sort(1).values == new.topk(10).indices.sort(1).values).all(1).float().mean()
++                print(f"[gate] rows {x.shape[0]} max diff {(old - new).abs().max().item():.2e} "
++                      f"of {old.abs().max().item():.1f}, same top 10: {same.item():.5f}", flush=True)
++        if rows <= 4 and DECODE_GATE and x.dim() == 2:
++            # Up to 4 rows a dot-product kernel is about 3x faster than the FP32 product.
+             from vllm.model_executor.kernels.linear.cute_dsl.ll_bf16 import ll_bf16_gemm
+ 
++            _note("ll_bf16 router", rows)
+             return self._return(ll_bf16_gemm(x.contiguous(), small))
+         return self._return(torch.mm(x, small.t(), out_dtype=torch.float32))
+ 
+     GateLinear.forward = forward
+ 
+ 
+-if os.environ.get("NEMO_PROMPT_GATE", "1") == "1":
+-    _patch_router()
++if PROMPT_GATE:
++    _patch_gate()
+ 
+ 
+ class MistralFp8Head(Fp8PtpcOnlineLinearMethod):
+@@ -301,10 +659,10 @@ class MistralNvfp4RoutedExpertsConfig(QuantizationConfig):
+                 for part in prefix.split(".")
+             ):
+                 if prefix in self.fp4_modules:
+-                    return MistralNvfp4Linear(self.fp4_modules[prefix])
++                    return MistralNvfp4Linear(self.fp4_modules[prefix], prefix=prefix)
+                 if self.mtp_nvfp4 and prefix in MTP_NVFP4_AMAX:
+                     print(f"[mtp-nvfp4] quantizing {prefix} (amax={MTP_NVFP4_AMAX[prefix]})", flush=True)
+-                    return MistralNvfp4Linear(MTP_NVFP4_AMAX[prefix])
++                    return MistralNvfp4Linear(MTP_NVFP4_AMAX[prefix], prefix=prefix)
+                 if self.calibrate and TEXT_LAYER.search(prefix) and ".indexer." not in prefix:
+                     return CalibratingFp8Linear(prefix)
+                 return Fp8PtpcOnlineLinearMethod()
