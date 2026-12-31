@@ -38,5 +38,63 @@
       "role": "entrypoint",
       "steady_bytes": 127160799232
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "ca591065762327f18592388a435a1d100fa742f90bff9716267a276e599af28e",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-31T22:24:48.919892Z",
+      "cold_first_request_ms": 3997.6,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 3163.5,
+            "tokens_per_second": 29.04,
+            "last_token_ms": 20760.9,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "gap": "budget"
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7589,
+            "ttft_ms": 6024.5,
+            "prefill_tokens_per_second": 1259.7,
+            "replay_ttft_ms": 35.7,
+            "replay_speedup": 168.95
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "gap": "budget"
+        },
+        {
+          "lane": "needle-32k",
+          "gap": "budget"
+        },
+        {
+          "lane": "burst-c4",
+          "gap": "budget"
+        },
+        {
+          "lane": "tool-call",
+          "gap": "budget"
+        },
+        {
+          "lane": "vision",
+          "gap": "budget"
+        }
+      ]
+    }
   ]
 }
