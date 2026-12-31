@@ -35,7 +35,7 @@
     "patch_dsw_wob.py": "vendored byte for byte from the Keys overlay repository (MIT): the creator's own step that patches the wo_b tensors of a Mia dsgb10 rank file; it runs only in a recipe that sets KEYS_WO_B_SIDECAR"
   },
   "source": {
-    "commit": "2e698ac023dcfc1324e90c1f2e87aa4ae5c071f3",
+    "commit": "277beedba39877b0e10c00121c728d6782bdf1d7",
     "repo": "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks"
   }
 }
