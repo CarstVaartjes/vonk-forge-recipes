@@ -349,6 +349,11 @@ MINIMAL_MEDIA_PARAMETERS = {
         "num-inference-steps": 2,
     },
     "hunyuan-video-15-i2v-step-distilled-diffusers-single": {"num-frames": 1},
+    "material-anything-pytorch-single": {
+        "num-steps": 2,
+        "seed": 42,
+        "uv-refine": "on",
+    },
     "partcrafter-pytorch-single": {"num-parts": 2, "seed": 0},
     "partfield-pytorch-single": {
         "num-clusters": 8,

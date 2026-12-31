@@ -58,8 +58,8 @@ RUN curl --fail --location --retry 5 \
     && install --directory --mode=0755 /opt/material-anything \
     && tar --extract --gzip --file /tmp/material-anything.tar.gz --strip-components=1 \
         --directory /opt/material-anything \
-        --exclude='*/models/diffusers' \
-        --exclude='*/models/ControlNet' \
+        --exclude='MaterialAnything-be3d6b32a195f968540abc2ee106dc02d4b07479/models/diffusers' \
+        --exclude='MaterialAnything-be3d6b32a195f968540abc2ee106dc02d4b07479/models/ControlNet' \
         --wildcards \
         '*/lib/*' '*/models/*' '*/pipelines/*' \
     && rm /tmp/material-anything.tar.gz
