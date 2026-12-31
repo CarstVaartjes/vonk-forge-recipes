@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/puppeteer-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "f03dfa433bcbcef5174271c489d3811f92dca05691c6e6395b723352f0e54aa7",
+        "source_bundle_sha256": "ce3fc4c38656355e58f0032ee1f59741ac0ef6e6cb1f53e5b5360715b1648806",
+        "runtime_image": {
+          "build_key": "a419138a3d3610e5cf9bf59f6784d0ec7cbb515681ce90e9a0642cb933ace5b9",
+          "image_digest": "sha256:21a37df3e69bc47d8abf6ac6f0956979da245c4f3795b9d777a8725e4a1800f1"
+        },
+        "model_digests": [
+          "35529937beccafef7be2dddaca0def37f7af9e0c011231b8d107d9d85f06f1f0",
+          "6a2b7369873d4c805661099b568d80831ccf8612bb12ddff5073f8adbfcb3706",
+          "f823f0870fa19a91964cf5dc82b03dff81d763c4fc2751e1b71e6f8bfc05dbb4"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "b8876a31623bb9e7482079a3d7d573de3d7029493102bd2f1f7353f4e493d1a9"
+      ],
+      "tested_at": "2026-12-31T06:57:01.592538Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
