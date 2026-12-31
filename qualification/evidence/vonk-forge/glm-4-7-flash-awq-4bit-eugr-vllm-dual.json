@@ -25,35 +25,6 @@
     },
     {
       "identity": {
-        "content_sha256": "a4826af993da5e11f280ae7bb24175c3a2fb252b4895d237c34182fd9c71efd6",
-        "source_bundle_sha256": "42c8566690a992745894f9710d10d5c25d66f37e5df3e274a784aa61ea51bf09",
-        "runtime_image": {
-          "build_key": "e96d431d880b0dc2a6a10ba28e8af120ceca16dbb8585875746b169fafba5b28",
-          "image_digest": "sha256:32c2fa589ed5391ea96a01769cc5023e98955ec5a2c1d76c58247f5b430a1fa1"
-        },
-        "model_digests": [
-          "d7428826e9d2a91b58f65e551206b00e518defd7f69e67fa7b1562d5d6f30e29"
-        ],
-        "required_sparks": 2,
-        "models_resolved": true
-      },
-      "outcome": "passed",
-      "cause_code": "qualification.hardware_pass",
-      "cause_summary": "Hardware checks passed",
-      "evidence_refs": [
-        "b864b3045a531aa781572a1753916de6fbfb024f23277fadf2bb3e15d3140f83"
-      ],
-      "tested_at": "2026-11-26T23:44:31.165074Z",
-      "platform": {
-        "controller_source_sha": "45f348e7fcaf76d307c687bd8524ccf964d8675a",
-        "hardware_class": "GB10",
-        "spark_count": 2,
-        "topology": "multi"
-      },
-      "quality_notes": []
-    },
-    {
-      "identity": {
         "content_sha256": "d27dca64bb137697778c291b40b89ac22f5e8946358d1f5f93c9f93b8ef4b162",
         "source_bundle_sha256": "1d96d9784fdc8218db84ada531490e1c845d2efd4c817c604fa527149b86299a",
         "runtime_image": {
@@ -83,18 +54,6 @@
     }
   ],
   "measured_memory": [
-    {
-      "content_sha256": "a4826af993da5e11f280ae7bb24175c3a2fb252b4895d237c34182fd9c71efd6",
-      "role": "entrypoint",
-      "steady_bytes": 117607272448,
-      "budget_bytes": 104530585191
-    },
-    {
-      "content_sha256": "a4826af993da5e11f280ae7bb24175c3a2fb252b4895d237c34182fd9c71efd6",
-      "role": "worker",
-      "steady_bytes": 116326150144,
-      "budget_bytes": 104530585191
-    },
     {
       "content_sha256": "d27dca64bb137697778c291b40b89ac22f5e8946358d1f5f93c9f93b8ef4b162",
       "role": "entrypoint",
