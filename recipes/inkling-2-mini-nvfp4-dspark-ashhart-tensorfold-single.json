@@ -63,11 +63,11 @@
       "Jürgen Schmied (Inkling 2 Mini CUDA engine)",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/ashhart/TensorFold/tree/2292f158e200fcb939c28efaadae8292eef9c95d"
+    "source_reference": "https://github.com/ashhart/TensorFold/tree/ea1914d9bf12d249b41dd6287c3b4cf2756497a2"
   },
   "release": {
-    "released_at": "2026-12-29",
-    "version": "1.5.1"
+    "released_at": "2026-12-31",
+    "version": "1.5.2"
   },
   "runtime": {
     "arguments": [
