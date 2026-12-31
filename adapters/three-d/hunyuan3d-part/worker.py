@@ -176,7 +176,7 @@ def _predict_bboxes(
                 show_info=False,
                 seed=seed,
             )
-        bboxes = np.asarray(aabb, dtype=np.float32).copy()
+        bboxes = np.asarray(aabb, dtype=np.float64).copy()
     finally:
         del auto_mask
         _release_cuda_memory()
@@ -196,7 +196,7 @@ def _load_component(model_dir: Path, name: str) -> Any:
     ckpt_path = model_dir / name / f"{name}.safetensors"
     state = load_file(str(ckpt_path), device="cpu")
     try:
-        module.load_state_dict(state)
+        module.load_state_dict(state, assign=True)
     finally:
         del state
     gc.collect()

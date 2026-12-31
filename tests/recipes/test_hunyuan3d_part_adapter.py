@@ -8,6 +8,7 @@ import importlib.util
 import json
 import sys
 import types
+import weakref
 from pathlib import Path
 from typing import Any
 
@@ -171,6 +172,15 @@ def test_prepare_upstream_patches_expected_layout_and_fails_on_drift(
         encoding="utf-8",
     )
 
+    pipeline_py = tmp_path / "XPart" / "partgen" / "partformer_pipeline.py"
+    pipeline_py.parent.mkdir(parents=True, exist_ok=True)
+    pipeline_py.write_text(
+        "        else:\n"
+        "            aabb = aabb.float()\n"
+        "            aabb = (aabb - torch.from_numpy(center).float()) / scale\n",
+        encoding="utf-8",
+    )
+
     prepare.main(["prepare_upstream.py", str(tmp_path)])
     assert "sonata.load_by_config(" in p3sam.read_text(encoding="utf-8")
     assert "facebook/sonata" not in p3sam.read_text(encoding="utf-8")
@@ -180,9 +190,18 @@ def test_prepare_upstream_patches_expected_layout_and_fails_on_drift(
     assert "point_num = 100000" not in patched_api
     assert "        bs = 8\n" in patched_api
     assert "(prompt_num + bs - 1) // bs" in patched_api
+    patched_pipeline = pipeline_py.read_text(encoding="utf-8")
+    assert "aabb = aabb.double()\n" in patched_pipeline
+    assert (
+        "aabb = (aabb - torch.from_numpy(center).double()) / scale\n"
+        in patched_pipeline
+    )
+    assert ".float()" not in patched_pipeline
 
     with pytest.raises(SystemExit):
         prepare.patch_p3sam_model(tmp_path)
+    with pytest.raises(SystemExit):
+        prepare.patch_partformer_pipeline(tmp_path)
 
 
 @pytest.mark.parametrize("suffix", [".glb", ".obj", ".ply"])
@@ -404,6 +423,8 @@ def test_run_generate_frees_p3sam_before_loading_xpart_without_bbox_predictor(
     _stub_torch_modules(monkeypatch)
     worker = _load("hunyuan3d_part_worker_oom", ADAPTER / "worker.py")
     events: list[str] = []
+    auto_mask_refs: list[weakref.ReferenceType[Any]] = []
+    pipeline_refs: list[weakref.ReferenceType[Any]] = []
 
     class _NoopCtx:
         def __enter__(self) -> None:
@@ -442,19 +463,26 @@ def test_run_generate_frees_p3sam_before_loading_xpart_without_bbox_predictor(
     class _FakeAutoMask:
         def __init__(self, **kwargs: Any) -> None:
             del kwargs
+            auto_mask_refs.append(weakref.ref(self))
             events.append("automask_init")
 
         def predict_aabb(self, mesh: trimesh.Trimesh, **kwargs: Any) -> Any:
             del mesh, kwargs
             events.append("automask_predict")
-            aabb = np.array([[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]]], dtype=np.float32)
+            aabb = np.array([[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]]], dtype=np.float64)
             return aabb, np.zeros(12, dtype=np.int64), trimesh.creation.box()
 
     class _FakeModule:
         def __init__(self, name: str) -> None:
             self.name = name
 
-        def load_state_dict(self, state: dict[str, Any]) -> None:
+        def load_state_dict(
+            self, state: dict[str, Any], *, assign: bool = False
+        ) -> None:
+            assert assign is True
+            if self.name == "model":
+                assert len(auto_mask_refs) == 1
+                assert auto_mask_refs[0]() is None
             events.append(f"load_state:{self.name}:{len(state)}")
 
         def to(self, device: str | None = None, dtype: Any = None) -> _FakeModule:
@@ -464,6 +492,7 @@ def test_run_generate_frees_p3sam_before_loading_xpart_without_bbox_predictor(
     class _FakePipeline:
         def __init__(self, **kwargs: Any) -> None:
             assert kwargs["bbox_predictor"] is None
+            pipeline_refs.append(weakref.ref(self))
             events.append("pipeline_init")
 
         def to(self, device: str | None = None, dtype: Any = None) -> None:
@@ -471,7 +500,10 @@ def test_run_generate_frees_p3sam_before_loading_xpart_without_bbox_predictor(
 
         def __call__(self, **kwargs: Any) -> tuple[trimesh.Scene, None]:
             assert "aabb" in kwargs
-            assert np.asarray(kwargs["aabb"]).shape == (1, 2, 3)
+            aabb = kwargs["aabb"]
+            assert isinstance(aabb, np.ndarray)
+            assert aabb.dtype == np.float64
+            assert aabb.shape == (1, 2, 3)
             events.append("pipeline_call")
             scene = trimesh.Scene()
             scene.add_geometry(trimesh.creation.box(extents=(1.0, 1.0, 1.0)))
@@ -533,6 +565,10 @@ def test_run_generate_frees_p3sam_before_loading_xpart_without_bbox_predictor(
     )
     assert events.index("pipeline_init") < events.index("pipeline_call")
     assert events[-1] == "empty_cache"
+    assert len(auto_mask_refs) == 1
+    assert auto_mask_refs[0]() is None
+    assert len(pipeline_refs) == 1
+    assert pipeline_refs[0]() is None
     assert out_glb.is_file()
     assert json.loads(out_meta.read_text(encoding="utf-8"))["part_count"] == 1
 
