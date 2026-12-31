@@ -12,8 +12,15 @@ instead of silently running unpatched code:
    - resolve ``../P3-SAM`` relative to ``__file__`` instead of the process working directory;
    - drop the hardcoded ``point_num = 100000`` / ``prompt_num = 400`` overrides inside
      ``mesh_sam`` so caller-provided controls take effect (defaults remain 100000 / 400);
-   - use ceiling division ``(prompt_num + bs - 1) // bs`` so multiples of 64 do not issue an
-     empty prompt batch.
+   - lower the prompt batch size ``bs = 64`` to ``bs = 8`` so P3-SAM's ``YSAM.forward``
+     (which promotes concatenated ``[100000, bs, ...]`` tensors to fp32) stays well within
+     the container memory budget;
+   - use ceiling division ``(prompt_num + bs - 1) // bs`` so multiples of ``bs`` do not issue
+     an empty prompt batch.
+4. ``XPart/partgen/partformer_pipeline.py``: normalize caller-supplied ``aabb`` in ``float64``
+   (``.double()``) instead of ``float32`` so boundary comparisons against ``trimesh``'s
+   ``float64`` vertices inside ``sample_bbox_points_from_trimesh`` do not drop faces at the
+   mesh bounds. Line 615 still casts ``aabb`` to the pipeline ``dtype`` before denoising.
 """
 
 from __future__ import annotations
@@ -25,6 +32,7 @@ from pathlib import Path, PurePosixPath
 P3SAM_MODEL = PurePosixPath("P3-SAM/model.py")
 SONATA_CONFIG = PurePosixPath("XPart/partgen/config/sonata.json")
 AUTO_MASK_API = PurePosixPath("XPart/partgen/bbox_estimator/auto_mask_api.py")
+PARTFORMER_PIPELINE = PurePosixPath("XPart/partgen/partformer_pipeline.py")
 
 
 def replace_exact(path: Path, old: str, new: str, expected: int = 1) -> None:
@@ -71,8 +79,24 @@ def patch_auto_mask_api(root: Path) -> None:
     )
     replace_exact(
         path,
+        "        bs = 64\n",
+        "        bs = 8\n",
+    )
+    replace_exact(
+        path,
         "        step_num = prompt_num // bs + 1",
         "        step_num = (prompt_num + bs - 1) // bs",
+    )
+
+
+def patch_partformer_pipeline(root: Path) -> None:
+    path = root.joinpath(*PARTFORMER_PIPELINE.parts)
+    replace_exact(
+        path,
+        "            aabb = aabb.float()\n"
+        "            aabb = (aabb - torch.from_numpy(center).float()) / scale\n",
+        "            aabb = aabb.double()\n"
+        "            aabb = (aabb - torch.from_numpy(center).double()) / scale\n",
     )
 
 
@@ -83,6 +107,7 @@ def main(argv: list[str]) -> None:
     patch_p3sam_model(root)
     patch_sonata_config(root)
     patch_auto_mask_api(root)
+    patch_partformer_pipeline(root)
 
 
 if __name__ == "__main__":
