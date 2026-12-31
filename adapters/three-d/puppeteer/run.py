@@ -21,6 +21,7 @@ import tempfile
 import time
 import types
 from argparse import Namespace
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -434,6 +435,60 @@ def export_rigged_glb(
     gltf.save_binary(output)
 
 
+def _defaultdict_standin(*_args: Any) -> OrderedDict[Any, Any]:
+    """Build an OrderedDict for pickled ``collections.defaultdict``.
+
+    PyTorch's WeightsUnpickler only allows SETITEM/SETITEMS on exact ``dict``, ``OrderedDict``,
+    or ``Counter`` types, rejecting ``defaultdict`` itself.
+    """
+    return OrderedDict()
+
+
+def _skeleton_skinning_checkpoint_globals() -> list[Any]:
+    """Minimal ``safe_globals`` allowlist for ``SKELETON_CKPT`` and ``SKINNING_CKPT``."""
+    return [Namespace]
+
+
+def _partfield_checkpoint_globals() -> list[Any]:
+    """Minimal ``safe_globals`` allowlist for ``PARTFIELD_CKPT``.
+
+    PyTorch's WeightsUnpickler only allows SETITEM/SETITEMS on exact ``dict``, ``OrderedDict``,
+    or ``Counter`` types (rejecting dict subclasses such as ``yacs.config.CfgNode``), and plain
+    ``dict`` has no ``__dict__`` for BUILD when restoring ``CfgNode``'s pickled instance state.
+    ``OrderedDict`` satisfies both.
+    """
+    return [(OrderedDict, "yacs.config.CfgNode")]
+
+
+def _michelangelo_checkpoint_globals() -> list[Any]:
+    """Minimal ``safe_globals`` allowlist for ``MICHELANGELO_CKPT`` (``shapevae-256.ckpt``).
+
+    PyTorch's WeightsUnpickler maps protocol-2 ``__builtin__.{dict,list,long}`` to
+    ``builtins.{dict,list,int}`` (used as ``defaultdict`` factories in the checkpoint).
+    """
+    from omegaconf.base import ContainerMetadata, Metadata
+    from omegaconf.dictconfig import DictConfig
+    from omegaconf.listconfig import ListConfig
+    from omegaconf.nodes import AnyNode
+
+    scalar_fn = np.float64(0).__reduce__()[0]
+    return [
+        (_defaultdict_standin, "collections.defaultdict"),
+        dict,
+        list,
+        int,
+        np.dtype,
+        type(np.dtype("float64")),
+        (scalar_fn, "numpy.core.multiarray.scalar"),
+        ContainerMetadata,
+        Metadata,
+        DictConfig,
+        ListConfig,
+        AnyNode,
+        (Any, "typing.Any"),
+    ]
+
+
 def _run_skeleton_stage(mesh_obj: Path, rig_txt: Path, seed: int, marching_cubes: bool) -> None:
     install_skeleton_stubs()
     skel_root = SOURCE_ROOT / "skeleton"
@@ -464,8 +519,11 @@ def _run_skeleton_stage(mesh_obj: Path, rig_txt: Path, seed: int, marching_cubes
         joint_token=True,
         seq_shuffle=True,
     )
-    model = SkeletonGPT(ns).cuda()
-    pkg = torch.load(SKELETON_CKPT, map_location="cpu", weights_only=True)
+    with torch.serialization.safe_globals(_michelangelo_checkpoint_globals()):
+        model = SkeletonGPT(ns)
+    model = model.cuda()
+    with torch.serialization.safe_globals(_skeleton_skinning_checkpoint_globals()):
+        pkg = torch.load(SKELETON_CKPT, map_location="cpu", weights_only=True)
     model.load_state_dict(pkg["model"])
     model.eval()
 
@@ -529,11 +587,17 @@ def _run_skinning_stage(mesh_obj: Path, rig_txt: Path, skin_npy: Path, seed: int
     if skeleton.shape[0] > MAX_JOINTS:
         raise SystemExit(f"Puppeteer skeleton exceeded {MAX_JOINTS} joints")
 
-    model = skin_models.SkinningNetStacked(ns).cuda()
+    with torch.serialization.safe_globals(
+        _michelangelo_checkpoint_globals() + _partfield_checkpoint_globals()
+    ):
+        model = skin_models.SkinningNetStacked(ns)
+    model = model.cuda()
     if PARTFIELD_CKPT.is_file():
-        pf_state = torch.load(PARTFIELD_CKPT, map_location="cpu", weights_only=True)
+        with torch.serialization.safe_globals(_partfield_checkpoint_globals()):
+            pf_state = torch.load(PARTFIELD_CKPT, map_location="cpu", weights_only=True)
         model.point_embed.model.load_state_dict(pf_state["state_dict"])
-    pkg = torch.load(SKINNING_CKPT, map_location="cpu", weights_only=True)
+    with torch.serialization.safe_globals(_skeleton_skinning_checkpoint_globals()):
+        pkg = torch.load(SKINNING_CKPT, map_location="cpu", weights_only=True)
     model.load_state_dict(pkg["model"])
     model.eval()
 
