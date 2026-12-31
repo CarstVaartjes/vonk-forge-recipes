@@ -101,10 +101,10 @@ conv = spconv.SubMConv3d(4, 6, 3, bias=True, indice_key='s'); \
 sct = spconv.SparseConvTensor(feats, coords, [4, 4, 4], 1); \
 out = conv(sct); assert out.features.shape == (len(coords), 6) and 's' in out.indice_dict; \
 dense = torch.zeros(1, 4, 4, 4, 4); \
-for i, (b, z, y, x) in enumerate(coords.tolist()): dense[b, :, z, y, x] = feats[i]; \
+dense[coords[:, 0], :, coords[:, 1], coords[:, 2], coords[:, 3]] = feats; \
 w_nchw = conv.weight.permute(0, 4, 1, 2, 3).contiguous(); \
 ref = F.conv3d(dense, w_nchw, conv.bias, padding=1); \
-expected = torch.stack([ref[b, :, z, y, x] for b, z, y, x in coords.tolist()]); \
+expected = ref[coords[:, 0], :, coords[:, 1], coords[:, 2], coords[:, 3]]; \
 assert torch.allclose(out.features, expected, atol=1e-5, rtol=1e-5); \
 s = torch.tensor([[1.0, 2.0], [3.0, 0.0], [5.0, -1.0]]); ptr = torch.tensor([0, 2, 3]); \
 assert torch.allclose(torch_scatter.segment_csr(s, ptr, reduce='sum'), torch.tensor([[4.0, 2.0], [5.0, -1.0]])); \
