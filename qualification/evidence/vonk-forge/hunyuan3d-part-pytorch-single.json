@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/hunyuan3d-part-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "3d05be546a1b4cbb5af66d51ed1259ebd393180d75a7f3436260539d7d5c8a42",
+        "source_bundle_sha256": "e234561774a473b9888e21f3298abff40529d52c74db342d46c0072fa16116c7",
+        "runtime_image": {
+          "build_key": "22b04bf262631504e8f2c7bf11992226e2cb4253a54e91def7c830ef91825296",
+          "image_digest": "sha256:7af519f535d3a0f1f05af719985d846ca6dab49dc6bc31afc3e96b471d2aec35"
+        },
+        "model_digests": [
+          "448102ade8d514546f8fcfb5462465229b5b551a31c86b8338ad6aa4b32251eb"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "77b53bd3f31533a50e202e7a6afd571d39e7b92d552becf528eeb281930498d3"
+      ],
+      "tested_at": "2026-12-31T22:38:46.744576Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
