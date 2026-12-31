@@ -1,14 +1,15 @@
-"""Pure-PyTorch compatibility layer for Sonata's ``spconv.pytorch`` and ``torch_scatter`` uses.
+"""Pure-PyTorch compatibility layer for Sonata and X-Part native extension uses.
 
-Neither ``spconv``/``cumm`` nor ``torch_scatter`` ships Linux ``aarch64`` wheels for CUDA 13
-(``sm_121``). Hunyuan3D-Part's Sonata backbone uses only:
+Neither ``spconv``/``cumm``, ``torch_scatter``, nor ``torch_cluster`` ships Linux ``aarch64``
+wheels for CUDA 13 (``sm_121``). Hunyuan3D-Part's Sonata backbone and X-Part VAE encoder use only:
 
 - ``spconv.pytorch.SparseConvTensor`` (container with ``replace_feature`` and ``indice_dict``),
 - ``spconv.pytorch.SubMConv3d(C, C, kernel_size=3, bias=True, indice_key=...)``
   (submanifold 3x3x3 sparse convolution with stride=1, dilation=1, groups=1 and KRSC weight
   layout ``(out_channels, kD, kH, kW, in_channels)``),
-- ``spconv.pytorch.modules.is_spconv_module``, and
-- ``torch_scatter.segment_csr(src, indptr, out=None, reduce=...)``.
+- ``spconv.pytorch.modules.is_spconv_module``,
+- ``torch_scatter.segment_csr(src, indptr, out=None, reduce=...)``, and
+- ``torch_cluster.fps(src, batch=None, ratio=None, random_start=True, batch_size=None, ptr=None)``.
 
 Calling :func:`install` before importing ``partgen`` registers those exact modules in
 ``sys.modules`` (with valid ``__spec__`` objects) so upstream checkpoints load untouched and
@@ -18,6 +19,7 @@ run on CPU or CUDA without custom kernels.
 from __future__ import annotations
 
 import importlib.machinery
+import math
 import sys
 import types
 from typing import Any
@@ -223,6 +225,115 @@ def segment_csr(
     return result
 
 
+def _resolve_batch_ratio(
+    ratio: torch.Tensor | float | None,
+    batch_id: int,
+) -> float:
+    if ratio is None:
+        return 0.5
+    if isinstance(ratio, torch.Tensor):
+        if ratio.ndim == 0:
+            return float(ratio.item())
+        if ratio.ndim == 1:
+            if batch_id < 0 or batch_id >= ratio.shape[0]:
+                raise ValueError(
+                    f"ratio tensor of length {ratio.shape[0]} cannot index batch {batch_id}"
+                )
+            return float(ratio[batch_id].item())
+        raise ValueError(f"ratio tensor must be 0D or 1D, got shape {tuple(ratio.shape)}")
+    return float(ratio)
+
+
+def _fps_segment(
+    pts: torch.Tensor,
+    ratio: float,
+    random_start: bool,
+) -> torch.Tensor:
+    n = int(pts.shape[0])
+    if n == 0 or ratio <= 0.0:
+        return pts.new_empty(0, dtype=torch.long)
+    m = max(1, min(n, int(math.ceil(n * ratio))))
+    pts_f = pts.to(dtype=torch.float32)
+    chosen = torch.empty(m, dtype=torch.long, device=pts.device)
+    if random_start:
+        farthest = torch.randint(0, n, (1,), device=pts.device).squeeze(0)
+    else:
+        farthest = torch.zeros((), dtype=torch.long, device=pts.device)
+    distances = torch.full((n,), float("inf"), dtype=torch.float32, device=pts.device)
+    for i in range(m):
+        chosen[i] = farthest
+        if i + 1 == m:
+            break
+        diff = pts_f - pts_f[farthest]
+        dist = (diff * diff).sum(dim=-1)
+        distances = torch.minimum(distances, dist)
+        farthest = torch.argmax(distances)
+    return chosen
+
+
+def fps(
+    src: torch.Tensor,
+    batch: torch.Tensor | None = None,
+    ratio: torch.Tensor | float | None = None,
+    random_start: bool = True,
+    batch_size: int | None = None,
+    ptr: torch.Tensor | list[int] | None = None,
+) -> torch.Tensor:
+    """Pure-PyTorch ``torch_cluster.fps`` farthest point sampling."""
+    del batch_size
+    if src.ndim == 1:
+        src = src.unsqueeze(-1)
+    elif src.ndim != 2:
+        raise ValueError(f"fps expects 1D or 2D src tensor, got shape {tuple(src.shape)}")
+    if src.shape[0] == 0:
+        return src.new_empty(0, dtype=torch.long)
+
+    if ptr is not None:
+        bounds = (
+            [int(v) for v in ptr.detach().cpu().tolist()]
+            if isinstance(ptr, torch.Tensor)
+            else [int(v) for v in ptr]
+        )
+        if len(bounds) < 2:
+            return src.new_empty(0, dtype=torch.long)
+        selected_ptr: list[torch.Tensor] = []
+        for b_idx, (start, end) in enumerate(zip(bounds[:-1], bounds[1:], strict=True)):
+            if end <= start:
+                continue
+            r = _resolve_batch_ratio(ratio, b_idx)
+            local_idx = _fps_segment(src[start:end], r, random_start)
+            if local_idx.numel() > 0:
+                selected_ptr.append(local_idx + start)
+        return (
+            torch.cat(selected_ptr, dim=0)
+            if selected_ptr
+            else src.new_empty(0, dtype=torch.long)
+        )
+
+    if batch is None:
+        return _fps_segment(src, _resolve_batch_ratio(ratio, 0), random_start)
+
+    if batch.ndim != 1 or batch.shape[0] != src.shape[0]:
+        raise ValueError(
+            f"batch must be 1D with length {src.shape[0]}, got shape {tuple(batch.shape)}"
+        )
+    selected_batch: list[torch.Tensor] = []
+    for b in torch.unique(batch, sorted=True).tolist():
+        b_int = int(b)
+        pts_idx = torch.nonzero(batch == b_int, as_tuple=False).squeeze(-1)
+        if pts_idx.numel() == 0:
+            continue
+        r = _resolve_batch_ratio(ratio, b_int)
+        local_idx = _fps_segment(src.index_select(0, pts_idx), r, random_start)
+        if local_idx.numel() > 0:
+            selected_batch.append(pts_idx.index_select(0, local_idx))
+    return (
+        torch.cat(selected_batch, dim=0)
+        if selected_batch
+        else src.new_empty(0, dtype=torch.long)
+    )
+
+
 def _make_module(name: str, *, is_package: bool = False) -> types.ModuleType:
     module = types.ModuleType(name)
     module.__spec__ = importlib.machinery.ModuleSpec(name, loader=None)
@@ -232,7 +343,7 @@ def _make_module(name: str, *, is_package: bool = False) -> types.ModuleType:
 
 
 def install() -> None:
-    """Register pure-PyTorch ``spconv`` and ``torch_scatter`` shims in ``sys.modules``."""
+    """Register pure-PyTorch ``spconv``, ``torch_scatter`` and ``torch_cluster`` shims."""
     if "spconv.pytorch" not in sys.modules:
         spconv_pkg = _make_module("spconv", is_package=True)
         pytorch_pkg = _make_module("spconv.pytorch", is_package=True)
@@ -250,3 +361,8 @@ def install() -> None:
         scatter_mod = _make_module("torch_scatter")
         scatter_mod.segment_csr = segment_csr  # type: ignore[attr-defined]
         sys.modules["torch_scatter"] = scatter_mod
+
+    if "torch_cluster" not in sys.modules:
+        cluster_mod = _make_module("torch_cluster")
+        cluster_mod.fps = fps  # type: ignore[attr-defined]
+        sys.modules["torch_cluster"] = cluster_mod

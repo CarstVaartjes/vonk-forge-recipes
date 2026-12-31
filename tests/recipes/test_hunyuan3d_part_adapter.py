@@ -382,16 +382,222 @@ def test_sonata_compat_install_registers_modules_with_specs(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _stub_torch_modules(monkeypatch)
-    for name in ("spconv", "spconv.pytorch", "spconv.pytorch.modules", "torch_scatter"):
+    names = (
+        "spconv",
+        "spconv.pytorch",
+        "spconv.pytorch.modules",
+        "torch_scatter",
+        "torch_cluster",
+    )
+    for name in names:
         monkeypatch.delitem(sys.modules, name, raising=False)
 
     compat = _load("hunyuan3d_part_sonata_compat", ADAPTER / "sonata_compat.py")
     compat.install()
 
-    for name in ("spconv", "spconv.pytorch", "spconv.pytorch.modules", "torch_scatter"):
+    for name in names:
         mod = sys.modules[name]
         assert mod.__spec__ is not None
         assert mod.__spec__.name == name
+    assert callable(sys.modules["torch_cluster"].fps)
+
+
+class _FakeTensor:
+    """Minimal NumPy-backed tensor surface sufficient to exercise ``sonata_compat.fps``."""
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def __init__(self, data: Any, dtype: Any = None, device: str = "cpu") -> None:
+        arr = np.asarray(data, dtype=dtype if dtype is not None else None)
+        self._arr = arr
+        self.dtype = arr.dtype
+        self.device = device
+
+    @property
+    def ndim(self) -> int:
+        return self._arr.ndim
+
+    @property
+    def shape(self) -> tuple[int, ...]:
+        return self._arr.shape
+
+    def numel(self) -> int:
+        return int(self._arr.size)
+
+    def item(self) -> Any:
+        return self._arr.item()
+
+    def tolist(self) -> Any:
+        return self._arr.tolist()
+
+    def detach(self) -> _FakeTensor:
+        return self
+
+    def cpu(self) -> _FakeTensor:
+        return self
+
+    def to(self, dtype: Any = None, device: str | None = None) -> _FakeTensor:
+        return _FakeTensor(
+            self._arr.astype(dtype) if dtype is not None else self._arr.copy(),
+            device=self.device if device is None else device,
+        )
+
+    def unsqueeze(self, dim: int) -> _FakeTensor:
+        return _FakeTensor(np.expand_dims(self._arr, axis=dim), device=self.device)
+
+    def squeeze(self, dim: int) -> _FakeTensor:
+        return _FakeTensor(np.squeeze(self._arr, axis=dim), device=self.device)
+
+    def index_select(self, dim: int, idx: _FakeTensor) -> _FakeTensor:
+        return _FakeTensor(np.take(self._arr, idx._arr, axis=dim), device=self.device)
+
+    def new_empty(self, size: int, dtype: Any = None) -> _FakeTensor:
+        return _FakeTensor(
+            np.empty(size, dtype=dtype or self.dtype), device=self.device
+        )
+
+    def sum(self, dim: int = -1) -> _FakeTensor:
+        return _FakeTensor(self._arr.sum(axis=dim), device=self.device)
+
+    def __getitem__(self, key: Any) -> _FakeTensor:
+        idx = key._arr if isinstance(key, _FakeTensor) else key
+        return _FakeTensor(self._arr[idx], device=self.device)
+
+    def __setitem__(self, key: Any, value: Any) -> None:
+        idx = key._arr if isinstance(key, _FakeTensor) else key
+        val = value._arr if isinstance(value, _FakeTensor) else value
+        self._arr[idx] = val
+
+    def __sub__(self, other: Any) -> _FakeTensor:
+        rhs = other._arr if isinstance(other, _FakeTensor) else other
+        return _FakeTensor(self._arr - rhs, device=self.device)
+
+    def __add__(self, other: Any) -> _FakeTensor:
+        rhs = other._arr if isinstance(other, _FakeTensor) else other
+        return _FakeTensor(self._arr + rhs, device=self.device)
+
+    def __mul__(self, other: Any) -> _FakeTensor:
+        rhs = other._arr if isinstance(other, _FakeTensor) else other
+        return _FakeTensor(self._arr * rhs, device=self.device)
+
+    def __eq__(self, other: object) -> Any:
+        rhs = other._arr if isinstance(other, _FakeTensor) else other
+        return _FakeTensor(self._arr == rhs, dtype=np.bool_, device=self.device)
+
+
+def _install_fake_torch_for_fps(monkeypatch: pytest.MonkeyPatch) -> Any:
+    torch_mod = types.ModuleType("torch")
+    torch_mod.__spec__ = importlib.machinery.ModuleSpec("torch", loader=None)
+    torch_mod.__path__ = []
+    nn_mod = types.ModuleType("torch.nn")
+    nn_mod.__spec__ = importlib.machinery.ModuleSpec("torch.nn", loader=None)
+    nn_mod.__path__ = []
+    functional_mod = types.ModuleType("torch.nn.functional")
+    functional_mod.__spec__ = importlib.machinery.ModuleSpec(
+        "torch.nn.functional", loader=None
+    )
+    nn_mod.Module = type("Module", (), {})  # type: ignore[attr-defined]
+    nn_mod.functional = functional_mod  # type: ignore[attr-defined]
+    torch_mod.nn = nn_mod  # type: ignore[attr-defined]
+    torch_mod.Tensor = _FakeTensor  # type: ignore[attr-defined]
+    torch_mod.long = np.int64  # type: ignore[attr-defined]
+    torch_mod.float32 = np.float32  # type: ignore[attr-defined]
+    torch_mod.empty = lambda size, dtype=None, device="cpu": _FakeTensor(  # type: ignore[attr-defined]
+        np.empty(size, dtype=dtype or np.float32), device=device
+    )
+    torch_mod.zeros = lambda shape, dtype=None, device="cpu": _FakeTensor(  # type: ignore[attr-defined]
+        np.zeros(shape, dtype=dtype or np.float32), device=device
+    )
+    torch_mod.full = lambda shape, fill, dtype=None, device="cpu": _FakeTensor(  # type: ignore[attr-defined]
+        np.full(shape, fill, dtype=dtype or np.float32), device=device
+    )
+    torch_mod.randint = lambda low, high, size, device="cpu": _FakeTensor(  # type: ignore[attr-defined]
+        np.array([low], dtype=np.int64), device=device
+    )
+    torch_mod.minimum = lambda a, b: _FakeTensor(  # type: ignore[attr-defined]
+        np.minimum(a._arr, b._arr), device=a.device
+    )
+    torch_mod.argmax = lambda a: _FakeTensor(  # type: ignore[attr-defined]
+        np.int64(np.argmax(a._arr)), device=a.device
+    )
+
+    def _unique(a: _FakeTensor, **kwargs: Any) -> _FakeTensor:
+        del kwargs
+        return _FakeTensor(np.unique(a._arr), device=a.device)
+
+    torch_mod.unique = _unique  # type: ignore[attr-defined]
+    torch_mod.nonzero = lambda a, as_tuple=False: _FakeTensor(  # type: ignore[attr-defined]
+        np.argwhere(a._arr), dtype=np.int64, device=a.device
+    )
+    torch_mod.cat = lambda items, dim=0: _FakeTensor(  # type: ignore[attr-defined]
+        np.concatenate([item._arr for item in items], axis=dim),
+        device=items[0].device,
+    )
+    monkeypatch.setitem(sys.modules, "torch", torch_mod)
+    monkeypatch.setitem(sys.modules, "torch.nn", nn_mod)
+    monkeypatch.setitem(sys.modules, "torch.nn.functional", functional_mod)
+    monkeypatch.delitem(sys.modules, "torch_cluster", raising=False)
+    return _load("hunyuan3d_part_sonata_compat_fps", ADAPTER / "sonata_compat.py")
+
+
+def test_sonata_compat_fps_single_multi_batch_and_signature(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    compat = _install_fake_torch_for_fps(monkeypatch)
+    compat.install()
+    fps_fn = sys.modules["torch_cluster"].fps
+
+    pts = _FakeTensor(
+        [
+            [0.0, 0.0, 0.0],
+            [10.0, 0.0, 0.0],
+            [5.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0],
+            [0.0, 10.0, 0.0],
+            [0.0, 5.0, 0.0],
+        ],
+        dtype=np.float32,
+        device="fake:0",
+    )
+
+    single = fps_fn(pts[:3], ratio=0.5, random_start=False)
+    assert single.dtype == np.int64
+    assert single.device == "fake:0"
+    assert single.tolist() == [0, 1]
+
+    # Exact 6-positional-argument call shape from XPart's attention_blocks.py:525.
+    batch = _FakeTensor([0, 0, 0, 1, 1, 1], dtype=np.int64, device="fake:0")
+    multi = fps_fn(pts, batch, 0.5, False, 2, None)
+    assert multi.dtype == np.int64
+    assert multi.device == "fake:0"
+    assert multi.tolist() == [0, 1, 3, 4]
+
+    # Tensor ratio (1D per-batch and 0D scalar) plus explicit ptr list.
+    per_batch = fps_fn(
+        pts, None, _FakeTensor([0.5, 1.0], dtype=np.float32), False, None, [0, 3, 6]
+    )
+    assert per_batch.tolist() == [0, 1, 3, 4, 5]
+
+    scalar_ratio = fps_fn(
+        pts, batch, _FakeTensor(0.5, dtype=np.float32), False, None, None
+    )
+    assert scalar_ratio.tolist() == [0, 1, 3, 4]
+
+    # Empty input returns empty LongTensor on the input device.
+    empty = fps_fn(
+        _FakeTensor(np.empty((0, 3), dtype=np.float32), device="fake:0"),
+        ratio=0.5,
+        random_start=False,
+    )
+    assert empty.dtype == np.int64
+    assert empty.device == "fake:0"
+    assert empty.tolist() == []
+
+    # random_start=True path stays within each batch's index range.
+    rand_idx = fps_fn(pts, batch, None, True, None, None)
+    assert len(rand_idx.tolist()) == 4
+    assert all(0 <= i < 3 for i in rand_idx.tolist()[:2])
+    assert all(3 <= i < 6 for i in rand_idx.tolist()[2:])
 
 
 def test_negative_face_labels_stay_unassigned_and_neutral_gray(
