@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "material-estimation"
+  ],
+  "description": "Immutable public snapshot of xanderhuang/material_estimator at dcd4e4c2: Material Anything's triple-head Stable Diffusion 2.1 UNet pipeline in safetensors format for progressive multi-view albedo, roughness, metallic, and bump estimation conditioned on rendered color, normal, and confidence masks. Apache-2.0.",
+  "family_title": "Material Anything",
+  "identity": {
+    "publisher": "xanderhuang",
+    "slug": "material-estimator-dcd4e4c2"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "xanderhuang",
+      "3DTopia"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/xanderhuang/material_estimator/blob/dcd4e4c213363f351f642c0e3551771bc03d1c4c/README.md"
+  },
+  "lineage": {
+    "family": "material-anything",
+    "generation": "Material Anything",
+    "line": "material-anything",
+    "model": "material-anything",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "3d"
+  ],
+  "model_title": "Material Anything Estimator",
+  "tags": [
+    "material-anything",
+    "xanderhuang",
+    "pbr",
+    "three-d"
+  ]
+}

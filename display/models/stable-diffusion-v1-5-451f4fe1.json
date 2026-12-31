@@ -1,0 +1,27 @@
+{
+  "capabilities": [],
+  "description": "Immutable public snapshot of stable-diffusion-v1-5/stable-diffusion-v1-5 at 451f4fe1 (fp16 safetensors weights and pipeline configs only). Used by Material Anything alongside sd-controlnet-depth only when generating coarse textures for untextured meshes. CreativeML OpenRAIL-M.",
+  "family_title": "Stable Diffusion",
+  "identity": {
+    "publisher": "stable-diffusion-v1-5",
+    "slug": "stable-diffusion-v1-5-451f4fe1"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "runwayml",
+      "stabilityai",
+      "CompVis"
+    ],
+    "spdx": "LicenseRef-CreativeML-Open-RAIL-M",
+    "url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/blob/451f4fe16113bff5a5d2269ed5ad43b0592e9a14/README.md"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "Stable Diffusion v1.5",
+  "tags": [
+    "stable-diffusion",
+    "sd-v1-5"
+  ]
+}

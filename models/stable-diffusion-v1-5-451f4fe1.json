@@ -1,0 +1,159 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-46a0e2660f1e-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "46a0e2660f1ea1d9d7217197f5bf8318dea1e5c2908d12153729166c4e7c730a",
+      "size_bytes": 1548
+    },
+    {
+      "id": "readme-2079161f9df7-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "2079161f9df7524bd9eca5e53ff5911271b8551e0f868b7b5a92b84776df28a3",
+      "size_bytes": 14461
+    },
+    {
+      "id": "preprocessor-config-2a1da83b5e10-ace603b1da",
+      "path": "feature_extractor/preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2",
+      "size_bytes": 342
+    },
+    {
+      "id": "model-index-e2f6f22e2743-ee03ace9a3",
+      "path": "model_index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e2f6f22e274374010aec30c79eb2d6e53fff4a36ac0225523a92cb2d41a83347",
+      "size_bytes": 541
+    },
+    {
+      "id": "scheduler-config-699cce92eb7c-67ecb3dc37",
+      "path": "scheduler/scheduler_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "699cce92eb7c122e2eb7dfdea78e6187fda76a5ed4a8e42319b85610e620e091",
+      "size_bytes": 308
+    },
+    {
+      "id": "config-845df614cb93-bcfd37e83e",
+      "path": "text_encoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "845df614cb9327ae7bbea027316246fae917827407da6df13572e41b5f93b4cc",
+      "size_bytes": 617
+    },
+    {
+      "id": "model-fp16-77795e2023ad-d8e2633343",
+      "path": "text_encoder/model.fp16.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "77795e2023adcf39bc29a884661950380bd093cf0750a966d473d1718dc9ef4e",
+      "size_bytes": 246144864
+    },
+    {
+      "id": "merges-9fd691f7c803-ebbb0f71ea",
+      "path": "tokenizer/merges.txt",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "size_bytes": 524619
+    },
+    {
+      "id": "special-tokens-map-c4864a9376a8-9a6c011314",
+      "path": "tokenizer/special_tokens_map.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac",
+      "size_bytes": 472
+    },
+    {
+      "id": "tokenizer-config-00439066fcba-47a6faaf45",
+      "path": "tokenizer/tokenizer_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "00439066fcba73de57644cf41e4e3b9f2dbb09d7f3fc2005898ba52399045882",
+      "size_bytes": 806
+    },
+    {
+      "id": "vocab-e089ad92ba36-8c35116cc3",
+      "path": "tokenizer/vocab.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "size_bytes": 1059962
+    },
+    {
+      "id": "config-78f474de6bab-479c438b53",
+      "path": "unet/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "78f474de6bab3d893868f37be97b636ae65c0df3073ed3256ca458ff599b5f96",
+      "size_bytes": 743
+    },
+    {
+      "id": "diffusion-pytorch-model-fp16-c83908253f9a-aed435306f",
+      "path": "unet/diffusion_pytorch_model.fp16.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c83908253f9a64d08c25fc90874c9c8aef9a329ce1ca5fb909d73b0c83d1ea21",
+      "size_bytes": 1719125304
+    },
+    {
+      "id": "config-786a7d21647d-101abd63da",
+      "path": "vae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "786a7d21647ddea6a04b9675c03d3cb45e90a2f3c6da5fbda2c54ade040036de",
+      "size_bytes": 547
+    },
+    {
+      "id": "diffusion-pytorch-model-fp16-4fbcf0ebe55a-5ac80493ed",
+      "path": "vae/diffusion_pytorch_model.fp16.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4fbcf0ebe55a0984f5a5e00d8c4521d52359af7229bb4d81890039d2aa16dd7c",
+      "size_bytes": 167335342
+    }
+  ],
+  "format": {
+    "precision": "fp16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "runwayml",
+      "slug": "stable-diffusion-v1-5-451f4fe1"
+    },
+    "publisher": "stable-diffusion-v1-5",
+    "slug": "stable-diffusion-v1-5-451f4fe1",
+    "variant": "451f4fe1",
+    "version": "451f4fe1"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14"
+  }
+}
