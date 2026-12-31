@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "05b8e920f8b684682179e149824a54bdbafb1673e8120aa7dacf167ddbc0cc93",
+        "digest": "864e594edba4e1bbaf301219798bdaa9479476e483980bbdb8aa1d156b7f82cb",
         "repository": "docker.io/eugr/spark-vllm"
       },
       "context": {
@@ -107,10 +107,10 @@
       "Qwen (Apache-2.0)",
       "vLLM contributors (Apache-2.0)"
     ],
-    "source_reference": "https://github.com/eugr/spark-vllm-docker/tree/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3"
+    "source_reference": "https://github.com/eugr/spark-vllm-docker/tree/acd01f8d1db35d84e7b823f999d5bfcc27d7dc0d"
   },
   "release": {
-    "released_at": "2026-12-23",
+    "released_at": "2026-12-31",
     "version": "prebuilt-vllm-current"
   },
   "runtime": {
