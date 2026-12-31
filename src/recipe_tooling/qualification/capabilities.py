@@ -241,11 +241,12 @@ def serving_capabilities(
             flags_from="native",
         )
     if engine in UNPARSED_ENGINES:
+        kit = _kit_flags().get(slug)
         return Capabilities(
-            tools=False,
-            reasoning_parser=False,
+            tools=bool(kit and kit.get("tool_parser")),
+            reasoning_parser=bool(kit and kit.get("reasoning_parser")),
             vision=multimodal(recipe, models, display),
-            flags_from="server code",
+            flags_from=f"kit: {kit['source']}" if kit else "server code",
         )
     if engine not in FLAG_ENGINES:
         raise ValueError(f"{slug}: engine {engine!r} has no capability rule")

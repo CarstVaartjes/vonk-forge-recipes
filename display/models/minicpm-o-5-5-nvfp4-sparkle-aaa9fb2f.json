@@ -1,0 +1,47 @@
+{
+  "capabilities": [
+    "audio-understanding",
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Enntity's pre-packed NVFP4 Glitter Sparkle bundle of OpenBMB's MiniCPM-o 5.5 35B-A3B omni model, including the Whisper-24L audio encoder, MiniCPMV4_7 HD vision encoder, DSpark-15 speculative drafter, and bundled 24 kHz CosyVoice2 Token2Wav voice assets.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "enntity",
+    "slug": "minicpm-o-5-5-nvfp4-sparkle-aaa9fb2f"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenBMB",
+      "Enntity"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Enntity/MiniCPM-o-5_5-NVFP4-Sparkle/blob/aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "openbmb/MiniCPM-o-5_5",
+    "family": "minicpm",
+    "flavor": "omni",
+    "generation": "MiniCPM-o 5.5",
+    "line": "minicpm-o-35b-a3b",
+    "model": "minicpm-o-5-5",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "audio",
+    "image",
+    "text"
+  ],
+  "model_title": "MiniCPM-o 5.5 35B-A3B NVFP4 Sparkle",
+  "tags": [
+    "openbmb",
+    "enntity",
+    "minicpm",
+    "omni",
+    "nvfp4"
+  ]
+}

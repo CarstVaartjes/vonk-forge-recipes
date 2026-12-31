@@ -1,0 +1,27 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "install/glitter-source.json",
+        "pattern": "^\\s*\"commit\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo": "Enntity/glitter"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "install/checkpoints.json",
+        "pattern": "^\\s*\"repo\": \"(?P<repo>[\\w.-]+/[\\w.-]+)\",\\s*\"revision\": \"(?P<version>[0-9a-f]{40})\",$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "pytorch-server",
+    "scan-sm121.py"
+  ],
+  "source": {
+    "commit": "ea3be364062edea5250e6556741f42f230710439",
+    "repo": "Enntity/sparkomni"
+  }
+}

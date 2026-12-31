@@ -1,0 +1,167 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Thin POSIX launcher for Enntity's sparkomni-server (MiniCPM-o 5.5 NVFP4 on Glitter).
+# Maps the platform's --max-model-len and --served-model-name flags to sparkomni-server's
+# --max-ctx and --model-id, defaults --model /models and --slot-ctx 32768 (clamped to max-ctx),
+# and execs the native binary directly so SIGTERM reaches it cleanly.
+set -eu
+
+bin="${SPARKOMNI_BIN:-/usr/local/bin/sparkomni-server}"
+export GLITTER_SPARKLE_PATH="${GLITTER_SPARKLE_PATH:-/usr/local/lib/glitter/sparkles}"
+
+if [ "${1:-}" = "--check" ]; then
+    test -x "$bin"
+    exit 0
+fi
+
+dry_run=0
+model="/models"
+host=""
+port=""
+model_id=""
+max_ctx=""
+slot_ctx="32768"
+max_concurrent=""
+chunk=""
+bg_max_ctx=""
+aux_max_ctx=""
+max_queue=""
+max_connections=""
+api_key=""
+quiet=0
+web_dir=""
+
+need_val() {
+    if [ "$#" -lt 2 ]; then
+        echo "pytorch-server: $1 requires a value" >&2
+        exit 2
+    fi
+}
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --dry-run)
+            dry_run=1
+            shift
+            ;;
+        --model|--pack)
+            need_val "$@"
+            model="$2"
+            shift 2
+            ;;
+        --host)
+            need_val "$@"
+            host="$2"
+            shift 2
+            ;;
+        --port)
+            need_val "$@"
+            port="$2"
+            shift 2
+            ;;
+        --served-model-name|--model-id)
+            need_val "$@"
+            model_id="$2"
+            shift 2
+            ;;
+        --max-model-len|--max-ctx)
+            need_val "$@"
+            max_ctx="$2"
+            shift 2
+            ;;
+        --slot-ctx)
+            need_val "$@"
+            slot_ctx="$2"
+            shift 2
+            ;;
+        --max-concurrent)
+            need_val "$@"
+            max_concurrent="$2"
+            shift 2
+            ;;
+        --chunk)
+            need_val "$@"
+            chunk="$2"
+            shift 2
+            ;;
+        --bg-max-ctx)
+            need_val "$@"
+            bg_max_ctx="$2"
+            shift 2
+            ;;
+        --aux-max-ctx)
+            need_val "$@"
+            aux_max_ctx="$2"
+            shift 2
+            ;;
+        --max-queue)
+            need_val "$@"
+            max_queue="$2"
+            shift 2
+            ;;
+        --max-connections)
+            need_val "$@"
+            max_connections="$2"
+            shift 2
+            ;;
+        --api-key)
+            need_val "$@"
+            api_key="$2"
+            shift 2
+            ;;
+        --web-dir)
+            need_val "$@"
+            web_dir="$2"
+            shift 2
+            ;;
+        --quiet)
+            quiet=1
+            shift
+            ;;
+        *)
+            echo "pytorch-server: unknown option: $1" >&2
+            exit 2
+            ;;
+    esac
+done
+
+case "$max_ctx" in
+    "") ;;
+    *[!0-9]*)
+        echo "pytorch-server: --max-model-len must be a positive integer" >&2
+        exit 2
+        ;;
+esac
+case "$slot_ctx" in
+    "") ;;
+    *[!0-9]*)
+        echo "pytorch-server: --slot-ctx must be a positive integer" >&2
+        exit 2
+        ;;
+esac
+if [ -n "$max_ctx" ] && [ -n "$slot_ctx" ] && [ "$max_ctx" -lt "$slot_ctx" ]; then
+    slot_ctx="$max_ctx"
+fi
+
+set -- "$bin" --model "$model"
+[ -n "$host" ] && set -- "$@" --host "$host"
+[ -n "$port" ] && set -- "$@" --port "$port"
+[ -n "$model_id" ] && set -- "$@" --model-id "$model_id"
+[ -n "$max_ctx" ] && set -- "$@" --max-ctx "$max_ctx"
+[ -n "$slot_ctx" ] && set -- "$@" --slot-ctx "$slot_ctx"
+[ -n "$max_concurrent" ] && set -- "$@" --max-concurrent "$max_concurrent"
+[ -n "$chunk" ] && set -- "$@" --chunk "$chunk"
+[ -n "$bg_max_ctx" ] && set -- "$@" --bg-max-ctx "$bg_max_ctx"
+[ -n "$aux_max_ctx" ] && set -- "$@" --aux-max-ctx "$aux_max_ctx"
+[ -n "$max_queue" ] && set -- "$@" --max-queue "$max_queue"
+[ -n "$max_connections" ] && set -- "$@" --max-connections "$max_connections"
+[ -n "$api_key" ] && set -- "$@" --api-key "$api_key"
+[ -n "$web_dir" ] && set -- "$@" --web-dir "$web_dir"
+[ "$quiet" -eq 1 ] && set -- "$@" --quiet
+
+if [ "$dry_run" -eq 1 ]; then
+    printf '%s\n' "$@"
+    exit 0
+fi
+
+exec "$@"
