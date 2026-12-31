@@ -1,0 +1,396 @@
+"""Hunyuan3D-Part adapter behaviour without GPU, weights or upstream source."""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import sys
+import types
+from pathlib import Path
+from typing import Any
+
+import ltx_protocol  # noqa: F401  # puts the protocol wheel on sys.path for run.py
+import numpy as np
+import pytest
+import trimesh
+from repo_root import ROOT
+from trimesh.visual import TextureVisuals
+from trimesh.visual.material import PBRMaterial
+
+from recipe_tooling.qualification import documents
+from spark_sweep.definitions import Definitions
+from spark_sweep.job_assertions import Output, evaluate
+from vonk_forge_contracts.recipe import RecipeJobSettings
+
+ADAPTER = ROOT / "adapters/three-d/hunyuan3d-part"
+SLUG = "hunyuan3d-part-pytorch-single"
+FIXTURE = (ROOT / "qualification/fixtures/tiny.glb").read_bytes()
+MEDIA_TYPES = {
+    ".glb": "model/gltf-binary",
+    ".obj": "model/obj",
+    ".ply": "model/ply",
+}
+
+
+def _load(name: str, path: Path) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec
+    assert spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = previous
+    return module
+
+
+sys.path.insert(0, str(ADAPTER))
+run = _load("hunyuan3d_part_run", ADAPTER / "run.py")
+prepare = _load("hunyuan3d_part_prepare", ADAPTER / "prepare_upstream.py")
+
+
+def _stage(root: Path, name: str, payload: bytes, slot: str = "mesh") -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / name).write_bytes(payload)
+    entry = {
+        "slot": slot,
+        "name": name,
+        "media_type": MEDIA_TYPES[Path(name).suffix],
+        "size_bytes": len(payload),
+        "sha256": hashlib.sha256(payload).hexdigest(),
+    }
+    manifest = {"schema_version": 1, "total_bytes": len(payload), "files": [entry]}
+    (root / "manifest.json").write_text(json.dumps(manifest))
+
+
+def _argv(outputs: Path, **overrides: str) -> list[str]:
+    values = {
+        "entrypoint": run.ENTRYPOINT,
+        "mode": "generate",
+        "num-inference-steps": "50",
+        "guidance-scale": "-1.0",
+        "octree-resolution": "512",
+        "prompt-num": "400",
+        "threshold": "0.95",
+        "seed": "42",
+        "output-dir": str(outputs),
+        **overrides,
+    }
+    return [f"--{name}={value}" for name, value in values.items()]
+
+
+def _cube_bytes(suffix: str) -> bytes:
+    box = trimesh.creation.box(extents=(2.0, 2.0, 2.0))
+    exported: Any = box.export(file_type=suffix.lstrip("."))
+    return exported if isinstance(exported, bytes) else exported.encode()
+
+
+def test_the_recipe_knobs_are_the_arguments_the_adapter_parses() -> None:
+    recipe = documents.recipe(SLUG)
+    assert isinstance(recipe.settings, RecipeJobSettings)
+    arguments = {item.name: item for item in recipe.runtime.arguments}
+    knobs = recipe.settings.knobs
+    assert set(arguments) == {"entrypoint", *knobs}
+    assert arguments["entrypoint"].value == run.ENTRYPOINT
+    assert all(arguments[name].setting == name for name in knobs)
+    assert tuple(knobs["mode"].allowed_values or ()) == run.MODES
+    assert (
+        knobs["num-inference-steps"].minimum,
+        knobs["num-inference-steps"].maximum,
+    ) == (run.MIN_STEPS, run.MAX_STEPS)
+    assert (knobs["guidance-scale"].minimum, knobs["guidance-scale"].maximum) == (
+        run.MIN_GUIDANCE,
+        run.MAX_GUIDANCE,
+    )
+    assert (
+        knobs["octree-resolution"].minimum,
+        knobs["octree-resolution"].maximum,
+    ) == (run.MIN_OCTREE, run.MAX_OCTREE)
+    assert (knobs["prompt-num"].minimum, knobs["prompt-num"].maximum) == (
+        run.MIN_PROMPTS,
+        run.MAX_PROMPTS,
+    )
+    assert (knobs["threshold"].minimum, knobs["threshold"].maximum) == (
+        run.MIN_THRESHOLD,
+        run.MAX_THRESHOLD,
+    )
+    assert knobs["seed"].maximum == run.MAX_SEED
+
+    argv = [f"--{name}={knob.value}" for name, knob in knobs.items()]
+    args = run._arguments(
+        [f"--entrypoint={run.ENTRYPOINT}", *argv, "--output-dir=/outputs"]
+    )
+    assert args.mode == "generate"
+    assert args.num_inference_steps == 50
+    assert args.guidance_scale == -1.0
+    assert args.octree_resolution == 512
+    assert args.prompt_num == 400
+    assert args.threshold == 0.95
+    assert args.seed == 42
+
+
+def test_every_required_model_file_is_mounted_at_models_target() -> None:
+    mounted: set[Path] = set()
+    for selection in documents.recipe(SLUG).models:
+        paths = {
+            item.id: item.path for item in documents.model(selection.model.slug).files
+        }
+        for mounted_file in selection.files:
+            mounted.add(Path(mounted_file.mount.target) / paths[mounted_file.file_id])
+    for rel in run.REQUIRED_MODEL_FILES:
+        assert run.MODEL_DIR / rel in mounted
+
+
+def test_prepare_upstream_patches_expected_layout_and_fails_on_drift(
+    tmp_path: Path,
+) -> None:
+    p3sam = tmp_path / "P3-SAM" / "model.py"
+    p3sam.parent.mkdir(parents=True)
+    p3sam.write_text(
+        "def build_P3SAM(self):\n"
+        '    self.sonata = sonata.load("sonata", repo_id="facebook/sonata", download_root=\'/root/sonata\')\n',
+        encoding="utf-8",
+    )
+    sonata_cfg = tmp_path / "XPart" / "partgen" / "config" / "sonata.json"
+    sonata_cfg.parent.mkdir(parents=True)
+    sonata_cfg.write_text(json.dumps({"enable_flash": True}), encoding="utf-8")
+    auto_mask = tmp_path / "XPart" / "partgen" / "bbox_estimator" / "auto_mask_api.py"
+    auto_mask.parent.mkdir(parents=True)
+    auto_mask.write_text(
+        'sys.path.append("../P3-SAM")\n'
+        "def mesh_sam():\n"
+        "    point_num = 100000\n"
+        "    prompt_num = 400\n"
+        "        step_num = prompt_num // bs + 1\n",
+        encoding="utf-8",
+    )
+
+    prepare.main(["prepare_upstream.py", str(tmp_path)])
+    assert "sonata.load_by_config(" in p3sam.read_text(encoding="utf-8")
+    assert "facebook/sonata" not in p3sam.read_text(encoding="utf-8")
+    assert json.loads(sonata_cfg.read_text(encoding="utf-8"))["enable_flash"] is False
+    patched_api = auto_mask.read_text(encoding="utf-8")
+    assert 'Path(__file__).resolve().parents[3] / "P3-SAM"' in patched_api
+    assert "point_num = 100000" not in patched_api
+    assert "(prompt_num + bs - 1) // bs" in patched_api
+
+    with pytest.raises(SystemExit):
+        prepare.patch_p3sam_model(tmp_path)
+
+
+@pytest.mark.parametrize("suffix", [".glb", ".obj", ".ply"])
+def test_load_mesh_accepts_supported_mesh_formats(tmp_path: Path, suffix: str) -> None:
+    payload = FIXTURE if suffix == ".glb" else _cube_bytes(suffix)
+    inputs = tmp_path / "inputs"
+    _stage(inputs, f"input{suffix}", payload)
+    loaded = run.load_mesh(inputs)
+    assert loaded == inputs / f"input{suffix}"
+
+
+def test_load_mesh_rejects_invalid_inputs(tmp_path: Path) -> None:
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(SystemExit, match="manifest"):
+        run.load_mesh(empty)
+
+    extra = tmp_path / "extra"
+    _stage(extra, "mesh.glb", FIXTURE)
+    (extra / "stray.bin").write_bytes(b"x")
+    with pytest.raises(SystemExit, match="match the manifest"):
+        run.load_mesh(extra)
+
+    wrong_slot = tmp_path / "wrong-slot"
+    _stage(wrong_slot, "mesh.glb", FIXTURE, slot="image")
+    with pytest.raises(SystemExit, match="mesh slot"):
+        run.load_mesh(wrong_slot)
+
+    bad_mesh = tmp_path / "bad-mesh"
+    _stage(bad_mesh, "mesh.glb", b"not a glb")
+    with pytest.raises(SystemExit, match="readable triangle mesh"):
+        run.load_mesh(bad_mesh)
+
+
+def test_run_publishes_validated_glb_and_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inputs = tmp_path / "inputs"
+    outputs = tmp_path / "outputs"
+    model_dir = tmp_path / "models"
+    for rel in run.REQUIRED_MODEL_FILES:
+        target = model_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"ok")
+    _stage(inputs, "mesh.glb", FIXTURE)
+
+    def fake_worker(command: list[str], timeout_seconds: float | None) -> None:
+        del timeout_seconds
+        glb_path = Path(command[command.index("--output-glb") + 1])
+        meta_path = Path(command[command.index("--output-meta") + 1])
+        scene = trimesh.Scene()
+        box = trimesh.creation.box(extents=(1.0, 1.0, 1.0))
+        box.visual = TextureVisuals(
+            material=PBRMaterial(
+                baseColorFactor=[31, 119, 180, 255],
+                metallicFactor=0.0,
+                roughnessFactor=0.7,
+            )
+        )
+        scene.add_geometry(box, node_name="part_00", geom_name="part_00")
+        exported = scene.export(file_type="glb")
+        assert isinstance(exported, bytes)
+        glb_path.write_bytes(exported)
+        meta_path.write_text(
+            json.dumps(
+                {
+                    "mode": "generate",
+                    "part_count": 1,
+                    "seed": 42,
+                    "bboxes": [[-0.5, -0.5, -0.5, 0.5, 0.5, 0.5]],
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "600")
+    monkeypatch.setattr(run, "INPUT_ROOT", inputs)
+    monkeypatch.setattr(run, "MODEL_DIR", model_dir)
+    monkeypatch.setattr(run, "_run_worker", fake_worker)
+    run.main(_argv(outputs))
+
+    glb = outputs / run.OUTPUT_GLB_NAME
+    meta = outputs / run.OUTPUT_META_NAME
+    assert glb.is_file()
+    assert meta.is_file()
+    payload = json.loads(meta.read_text(encoding="utf-8"))
+    assert payload["part_count"] == 1
+    assert payload["mode"] == "generate"
+    loaded_scene = trimesh.load(str(glb), force="scene")
+    assert isinstance(loaded_scene, trimesh.Scene)
+    assert np.isfinite(loaded_scene.bounds).all()
+
+    definition = Definitions.load().artifact(f"vonk-forge/{SLUG}")
+    assert definition is not None
+    verdict = evaluate(
+        definition["assertions"],
+        [
+            Output(glb.name, "model/gltf-binary", glb.read_bytes()),
+            Output(meta.name, "application/json", meta.read_bytes()),
+        ],
+    )
+    assert verdict == {}
+
+
+def test_run_propagates_worker_failure_without_publishing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inputs = tmp_path / "inputs"
+    outputs = tmp_path / "outputs"
+    model_dir = tmp_path / "models"
+    for rel in run.REQUIRED_MODEL_FILES:
+        target = model_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"ok")
+    _stage(inputs, "mesh.glb", FIXTURE)
+
+    def failing_worker(command: list[str], timeout_seconds: float | None) -> None:
+        del command, timeout_seconds
+        raise SystemExit("worker failed")
+
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "600")
+    monkeypatch.setattr(run, "INPUT_ROOT", inputs)
+    monkeypatch.setattr(run, "MODEL_DIR", model_dir)
+    monkeypatch.setattr(run, "_run_worker", failing_worker)
+    with pytest.raises(SystemExit, match="worker failed"):
+        run.main(_argv(outputs))
+    assert not (outputs / run.OUTPUT_GLB_NAME).exists()
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [None, "", "0", "-5", "nan", "inf", "-inf", "3601", "not-a-number"],
+)
+def test_deadline_seconds_rejects_missing_or_invalid_timeout(
+    monkeypatch: pytest.MonkeyPatch, raw: str | None
+) -> None:
+    if raw is None:
+        monkeypatch.delenv("VONK_JOB_TIMEOUT_SECONDS", raising=False)
+    else:
+        monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", raw)
+    with pytest.raises(SystemExit, match="VONK_JOB_TIMEOUT_SECONDS"):
+        run._deadline_seconds()
+
+
+def test_deadline_seconds_reserves_publish_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "600")
+    assert run._deadline_seconds() == 600.0 - run.PUBLISH_RESERVE_SECONDS
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "10")
+    assert run._deadline_seconds() == 1.0
+
+
+def _stub_torch_modules(monkeypatch: pytest.MonkeyPatch) -> None:
+    if "torch" in sys.modules:
+        return
+
+    def _mod(name: str, *, is_package: bool = False) -> Any:
+        mod = types.ModuleType(name)
+        mod.__spec__ = importlib.machinery.ModuleSpec(name, loader=None)
+        if is_package:
+            mod.__path__ = []
+        return mod
+
+    torch_mod = _mod("torch", is_package=True)
+    nn_mod = _mod("torch.nn", is_package=True)
+    functional_mod = _mod("torch.nn.functional")
+    nn_mod.Module = type("Module", (), {})
+    nn_mod.functional = functional_mod
+    torch_mod.nn = nn_mod
+    torch_mod.Tensor = object
+    monkeypatch.setitem(sys.modules, "torch", torch_mod)
+    monkeypatch.setitem(sys.modules, "torch.nn", nn_mod)
+    monkeypatch.setitem(sys.modules, "torch.nn.functional", functional_mod)
+
+
+def test_sonata_compat_install_registers_modules_with_specs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_torch_modules(monkeypatch)
+    for name in ("spconv", "spconv.pytorch", "spconv.pytorch.modules", "torch_scatter"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+
+    compat = _load("hunyuan3d_part_sonata_compat", ADAPTER / "sonata_compat.py")
+    compat.install()
+
+    for name in ("spconv", "spconv.pytorch", "spconv.pytorch.modules", "torch_scatter"):
+        mod = sys.modules[name]
+        assert mod.__spec__ is not None
+        assert mod.__spec__.name == name
+
+
+def test_negative_face_labels_stay_unassigned_and_neutral_gray(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_torch_modules(monkeypatch)
+    worker = _load("hunyuan3d_part_worker", ADAPTER / "worker.py")
+
+    remapped, unique_ids = worker._remap_face_labels(
+        np.array([-2, 10, -1, 25, 10], dtype=np.int64)
+    )
+    assert unique_ids == [10, 25]
+    assert remapped.tolist() == [-1, 0, -1, 1, 0]
+
+    box = trimesh.creation.box(extents=(1.0, 1.0, 1.0))
+    labels = np.array([-1] * 4 + [0] * 4 + [1] * 4, dtype=np.int64)
+    palette = worker._palette(2)
+    segmented = worker._build_segmented_glb(box, labels, palette)
+    colors = np.asarray(segmented.visual.vertex_colors, dtype=np.uint8)
+    assert colors[0, :3].tolist() == list(worker.UNASSIGNED_RGB)
+    assert colors[4 * 3, :3].tolist() == palette[0]
+    assert colors[8 * 3, :3].tolist() == palette[1]
+    assert np.all(colors[:, 3] == 255)

@@ -1,0 +1,133 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "license-e182ee41c13d-d0ed4cc3fb",
+      "path": "LICENSE.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e182ee41c13d854c2e9d2ccbfde0c000998b09b74bebedb3eaad78a9103828b7",
+      "size_bytes": 17015
+    },
+    {
+      "id": "notice-b03a519c81c6-b810ebe4ff",
+      "path": "NOTICE.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b03a519c81c6f88e7decf5e5909d974f57e37ec5494e0ceead27185548ae8c0f",
+      "size_bytes": 16676
+    },
+    {
+      "id": "conditioner-730518ae5f2b-b465e2b2e3",
+      "path": "conditioner/conditioner.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "730518ae5f2b6af51db12137ed0dc0ac791ee04d927cf8e4f2043db9c8218251",
+      "size_bytes": 1755920004
+    },
+    {
+      "id": "config-b9ce17a9361b-2cafba8a3c",
+      "path": "conditioner/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "b9ce17a9361be828ab1ce5cff5959ec6a6645a787e5cc8d216bfed4b3b1c9557",
+      "size_bytes": 2423
+    },
+    {
+      "id": "config-4198c44ed73e-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "4198c44ed73e5cd2d0b897bc6bf86c69f8b20a279864a68203ed96e3f094f022",
+      "size_bytes": 41
+    },
+    {
+      "id": "config-472832eb5ba8-f399b5c679",
+      "path": "model/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "472832eb5ba862a97bbfa3ac79ed4b1758d9549a888ce36a812574e2bcdf393a",
+      "size_bytes": 856
+    },
+    {
+      "id": "model-4ca47998e135-1b51f43b43",
+      "path": "model/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4ca47998e1357432302d7de0ec85f7e4076b8e64037935f033b881e2fd9973e0",
+      "size_bytes": 6630571584
+    },
+    {
+      "id": "config-fe06e1ef59ff-f90668c0c6",
+      "path": "p3sam/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fe06e1ef59ff61754e5dad2972eddad0cba397fdaddfc1959eebf82506fb5e9a",
+      "size_bytes": 134
+    },
+    {
+      "id": "p3sam-eb76550cfbe0-71b4bec4a0",
+      "path": "p3sam/p3sam.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "eb76550cfbe06f154c6e9b17167ccfc28222bb4a216ec7b12ac2bf7d762de38c",
+      "size_bytes": 450968044
+    },
+    {
+      "id": "config-da3176daee89-e651823456",
+      "path": "scheduler/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "da3176daee897fb8d67b06d7fb930a0f0e100af4ec5ed585fbb0ba8a1844f56d",
+      "size_bytes": 146
+    },
+    {
+      "id": "config-83d3962adf07-6f8e3eb121",
+      "path": "shapevae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "83d3962adf07f33e18c55dc14ee1eb0f87414da2ab8bee267c445f6db97dd293",
+      "size_bytes": 612
+    },
+    {
+      "id": "shapevae-3d46179a603c-ff331730fc",
+      "path": "shapevae/shapevae.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3d46179a603c529c42ce8c1eac6d56667700b1f16626e4bc5bc319c99a4f3b88",
+      "size_bytes": 655539474
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "tencent",
+      "slug": "hunyuan3d-part"
+    },
+    "publisher": "tencent",
+    "slug": "hunyuan3d-part-67717446",
+    "variant": "Hunyuan3D-Part 67717446",
+    "version": "Hunyuan3D-Part 67717446"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "repository": "https://huggingface.co/tencent/Hunyuan3D-Part",
+    "revision": "677174466c53571e8bacd5050dff5948734a1a4d"
+  }
+}

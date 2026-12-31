@@ -1,0 +1,48 @@
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# GB10-proven cu130 torch stack matching adapters/three-d/partfield and bpt.
+torch==2.14.0
+torchvision==0.29.0
+cuda-bindings==13.3.1
+cuda-pathfinder==1.7.0
+nvidia-nvjitlink==13.3.33
+
+# Hunyuan3D-Part (P3-SAM & X-Part) pure-PyTorch inference closure.
+# spconv.pytorch and torch_scatter.segment_csr are replaced by the exact pure-PyTorch
+# sonata_compat shim, flash_attn is disabled via sonata.json enable_flash=false, and
+# facebook/sonata is omitted because all 453 Sonata keys are stored inside
+# p3sam/p3sam.safetensors and conditioner/conditioner.safetensors.
+# diso (mc_mode="dmc"), chamfer3D (unused by auto_mask_api.py), sageattention and gradio
+# are intentionally omitted.
+numpy==2.1.2
+addict==2.4.0
+easydict==1.15
+einops==0.8.0
+scipy
+scikit-learn
+scikit-image
+trimesh==4.5.3
+# Upstream pins pymeshlab==2023.12.post3 which has no aarch64 wheel; 2025.7.post1 matches
+# adapters/three-d/hunyuan3d-2-1.
+pymeshlab==2025.7.post1
+numba
+diffusers==0.30.0
+transformers==4.46.0
+huggingface-hub==0.30.2
+safetensors==0.4.4
+omegaconf
+timm
+tqdm
+pyyaml
+packaging
+
+# Build backends and requirements for fpsample (requirements-sdist.txt).
+# fpsample 1.0.2 uses py::multiple_interpreters::per_interpreter_gil(), which requires pybind11>=3.
+pybind11>=3.0
+scikit-build-core>=0.11
+cmake
+ninja
+
+# vonk-agent-protocol 4.1.0 requirements (wheel installed with --no-deps).
+pydantic==2.13.5
+jsonschema==4.26.0
