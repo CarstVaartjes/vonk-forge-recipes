@@ -199,7 +199,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "1d223bc63c134a5d7e47c400f25415402e32544ae67cbad30102a374a840f2f6",
+        "content_sha256": "a923de5d5e3a2aac927e6fd4b8809827fe30acbf4c8ef3282a0e4156503bd0b5",
         "kind": "model",
         "publisher": "vontra",
         "slug": "qwen3-8-27b-mlx-4bit-70ae7fac"

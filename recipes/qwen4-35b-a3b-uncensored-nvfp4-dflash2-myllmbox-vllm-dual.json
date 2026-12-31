@@ -45,7 +45,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "2f977c5af44cb6cbcfb56c7bc66412312dafd4596877e8d0139c0f45ab3cb3ba",
+        "content_sha256": "cb01ec2e534f9b891278af71cbd8227779b04bc6d9fb588ee1a432ecb4ba4576",
         "kind": "model",
         "publisher": "benthecarman",
         "slug": "qwen4-35b-a3b-uncensored-nvfp4-benthecarman-7f9a09b7"

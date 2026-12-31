@@ -115,7 +115,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "3dd1c90ac96f5e67550c8ecb31f8eb9f9889bff4491d180684b3ad2a5cbd7046",
+        "content_sha256": "73432e7b7d334853424747b1268083b4c25ee7fe0559094618f95fec26c8abfa",
         "kind": "model",
         "publisher": "qwen",
         "slug": "qwen-image-2512-comfyui-1f12b17b"
@@ -127,7 +127,7 @@
       "Qwen",
       "Comfy-Org"
     ],
-    "source_reference": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/tree/1f12b17be14c89b026c51a91d67c32f84bb047bc"
+    "source_reference": "https://huggingface.co/Comfy-Org/Qwen-Image/tree/1f12b17be14c89b026c51a91d67c32f84bb047bc"
   },
   "release": {
     "released_at": "2026-10-16",

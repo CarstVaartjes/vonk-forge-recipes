@@ -48,7 +48,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "876071a34ac825e02d636c1f2b5a3f78790c01184a64f0c674d6a7373bd02ba5",
+        "content_sha256": "d3f87dd14db3e73bed1a16054a497aca54d36d31ea9a14c6d7de111b7861aae1",
         "kind": "model",
         "publisher": "vontra",
         "slug": "qwen3-8-flash-next-mlx-4bit-mtp-dadefa80"
