@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # The Vonk Forge placement wrapper for Blackwellboy's Ocean's 12 B.E. (Blackwellboy/dsv41-1214-oceans12-be): his install.sh
-# step 4 (one pack per Spark) and his `oceans12 start` with profiles/oceans12-tp2.env, one rank per Spark.
+# step 4 (one pack per Spark) and his `oceans12 start` with docker/compose.yaml's twelfth-update defaults, one rank per Spark.
 #
 #   arguments  --host H --port P (rank 0's HTTP bind; the Controller binds the port to the host endpoint), --max-model-len N
 #              (DS41_MAX_MODEL_LEN), --kv-tokens N (KV_TOKENS: DS41_KV_TOKENS, DS41J_KV_POOL_TOKENS and the worker's
 #              --kv-tokens), --max-slots N (MAX_SLOTS), --model-name NAME (MODEL_NAME), --trim-off F and --trim-on F (TRIM_OFF,
-#              TRIM_ON: his lossy speed mode, 0 = off), --vision 0|1 (VISION: ds41-serve's --vision). Anything else refuses.
+#              TRIM_ON: his lossy speed mode, 0 = off), --vision 0|1 (VISION: janght-serve's --vision). Anything else refuses.
 #   placement  two Sparks, the rank from VONK_RANK. --peers is both VONK_PEER_ADDRS entries (rank order) at VONK_MASTER_PORT:
 #              rank 0 listens there and rank 1 connects to it (the engine takes no other port). --verbs is the platform's RDMA
 #              devices (read, never set): the NCCL_IB_HCA entries, at most two, each without the "=" prefix and ":port" suffix,
@@ -23,12 +23,17 @@
 #              the start gate too: the worker retries its connection to the head for only about 20 s, so neither engine may
 #              start while the other rank still prepares.
 #   environment `oceans12 start`'s env byte for byte: DS41J_PROFILE=0, DS41J_RAM_PREFIX_GIB=0, DS41_MIN_FREE_MIB=1024,
-#              DS41J_CKPT_MAX=160 (his cap on saved chats), DS41_VISION_HOST_MIB=256 (head memory for pictures being read),
-#              DS41J_ANSWER_TURNS=1, DS41J_JOIN_READS=2048, DS41J_PREFIX_SNAPSHOTS=1 and DS41J_RETRY_HEAD=1 (his eleventh-update
-#              defaults), DS41_DEFAULT_TOP_P=0.95 and DS41_DEFAULT_TOP_K=20 (for requests
+#              DS41J_CKPT_MAX=64 (his cap on saved chats; matches docker/compose.yaml and oceans12's fallback — profiles/oceans12-tp2.env still has stale 160),
+#              DS41J_GRAPH_SETS=32 (his cap on recorded CUDA graph sets),
+#              DS41J_ENGRAM_CACHE_MIB=256 and MALLOC_MMAP_THRESHOLD_=1048576 (his twelfth-update memory settings),
+#              DS41_VISION_HOST_MIB=256 (head memory for pictures being read), DS41J_ANSWER_TURNS=1, DS41J_JOIN_READS=2048,
+#              DS41J_COPY_MS, DS41J_SPARK_MOE_GROUPED=2, DS41J_PF_*, DS41J_MOE_SPLIT=3 and DS41J_FINISH_TOGETHER=2
+#              (his twelfth-update defaults; DS41J_PREFIX_SNAPSHOTS and DS41J_RETRY_HEAD were removed upstream),
+#              DS41_DEFAULT_TOP_P=0.95 and DS41_DEFAULT_TOP_K=20 (for requests
 #              that send none), the Engram tables read in place from the checkpoint's engram/ folder (DS41J_ENGRAM_DIR), LD_LIBRARY_PATH the engine
 #              directory and /usr/local/cuda/lib64. Not carried: the API key (the platform's gateway owns access), the GPU-busy
-#              and same-engine-file checks (one image, the platform owns placement), BIND=127.0.0.1 (the Controller binds).
+#              and same-engine-file checks (one image, the platform owns placement), BIND=127.0.0.1 (the Controller binds),
+#              DS41J_PACK_PATCH (optional closer add-on weights from separate Hugging Face downloads; empty in docker/compose.yaml).
 set -euo pipefail
 
 CKPT=/models/target
@@ -138,14 +143,17 @@ fi
 
 # --- the engine -------------------------------------------------------------------------------------------------------
 export LD_LIBRARY_PATH=$ENGINE:/usr/local/cuda/lib64 DS41J_PROFILE=0 DS41_MAX_MODEL_LEN=$max_len DS41_KV_TOKENS=$kv \
-  DS41J_KV_POOL_TOKENS=$kv DS41J_RAM_PREFIX_GIB=0 DS41_MIN_FREE_MIB=1024 DS41J_CKPT_MAX=160 DS41_VISION_HOST_MIB=256 \
-  DS41_MAX_SLOTS=$slots DS41J_ENGRAM_DIR=$CKPT/engram DS41J_TRIM_OFF=$trim_off DS41J_TRIM_ON=$trim_on \
-  DS41J_ANSWER_TURNS=1 DS41J_JOIN_READS=2048 DS41J_PREFIX_SNAPSHOTS=1 DS41J_RETRY_HEAD=1 DS41J_PREFILL_CHUNK=$chunk \
-  DS41_DEFAULT_TOP_P=0.95 DS41_DEFAULT_TOP_K=20
+  DS41J_KV_POOL_TOKENS=$kv DS41J_GRAPH_SETS=32 DS41J_RAM_PREFIX_GIB=0 DS41_MIN_FREE_MIB=1024 DS41J_CKPT_MAX=64 \
+  DS41J_ENGRAM_CACHE_MIB=256 MALLOC_MMAP_THRESHOLD_=1048576 DS41_VISION_HOST_MIB=256 DS41_MAX_SLOTS=$slots \
+  DS41J_ENGRAM_DIR=$CKPT/engram DS41J_TRIM_OFF=$trim_off DS41J_TRIM_ON=$trim_on \
+  DS41J_ANSWER_TURNS=1 DS41J_JOIN_READS=2048 DS41J_COPY_MS=31.5,49.2,71.0,90.0,105.5,149.0 \
+  DS41J_SPARK_MOE_GROUPED=2 DS41J_PF_ALIGN=16 DS41J_PF_JANGHT_FP4=0 DS41J_PF_MXFP4_K64=0 DS41J_PF_DENSE_NVFP4=0 \
+  DS41J_PF_ATTN_NVFP4=0 DS41J_PF_LEAN=1 DS41J_PF_OUT_HOIST=1 DS41J_PF_PIECES=2 DS41J_MOE_SPLIT=3 \
+  DS41J_FINISH_TOGETHER=2 DS41J_PREFILL_CHUNK=$chunk DS41_DEFAULT_TOP_P=0.95 DS41_DEFAULT_TOP_K=20
 # The creator's launch: exec, so a stop reaches the engine directly. The pack is complete by construction (staged, then
 # renamed into place), so a failed or stopped run keeps it and the next start reuses it.
 if [ "$rank" = 0 ]; then
-  exec "$ENGINE/ds41-serve" --lib "$ENGINE/libds41j.so" --pack "$pack/rank0.ds41j" --rank 0 --world-size 2 \
+  exec "$ENGINE/janght-serve" --lib "$ENGINE/libds41j.so" --pack "$pack/rank0.ds41j" --rank 0 --world-size 2 \
     --bind "$host:$port" --allow-remote-bind "${images[@]}" --max-slots "$slots" --model-name "$name" --tokenizer "$pack/tokenizer.json" \
     --peers "$peers" --verbs "$verbs"
 fi
