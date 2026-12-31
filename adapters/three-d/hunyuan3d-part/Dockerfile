@@ -76,18 +76,20 @@ RUN python3 /tmp/prepare_upstream.py /opt/hunyuan3d-part && rm /tmp/prepare_upst
 
 COPY run.py worker.py sonata_compat.py glb_validation.py /opt/vonk/source/
 
-# Build-time import and pure-PyTorch Sonata smoke (no GPU, no weights): verifies SubMConv3d
+# Build-time import and pure-PyTorch Sonata/X-Part smoke (no GPU, no weights): verifies SubMConv3d
 # matches dense F.conv3d(padding=1) on a 3D grid with KRSC weights, verifies segment_csr across
-# sum/mean/min/max, imports P3-SAM/X-Part/pymeshlab/fpsample/protocol modules, and verifies P3-SAM
-# constructs offline without network access.
+# sum/mean/min/max, verifies torch_cluster.fps (and attention_blocks.fps) on single and multi-batch
+# inputs, imports P3-SAM/X-Part/pymeshlab/fpsample/protocol modules, and verifies P3-SAM constructs
+# offline without network access.
 RUN python3 -c "\
 import sys; \
 sys.path[:0] = ['/opt/vonk/source', '/opt/hunyuan3d-part/XPart', '/opt/hunyuan3d-part/P3-SAM']; \
 import sonata_compat; sonata_compat.install(); \
-import torch, torch.nn.functional as F, fpsample, pymeshlab, spconv.pytorch as spconv, torch_scatter; \
+import torch, torch.nn.functional as F, fpsample, pymeshlab, spconv.pytorch as spconv, torch_scatter, torch_cluster; \
 import numpy as np; \
 from model import build_P3SAM; \
 from partgen.bbox_estimator.auto_mask_api import AutoMask, YSAM; \
+from partgen.models.autoencoders.attention_blocks import fps as attention_fps; \
 from partgen.partformer_pipeline import PartFormerPipeline; \
 from partgen.models.sonata import load_by_config; \
 from vonk_agent_protocol.job_inputs import RecipeJobInputManifest; \
@@ -111,6 +113,13 @@ assert torch.allclose(torch_scatter.segment_csr(s, ptr, reduce='sum'), torch.ten
 assert torch.allclose(torch_scatter.segment_csr(s, ptr, reduce='mean'), torch.tensor([[2.0, 1.0], [5.0, -1.0]])); \
 assert torch.allclose(torch_scatter.segment_csr(s, ptr, reduce='min'), torch.tensor([[1.0, 0.0], [5.0, -1.0]])); \
 assert torch.allclose(torch_scatter.segment_csr(s, ptr, reduce='max'), torch.tensor([[3.0, 2.0], [5.0, -1.0]])); \
+fps_src = torch.tensor([[0.0,0.0,0.0],[10.0,0.0,0.0],[5.0,0.0,0.0],[0.0,0.0,0.0],[0.0,10.0,0.0],[0.0,5.0,0.0]]); \
+single_idx = torch_cluster.fps(fps_src[:3], ratio=0.5, random_start=False); \
+assert single_idx.dtype == torch.long and single_idx.tolist() == [0, 1]; \
+batch = torch.tensor([0,0,0,1,1,1], dtype=torch.long); \
+multi_idx = attention_fps(fps_src, batch, ratio=0.5, random_start=False); \
+assert multi_idx.dtype == torch.long and multi_idx.tolist() == [0, 1, 3, 4]; \
+assert torch_cluster.fps(fps_src, None, torch.tensor([0.5, 1.0]), False, None, [0, 3, 6]).tolist() == [0, 1, 3, 4, 5]; \
 print('hunyuan3d-part build smoke OK')" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs /outputs \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/run.py "$@"' > /opt/vonk/bin/pytorch-pipeline \
