@@ -9,8 +9,9 @@
 # states; the build fails closed if it differs. The DeepSeek TP2 S2 expert-store converter (scripts/ds41_experts_s2.cpp)
 # is compiled with the creator's command (g++ -O3 -pthread) into bin/. A build-time sm_121 kernel scan (scan-sm121.py)
 # checks bin/spark-engine before copying into the final stage. Although the serving path uses no Python, first-start
-# preparation runs the creator's reference/ds41/export_engram.py (which imports torch, numpy, sympy and tokenizers on
-# the CPU), so stage 1 builds a small hash-locked Python 3.12 venv (/opt/spark-engine/.venv) with CPU-only PyTorch
+# preparation runs the creator's reference/ds41/export_engram.py (which imports torch, numpy, sympy, tokenizers and,
+# via the checkpoint's inference/model.py -> image_processor.py, pillow/PIL on the CPU), so stage 1 builds a small
+# hash-locked Python 3.12 venv (/opt/spark-engine/.venv) with CPU-only PyTorch
 # (https://download.pytorch.org/whl/cpu; no CUDA PyTorch wheels or Triton) for that one-time step only. Bases:
 # nvcr.io/nvidia/cuda 13.5.0 devel/runtime (ubuntu24.04), each its linux/arm64 image by digest. Thin layer on top: the
 # Vonk placement wrapper (spark-engine-serve, spark-engine-launch), the start gate, the peer watchdog and the non-root
@@ -80,7 +81,7 @@ COPY --from=release /opt/spark-engine /opt/spark-engine
 # Verify the copied CPU-only export venv and shared libraries; the engine embeds RUNPATH /usr/local/cuda-13.5/lib64
 # (cudart, cublas, cublasLt come from the CUDA 13.5 runtime base and libibverbs from libibverbs1), while libcuda (the
 # driver) comes from the host at run time.
-RUN /opt/spark-engine/.venv/bin/python -c 'import numpy, sympy, tokenizers, torch; assert "+cpu" in torch.__version__' \
+RUN /opt/spark-engine/.venv/bin/python -c 'import numpy, PIL, sympy, tokenizers, torch; from PIL import Image, ImageOps; assert "+cpu" in torch.__version__; p = "/opt/spark-engine/reference/ds41/export_engram.py"; compile(open(p, "rb").read(), p, "exec")' \
     && ! ldd /opt/spark-engine/bin/spark-engine /opt/spark-engine/bin/ds41_experts_s2 \
         | grep "not found" | grep -v -e libcuda.so -e libnvidia
 COPY --chmod=0755 spark-engine-serve /opt/vonk/bin/spark-engine-serve
