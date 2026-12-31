@@ -250,9 +250,24 @@ def glb_has_texcoord0(path: Path) -> bool:
     )
 
 
+def _uv_visual(uv: np.ndarray) -> trimesh.visual.texture.TextureVisuals:
+    """Attach UVs without trimesh's empty_material(), which synthesizes a 2x2 PNG.
+
+    On OBJ export that dummy image is written as ``material_0.png``, and on GLB export
+    trimesh includes trailing 4-byte alignment spaces in the image bufferView's
+    byteLength, failing ``validate_mesh_glb`` MIME validation.
+    """
+    return trimesh.visual.texture.TextureVisuals(
+        uv=uv,
+        material=trimesh.visual.material.PBRMaterial(),
+    )
+
+
 def export_packed_glb(packed_obj: Path, staged: Path) -> Path:
     """Load the Blender-packed OBJ, validate finite UVs, export and validate a GLB."""
-    loaded = trimesh.load(str(packed_obj), force="mesh", process=False)
+    loaded = trimesh.load(
+        str(packed_obj), force="mesh", process=False, skip_materials=True
+    )
     if not isinstance(loaded, trimesh.Trimesh) or len(loaded.faces) == 0:
         raise SystemExit("packed OBJ is empty or not a triangle mesh")
     uv = getattr(loaded.visual, "uv", None)
@@ -264,7 +279,7 @@ def export_packed_glb(packed_obj: Path, staged: Path) -> Path:
     mesh = trimesh.Trimesh(
         vertices=np.asarray(loaded.vertices, dtype=np.float64),
         faces=np.asarray(loaded.faces, dtype=np.int64),
-        visual=trimesh.visual.texture.TextureVisuals(uv=uv_array[:, :2]),
+        visual=_uv_visual(uv_array[:, :2]),
         process=False,
     )
     mesh.export(staged, file_type="glb")
@@ -340,9 +355,7 @@ def unwrap_and_pack(
     unwrapped_mesh = trimesh.Trimesh(
         vertices=np.asarray(uv_component.V, dtype=np.float64),
         faces=np.asarray(uv_component.F, dtype=np.int64),
-        visual=trimesh.visual.texture.TextureVisuals(
-            uv=np.asarray(uv_component.UV, dtype=np.float64)[:, :2]
-        ),
+        visual=_uv_visual(np.asarray(uv_component.UV, dtype=np.float64)[:, :2]),
         process=False,
     )
     unwrapped_mesh.export(str(unwrapped_obj), file_type="obj", include_normals=False)

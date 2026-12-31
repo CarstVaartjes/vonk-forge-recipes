@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import json
 import struct
@@ -358,3 +359,78 @@ def test_checkpoint_globals_maps_cfgnode_to_ordered_dict() -> None:
     """Real PyTorch WeightsUnpickler round-trip runs in the Dockerfile build smoke."""
     run = _load_run_module()
     assert [(OrderedDict, "yacs.config.CfgNode")] == run.CHECKPOINT_GLOBALS
+
+
+def _load_run_module_with_real_trimesh() -> ModuleType:
+    fake_yaml = ModuleType("yaml")
+    setattr(fake_yaml, "safe_dump", json.dumps)  # noqa: B010
+    fake_protocol = ModuleType("vonk_agent_protocol")
+    fake_job_inputs = ModuleType("vonk_agent_protocol.job_inputs")
+    fake_job_inputs.RecipeJobInputManifest = object  # type: ignore[attr-defined]
+    fake_protocol.job_inputs = fake_job_inputs  # type: ignore[attr-defined]
+    if str(SHARED_DIR) not in sys.path:
+        sys.path.insert(0, str(SHARED_DIR))
+    with patch.dict(
+        sys.modules,
+        {
+            "yaml": fake_yaml,
+            "vonk_agent_protocol": fake_protocol,
+            "vonk_agent_protocol.job_inputs": fake_job_inputs,
+        },
+    ):
+        return _load_module("partuv_run_trimesh_test", ADAPTER_DIR / "run.py")
+
+
+def test_export_packed_glb_omits_dummy_texture_and_passes_validation(
+    tmp_path: Path,
+) -> None:
+    """OBJ+MTL+PNG -> GLB export preserves TEXCOORD_0 without embedding a dummy PNG."""
+    trimesh = importlib.import_module("trimesh")
+    image_module = importlib.import_module("PIL.Image")
+    run = _load_run_module_with_real_trimesh()
+    glb_validation = importlib.import_module("glb_validation")
+
+    # Reproduce the OBJ+MTL+PNG sidecar produced by an untextured TextureVisuals export.
+    png = tmp_path / "material_0.png"
+    image_module.new("RGBA", (2, 2), (255, 255, 255, 255)).save(png)
+    (tmp_path / "material.mtl").write_text(
+        "newmtl material_0\nmap_Kd material_0.png\n",
+        encoding="utf-8",
+    )
+    packed_obj = tmp_path / "final_packed.obj"
+    packed_obj.write_text(
+        "mtllib material.mtl\n"
+        "usemtl material_0\n"
+        "v 0.0 0.0 0.0\n"
+        "v 1.0 0.0 0.0\n"
+        "v 0.0 1.0 0.0\n"
+        "vt 0.1 0.2\n"
+        "vt 0.9 0.2\n"
+        "vt 0.5 0.8\n"
+        "f 1/1 2/2 3/3\n",
+        encoding="utf-8",
+    )
+
+    staged = tmp_path / "unwrapped.glb"
+    result = run.export_packed_glb(packed_obj, staged)
+    assert result == staged
+    assert run.glb_has_texcoord0(staged) is True
+    facts = glb_validation.validate_mesh_glb(staged, profile="geometry")
+    assert facts["image_count"] == 0
+    assert facts["texture_count"] == 0
+
+    # Exporting the intermediate unwrapped OBJ must not synthesize a dummy PNG sidecar.
+    obj_dir = tmp_path / "intermediate"
+    obj_dir.mkdir()
+    unwrapped = trimesh.Trimesh(
+        vertices=np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]),
+        faces=np.array([[0, 1, 2]], dtype=np.int64),
+        visual=run._uv_visual(np.array([[0.1, 0.2], [0.9, 0.2], [0.5, 0.8]])),
+        process=False,
+    )
+    unwrapped.export(
+        str(obj_dir / "final_components.obj"),
+        file_type="obj",
+        include_normals=False,
+    )
+    assert not list(obj_dir.glob("*.png"))
