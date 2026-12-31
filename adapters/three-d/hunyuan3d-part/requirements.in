@@ -37,7 +37,8 @@ pyyaml
 packaging
 
 # Build backends and requirements for fpsample (requirements-sdist.txt).
-pybind11==2.13.4
+# fpsample 1.0.2 uses py::multiple_interpreters::per_interpreter_gil(), which requires pybind11>=3.
+pybind11>=3.0
 scikit-build-core>=0.11
 cmake
 ninja
