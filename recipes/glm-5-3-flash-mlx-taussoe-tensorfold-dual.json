@@ -48,7 +48,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "8d4648a077d31840f28f59c66a47ef71408df0b6bbe7ca507e0a9450e312fdfe",
+        "content_sha256": "06eb6aeb4860b490fb650475b92acc8a8fdea971e0b5937489932eaa6410a823",
         "kind": "model",
         "publisher": "vontra",
         "slug": "glm-5-3-flash-mlx-4bit-mtp-d2b17f52"

@@ -46,7 +46,7 @@
   "kind": "model",
   "requires_token": false,
   "source": {
-    "repository": "https://huggingface.co/Comfy-Org/Wan-2.2",
+    "repository": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
     "revision": "ee6f4a40737a995bf5818954cfce6d59443b0f04"
   }
 }

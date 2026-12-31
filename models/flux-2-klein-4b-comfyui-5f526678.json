@@ -46,7 +46,7 @@
   "kind": "model",
   "requires_token": false,
   "source": {
-    "repository": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B",
+    "repository": "https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-4b",
     "revision": "5f526678002e43af5551dadb73ce2e8c91b43afe"
   }
 }

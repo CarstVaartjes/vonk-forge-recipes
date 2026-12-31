@@ -28,7 +28,7 @@
   "kind": "model",
   "requires_token": false,
   "source": {
-    "repository": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit",
+    "repository": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
     "revision": "f68ace85e60b4a02a323e394253731947657b7d2"
   }
 }

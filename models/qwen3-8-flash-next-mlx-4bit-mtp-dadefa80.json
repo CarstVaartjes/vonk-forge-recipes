@@ -334,7 +334,7 @@
   "kind": "model",
   "requires_token": false,
   "source": {
-    "repository": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-4bit-MTP",
+    "repository": "https://huggingface.co/Vontra/Qwen3.8-Flash-Next-MLX-4bit-MTP",
     "revision": "dadefa8066e3be900a0d148d0f5a2f4eb1cf6534"
   }
 }
