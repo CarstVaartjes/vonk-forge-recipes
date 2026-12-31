@@ -461,7 +461,11 @@ def _partfield_checkpoint_globals() -> list[Any]:
 
 
 def _michelangelo_checkpoint_globals() -> list[Any]:
-    """Minimal ``safe_globals`` allowlist for ``MICHELANGELO_CKPT`` (``shapevae-256.ckpt``)."""
+    """Minimal ``safe_globals`` allowlist for ``MICHELANGELO_CKPT`` (``shapevae-256.ckpt``).
+
+    PyTorch's WeightsUnpickler maps protocol-2 ``__builtin__.{dict,list,long}`` to
+    ``builtins.{dict,list,int}`` (used as ``defaultdict`` factories in the checkpoint).
+    """
     from omegaconf.base import ContainerMetadata, Metadata
     from omegaconf.dictconfig import DictConfig
     from omegaconf.listconfig import ListConfig
@@ -470,7 +474,11 @@ def _michelangelo_checkpoint_globals() -> list[Any]:
     scalar_fn = np.float64(0).__reduce__()[0]
     return [
         (_defaultdict_standin, "collections.defaultdict"),
+        dict,
+        list,
+        int,
         np.dtype,
+        type(np.dtype("float64")),
         (scalar_fn, "numpy.core.multiarray.scalar"),
         ContainerMetadata,
         Metadata,

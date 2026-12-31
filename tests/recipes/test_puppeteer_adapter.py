@@ -324,7 +324,11 @@ def test_checkpoint_safe_globals_contracts(
     scalar_fn = np.float64(0).__reduce__()[0]
     assert michelangelo == [
         (adapter._defaultdict_standin, "collections.defaultdict"),
+        dict,
+        list,
+        int,
         np.dtype,
+        type(np.dtype("float64")),
         (scalar_fn, "numpy.core.multiarray.scalar"),
         oc["ContainerMetadata"],
         oc["Metadata"],
