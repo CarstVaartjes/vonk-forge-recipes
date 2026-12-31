@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/partuv-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "10eb1bfe206fe3881a541b7b477b9684e4a364e96cd92391c8e176cc8ddd286c",
+        "source_bundle_sha256": "36b283f2ed810161a4ba2132ed2f31611333b45994f439a5f05677e7176be244",
+        "runtime_image": {
+          "build_key": "5cd6cf10ef5f07d2b9db9efe0e74927e08c81496926148828175527f3dabbf5b",
+          "image_digest": "sha256:f55940b9ef060fbc694041da3edfdde90a216f1bc0e9fbaf200d51e420b78a11"
+        },
+        "model_digests": [
+          "6a2b7369873d4c805661099b568d80831ccf8612bb12ddff5073f8adbfcb3706"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.job_failure",
+      "cause_summary": "Artifact job failed; needs fix",
+      "evidence_refs": [
+        "dec3de6e5188fe75b29a0235b87e1fdc61cff1d5466c6a60b6e8aa7af780278b"
+      ],
+      "tested_at": "2026-12-31T06:59:41.968171Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

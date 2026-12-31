@@ -33,6 +33,37 @@
         "topology": "single"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "ea4ac7fda2534b862802a366b8b1ac82efbd91e945fa44c9506c353c47048bf7",
+        "source_bundle_sha256": "bab8a2e8d474c1a1a2869a025a40e4f467d12d4c21cdf14d54a5a191fd48a7f6",
+        "runtime_image": {
+          "build_key": "6ccf9ec707d27f7ef01e7fc77262998bd762835748e40bfe64c0b5dd02099730",
+          "image_digest": "sha256:a0a8ba3308e3a46b4453c8d936c0a6f80f30a831acaf3f5ec4b8d8bd8661cc60"
+        },
+        "model_digests": [
+          "354c79de6ea70cb48d840599bdf3a688724395be72bba1d3923561225688a437",
+          "5c6eeaf610393f43c9eb773cba17626f7c46f55dedb46e5812b17c9d02491029",
+          "d49956bc3dded0b874e87fa5a12481b56937b5d031086b0fbf2f18675ef714b0"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "ef63642490bd3cca1fc3c6fee0a5e19b1997fbb75d3385e0be65918bae4b431c"
+      ],
+      "tested_at": "2026-12-31T07:40:48.951859Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
     }
   ]
 }
