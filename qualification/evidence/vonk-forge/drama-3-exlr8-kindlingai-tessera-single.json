@@ -91,6 +91,23 @@
           }
         }
       ]
+    },
+    {
+      "content_sha256": "93eed83aff2536f2c6a9697a52935fef07e5e22c6089d9f3af8070b1c403d734",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-31T11:10:20.147339Z",
+      "lanes": [
+        {
+          "lane": "speech",
+          "measure": {
+            "kind": "real-time",
+            "audio_seconds": 18.947,
+            "latency_ms": 9222.1,
+            "real_time_factor": 0.487
+          }
+        }
+      ]
     }
   ]
 }
