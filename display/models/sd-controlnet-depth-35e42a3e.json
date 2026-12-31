@@ -1,0 +1,26 @@
+{
+  "capabilities": [],
+  "description": "Immutable public snapshot of lllyasviel/sd-controlnet-depth at 35e42a3e (safetensors only). Used by Material Anything only when the input mesh has no base-color texture, replacing the legacy pickled LDM control_sd15_depth.pth checkpoint. OpenRAIL.",
+  "family_title": "ControlNet",
+  "identity": {
+    "publisher": "lllyasviel",
+    "slug": "sd-controlnet-depth-35e42a3e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "lllyasviel"
+    ],
+    "spdx": "LicenseRef-CreativeML-Open-RAIL-M",
+    "url": "https://huggingface.co/lllyasviel/sd-controlnet-depth/blob/35e42a3ea49845b3c76f202f145f257b9fb1b7d4/README.md"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "SD 1.5 ControlNet Depth",
+  "tags": [
+    "controlnet",
+    "depth",
+    "lllyasviel"
+  ]
+}

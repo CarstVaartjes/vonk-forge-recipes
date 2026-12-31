@@ -1,0 +1,26 @@
+{
+  "about": {
+    "differs": "Unlike single-image PBR estimators such as SuperMat or MatFuse, Material Anything operates directly on 3D meshes across 10 Objaverse viewpoints with confidence masks, bakes cosine-weighted UV atlases, and applies a dedicated UV-space diffusion refiner conditioned on canonical 3D UV coordinates.",
+    "sources": [
+      "https://github.com/3DTopia/MaterialAnything",
+      "https://huggingface.co/xanderhuang/material_estimator",
+      "https://huggingface.co/xanderhuang/material_refiner"
+    ],
+    "summary": "Material Anything is a CVPR 2025 diffusion framework for generating physically based materials (albedo, roughness, metallic, and bump) for both textured and untextured 3D objects via a progressive multi-view estimator and a UV-space material refiner."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "material-anything",
+          "title": "Material Anything"
+        }
+      ],
+      "slug": "material-anything",
+      "title": "Material Anything"
+    }
+  ],
+  "slug": "material-anything",
+  "title": "Material Anything"
+}

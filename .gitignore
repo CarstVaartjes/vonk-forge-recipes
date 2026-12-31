@@ -1039,6 +1039,8 @@ secrets/
 /adapters/three-d/kimodo/LICENSE
 /adapters/three-d/kimodo/kimodo/assets/skeletons/somaskel77/skin_standard.npz
 /adapters/three-d/kimodo/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/three-d/material-anything/glb_validation.py
+/adapters/three-d/material-anything/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/meshanything-v2/glb_validation.py
 /adapters/three-d/meshanything-v2/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/motionbricks/vonk_agent_protocol-4.1.0-py3-none-any.whl

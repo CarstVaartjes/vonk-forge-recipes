@@ -1,0 +1,2 @@
+# Hash-pinned source-only dependency built after requirements.lock with --no-deps --no-build-isolation.
+xatlas @ https://files.pythonhosted.org/packages/c7/4e/43b2360419a04451a1523d6f82e4e438c920b8ccf0296b409c978c04fbfe/xatlas-0.0.10.tar.gz#sha256=bc36b6c7db8fcf1f58f1b5badd8927fdf8eb2b2182e436f07831dc789c9fbf04

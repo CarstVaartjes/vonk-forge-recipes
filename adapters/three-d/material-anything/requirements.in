@@ -1,0 +1,46 @@
+# Torch stack: torch 2.13.0 on the cu132 index, matching the GB10-proven Step1X-3D image
+# that compiles pytorch3d for sm_121 on nvcr.io/nvidia/cuda:13.4.1-devel-ubuntu24.04.
+torch==2.13.0
+torchvision==0.28.0
+
+# Exact diffusers minor Material Anything's model_index.json and unet/config.json target.
+# Pure-Python wheel (no CUDA extensions), verified compatible with UNet2DConditionModelPBR
+# and both custom Material Anything pipelines alongside StableDiffusionControlNetPipeline.
+diffusers==0.28.2
+huggingface-hub==0.25.2
+transformers==4.46.0
+accelerate==1.1.1
+safetensors==0.4.4
+einops==0.8.0
+
+# Mesh, image, and numerical dependencies used by lib/*.py and the adapter.
+# numpy 1.26.4 keeps pre-2.0 compatibility for upstream scripts.
+numpy==1.26.4
+scipy==1.14.1
+scikit-image==0.24.0
+scikit-learn==1.5.2
+opencv-python-headless==4.10.0.84
+imageio==2.34.1
+matplotlib==3.9.2
+pillow==10.4.0
+trimesh==4.4.7
+tqdm==4.66.6
+packaging==24.2
+
+# Build dependencies for pytorch3d and xatlas (requirements-sdist.txt, --no-build-isolation).
+pybind11==2.13.4
+ninja==1.11.1.1
+setuptools
+wheel
+cmake
+scikit-build-core
+
+# vonk-agent-protocol 4.1.0 runtime dependencies.
+pydantic==2.13.5
+jsonschema==4.26.0
+# Not installed, on purpose:
+# - kaolin (no aarch64 wheel; replaced by pytorch3d orthographic UV rasterizer in worker.py)
+# - bpy (no aarch64 wheel; GLB I/O uses trimesh and export_pbr_glb.py)
+# - cupy (replaced by exact scipy.ndimage.distance_transform_edt in lib/voronoi.py)
+# - pytorch-lightning, open-clip-torch, gradio, objaverse, mathutils, iopath (only used by
+#   unused legacy ControlNet/Blender/video scripts; untextured mode uses diffusers ControlNet).
