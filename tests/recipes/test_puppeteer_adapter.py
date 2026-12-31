@@ -321,7 +321,7 @@ def test_checkpoint_safe_globals_contracts(
         result = adapter._defaultdict_standin(*args)
         assert type(result) is OrderedDict
     michelangelo = adapter._michelangelo_checkpoint_globals()
-    scalar_fn = (getattr(np, "_core", None) or np.core).multiarray.scalar
+    scalar_fn = np.float64(0).__reduce__()[0]
     assert michelangelo == [
         (adapter._defaultdict_standin, "collections.defaultdict"),
         np.dtype,
