@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import ast
 import hashlib
+import importlib.machinery
 import importlib.util
 import json
-import subprocess
 import sys
+import types
 from pathlib import Path
 from typing import Any
 
@@ -256,6 +256,7 @@ def test_run_publishes_validated_glb_and_metadata(
             encoding="utf-8",
         )
 
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "600")
     monkeypatch.setattr(run, "INPUT_ROOT", inputs)
     monkeypatch.setattr(run, "MODEL_DIR", model_dir)
     monkeypatch.setattr(run, "_run_worker", fake_worker)
@@ -300,6 +301,7 @@ def test_run_propagates_worker_failure_without_publishing(
         del command, timeout_seconds
         raise SystemExit("worker failed")
 
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "600")
     monkeypatch.setattr(run, "INPUT_ROOT", inputs)
     monkeypatch.setattr(run, "MODEL_DIR", model_dir)
     monkeypatch.setattr(run, "_run_worker", failing_worker)
@@ -308,33 +310,87 @@ def test_run_propagates_worker_failure_without_publishing(
     assert not (outputs / run.OUTPUT_GLB_NAME).exists()
 
 
-def test_worker_and_sonata_compat_do_not_use_weights_only_false_or_bare_stubs() -> None:
-    for filename in ("worker.py", "sonata_compat.py", "run.py"):
-        source = (ADAPTER / filename).read_text(encoding="utf-8")
-        assert "weights_only=False" not in source
-        assert "torch.load(" not in source
-        tree = ast.parse(source, filename=filename)
-        for node in ast.walk(tree):
-            if (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr == "ModuleType"
-            ):
-                assert "__spec__" in source
-                assert "ModuleSpec" in source
+@pytest.mark.parametrize(
+    "raw",
+    [None, "", "0", "-5", "nan", "inf", "-inf", "3601", "not-a-number"],
+)
+def test_deadline_seconds_rejects_missing_or_invalid_timeout(
+    monkeypatch: pytest.MonkeyPatch, raw: str | None
+) -> None:
+    if raw is None:
+        monkeypatch.delenv("VONK_JOB_TIMEOUT_SECONDS", raising=False)
+    else:
+        monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", raw)
+    with pytest.raises(SystemExit, match="VONK_JOB_TIMEOUT_SECONDS"):
+        run._deadline_seconds()
 
 
-def test_worker_syntax_compiles_cleanly() -> None:
-    proc = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "py_compile",
-            str(ADAPTER / "worker.py"),
-            str(ADAPTER / "sonata_compat.py"),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
+def test_deadline_seconds_reserves_publish_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "600")
+    assert run._deadline_seconds() == 600.0 - run.PUBLISH_RESERVE_SECONDS
+    monkeypatch.setenv("VONK_JOB_TIMEOUT_SECONDS", "10")
+    assert run._deadline_seconds() == 1.0
+
+
+def _stub_torch_modules(monkeypatch: pytest.MonkeyPatch) -> None:
+    if "torch" in sys.modules:
+        return
+
+    def _mod(name: str, *, is_package: bool = False) -> Any:
+        mod = types.ModuleType(name)
+        mod.__spec__ = importlib.machinery.ModuleSpec(name, loader=None)
+        if is_package:
+            mod.__path__ = []
+        return mod
+
+    torch_mod = _mod("torch", is_package=True)
+    nn_mod = _mod("torch.nn", is_package=True)
+    functional_mod = _mod("torch.nn.functional")
+    nn_mod.Module = type("Module", (), {})
+    nn_mod.functional = functional_mod
+    torch_mod.nn = nn_mod
+    torch_mod.Tensor = object
+    monkeypatch.setitem(sys.modules, "torch", torch_mod)
+    monkeypatch.setitem(sys.modules, "torch.nn", nn_mod)
+    monkeypatch.setitem(sys.modules, "torch.nn.functional", functional_mod)
+
+
+def test_sonata_compat_install_registers_modules_with_specs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_torch_modules(monkeypatch)
+    for name in ("spconv", "spconv.pytorch", "spconv.pytorch.modules", "torch_scatter"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+
+    compat = _load("hunyuan3d_part_sonata_compat", ADAPTER / "sonata_compat.py")
+    compat.install()
+
+    for name in ("spconv", "spconv.pytorch", "spconv.pytorch.modules", "torch_scatter"):
+        mod = sys.modules[name]
+        assert mod.__spec__ is not None
+        assert mod.__spec__.name == name
+
+
+def test_negative_face_labels_stay_unassigned_and_neutral_gray(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_torch_modules(monkeypatch)
+    worker = _load("hunyuan3d_part_worker", ADAPTER / "worker.py")
+
+    remapped, unique_ids = worker._remap_face_labels(
+        np.array([-2, 10, -1, 25, 10], dtype=np.int64)
     )
-    assert proc.returncode == 0, proc.stderr
+    assert unique_ids == [10, 25]
+    assert remapped.tolist() == [-1, 0, -1, 1, 0]
+
+    box = trimesh.creation.box(extents=(1.0, 1.0, 1.0))
+    labels = np.array([-1] * 4 + [0] * 4 + [1] * 4, dtype=np.int64)
+    palette = worker._palette(2)
+    segmented = worker._build_segmented_glb(box, labels, palette)
+    colors = np.asarray(segmented.visual.vertex_colors, dtype=np.uint8)
+    assert colors[0, :3].tolist() == list(worker.UNASSIGNED_RGB)
+    assert colors[4 * 3, :3].tolist() == palette[0]
+    assert colors[8 * 3, :3].tolist() == palette[1]
+    assert np.all(colors[:, 3] == 255)

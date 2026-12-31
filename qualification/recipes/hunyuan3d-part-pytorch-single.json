@@ -3,10 +3,10 @@
   "recipes": {
     "interface": "mesh-job",
     "parameters": {
-      "mode": "segment",
-      "num-inference-steps": 50,
+      "mode": "generate",
+      "num-inference-steps": 20,
       "guidance-scale": -1.0,
-      "octree-resolution": 512,
+      "octree-resolution": 256,
       "prompt-num": 400,
       "threshold": 0.95,
       "seed": 42

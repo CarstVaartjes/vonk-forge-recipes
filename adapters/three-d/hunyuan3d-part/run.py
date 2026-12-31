@@ -10,6 +10,7 @@ atomically publishes ``parts.glb`` and ``parts.json``.
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import signal
 import subprocess
@@ -60,6 +61,7 @@ MAX_PROMPTS = 800
 MIN_THRESHOLD = 0.1
 MAX_THRESHOLD = 1.0
 MAX_SEED = 2**31 - 1
+MAX_TIMEOUT_SECONDS = 3600.0
 PUBLISH_RESERVE_SECONDS = 30
 KILL_GRACE_SECONDS = 10
 
@@ -138,29 +140,33 @@ def _check_model_files(model_dir: Path) -> None:
         raise SystemExit(f"missing mounted model file(s): {', '.join(missing)}")
 
 
-def _deadline_seconds() -> float | None:
+def _deadline_seconds() -> float:
     raw = os.environ.get("VONK_JOB_TIMEOUT_SECONDS")
     if not raw:
-        return None
+        raise SystemExit("job must declare VONK_JOB_TIMEOUT_SECONDS")
     try:
         value = float(raw)
     except ValueError as error:
-        raise SystemExit("VONK_JOB_TIMEOUT_SECONDS must be a positive number") from error
-    if value <= 0:
-        raise SystemExit("VONK_JOB_TIMEOUT_SECONDS must be positive")
+        raise SystemExit(
+            "VONK_JOB_TIMEOUT_SECONDS must be a finite positive number"
+        ) from error
+    if not math.isfinite(value) or not 1.0 <= value <= MAX_TIMEOUT_SECONDS:
+        raise SystemExit(
+            f"VONK_JOB_TIMEOUT_SECONDS must be finite and between 1 and {int(MAX_TIMEOUT_SECONDS)}"
+        )
     return max(value - PUBLISH_RESERVE_SECONDS, 1.0)
 
 
-def _run_worker(command: list[str], timeout_seconds: float | None) -> None:
+def _run_worker(command: list[str], timeout_seconds: float) -> None:
     env = os.environ.copy()
     env["HF_HUB_OFFLINE"] = "1"
     env["TRANSFORMERS_OFFLINE"] = "1"
     proc = subprocess.Popen(command, env=env, start_new_session=True)
-    deadline = None if timeout_seconds is None else time.monotonic() + timeout_seconds
+    deadline = time.monotonic() + timeout_seconds
     try:
         while proc.poll() is None:
-            if deadline is not None and time.monotonic() >= deadline:
-                raise subprocess.TimeoutExpired(command, timeout_seconds or 0.0)
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(command, timeout_seconds)
             time.sleep(0.25)
     except BaseException:
         if proc.poll() is None:

@@ -217,7 +217,9 @@ def segment_csr(
             f"indptr total count ({seg_ids.shape[0]}) does not match src rows ({src.shape[0]})"
         )
     index = seg_ids.view(src.shape[0], *([1] * (src.ndim - 1))).expand_as(src)
-    result.scatter_reduce_(0, index, src, reduce=_REDUCE_MAP[reduce], include_self=False)
+    result.scatter_reduce_(
+        0, index, src, reduce=_REDUCE_MAP[reduce], include_self=out is not None
+    )
     return result
 
 

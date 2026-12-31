@@ -65,6 +65,21 @@ def _seed_all(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+UNASSIGNED_RGB: tuple[int, int, int] = (128, 128, 128)
+
+
+def _remap_face_labels(face_ids: np.ndarray) -> tuple[np.ndarray, list[int]]:
+    """Remap non-negative part IDs to 0..K-1 while preserving unassigned faces as -1."""
+    labels = np.asarray(face_ids, dtype=np.int64).reshape(-1)
+    unique_ids = sorted(int(v) for v in np.unique(labels) if int(v) >= 0)
+    remap = {old_id: idx for idx, old_id in enumerate(unique_ids)}
+    remapped = np.array(
+        [remap[int(v)] if int(v) >= 0 else -1 for v in labels],
+        dtype=np.int64,
+    )
+    return remapped, unique_ids
+
+
 def _build_segmented_glb(
     mesh: trimesh.Trimesh, face_ids: np.ndarray, palette: list[list[int]]
 ) -> trimesh.Trimesh:
@@ -75,9 +90,13 @@ def _build_segmented_glb(
     split_faces = np.arange(len(split_vertices), dtype=np.int64).reshape(-1, 3)
     labels = np.asarray(face_ids, dtype=np.int64).reshape(-1)
     palette_arr = np.asarray(palette, dtype=np.uint8)
-    safe_idx = np.clip(labels, 0, max(len(palette_arr) - 1, 0))
     rgba = np.empty((len(labels), 4), dtype=np.uint8)
-    rgba[:, :3] = palette_arr[safe_idx]
+    assigned = labels >= 0
+    if assigned.any():
+        safe_idx = np.clip(labels[assigned], 0, max(len(palette_arr) - 1, 0))
+        rgba[assigned, :3] = palette_arr[safe_idx]
+    if (~assigned).any():
+        rgba[~assigned, :3] = np.asarray(UNASSIGNED_RGB, dtype=np.uint8)
     rgba[:, 3] = 255
     vertex_colors = np.repeat(rgba, 3, axis=0)
     return trimesh.Trimesh(
@@ -151,10 +170,7 @@ def _run_segment(
             show_info=False,
             seed=seed,
         )
-    labels = np.asarray(face_ids, dtype=np.int64).reshape(-1)
-    unique_ids = sorted(int(v) for v in np.unique(labels))
-    remap = {old_id: idx for idx, old_id in enumerate(unique_ids)}
-    remapped = np.array([remap[int(v)] for v in labels], dtype=np.int64)
+    remapped, unique_ids = _remap_face_labels(face_ids)
     palette = _palette(max(len(unique_ids), 1))
     segmented = _build_segmented_glb(out_mesh, remapped, palette)
     segmented.export(str(output_glb), file_type="glb")
