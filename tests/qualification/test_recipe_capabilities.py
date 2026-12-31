@@ -197,8 +197,16 @@ def test_the_mistral_guard_flags_the_generic_cases_on_a_mistral_recipe() -> None
     ]
 
 
-# rexl3-serve answers HTTP 400 to a chat_template_kwargs key it does not take.
+# rexl3-serve answers HTTP 400 to a chat_template_kwargs key it does not take;
+# Flare's DeepSeek prompt encoder does the same (helios/src/frontend/deepseek.rs).
 STRICT_KWARGS_ENGINES = frozenset({"rexl3"})
+
+
+def _rejects_undeclared_kwargs(slug: str) -> bool:
+    engine = _recipe(slug)["runtime"]["engine"]
+    return engine in STRICT_KWARGS_ENGINES or (
+        engine == "flare" and slug.startswith("deepseek-")
+    )
 
 
 def declared_kwargs_problems(
@@ -222,7 +230,7 @@ def _declared_kwargs(slug: str) -> set[str]:
 def test_a_strict_server_recipe_sends_only_the_kwargs_its_api_declares(
     slug: str,
 ) -> None:
-    if _recipe(slug)["runtime"]["engine"] not in STRICT_KWARGS_ENGINES:
+    if not _rejects_undeclared_kwargs(slug):
         return
     cases = DEFINITIONS["service_recipes"][f"vonk-forge/{slug}"]["smoke_cases"]
     templates = DEFINITIONS["service_case_templates"]
@@ -233,9 +241,10 @@ def test_a_strict_server_recipe_sends_only_the_kwargs_its_api_declares(
 
 def test_the_generic_cases_send_a_key_a_strict_server_refuses() -> None:
     templates = DEFINITIONS["service_case_templates"]
-    assert declared_kwargs_problems("x", {"enable_thinking"}, ["A391"], templates)
+    for case in ("A391", "T_PRODUCT", "V_RED"):
+        assert declared_kwargs_problems("x", {"enable_thinking"}, [case], templates)
     assert not declared_kwargs_problems(
-        "x", {"enable_thinking"}, ["NEM_A391_OFF", "NEM_TOOL"], templates
+        "x", {"enable_thinking"}, ["NEM_A391_OFF", "NEM_TOOL", "MIS_V_RED"], templates
     )
 
 
