@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import hashlib
 import importlib.util
 import io
@@ -9,6 +10,8 @@ import json
 import sys
 import types
 import wave
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Self
 
@@ -237,7 +240,12 @@ def test_qualification_job_assertions_pass_for_mono_16k_wav() -> None:
     assert evaluate(definition["assertions"], [output]) == {}
 
 
-def _load_worker_with_fakes(fake_av: Any) -> Any:
+def _load_worker_with_fakes(
+    fake_av: Any,
+    *,
+    fake_torch: Any | None = None,
+    video_onset_net: Any = object,
+) -> Any:
     """Import FoleyCrafter worker.py with lightweight stubs for GPU/ML dependencies."""
 
     def _module(name: str, **attrs: Any) -> types.ModuleType:
@@ -256,7 +264,7 @@ def _load_worker_with_fakes(fake_av: Any) -> Any:
 
     stubs: dict[str, types.ModuleType] = {
         "av": fake_av,
-        "torch": _module("torch"),
+        "torch": _module("torch") if fake_torch is None else fake_torch,
         "torchvision": _module(
             "torchvision",
             transforms=_module(
@@ -278,7 +286,7 @@ def _load_worker_with_fakes(fake_av: Any) -> Any:
             "foleycrafter.models.time_detector"
         ),
         "foleycrafter.models.time_detector.model": _module(
-            "foleycrafter.models.time_detector.model", VideoOnsetNet=object
+            "foleycrafter.models.time_detector.model", VideoOnsetNet=video_onset_net
         ),
         "foleycrafter.pipelines": _module("foleycrafter.pipelines"),
         "foleycrafter.pipelines.auffusion_pipeline": _module(
@@ -360,3 +368,70 @@ def test_read_video_frames_stops_decoding_at_max_duration(tmp_path: Path) -> Non
     assert frames.shape == (6, 2, 2, 3)
     # Only frames within the first 10s (values 0, 1, 2) may be sampled.
     assert int(frames.max()) <= 2
+
+
+def test_load_time_detector_scopes_minimal_safe_globals_without_warnings(
+    tmp_path: Path,
+) -> None:
+    active: list[Any] = []
+    events: list[tuple[str, Any, list[Any]]] = []
+    loaded_state: dict[str, Any] = {}
+
+    @contextmanager
+    def _fake_safe_globals(safe_list: list[Any]) -> Generator[None]:
+        active.extend(safe_list)
+        try:
+            yield
+        finally:
+            active.clear()
+
+    def _fake_load(path: Path, *, map_location: str, weights_only: bool) -> Any:
+        assert map_location == "cpu"
+        assert weights_only is True
+        events.append(("load", path, list(active)))
+        return {"state_dict": {"module.layer.weight": 1}}
+
+    class _FakeDetector:
+        def __init__(self, pretrained: bool) -> None:
+            assert pretrained is False
+            self.device: str | None = None
+            self.eval_called = False
+
+        def load_state_dict(self, state_dict: dict[str, Any], *, strict: bool) -> None:
+            assert strict is True
+            loaded_state.update(state_dict)
+
+        def to(self, device: str) -> Self:
+            self.device = device
+            return self
+
+        def eval(self) -> Self:
+            self.eval_called = True
+            return self
+
+    fake_torch = types.ModuleType("torch")
+    fake_torch.serialization = types.SimpleNamespace(  # type: ignore[attr-defined]
+        safe_globals=_fake_safe_globals
+    )
+    fake_torch.load = _fake_load  # type: ignore[attr-defined]
+
+    worker = _load_worker_with_fakes(
+        types.ModuleType("av"),
+        fake_torch=fake_torch,
+        video_onset_net=_FakeDetector,
+    )
+    checkpoint_path = tmp_path / "timestamp_detector.pth.tar"
+    expected_globals = [
+        (np.float64(0).__reduce__()[0], "numpy.core.multiarray.scalar"),
+        np.dtype,
+        type(np.dtype("float64")),
+        codecs.encode,
+    ]
+    assert worker._time_detector_checkpoint_globals() == expected_globals
+
+    detector = worker.load_time_detector(checkpoint_path)
+    assert events == [("load", checkpoint_path, expected_globals)]
+    assert active == []
+    assert loaded_state == {"layer.weight": 1}
+    assert detector.device == worker.DEVICE
+    assert detector.eval_called is True

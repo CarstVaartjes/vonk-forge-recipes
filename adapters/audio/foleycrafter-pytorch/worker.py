@@ -13,6 +13,7 @@ import codecs
 import wave
 from collections import OrderedDict
 from pathlib import Path
+from typing import Any
 
 import av
 import numpy as np
@@ -83,11 +84,28 @@ def _strip_module_prefix(state_dict: dict[str, torch.Tensor]) -> dict[str, torch
     return state_dict
 
 
+def _time_detector_checkpoint_globals() -> list[Any]:
+    """Minimal ``safe_globals`` allowlist for ``timestamp_detector.pth.tar``.
+
+    The checkpoint embeds optimizer ``param_groups[0]['lr']`` as a NumPy float64 scalar;
+    PyTorch's WeightsUnpickler needs ``type(np.dtype("float64"))`` (``Float64DType``) for BUILD
+    on the unpickled dtype, ``codecs.encode`` for protocol-2 byte payloads, and the callable
+    returned by ``np.float64(0).__reduce__()[0]`` mapped to ``numpy.core.multiarray.scalar``
+    so loading works warning-free on both NumPy 1.x and 2.x.
+    """
+    scalar_fn = np.float64(0).__reduce__()[0]
+    return [
+        (scalar_fn, "numpy.core.multiarray.scalar"),
+        np.dtype,
+        type(np.dtype("float64")),
+        codecs.encode,
+    ]
+
+
 def load_time_detector(checkpoint_path: Path) -> VideoOnsetNet:
     """Load VideoOnsetNet with weights_only=True and the checkpoint's numpy scalar globals."""
     detector = VideoOnsetNet(False)
-    # timestamp_detector.pth.tar embeds optimizer param_groups[0]['lr'] as numpy float64 scalar.
-    with torch.serialization.safe_globals([np.core.multiarray.scalar, np.dtype, codecs.encode]):
+    with torch.serialization.safe_globals(_time_detector_checkpoint_globals()):
         checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     state_dict = _strip_module_prefix(checkpoint["state_dict"])
     detector.load_state_dict(state_dict, strict=True)
