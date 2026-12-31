@@ -21,7 +21,7 @@
 #              its own entry and each rank binds its RoCE handshake listeners to its own. --verbs is the platform's RDMA
 #              devices and GID index (read, never set): the first two NCCL_IB_HCA entries (the two devices of the fabric port;
 #              the first again when it names one), each without the "=" prefix and ":port" suffix, as
-#              dev0:NCCL_IB_GID_INDEX,dev1:NCCL_IB_GID_INDEX (the creator's format; the engine uses the first index for both).
+#              dev0:NCCL_IB_GID_INDEX,dev1:NCCL_IB_GID_INDEX (the creator's format; each uses its own RoCEv2 GID index).
 #              Rank 0 gets --tokenizer and --bind HOST:PORT with --allow-remote-bind (the creator binds loopback and reaches it
 #              through SSH; here the Controller binds the port), the other ranks get --worker.
 #   environment the creator's: the settings cluster_start.sh adds on every Spark count, and the DS41_ENV of the example of this
