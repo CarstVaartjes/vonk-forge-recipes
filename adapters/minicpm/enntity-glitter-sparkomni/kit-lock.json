@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "20130f11b643034ba276782b011e0fb5aa7759ac",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "20130f11b643034ba276782b011e0fb5aa7759ac",
+      "repo": "Enntity/glitter"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1",
+      "repo": "Enntity/MiniCPM-o-5_5-NVFP4-Sparkle",
+      "revision": "aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1"
+    }
+  },
+  "kit": {
+    "commit": "ea3be364062edea5250e6556741f42f230710439",
+    "repo": "Enntity/sparkomni"
+  }
+}

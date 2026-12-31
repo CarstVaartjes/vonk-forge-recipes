@@ -27,6 +27,11 @@
     "reasoning_parser": "openai_gptoss",
     "source": "engine default for the model type: vLLM's GptOssForCausalLMConfig sets reasoning_parser openai_gptoss when none is given (vllm v0.21.0 model_executor/models/config.py:154-157; the chat server reads it, generate/api_router.py:166); no tool parser without --enable-auto-tool-choice --tool-call-parser (parser_manager.py:35)"
   },
+  "minicpm-o-5-5-nvfp4-enntity-glitter-single": {
+    "reasoning_parser": "minicpmo_think",
+    "source": "Enntity/sparkomni ea3be364062edea5250e6556741f42f230710439 sparkle/minicpmo_chat.cpp and sparkle/server.cpp parse <think>...</think> into reasoning_content (honouring enable_thinking / chat_template_kwargs.enable_thinking) and <tool_call>...</tool_call> XML into tool_calls (honouring tools and tool_choice none/auto/required/named) directly inside sparkomni-server with no CLI parser flag",
+    "tool_parser": "minicpmo_xml"
+  },
   "qwen3-8-flash-next-nvfp4-r0b0tlab-sglang-single": {
     "reasoning_parser": "auto",
     "source": "r0b0tlab/qwen38-flash-next-nvidia-nvfp4-sm121-sglang 1dc3c2f0796945b175b541076f036f7f21a145d8 runtime/entrypoint.py launches SGLang with --reasoning-parser auto --tool-call-parser auto",

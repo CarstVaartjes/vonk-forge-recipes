@@ -1,0 +1,222 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-5a1a64a39f54-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "5a1a64a39f54a400aa8f8096743b5dfab54e6004fd79e8cf93ca29d59701d9cd",
+      "size_bytes": 1677
+    },
+    {
+      "id": "license-c71d239df917-4673a3aba0",
+      "path": "LICENSE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size_bytes": 11357
+    },
+    {
+      "id": "notice-c7d012eef64f-dfb14fbb9e",
+      "path": "NOTICE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c7d012eef64f83110713bee1dc2702ca409de145961ac5a8af9178e24b815d7e",
+      "size_bytes": 369
+    },
+    {
+      "id": "readme-4510eb256170-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4510eb256170c9c7adc6b1454e6b91a8a89211c9234441888d637ea31e1f114b",
+      "size_bytes": 2802
+    },
+    {
+      "id": "chat-template-c5bb3ab91969-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c5bb3ab9196915df1287b8bd89b41d1391775981aa15a88a91dfa54f0a5a68fd",
+      "size_bytes": 7643
+    },
+    {
+      "id": "config-c4be68bf9f47-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "c4be68bf9f475e260f47dd60ffb37d9eea5fbd1a7d36c05dd2e99d45a44d418d",
+      "size_bytes": 5836
+    },
+    {
+      "id": "dspark-c7a513930920-cdc2b7a106",
+      "path": "dspark.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c7a5139309209758c7df8645f5092a14b9315c239deb2851a9c48e0ee6c72f6a",
+      "size_bytes": 778477434
+    },
+    {
+      "id": "dspark-config-b127c3886465-e33a4de10e",
+      "path": "dspark_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "b127c38864654c27c58d42386b352d17b42e7be732bf66163e359ffd6dfe7d66",
+      "size_bytes": 1442
+    },
+    {
+      "id": "minicpmo-5-5-52297b03b223-58365f39c5",
+      "path": "minicpmo-5.5.glit",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "52297b03b2238cdf966327bd1eb0171db54a037c511bd0f9e82ae99e880fbee3",
+      "size_bytes": 23058247424
+    },
+    {
+      "id": "ref-audio-en-6f13a44f85a3-1d772db8e7",
+      "path": "ref_audio_en.wav",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "6f13a44f85a3fdd2710032401674a197e7f2660e274968f78e2944c5abab3f70",
+      "size_bytes": 1397732
+    },
+    {
+      "id": "sparkle-dcacfa0e8732-30d9fd04bd",
+      "path": "sparkle.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "dcacfa0e8732b955cab9504f8b85f93764619c7b0ac42f2c51e59e7804b288d0",
+      "size_bytes": 891
+    },
+    {
+      "id": "special-tokens-map-fb29700e0b97-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "fb29700e0b976058974cf522b0730b91760ef6f1ef0e35aa477a9dd03ace980f",
+      "size_bytes": 9676
+    },
+    {
+      "id": "token2wav-sha256sums-750e6dc4d06a-1f7ed225ab",
+      "path": "token2wav/SHA256SUMS",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "750e6dc4d06aa57edb13ec611f303150dfb3037a682d085b5ec838387e53ab01",
+      "size_bytes": 561
+    },
+    {
+      "id": "token2wav-campplus-a6ac6a639977-5ce2ccea13",
+      "path": "token2wav/campplus.onnx",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+      "size_bytes": 28303423
+    },
+    {
+      "id": "token2wav-config-0155f981b7c7-51f93156de",
+      "path": "token2wav/config.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "0155f981b7c79c698addad540c2255ce6b7d3706c6467ed70e17456879d1cd39",
+      "size_bytes": 2208
+    },
+    {
+      "id": "token2wav-flow-15ccff24256f-c0e993c5eb",
+      "path": "token2wav/flow.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "15ccff24256ff61537c7f8b51e025116b83405f3fb017b54b008fc97da115446",
+      "size_bytes": 623466603
+    },
+    {
+      "id": "token2wav-flow-723295d37bf1-08cee7b681",
+      "path": "token2wav/flow.yaml",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "723295d37bf11f5f1b896ca4f2f4c81ebc2fbb3e51b753c2507ef8461c751486",
+      "size_bytes": 1099
+    },
+    {
+      "id": "token2wav-hift-70997e384cb0-0f72ac2eeb",
+      "path": "token2wav/hift.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "70997e384cb034fa9a33c875f357e4f3809defb46116fabed8ae31d57e9a02ec",
+      "size_bytes": 83224239
+    },
+    {
+      "id": "token2wav-hift-original-3386cc880324-9422ee4045",
+      "path": "token2wav/hift_original.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3386cc880324d4e98e05987b99107f49e40ed925b8ecc87c1f4939432d429879",
+      "size_bytes": 83390254
+    },
+    {
+      "id": "token2wav-speech-tokenizer-v2-25hz-d43342aa1216-683f28e86a",
+      "path": "token2wav/speech_tokenizer_v2_25hz.onnx",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d43342aa12163a80bf07bffb94c9de2e120a8df2f9917cd2f642e7f4219c6f71",
+      "size_bytes": 496082973
+    },
+    {
+      "id": "tokenizer-5258fbbb4ba0-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "5258fbbb4ba0f29e68974251e7fcbcf36d39c07cc6ccca063b7b6243ea93a14e",
+      "size_bytes": 20006639
+    },
+    {
+      "id": "tokenizer-config-837f3eb527b5-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "837f3eb527b5144a75712c0ed5d90071c04899b80d45ded3a7c4cad6669f6055",
+      "size_bytes": 2517
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4-glitter-sparkle"
+  },
+  "identity": {
+    "model": {
+      "publisher": "openbmb",
+      "slug": "minicpm-o-5-5"
+    },
+    "publisher": "enntity",
+    "slug": "minicpm-o-5-5-nvfp4-sparkle-aaa9fb2f",
+    "variant": "NVFP4 Sparkle aaa9fb2f",
+    "version": "NVFP4 Sparkle aaa9fb2f"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Enntity/MiniCPM-o-5_5-NVFP4-Sparkle",
+    "revision": "aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1"
+  }
+}
