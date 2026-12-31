@@ -394,6 +394,7 @@
         "adapters/three-d/partuv/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/puppeteer/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/riganything/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/three-d/unirig/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/atakann-fasth3-fastvideo/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/atakann-loopdvr-seg/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/drowzeys-fasth3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -1400,7 +1401,8 @@
       "adapters/three-d/skintokens/glb_validation.py",
       "adapters/three-d/step1x-3d/glb_validation.py",
       "adapters/three-d/trellis2-native/glb_validation.py",
-      "adapters/three-d/triposg/glb_validation.py"
+      "adapters/three-d/triposg/glb_validation.py",
+      "adapters/three-d/unirig/glb_validation.py"
     ],
     "adapters/_shared/inkling-forced-tool-grammar.py": [
       "adapters/inkling/atakann-inkling2-mini-sglang-single/inkling-forced-tool-grammar.py",

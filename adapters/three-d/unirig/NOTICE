@@ -1,0 +1,18 @@
+UniRig adapter third-party notices
+
+Upstream source:
+  Repository: https://github.com/VAST-AI-Research/UniRig
+  Commit:     6793c6640ff01c8fb389f3993434124bb43d2933
+  License:    MIT (with vendored Michelangelo encoder under GPL-3.0-only and Pointcept under MIT)
+
+The Dockerfile fetches the upstream source tarball at build time and verifies its SHA-256,
+plus facebook/opt-350m config.json (architecture config only; no OPT weights are downloaded).
+The adapter files (run.py, Dockerfile, requirements.in, requirements.lock) run both UniRig
+inference stages directly in isolated subprocesses, provide pure-PyTorch/pure-NumPy shims for
+spconv.SubMConv3d, torch_scatter.segment_csr, torch_cluster.fps, flash_attn (via SDPA), and
+pyrender/open3d voxelization, and export rigged binary glTF 2.0 meshes via pygltflib instead
+of bpy (no Linux aarch64 wheel).
+
+Model weights are not part of this build context and are mounted by the recipe from:
+  https://huggingface.co/VAST-AI/UniRig (revision 36842e2b5947e9e60f89275b83208c8e74071c63)
+under the MIT License.

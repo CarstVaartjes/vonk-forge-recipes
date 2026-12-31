@@ -1060,6 +1060,8 @@ secrets/
 /adapters/three-d/step1x-3d/glb_validation.py
 /adapters/three-d/trellis2-native/glb_validation.py
 /adapters/three-d/triposg/glb_validation.py
+/adapters/three-d/unirig/glb_validation.py
+/adapters/three-d/unirig/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/atakann-fasth3-fastvideo/launcher
 /adapters/video/atakann-fasth3-fastvideo/scan-sm121.py
 /adapters/video/atakann-fasth3-fastvideo/vonk_agent_protocol-4.1.0-py3-none-any.whl

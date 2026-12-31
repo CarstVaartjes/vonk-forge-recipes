@@ -11,6 +11,7 @@
   "homepage": "https://www.tripo3d.ai/",
   "kind": "creator-display",
   "owners": [
+    "github.com/vast-ai-research",
     "huggingface.co/vast-ai"
   ],
   "slug": "vast-ai",
