@@ -118,6 +118,11 @@
   "runtime": {
     "arguments": [
       {
+        "name": "entrypoint",
+        "setting": null,
+        "value": "/opt/vonk/source/run.py"
+      },
+      {
         "name": "output-mime",
         "setting": null,
         "value": "model/gltf-binary"
