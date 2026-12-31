@@ -101,7 +101,8 @@ RUN mkdir -p /tmp/partuv-src/extern/json /tmp/partuv-src/extern/eigen-3.4.0 \
 
 COPY run.py pack_atlas.py glb_validation.py LICENSE /opt/vonk/source/
 
-RUN python3 -c "import partuv; from partuv.preprocess_utils.partfield_official.run_PF import PFInferenceModel; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest" \
+# Build-time import, CLI contract, and weights_only CfgNode unpickling smoke (no GPU, no weights).
+RUN PYTHONPATH=/opt/vonk/source python3 -c "import io, run, torch, partuv; from yacs.config import CfgNode; from partuv.preprocess_utils.partfield_official.run_PF import PFInferenceModel; from vonk_agent_protocol.job_inputs import RecipeJobInputManifest; args = run._arguments(['--entrypoint', '/opt/vonk/source/run.py', '--output-mime', 'model/gltf-binary', '--threshold', '1.25', '--method', 'abf', '--seed', '42', '--output-dir', '/outputs']); assert args.entrypoint == run.ENTRYPOINT and args.output_mime == run.OUTPUT_MIME; buf = io.BytesIO(); torch.save({'state_dict': {'w': torch.zeros(1)}, 'cfg': CfgNode({'a': 1, 'nested': CfgNode({'b': 2, 'c': [3, 4]})})}, buf); buf.seek(0); ctx = torch.serialization.safe_globals(run.CHECKPOINT_GLOBALS); ctx.__enter__(); out = torch.load(buf, map_location='cpu', weights_only=True); ctx.__exit__(None, None, None); assert dict(out['cfg']) == {'a': 1, 'nested': {'b': 2, 'c': [3, 4]}}" \
     && blender --version \
     && install --directory --mode=0755 /opt/vonk/bin /inputs /outputs \
     && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/run.py "$@"' > /opt/vonk/bin/pytorch-pipeline \

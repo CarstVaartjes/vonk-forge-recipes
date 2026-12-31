@@ -7,6 +7,8 @@ Changes applied (every anchor is asserted so upstream drift fails loudly):
 3. Replace the ``torch_scatter`` imports in ``conv_pointnet.py`` and
    ``encoder_pc.py`` with pure-PyTorch ``scatter_reduce`` helpers (``torch_scatter``
    has no Linux aarch64 wheel on PyPI).
+4. Load the PartField checkpoint with ``weights_only=True`` in ``run_PF.py`` (the
+   adapter wraps ``PFInferenceModel`` with ``safe_globals(CHECKPOINT_GLOBALS)``).
 """
 
 from __future__ import annotations
@@ -108,6 +110,15 @@ def patch_partuv(root: Path) -> None:
         encoder_pc,
         "from torch_scatter import scatter_mean #, scatter_max\n",
         SCATTER_SHIM + "\n",
+    )
+
+    # Switch PartField checkpoint loading from weights_only=False to weights_only=True;
+    # run.py wraps PFInferenceModel with torch.serialization.safe_globals(CHECKPOINT_GLOBALS).
+    run_pf = root / "preprocess_utils" / "partfield_official" / "run_PF.py"
+    _replace_exact(
+        run_pf,
+        "        ckpt = torch.load(checkpoint_path, map_location=device,weights_only=False)\n",
+        "        ckpt = torch.load(checkpoint_path, map_location=device, weights_only=True)\n",
     )
 
 

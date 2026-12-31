@@ -7,6 +7,7 @@ import json
 import struct
 import sys
 import types
+from collections import OrderedDict
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
@@ -218,6 +219,10 @@ def test_prepare_upstream_patches_expected_anchors(tmp_path: Path) -> None:
         "from torch_scatter import scatter_mean #, scatter_max\n",
         encoding="utf-8",
     )
+    (tmp_path / "preprocess_utils" / "partfield_official" / "run_PF.py").write_text(
+        "        ckpt = torch.load(checkpoint_path, map_location=device,weights_only=False)\n",
+        encoding="utf-8",
+    )
 
     prep.patch_partuv(tmp_path)
 
@@ -238,6 +243,11 @@ def test_prepare_upstream_patches_expected_anchors(tmp_path: Path) -> None:
     enc_text = (pvcnn / "encoder_pc.py").read_text(encoding="utf-8")
     assert "from torch_scatter" not in enc_text
     assert "def scatter_mean" in enc_text
+    run_pf_text = (
+        tmp_path / "preprocess_utils" / "partfield_official" / "run_PF.py"
+    ).read_text(encoding="utf-8")
+    assert "weights_only=False" not in run_pf_text
+    assert "weights_only=True" in run_pf_text
 
     # Re-running fails loudly because anchors are already replaced.
     with pytest.raises(SystemExit):
@@ -316,3 +326,35 @@ def test_recipe_matches_dockerfile_pins() -> None:
     assert commit in dockerfile
     assert recipe["execution"]["build"]["base_image"]["digest"] in dockerfile
     assert "scan-sm121.py" in dockerfile
+
+
+def test_recipe_arguments_match_adapter_parser(tmp_path: Path) -> None:
+    run = _load_run_module()
+    recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
+    knobs = recipe["settings"]["knobs"]
+    arguments = {item["name"]: item for item in recipe["runtime"]["arguments"]}
+    assert set(arguments) == {"entrypoint", "output-mime", *knobs}
+    assert arguments["entrypoint"]["value"] == run.ENTRYPOINT
+    assert arguments["output-mime"]["value"] == run.OUTPUT_MIME
+    argv: list[str] = []
+    for item in recipe["runtime"]["arguments"]:
+        value = (
+            knobs[item["setting"]]["value"]
+            if item["setting"] is not None
+            else item["value"]
+        )
+        argv.extend([f"--{item['name']}", str(value)])
+    argv.extend(["--output-dir", str(tmp_path)])
+    args = run._arguments(argv)
+    assert args.entrypoint == run.ENTRYPOINT
+    assert args.output_mime == run.OUTPUT_MIME
+    assert args.threshold == knobs["threshold"]["value"]
+    assert args.method == knobs["method"]["value"]
+    assert args.seed == knobs["seed"]["value"]
+    assert args.output_dir == tmp_path
+
+
+def test_checkpoint_globals_maps_cfgnode_to_ordered_dict() -> None:
+    """Real PyTorch WeightsUnpickler round-trip runs in the Dockerfile build smoke."""
+    run = _load_run_module()
+    assert [(OrderedDict, "yacs.config.CfgNode")] == run.CHECKPOINT_GLOBALS

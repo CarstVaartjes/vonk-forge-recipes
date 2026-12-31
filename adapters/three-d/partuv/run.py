@@ -22,6 +22,7 @@ import sys
 import tempfile
 import time
 from argparse import Namespace
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +49,13 @@ METHODS = ("abf", "lscm")
 MAX_SEED = 2**31 - 1
 PUBLISH_RESERVE_SECONDS = 30
 KILL_GRACE_SECONDS = 10
+
+# PyTorch's WeightsUnpickler only allows SETITEM/SETITEMS on exact dict, OrderedDict, or
+# Counter types (rejecting dict subclasses such as yacs.config.CfgNode), and plain dict has no
+# __dict__ for BUILD when restoring CfgNode's pickled instance state. OrderedDict satisfies both.
+CHECKPOINT_GLOBALS = [
+    (OrderedDict, "yacs.config.CfgNode"),
+]
 
 
 def _arguments(argv: list[str] | None = None) -> Namespace:
@@ -298,7 +306,8 @@ def unwrap_and_pack(
     preprocessed_obj = work_dir / "preprocessed.obj"
     mesh.export(str(preprocessed_obj), file_type="obj")
 
-    pf_model = PFInferenceModel(checkpoint_path=str(CHECKPOINT), device=device)
+    with torch.serialization.safe_globals(CHECKPOINT_GLOBALS):
+        pf_model = PFInferenceModel(checkpoint_path=str(CHECKPOINT), device=device)
     tree_dict, _root, _mesh = pf_model.process_face(
         str(preprocessed_obj),
         output_path=None,
