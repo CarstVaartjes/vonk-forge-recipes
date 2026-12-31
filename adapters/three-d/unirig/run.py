@@ -109,29 +109,28 @@ def _segment_csr(
     out: torch.Tensor | None = None,
     reduce: str = "sum",
 ) -> torch.Tensor:
-    if reduce not in ("sum", "mean", "min", "max"):
+    reduce_map = {"sum": "sum", "mean": "mean", "min": "amin", "max": "amax"}
+    if reduce not in reduce_map:
         raise ValueError(f"unsupported segment_csr reduce: {reduce}")
     num_segments = int(indptr.shape[0]) - 1
     result_shape = (num_segments, *src.shape[1:])
-    if out is None:
-        result = src.new_zeros(result_shape)
-    else:
-        result = out.clone()
-    indptr_cpu = indptr.detach().cpu().tolist()
-    for i in range(num_segments):
-        start = int(indptr_cpu[i])
-        end = int(indptr_cpu[i + 1])
-        if end <= start:
-            continue
-        seg = src[start:end]
-        if reduce == "sum":
-            result[i] = seg.sum(dim=0)
-        elif reduce == "mean":
-            result[i] = seg.mean(dim=0)
-        elif reduce == "min":
-            result[i] = seg.min(dim=0).values
-        else:
-            result[i] = seg.max(dim=0).values
+    indptr_l = indptr.to(device=src.device, dtype=torch.long)
+    include_self = out is not None
+    result = src.new_zeros(result_shape) if out is None else out.clone()
+    if num_segments <= 0 or src.shape[0] == 0:
+        return result
+    start = int(indptr_l[0].item())
+    end = int(indptr_l[-1].item())
+    if end <= start:
+        return result
+    seg_src = src[start:end]
+    counts = (indptr_l[1:] - indptr_l[:-1]).clamp(min=0)
+    seg_ids = torch.repeat_interleave(
+        torch.arange(num_segments, device=src.device, dtype=torch.long),
+        counts,
+    )
+    index = seg_ids.view(-1, *([1] * (seg_src.dim() - 1))).expand_as(seg_src)
+    result.scatter_reduce_(0, index, seg_src, reduce=reduce_map[reduce], include_self=include_self)
     return result
 
 
@@ -204,7 +203,7 @@ def _flash_attn_varlen_qkvpacked_sdpa(
         seg_len = int(lengths[0])
         num_segs = len(lengths)
         _, _, heads, dim = qkv.shape
-        qkv_b = qkv.view(num_segs, seg_len, 3, heads, dim).permute(2, 0, 3, 1, 4)
+        qkv_b = qkv.reshape(num_segs, seg_len, 3, heads, dim).permute(2, 0, 3, 1, 4)
         q, k, v = qkv_b[0], qkv_b[1], qkv_b[2]
         out = F.scaled_dot_product_attention(
             q,
@@ -887,7 +886,7 @@ def _run_skeleton_stage(
         joints=joints_world.astype(np.float32),
         tails=tails_world.astype(np.float32),
         parents=parents.astype(np.int64),
-        names=np.array(names, dtype=object),
+        names=np.array(names, dtype=str),
     )
 
 
@@ -969,7 +968,7 @@ def _run_skinning_stage(
     faces = np.asarray(data["faces"], dtype=np.int64)
     f_normals = np.asarray(data["face_normals"], dtype=np.float32)
 
-    skel = np.load(skeleton_npz, allow_pickle=True)
+    skel = np.load(skeleton_npz)
     joints = np.asarray(skel["joints"], dtype=np.float32)
     tails = np.asarray(skel["tails"], dtype=np.float32)
     parents = np.asarray(skel["parents"], dtype=np.int64)
@@ -1085,6 +1084,7 @@ def _top_k_skin_influences(
 
 def export_rigged_glb(
     vertices: np.ndarray,
+    vertex_normals: np.ndarray,
     faces: np.ndarray,
     names: list[str],
     joints: np.ndarray,
@@ -1093,8 +1093,19 @@ def export_rigged_glb(
     output_path: Path,
 ) -> None:
     """Write a rigged and skinned binary glTF 2.0 file via ``pygltflib``."""
-    verts = np.asarray(vertices, dtype=np.float32)
-    tris = np.asarray(faces, dtype=np.uint32).reshape(-1)
+    verts = np.ascontiguousarray(vertices, dtype=np.float32)
+    norms = np.ascontiguousarray(
+        np.nan_to_num(vertex_normals, nan=0.0, posinf=0.0, neginf=0.0),
+        dtype=np.float32,
+    )
+    if norms.shape != verts.shape:
+        raise ValueError(f"vertex_normals shape {norms.shape} does not match vertices {verts.shape}")
+    norm_lens = np.linalg.norm(norms, axis=1, keepdims=True)
+    zero_norms = norm_lens[:, 0] <= 1e-8
+    norms[zero_norms] = np.array([0.0, 1.0, 0.0], dtype=np.float32)
+    norm_lens[zero_norms] = 1.0
+    norms = norms / norm_lens
+    tris = np.ascontiguousarray(faces, dtype=np.uint32).reshape(-1)
     j_pos = np.asarray(joints, dtype=np.float32)
     num_joints = int(j_pos.shape[0])
     joints_u16, weights_f32 = _top_k_skin_influences(weights, num_joints, j_pos, verts)
@@ -1136,6 +1147,7 @@ def export_rigged_glb(
         return acc_idx
 
     pos_acc = _add_accessor(verts, FLOAT, VEC3, ARRAY_BUFFER, with_bounds=True)
+    norm_acc = _add_accessor(norms, FLOAT, VEC3, ARRAY_BUFFER, with_bounds=True)
     idx_acc = _add_accessor(tris, UNSIGNED_INT, SCALAR, ELEMENT_ARRAY_BUFFER)
     jnt_acc = _add_accessor(joints_u16, UNSIGNED_SHORT, VEC4, ARRAY_BUFFER)
     wgt_acc = _add_accessor(weights_f32, FLOAT, VEC4, ARRAY_BUFFER)
@@ -1177,7 +1189,12 @@ def export_rigged_glb(
     mesh = Mesh(
         primitives=[
             Primitive(
-                attributes=Attributes(POSITION=pos_acc, JOINTS_0=jnt_acc, WEIGHTS_0=wgt_acc),
+                attributes=Attributes(
+                    POSITION=pos_acc,
+                    NORMAL=norm_acc,
+                    JOINTS_0=jnt_acc,
+                    WEIGHTS_0=wgt_acc,
+                ),
                 indices=idx_acc,
             )
         ]
@@ -1264,14 +1281,14 @@ def _orchestrate(args: argparse.Namespace) -> None:
             deadline,
         )
 
-        skel = np.load(skeleton_npz, allow_pickle=True)
+        skel = np.load(skeleton_npz)
         joints = np.asarray(skel["joints"], dtype=np.float32)
         parents = np.asarray(skel["parents"], dtype=np.int64)
         names = [str(n) for n in skel["names"].tolist()]
         weights = np.load(skin_npy)
 
         output_path = args.output_dir / OUTPUT_NAME
-        export_rigged_glb(verts, faces, names, joints, parents, weights, output_path)
+        export_rigged_glb(verts, v_normals, faces, names, joints, parents, weights, output_path)
         normalize_glb_json_padding(output_path)
         validate_mesh_glb(output_path, profile="skinned")
 

@@ -311,6 +311,7 @@ def test_export_rigged_glb_skeleton_root_and_top4(
     np: Any = importlib.import_module("numpy")
     trimesh: Any = importlib.import_module("trimesh")
     captured_skins: list[Any] = []
+    captured_attributes: list[Any] = []
 
     class _Record:
         def __init__(self, **kwargs: Any) -> None:
@@ -319,6 +320,10 @@ def test_export_rigged_glb_skeleton_root_and_top4(
     class _FakeGLTF2:
         def __init__(self, **kwargs: Any) -> None:
             captured_skins.extend(kwargs["skins"])
+            for mesh in kwargs["meshes"]:
+                captured_attributes.extend(
+                    prim.attributes.__dict__ for prim in mesh.primitives
+                )
 
         def set_binary_blob(self, _blob: bytes) -> None:
             pass
@@ -343,6 +348,7 @@ def test_export_rigged_glb_skeleton_root_and_top4(
 
     mesh = trimesh.creation.box(extents=(1.0, 1.0, 1.0))
     verts = np.asarray(mesh.vertices, dtype=np.float32)
+    norms = np.asarray(mesh.vertex_normals, dtype=np.float32)
     faces = np.asarray(mesh.faces, dtype=np.uint32)
     names = ["j0", "j1", "j2", "j3", "j4"]
     joints = np.array(
@@ -364,6 +370,7 @@ def test_export_rigged_glb_skeleton_root_and_top4(
 
     adapter.export_rigged_glb(
         verts,
+        norms,
         faces,
         names,
         joints,
@@ -373,6 +380,7 @@ def test_export_rigged_glb_skeleton_root_and_top4(
     )
     adapter.export_rigged_glb(
         verts,
+        norms,
         faces,
         names,
         joints,
@@ -382,3 +390,5 @@ def test_export_rigged_glb_skeleton_root_and_top4(
     )
     assert captured_skins[0].skeleton == 1
     assert captured_skins[1].skeleton is None
+    for attrs in captured_attributes:
+        assert {"POSITION", "NORMAL", "JOINTS_0", "WEIGHTS_0"} <= set(attrs)
