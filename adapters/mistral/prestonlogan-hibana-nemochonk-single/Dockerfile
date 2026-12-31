@@ -1,4 +1,4 @@
-# Hibana (prestonlogan's fork, Apache-2.0, kit v1.3.1) for Mistral's NemoChonk-Nano-95B-A7B-Preview on one DGX Spark (GB10,
+# Hibana (prestonlogan's fork, Apache-2.0, kit v1.4.0) for Mistral's NemoChonk-Nano-95B-A7B-Preview on one DGX Spark (GB10,
 # sm_121), as the creator's kit (prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark, MIT, start.sh) installs it: the engine fork at
 # HIBANA_REV, `uv sync --frozen` from its uv.lock (a uv-managed Python 3.12, the torch 2.13 cu130 stack), and the b12x kernel library of
 # local-inference-lab/flashinfer at B12X_REV with the kit's patches/b12x-plan-query.patch, reached through a PYTHONPATH shim
@@ -11,11 +11,11 @@
 # The platform's root is read-only, so the image keeps that build under /opt/hibana-prebuilt and hibana-serve copies it into the writable
 # TORCH_EXTENSIONS_DIR once; a kernel the build did not make, or one whose build did not carry over, compiles at first use there as in the kit
 # (nvcc, a host compiler and ninja stay in the image for that, and for Triton).
-# Source: https://github.com/prestonlogan/hibana/tree/bd398ac01ff5006167122089d242933e29f87bf4
+# Source: https://github.com/prestonlogan/hibana/tree/a099362e7efbc36c66277c130166b7b969e2385d
 ARG UV_VERSION=0.13.12
 ARG UV_SHA256=33566e9a9736a658745e843cae59e9d749c46b370ec1a96394a1bbae4cfc64bc
-ARG HIBANA_COMMIT=bd398ac01ff5006167122089d242933e29f87bf4
-ARG HIBANA_ARCHIVE_SHA256=046f4d84474822a1dd64ca0b48688a149d75afc905acd78325cf1c051a1e7643
+ARG HIBANA_COMMIT=a099362e7efbc36c66277c130166b7b969e2385d
+ARG HIBANA_ARCHIVE_SHA256=4be4fbadfeaefd21c612bc9d98f87223bc5ba27fba821157763eba6ae300b2e2
 ARG FLASHINFER_COMMIT=5c93d1018ecea3faacf9feacf222daf058a4e535
 ARG FLASHINFER_ARCHIVE_SHA256=377760b7a57a7f917718aff834544cd89caff2dc68bd3afc3b4255c51e7ad678
 ARG HIBANA_CUDA_ARCH=12.1a
@@ -30,10 +30,10 @@ ARG FLASHINFER_ARCHIVE_SHA256
 ARG HIBANA_CUDA_ARCH
 LABEL org.opencontainers.image.title="Hibana for NemoChonk Nano on one DGX Spark" \
       org.opencontainers.image.source="https://github.com/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark" \
-      org.opencontainers.image.revision="c76693effa564fbfa7f06a107a555c9f65f62a1a" \
+      org.opencontainers.image.revision="2090f87f635a3a96b3e02081763ee52ea97e3063" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0" \
       io.vonk.hibana.source="https://github.com/prestonlogan/hibana" \
-      io.vonk.hibana.revision="bd398ac01ff5006167122089d242933e29f87bf4" \
+      io.vonk.hibana.revision="a099362e7efbc36c66277c130166b7b969e2385d" \
       io.vonk.b12x.source="https://github.com/local-inference-lab/flashinfer" \
       io.vonk.b12x.revision="5c93d1018ecea3faacf9feacf222daf058a4e535" \
       ai.vonkforge.runtime-interface="v1"
