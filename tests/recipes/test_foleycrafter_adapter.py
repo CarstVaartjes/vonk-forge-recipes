@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import hashlib
 import importlib.util
 import io
@@ -9,6 +10,8 @@ import json
 import sys
 import types
 import wave
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Self
 
@@ -237,7 +240,12 @@ def test_qualification_job_assertions_pass_for_mono_16k_wav() -> None:
     assert evaluate(definition["assertions"], [output]) == {}
 
 
-def _load_worker_with_fakes(fake_av: Any) -> Any:
+def _load_worker_with_fakes(
+    fake_av: Any,
+    *,
+    fake_torch: Any | None = None,
+    video_onset_net: Any = object,
+) -> Any:
     """Import FoleyCrafter worker.py with lightweight stubs for GPU/ML dependencies."""
 
     def _module(name: str, **attrs: Any) -> types.ModuleType:
@@ -256,7 +264,7 @@ def _load_worker_with_fakes(fake_av: Any) -> Any:
 
     stubs: dict[str, types.ModuleType] = {
         "av": fake_av,
-        "torch": _module("torch"),
+        "torch": _module("torch") if fake_torch is None else fake_torch,
         "torchvision": _module(
             "torchvision",
             transforms=_module(
@@ -278,7 +286,7 @@ def _load_worker_with_fakes(fake_av: Any) -> Any:
             "foleycrafter.models.time_detector"
         ),
         "foleycrafter.models.time_detector.model": _module(
-            "foleycrafter.models.time_detector.model", VideoOnsetNet=object
+            "foleycrafter.models.time_detector.model", VideoOnsetNet=video_onset_net
         ),
         "foleycrafter.pipelines": _module("foleycrafter.pipelines"),
         "foleycrafter.pipelines.auffusion_pipeline": _module(
@@ -360,3 +368,162 @@ def test_read_video_frames_stops_decoding_at_max_duration(tmp_path: Path) -> Non
     assert frames.shape == (6, 2, 2, 3)
     # Only frames within the first 10s (values 0, 1, 2) may be sampled.
     assert int(frames.max()) <= 2
+
+
+def test_load_time_detector_scopes_minimal_safe_globals_without_warnings(
+    tmp_path: Path,
+) -> None:
+    active: list[Any] = []
+    events: list[tuple[str, Any, list[Any]]] = []
+    loaded_state: dict[str, Any] = {}
+
+    @contextmanager
+    def _fake_safe_globals(safe_list: list[Any]) -> Generator[None]:
+        active.extend(safe_list)
+        try:
+            yield
+        finally:
+            active.clear()
+
+    def _fake_load(path: Path, *, map_location: str, weights_only: bool) -> Any:
+        assert map_location == "cpu"
+        assert weights_only is True
+        events.append(("load", path, list(active)))
+        return {"state_dict": {"module.layer.weight": 1}}
+
+    class _FakeDetector:
+        def __init__(self, pretrained: bool) -> None:
+            assert pretrained is False
+            self.device: str | None = None
+            self.eval_called = False
+
+        def load_state_dict(self, state_dict: dict[str, Any], *, strict: bool) -> None:
+            assert strict is True
+            loaded_state.update(state_dict)
+
+        def to(self, device: str) -> Self:
+            self.device = device
+            return self
+
+        def eval(self) -> Self:
+            self.eval_called = True
+            return self
+
+    fake_torch = types.ModuleType("torch")
+    fake_torch.serialization = types.SimpleNamespace(  # type: ignore[attr-defined]
+        safe_globals=_fake_safe_globals
+    )
+    fake_torch.load = _fake_load  # type: ignore[attr-defined]
+
+    worker = _load_worker_with_fakes(
+        types.ModuleType("av"),
+        fake_torch=fake_torch,
+        video_onset_net=_FakeDetector,
+    )
+    checkpoint_path = tmp_path / "timestamp_detector.pth.tar"
+    expected_globals = [
+        (np.float64(0).__reduce__()[0], "numpy.core.multiarray.scalar"),
+        np.dtype,
+        type(np.dtype("float64")),
+        codecs.encode,
+    ]
+    assert worker._time_detector_checkpoint_globals() == expected_globals
+
+    detector = worker.load_time_detector(checkpoint_path)
+    assert events == [("load", checkpoint_path, expected_globals)]
+    assert active == []
+    assert loaded_state == {"layer.weight": 1}
+    assert detector.device == worker.DEVICE
+    assert detector.eval_called is True
+
+
+def test_build_smoke_round_trips_time_detector_globals_with_weights_only() -> None:
+    active: list[Any] = []
+    recorded: list[tuple[str, Any]] = []
+    saved_payloads: dict[int, Any] = {}
+
+    @contextmanager
+    def _fake_safe_globals(safe_list: list[Any]) -> Generator[None]:
+        active.extend(safe_list)
+        try:
+            yield
+        finally:
+            active.clear()
+
+    def _fake_save(obj: Any, buf: io.BytesIO, *, pickle_protocol: int) -> None:
+        recorded.append(("save", pickle_protocol))
+        token = len(saved_payloads)
+        saved_payloads[token] = obj
+        buf.write(str(token).encode("ascii"))
+
+    def _fake_load(buf: io.BytesIO, *, map_location: str, weights_only: bool) -> Any:
+        recorded.append(("load", (map_location, weights_only, list(active))))
+        return saved_payloads[int(buf.read().decode("ascii"))]
+
+    fake_torch = types.ModuleType("torch")
+    fake_torch.zeros = lambda n: [0.0] * n  # type: ignore[attr-defined]
+    fake_torch.serialization = types.SimpleNamespace(  # type: ignore[attr-defined]
+        safe_globals=_fake_safe_globals
+    )
+    fake_torch.save = _fake_save  # type: ignore[attr-defined]
+    fake_torch.load = _fake_load  # type: ignore[attr-defined]
+
+    worker = _load_worker_with_fakes(types.ModuleType("av"), fake_torch=fake_torch)
+    stubs: dict[str, Any] = {
+        "av": types.ModuleType("av"),
+        "run": run,
+        "worker": worker,
+        "torch": fake_torch,
+        "diffusers": types.SimpleNamespace(
+            ControlNetModel=object, DDIMScheduler=object, PNDMScheduler=object
+        ),
+        "diffusers.models": types.SimpleNamespace(AutoencoderKL=object),
+        "foleycrafter": types.ModuleType("foleycrafter"),
+        "foleycrafter.models": types.ModuleType("foleycrafter.models"),
+        "foleycrafter.models.auffusion_unet": types.SimpleNamespace(
+            UNet2DConditionModel=object
+        ),
+        "foleycrafter.models.time_detector": types.ModuleType(
+            "foleycrafter.models.time_detector"
+        ),
+        "foleycrafter.models.time_detector.model": types.SimpleNamespace(
+            VideoOnsetNet=object
+        ),
+        "foleycrafter.pipelines": types.ModuleType("foleycrafter.pipelines"),
+        "foleycrafter.pipelines.auffusion_pipeline": types.SimpleNamespace(
+            Generator=object, denormalize_spectrogram=object
+        ),
+        "foleycrafter.pipelines.pipeline_controlnet": types.SimpleNamespace(
+            StableDiffusionControlNetPipeline=object
+        ),
+        "transformers": types.SimpleNamespace(
+            CLIPImageProcessor=object,
+            CLIPTextModel=object,
+            CLIPTokenizer=object,
+            CLIPVisionModelWithProjection=object,
+        ),
+    }
+    saved = {name: sys.modules.get(name) for name in stubs}
+    try:
+        sys.modules.update(stubs)
+        spec = importlib.util.spec_from_file_location(
+            "foleycrafter_build_smoke_test", ADAPTER / "build_smoke.py"
+        )
+        assert spec
+        assert spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        for name, previous in saved.items():
+            if previous is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = previous
+
+    assert recorded == [
+        ("save", 2),
+        ("load", ("cpu", True, worker._time_detector_checkpoint_globals())),
+    ]
+    assert saved_payloads[0]["dtype"] == np.dtype("float64")
+    assert saved_payloads[0]["lr"] == np.float64(1.5)
+    assert active == []
