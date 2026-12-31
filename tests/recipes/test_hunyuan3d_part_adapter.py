@@ -8,6 +8,7 @@ import importlib.util
 import json
 import sys
 import types
+import weakref
 from pathlib import Path
 from typing import Any
 
@@ -166,7 +167,17 @@ def test_prepare_upstream_patches_expected_layout_and_fails_on_drift(
         "def mesh_sam():\n"
         "    point_num = 100000\n"
         "    prompt_num = 400\n"
+        "        bs = 64\n"
         "        step_num = prompt_num // bs + 1\n",
+        encoding="utf-8",
+    )
+
+    pipeline_py = tmp_path / "XPart" / "partgen" / "partformer_pipeline.py"
+    pipeline_py.parent.mkdir(parents=True, exist_ok=True)
+    pipeline_py.write_text(
+        "        else:\n"
+        "            aabb = aabb.float()\n"
+        "            aabb = (aabb - torch.from_numpy(center).float()) / scale\n",
         encoding="utf-8",
     )
 
@@ -177,10 +188,20 @@ def test_prepare_upstream_patches_expected_layout_and_fails_on_drift(
     patched_api = auto_mask.read_text(encoding="utf-8")
     assert 'Path(__file__).resolve().parents[3] / "P3-SAM"' in patched_api
     assert "point_num = 100000" not in patched_api
+    assert "        bs = 8\n" in patched_api
     assert "(prompt_num + bs - 1) // bs" in patched_api
+    patched_pipeline = pipeline_py.read_text(encoding="utf-8")
+    assert "aabb = aabb.double()\n" in patched_pipeline
+    assert (
+        "aabb = (aabb - torch.from_numpy(center).double()) / scale\n"
+        in patched_pipeline
+    )
+    assert ".float()" not in patched_pipeline
 
     with pytest.raises(SystemExit):
         prepare.patch_p3sam_model(tmp_path)
+    with pytest.raises(SystemExit):
+        prepare.patch_partformer_pipeline(tmp_path)
 
 
 @pytest.mark.parametrize("suffix", [".glb", ".obj", ".ply"])
@@ -394,3 +415,211 @@ def test_negative_face_labels_stay_unassigned_and_neutral_gray(
     assert colors[4 * 3, :3].tolist() == palette[0]
     assert colors[8 * 3, :3].tolist() == palette[1]
     assert np.all(colors[:, 3] == 255)
+
+
+def test_run_generate_frees_p3sam_before_loading_xpart_without_bbox_predictor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stub_torch_modules(monkeypatch)
+    worker = _load("hunyuan3d_part_worker_oom", ADAPTER / "worker.py")
+    events: list[str] = []
+    auto_mask_refs: list[weakref.ReferenceType[Any]] = []
+    pipeline_refs: list[weakref.ReferenceType[Any]] = []
+
+    class _NoopCtx:
+        def __enter__(self) -> None:
+            return None
+
+        def __exit__(self, *args: object) -> None:
+            del args
+
+    class _FakeGenerator:
+        def __init__(self, device: str) -> None:
+            assert device == "cuda"
+
+        def manual_seed(self, seed: int) -> _FakeGenerator:
+            events.append(f"seed:{seed}")
+            return self
+
+    class _FakeCuda:
+        @staticmethod
+        def is_available() -> bool:
+            return True
+
+        @staticmethod
+        def empty_cache() -> None:
+            events.append("empty_cache")
+
+    torch_mod = sys.modules["torch"]
+    monkeypatch.setattr(torch_mod, "cuda", _FakeCuda, raising=False)
+    monkeypatch.setattr(torch_mod, "float32", "float32", raising=False)
+    monkeypatch.setattr(torch_mod, "bfloat16", "bfloat16", raising=False)
+    monkeypatch.setattr(torch_mod, "inference_mode", _NoopCtx, raising=False)
+    monkeypatch.setattr(
+        torch_mod, "autocast", lambda *a, **kw: _NoopCtx(), raising=False
+    )
+    monkeypatch.setattr(torch_mod, "Generator", _FakeGenerator, raising=False)
+
+    class _FakeAutoMask:
+        def __init__(self, **kwargs: Any) -> None:
+            del kwargs
+            auto_mask_refs.append(weakref.ref(self))
+            events.append("automask_init")
+
+        def predict_aabb(self, mesh: trimesh.Trimesh, **kwargs: Any) -> Any:
+            del mesh, kwargs
+            events.append("automask_predict")
+            aabb = np.array([[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]]], dtype=np.float64)
+            return aabb, np.zeros(12, dtype=np.int64), trimesh.creation.box()
+
+    class _FakeModule:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def load_state_dict(
+            self, state: dict[str, Any], *, assign: bool = False
+        ) -> None:
+            assert assign is True
+            if self.name == "model":
+                assert len(auto_mask_refs) == 1
+                assert auto_mask_refs[0]() is None
+            events.append(f"load_state:{self.name}:{len(state)}")
+
+        def to(self, device: str | None = None, dtype: Any = None) -> _FakeModule:
+            events.append(f"to:{self.name}:{device}:{dtype}")
+            return self
+
+    class _FakePipeline:
+        def __init__(self, **kwargs: Any) -> None:
+            assert kwargs["bbox_predictor"] is None
+            pipeline_refs.append(weakref.ref(self))
+            events.append("pipeline_init")
+
+        def to(self, device: str | None = None, dtype: Any = None) -> None:
+            events.append(f"pipeline_to:{device}:{dtype}")
+
+        def __call__(self, **kwargs: Any) -> tuple[trimesh.Scene, None]:
+            assert "aabb" in kwargs
+            aabb = kwargs["aabb"]
+            assert isinstance(aabb, np.ndarray)
+            assert aabb.dtype == np.float64
+            assert aabb.shape == (1, 2, 3)
+            events.append("pipeline_call")
+            scene = trimesh.Scene()
+            scene.add_geometry(trimesh.creation.box(extents=(1.0, 1.0, 1.0)))
+            return scene, None
+
+    auto_mask_mod = types.ModuleType("partgen.bbox_estimator.auto_mask_api")
+    auto_mask_mod.AutoMask = _FakeAutoMask  # type: ignore[attr-defined]
+    pipeline_mod = types.ModuleType("partgen.partformer_pipeline")
+    pipeline_mod.PartFormerPipeline = _FakePipeline  # type: ignore[attr-defined]
+    misc_mod = types.ModuleType("partgen.utils.misc")
+    misc_mod.instantiate_from_config = lambda cfg: _FakeModule(cfg["name"])  # type: ignore[attr-defined]
+    easydict_mod = types.ModuleType("easydict")
+    easydict_mod.EasyDict = dict  # type: ignore[attr-defined]
+    safetensors_torch_mod = types.ModuleType("safetensors.torch")
+    safetensors_torch_mod.load_file = lambda path, device="cpu": {  # type: ignore[attr-defined]
+        "k": f"{Path(path).name}:{device}"
+    }
+    monkeypatch.setitem(
+        sys.modules, "partgen.bbox_estimator.auto_mask_api", auto_mask_mod
+    )
+    monkeypatch.setitem(sys.modules, "partgen.partformer_pipeline", pipeline_mod)
+    monkeypatch.setitem(sys.modules, "partgen.utils.misc", misc_mod)
+    monkeypatch.setitem(sys.modules, "easydict", easydict_mod)
+    monkeypatch.setitem(sys.modules, "safetensors.torch", safetensors_torch_mod)
+
+    model_dir = tmp_path / "models"
+    for name in ("model", "conditioner", "shapevae", "scheduler"):
+        subdir = model_dir / name
+        subdir.mkdir(parents=True)
+        (subdir / "config.json").write_text(json.dumps({"name": name}))
+        if name != "scheduler":
+            (subdir / f"{name}.safetensors").write_bytes(b"ok")
+
+    mesh_path = tmp_path / "input.glb"
+    mesh_path.write_bytes(FIXTURE)
+    out_glb = tmp_path / "parts.glb"
+    out_meta = tmp_path / "parts.json"
+
+    worker._run_generate(
+        mesh_path=mesh_path,
+        model_dir=model_dir,
+        num_inference_steps=20,
+        guidance_scale=-1.0,
+        octree_resolution=256,
+        prompt_num=400,
+        threshold=0.95,
+        seed=42,
+        output_glb=out_glb,
+        output_meta=out_meta,
+    )
+
+    assert events.index("automask_predict") < events.index("empty_cache")
+    assert events.index("empty_cache") < events.index("load_state:model:1")
+    assert events.index("to:model:cuda:float32") < events.index(
+        "load_state:conditioner:1"
+    )
+    assert events.index("to:conditioner:cuda:float32") < events.index(
+        "load_state:shapevae:1"
+    )
+    assert events.index("pipeline_init") < events.index("pipeline_call")
+    assert events[-1] == "empty_cache"
+    assert len(auto_mask_refs) == 1
+    assert auto_mask_refs[0]() is None
+    assert len(pipeline_refs) == 1
+    assert pipeline_refs[0]() is None
+    assert out_glb.is_file()
+    assert json.loads(out_meta.read_text(encoding="utf-8"))["part_count"] == 1
+
+
+def test_predict_bboxes_fails_on_empty_prediction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stub_torch_modules(monkeypatch)
+    worker = _load("hunyuan3d_part_worker_empty", ADAPTER / "worker.py")
+
+    class _NoopCtx:
+        def __enter__(self) -> None:
+            return None
+
+        def __exit__(self, *args: object) -> None:
+            del args
+
+    class _FakeCuda:
+        @staticmethod
+        def is_available() -> bool:
+            return False
+
+    torch_mod = sys.modules["torch"]
+    monkeypatch.setattr(torch_mod, "cuda", _FakeCuda, raising=False)
+    monkeypatch.setattr(torch_mod, "bfloat16", "bfloat16", raising=False)
+    monkeypatch.setattr(torch_mod, "inference_mode", _NoopCtx, raising=False)
+    monkeypatch.setattr(
+        torch_mod, "autocast", lambda *a, **kw: _NoopCtx(), raising=False
+    )
+
+    class _EmptyAutoMask:
+        def __init__(self, **kwargs: Any) -> None:
+            del kwargs
+
+        def predict_aabb(self, mesh: trimesh.Trimesh, **kwargs: Any) -> Any:
+            del kwargs
+            return np.zeros((0, 2, 3), dtype=np.float32), np.zeros(0), mesh
+
+    auto_mask_mod = types.ModuleType("partgen.bbox_estimator.auto_mask_api")
+    auto_mask_mod.AutoMask = _EmptyAutoMask  # type: ignore[attr-defined]
+    monkeypatch.setitem(
+        sys.modules, "partgen.bbox_estimator.auto_mask_api", auto_mask_mod
+    )
+
+    mesh_path = tmp_path / "input.glb"
+    mesh_path.write_bytes(FIXTURE)
+    with pytest.raises(RuntimeError, match="zero part bounding boxes"):
+        worker._predict_bboxes(
+            mesh_path=mesh_path,
+            model_dir=tmp_path,
+            prompt_num=400,
+            threshold=0.95,
+            seed=42,
+        )

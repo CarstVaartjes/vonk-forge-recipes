@@ -5,7 +5,7 @@
     "cap-vllm-media.py"
   ],
   "source": {
-    "commit": "640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3",
+    "commit": "acd01f8d1db35d84e7b823f999d5bfcc27d7dc0d",
     "repo": "eugr/spark-vllm-docker"
   }
 }
