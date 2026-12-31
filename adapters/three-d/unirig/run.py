@@ -613,8 +613,18 @@ def voxelize_mesh_numpy(
     return origin + (grid_indices + 0.5) * voxel_size
 
 
+def install_lightning_shim() -> None:
+    """Install a minimal ``lightning.pytorch`` shim providing ``LightningModule = nn.Module``."""
+    if "lightning.pytorch" in sys.modules:
+        return
+    _ensure_package("lightning")
+    pl_mod = _ensure_package("lightning.pytorch")
+    pl_mod.LightningModule = nn.Module  # type: ignore[attr-defined]
+
+
 def install_all_shims() -> None:
     """Install all pure-PyTorch shims required before importing UniRig modules."""
+    install_lightning_shim()
     install_torch_scatter_shim()
     install_torch_cluster_shim()
     install_flash_attn_shim()

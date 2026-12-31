@@ -49,9 +49,9 @@
       "max_total_bytes": 536870912
     },
     "parameters": {
-      "num_beams": 15,
+      "num_beams": 1,
       "seed": 0,
-      "voxel_grid": 96
+      "voxel_grid": 32
     },
     "timeout_seconds": 1800
   }

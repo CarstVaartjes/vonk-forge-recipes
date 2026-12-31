@@ -145,6 +145,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/three-d/unirig",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/video/atakann-fasth3-fastvideo",
       "wheel_directory": ""
     },

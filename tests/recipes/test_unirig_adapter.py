@@ -214,6 +214,8 @@ def test_all_shims_register_modules_with_spec(
     adapter: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     shim_names = (
+        "lightning",
+        "lightning.pytorch",
         "torch_scatter",
         "torch_cluster",
         "flash_attn",
@@ -230,6 +232,7 @@ def test_all_shims_register_modules_with_spec(
         mod = sys.modules[mod_name]
         assert mod.__spec__ is not None
         assert mod.__spec__.name == mod_name
+    assert hasattr(sys.modules["lightning.pytorch"], "LightningModule")
     assert hasattr(sys.modules["torch_scatter"], "segment_csr")
     assert hasattr(sys.modules["torch_cluster"], "fps")
     assert hasattr(sys.modules["flash_attn"], "flash_attn_varlen_qkvpacked_func")
