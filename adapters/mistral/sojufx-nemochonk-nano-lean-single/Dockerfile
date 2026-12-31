@@ -9,7 +9,9 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # scripts/patch-flashinfer.py and its CUTLASS fused-MoE module prebuilt for sm_121a with the kit's environment; the b12x
 # decode MoE kernel patched by scripts/patch-flashinfer-b12x.py; and tuning/fp4-modules.json,
 # tuning/draft-vocab-lean.json and tuning/draft-vocab-lean32k.json at /tuning, where the patched model reads them. The
-# kit's sparse 4-bit expert kernel v2 (moe4/) is built as nemo_moe4. The kit's sm_121a GDP CUDA, sparse column-major
+# kit's sparse 4-bit expert kernel v2 (moe4/) is built as nemo_moe4. After applying all patches, _NEMO_TOKENS is
+# lowered from 16 to 8 to match nvfp4-decode-kernels.diff's moe4 cutoff so FlashInfer CUTLASS experts never run on
+# fork_stream for 9..16-token batches. The kit's sm_121a GDP CUDA, sparse column-major
 # NVFP4 w2, and non-overlapped dense NVFP4 GEMV kernels (gdp_cuda/, sparse_w2/, dense_nvfp4/) are built as
 # nemo_gdp_cuda, nemo_sparse_w2, and nemo_dense_nvfp4. The kit's 2-bit head screen (q2head/)
 # is built (screen.so), and its screening weights are made from the checkpoint at the first start into /outputs/cache by
@@ -48,6 +50,7 @@ RUN mkdir -p /opt/vonk/build/engine \
     && git apply /opt/vonk/build/patches/mtp-fast-hybrid.diff \
     && git apply /opt/vonk/build/patches/gdp-cuda.diff \
     && git apply /opt/vonk/build/patches/nvfp4-decode-kernels.diff \
+    && python -c 'from pathlib import Path; p = Path("/opt/vonk/build/engine/vllm/models/mistral/mistral_large5/nvidia/routed_moe_overlap.py"); s = p.read_text(); old = "\n_NEMO_TOKENS = 16\n"; assert s.count(old) == 1, old; p.write_text(s.replace(old, "\n_NEMO_TOKENS = 8\n", 1))' \
     && curl -fsSL "https://wheels.vllm.ai/${WHEEL_COMMIT}/vllm-0.35.0rc1.dev1031%2Bg5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl" -o "/tmp/${VLLM_WHEEL}" \
     && echo "${VLLM_WHEEL_SHA256}  /tmp/${VLLM_WHEEL}" | sha256sum -c - \
     && uv pip install --python /opt/sglang/bin/python \

@@ -349,6 +349,10 @@
         "value": "1"
       },
       {
+        "name": "NEMO_PROMPT_SKIP",
+        "value": "1"
+      },
+      {
         "name": "VLLM_ML5_MOE_ADAPTIVE_TOPK",
         "value": "1"
       },
