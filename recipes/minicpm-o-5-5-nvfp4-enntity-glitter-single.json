@@ -61,11 +61,11 @@
       "Enntity",
       "OpenBMB"
     ],
-    "source_reference": "https://github.com/Enntity/sparkomni/tree/ea3be364062edea5250e6556741f42f230710439"
+    "source_reference": "https://github.com/Enntity/sparkomni/tree/83a103de9938cd17cd48d5620c26681a859d72a6"
   },
   "release": {
     "released_at": "2026-12-31",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "runtime": {
     "arguments": [
