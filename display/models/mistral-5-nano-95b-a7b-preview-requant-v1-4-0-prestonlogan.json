@@ -1,0 +1,28 @@
+{
+  "capabilities": [],
+  "description": "GPTQ-requantized 5-bit GDP and 6-bit MXFP6 companion weight copies published with prestonlogan's Mistral5-NemoChonk-Nano-Single-DGX-Spark v1.4.0 release, derived from mistralai/NemoChonk-Nano-95B-A7B-Preview (revision 734979ee6f2e51b194a223139ce58b00f7a6dde2). The Hibana engine loads them during decode when HIBANA_NEMOCHONK_REQUANT_DIR points at them; they are not a model on their own.",
+  "family_title": "Mistral",
+  "identity": {
+    "publisher": "prestonlogan",
+    "slug": "mistral-5-nano-95b-a7b-preview-requant-v1-4-0-prestonlogan"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Mistral AI (pretrained jointly with NVIDIA)",
+      "prestonlogan"
+    ],
+    "spdx": "LicenseRef-Mistral-5-Ecosystem-Open-Weight-License",
+    "url": "https://github.com/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark/releases/download/v1.4.0/WEIGHTS-LICENSE.txt"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Mistral 5 Nano 95B-A7B Preview GPTQ requant copies",
+  "tags": [
+    "prestonlogan",
+    "mistral-5",
+    "nemochonk",
+    "auxiliary"
+  ]
+}

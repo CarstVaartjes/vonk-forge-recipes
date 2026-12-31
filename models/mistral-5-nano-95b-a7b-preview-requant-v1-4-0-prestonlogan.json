@@ -1,0 +1,67 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "gdp5",
+      "path": "gdp5.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3de8c2101b94524ffbe187ed9340328279fec703d04f92505f9c158f35cff6e6",
+      "size_bytes": 1358959968
+    },
+    {
+      "id": "mxfp6",
+      "path": "mxfp6.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "bb8047adaf014168ea4b4a51997cc8d5f13a7492e8cb3c8c98b433ab5f0d409a",
+      "size_bytes": 786445704
+    },
+    {
+      "id": "weights-license",
+      "path": "WEIGHTS-LICENSE.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d322317025533ef6cf00d7080de382fdd638f2a25a2054fa705b07d05bcf8c20",
+      "size_bytes": 3295
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gptq-5bit-mxfp6"
+  },
+  "identity": {
+    "model": {
+      "publisher": "prestonlogan",
+      "slug": "mistral-5-nano-95b-a7b-preview-requant"
+    },
+    "publisher": "prestonlogan",
+    "slug": "mistral-5-nano-95b-a7b-preview-requant-v1-4-0-prestonlogan",
+    "variant": "requant-v1.4.0",
+    "version": "requant-v1.4.0"
+  },
+  "kind": "model",
+  "requires_token": false,
+  "source": {
+    "assets": [
+      {
+        "asset_id": 975084338,
+        "file_id": "gdp5"
+      },
+      {
+        "asset_id": 975084340,
+        "file_id": "mxfp6"
+      },
+      {
+        "asset_id": 975084346,
+        "file_id": "weights-license"
+      }
+    ],
+    "provider": "github-release",
+    "release_id": 504730317,
+    "repository": "https://github.com/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark"
+  }
+}
