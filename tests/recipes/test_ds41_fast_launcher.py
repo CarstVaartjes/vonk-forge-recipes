@@ -187,7 +187,7 @@ def test_a_rank_prepares_once_then_serves_the_creators_launch(launch) -> None:
     assert flags["--verbs"] == "rocep1s0f1:3,roceP2p1s0f1:3"
     assert flags["--rank"] == "0"
     assert flags["--world-size"] == "4"
-    assert flags["--max-slots"] == "64"
+    assert flags["--max-slots"] == "128"
     assert flags["--tokenizer"] == f"{launch.ckpt}/tokenizer.json"
     assert flags["--bind"] == "0.0.0.0:8199"
     assert "--allow-remote-bind" in serve
@@ -197,7 +197,7 @@ def test_a_rank_prepares_once_then_serves_the_creators_launch(launch) -> None:
     # above the creator's 3072 watchdog floor).
     assert serve[serve.index("ENV") + 1 :] == (
         [
-            "64",
+            "128",
             "20971520",
             "1048576",
             "3584",

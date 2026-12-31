@@ -112,7 +112,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 64
+      "value": 128
     },
     "context_tokens": {
       "change_effect": "restart",
