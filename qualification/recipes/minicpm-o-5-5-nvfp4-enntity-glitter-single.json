@@ -1,7 +1,7 @@
 {
   "id": "vonk-forge/minicpm-o-5-5-nvfp4-enntity-glitter-single",
   "service_recipes": {
-    "alias": "minicpm-o-5.5",
+    "alias": "minicpm-o-5-5",
     "higher_tiers": {
       "stress": [
         "Bounded 256K context and 8-slot concurrency canaries"

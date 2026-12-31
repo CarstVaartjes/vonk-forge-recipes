@@ -1,6 +1,6 @@
 {
   "alignment": "unspecified",
-  "description": "MiniCPM-o 5.5 35B-A3B NVFP4 on one Spark with Enntity's SparkOmni server built from source against the Apache-2.0 Glitter runtime and SM121 CUDA kernels. Serves OpenAI-compatible chat and completion endpoints with text, PNG/JPEG/WebP image and WAV/PCM16 audio input, streaming SSE, tool calling, an optional thinking switch (off by default), DSpark-15 speculative decoding, and continuous batching across up to eight concurrent KV banks (262,144 tokens on Bank 0 and 32,768 tokens on secondary slots) using SMQ2-8 attention by default. Built without TensorRT, CUTLASS or Python in inference; peak memory is an estimate from the engine's reported allocations for weights, KV banks and scratch. The separate Token2Wav 24 kHz voice vocoder container and Live Studio web gateway are not run by this recipe, so speech output is not served, and structured JSON schema output (response_format) is not implemented by sparkomni-server.",
+  "description": "MiniCPM-o 5.5 35B-A3B NVFP4 on one Spark with Enntity's SparkOmni server built from source against the Apache-2.0 Glitter runtime and SM121 CUDA kernels. Serves the OpenAI-compatible chat endpoint with text, PNG/JPEG/WebP image and WAV/PCM16 audio input, streaming SSE, tool calling, an optional thinking switch (off by default), DSpark-15 speculative decoding, and continuous batching across up to eight concurrent KV banks (262,144 tokens on Bank 0 and 32,768 tokens on secondary slots) using SMQ2-8 attention by default. Built without TensorRT, CUTLASS or Python in inference; peak memory is an estimate from the engine's reported allocations for weights, KV banks and scratch. The separate Token2Wav 24 kHz voice vocoder container and Live Studio web gateway are not run by this recipe, so speech output is not served, and structured JSON schema output (response_format) is not implemented by sparkomni-server.",
   "identity": {
     "publisher": "vonk-forge",
     "slug": "minicpm-o-5-5-nvfp4-enntity-glitter-single"
@@ -14,7 +14,7 @@
     "vision",
     "audio",
     "reasoning",
-    "tools"
+    "tool-use"
   ],
   "title": "MiniCPM-o 5.5 NVFP4 SparkOmni Glitter single Spark"
 }

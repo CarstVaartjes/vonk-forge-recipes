@@ -66,8 +66,8 @@ NATIVE_ENGINES = frozenset(
         "spark-engine",
     }
 )
-# A generic server whose launch takes no engine flags and whose answers no engine
-# parses (a decision model generates no text): no tool or reasoning parser.
+# A generic server whose launch takes no engine flags: no tool or reasoning parser
+# unless qualification/kit-engine-flags.json records built-in server-side parsers.
 UNPARSED_ENGINES = frozenset({"pytorch-server"})
 
 TOOL_CASES = frozenset(

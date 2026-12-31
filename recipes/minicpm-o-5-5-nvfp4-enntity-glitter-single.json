@@ -29,7 +29,7 @@
       "adapter": "openai",
       "health_path": "/health",
       "model_aliases": [
-        "minicpm-o-5.5"
+        "minicpm-o-5-5"
       ],
       "port": 8000
     }
@@ -71,7 +71,7 @@
     "arguments": [
       {
         "name": "served-model-name",
-        "value": "minicpm-o-5.5"
+        "value": "minicpm-o-5-5"
       },
       {
         "name": "max-model-len",
@@ -174,7 +174,7 @@
                   "role": "user"
                 }
               ],
-              "model": "minicpm-o-5.5"
+              "model": "minicpm-o-5-5"
             },
             "method": "POST",
             "path": "/v1/chat/completions",
