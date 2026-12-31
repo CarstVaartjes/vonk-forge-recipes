@@ -27,7 +27,9 @@ trimesh==4.4.7
 tqdm==4.66.6
 packaging==24.2
 
-# Build dependencies for pytorch3d and xatlas (requirements-sdist.txt, --no-build-isolation).
+# Build dependencies for pytorch3d (its install_requires iopath is in requirements-sdist.txt,
+# alongside xatlas, both installed with --no-deps --no-build-isolation --require-hashes).
+portalocker==4.5.0
 pybind11==2.13.4
 ninja==1.11.1.1
 setuptools
@@ -42,5 +44,5 @@ jsonschema==4.26.0
 # - kaolin (no aarch64 wheel; replaced by pytorch3d orthographic UV rasterizer in worker.py)
 # - bpy (no aarch64 wheel; GLB I/O uses trimesh and export_pbr_glb.py)
 # - cupy (replaced by exact scipy.ndimage.distance_transform_edt in lib/voronoi.py)
-# - pytorch-lightning, open-clip-torch, gradio, objaverse, mathutils, iopath (only used by
+# - pytorch-lightning, open-clip-torch, gradio, objaverse, mathutils (only used by
 #   unused legacy ControlNet/Blender/video scripts; untextured mode uses diffusers ControlNet).

@@ -26,7 +26,11 @@ import numpy as np
 import torch
 import trimesh
 import xatlas
-from diffusers import ControlNetModel, DDIMScheduler, StableDiffusionControlNetPipeline
+from diffusers import (
+    ControlNetModel,
+    DDIMScheduler,
+    StableDiffusionControlNetInpaintPipeline,
+)
 from export_pbr_glb import write_pbr_glb
 from lib.camera_helper import init_viewpoints
 from lib.mesh_helper import init_mesh_with_uv
@@ -231,14 +235,18 @@ def _generate_coarse_views(
     device: torch.device,
     scratch: Path,
 ) -> Image.Image:
-    """Paint coarse RGB views onto an untextured mesh via safetensors SD 1.5 ControlNet Depth."""
+    """Paint coarse RGB views onto an untextured mesh via safetensors SD 1.5 ControlNet Depth inpainting.
+
+    View 0 generates cleanly across the full frame; views 1..N condition on ``init_image`` and
+    inpaint the dilated unseen ``generate_mask_image`` region so painted views stay consistent.
+    """
     controlnet = ControlNetModel.from_pretrained(
         str(CONTROLNET_ROOT),
         torch_dtype=torch.float16,
         use_safetensors=True,
         local_files_only=True,
     )
-    pipe = StableDiffusionControlNetPipeline.from_pretrained(
+    pipe = StableDiffusionControlNetInpaintPipeline.from_pretrained(
         str(SD15_ROOT),
         controlnet=controlnet,
         torch_dtype=torch.float16,
@@ -305,12 +313,25 @@ def _generate_coarse_views(
             view_threshold=VIEW_THRESHOLD,
         )
         view_prompt = f"the {pre_sector[view_idx]} view of {prompt}"
+        init_rgb = init_image.convert("RGB").resize((512, 512))
         depth_rgb = depth_map.convert("RGB").resize((512, 512))
+        if view_idx == 0:
+            inpaint_mask = Image.new("L", (512, 512), color=255)
+        else:
+            mask_np = np.array(generate_mask_image.convert("L"), dtype=np.uint8)
+            dilated = cv2.dilate(mask_np, np.ones((5, 5), np.uint8), iterations=2)
+            inpaint_mask = Image.fromarray(dilated, mode="L").resize(
+                (512, 512), resample=Image.NEAREST
+            )
         gen = torch.Generator(device=device).manual_seed(seed + view_idx)
         generated = pipe(
             prompt=view_prompt,
             negative_prompt=NEGATIVE_PROMPT,
-            image=depth_rgb,
+            image=init_rgb,
+            mask_image=inpaint_mask,
+            control_image=depth_rgb,
+            strength=1.0,
+            controlnet_conditioning_scale=1.0,
             num_inference_steps=num_steps,
             guidance_scale=7.5,
             generator=gen,

@@ -169,11 +169,9 @@ def test_run_arguments_validate_bounds(
     assert parsed.num_steps == 50
     assert parsed.uv_refine == "on"
 
-    with pytest.raises(SystemExit):
-        run._arguments(
-            [*base[:-4], "off", "--output-dir", str(tmp_path), "--seed", "-1"]
-        )
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit, match="seed must be"):
+        run._arguments([*base, "--seed", "-1"])
+    with pytest.raises(SystemExit, match="num-steps must be"):
         run._arguments([*base, "--num-steps", "0"])
     with pytest.raises(SystemExit):
         run._arguments([*base, "--uv-refine", "maybe"])

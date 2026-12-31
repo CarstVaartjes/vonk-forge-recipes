@@ -5,11 +5,16 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
+import iopath  # noqa: F401
 import numpy as np
 import torch
 import trimesh
 import xatlas  # noqa: F401
-from diffusers import ControlNetModel, DDIMScheduler, StableDiffusionControlNetPipeline  # noqa: F401
+from diffusers import (  # noqa: F401
+    ControlNetModel,
+    DDIMScheduler,
+    StableDiffusionControlNetInpaintPipeline,
+)
 from export_pbr_glb import bump_to_normal_image, write_pbr_glb
 from glb_validation import normalize_glb_json_padding, validate_mesh_glb
 from lib.voronoi import voronoi_solve

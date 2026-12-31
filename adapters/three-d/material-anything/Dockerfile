@@ -44,7 +44,7 @@ RUN apt-get update \
         /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl | sha256sum --check --strict \
     && python3 -m pip install --break-system-packages --no-cache-dir --no-index --no-deps \
         /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl \
-    && python3 -m pip install --break-system-packages --no-cache-dir --no-build-isolation \
+    && python3 -m pip install --break-system-packages --no-cache-dir --no-deps --no-build-isolation \
         "pytorch3d @ git+https://github.com/facebookresearch/pytorch3d.git@fdaf9bd6fed7977e4c2056e7c77c640781e58fcd" \
     && cuobjdump --list-elf "$(python3 -c 'import torch, pytorch3d._C as c; print(c.__file__)')" | grep --quiet sm_121 \
     && rm /tmp/requirements.lock /tmp/requirements-sdist.txt /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl
