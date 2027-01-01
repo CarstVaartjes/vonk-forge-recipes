@@ -1,0 +1,60 @@
+# title: Hy4.1-Flash k4
+# hardware: 1x DGX Spark
+# min_tesserax: 0.8.26
+# tested: 2026-12-29 with tesserax main a1aa6e4405. 5-minute soak (2 sessions) finished 52 requests with no errors, zero swap growth, and at least 15.83 GiB free. RealMark 1,476.6 (A), BusinessMark Light 95.33% (6 of 6; full 24x3 k4 on 1x RTX PRO 6000: 98.23%, 19 of 24 solved, 0 API errors).
+name = "hy4.1-flash"
+
+[config."generation_config.json"]
+min_p = 0.0
+temperature = 0.6
+top_k = 40
+top_p = 0.95
+
+[lower]
+compute = "bf16"
+shape = [
+    ["kv:ring_chunk", 8192],
+    ["kv:exact_tail_split", 1],
+    ["kv:initial_rows", 524288],
+    ["warm:per_slot_cap", 32],
+    ["picked_trellis_decode:max_rows", 64],
+    ["picked_trellis_decode:reg_fc1,rows=1..1", 0],
+    ["picked_trellis_decode:reg12,rows=1..1", 1],
+    ["picked_trellis_decode:tma,rows=1..1", 1],
+    ["picked_trellis_decode:fc1_split_k,rows=1..1", 2],
+    ["picked_trellis_decode:evict,rows=1..1", 1],
+    ["picked_trellis_decode:fc1_par,rows=1..1", 1],
+    ["picked_trellis_decode:down_par,rows=1..1", 1],
+    ["picked_trellis_decode:gu_par,rows=1..1", 0],
+    ["trellis_turned:dec_tma,rows=1..1", 1],
+    ["trellis_turned:small_rows,rows=1..1", 1],
+    ["trellis_turned:t4_min_blocks", 3],
+    ["picked_trellis_moe_prefill:w_tma", 1],
+    ["picked_trellis_moe_prefill:min_rows_per_expert_f16", 4],
+    ["picked_trellis_moe_prefill:down_swizzle", 11],
+    ["ple:packed", 1],
+    ["ple:cache_mib", 4096],
+    ["fast_gemv_mxfp8:direct_x", 1],
+    ["spec:suffix_bypass", 0],
+    ["spec:draft_chain", 1],
+    ["picked_trellis_decode:reg_down_min_rows,rows=2..16", 1024],
+]
+
+[serve]
+draft_quant = "int4"
+kv_cache_tokens = 4194304
+kv_dtype = "int4"
+manifest = "k4"
+max_batch_rows = 8192
+max_model_len = 1048576
+mtp = 7
+reads = "direct"
+reuse_prefix = true
+sampling_defaults = "model"
+served_model_name = "hy4.1-flash"
+slots = 8
+spec_adaptive = true
+task = "generate"
+
+[weights]
+hf = "kindlingai/hy4.1-flash-exlr8@d7658408078862229f267de95c714cb08809e33e"

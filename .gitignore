@@ -356,6 +356,9 @@ secrets/
 /adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE
 /adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py
 /adapters/hy4/atakann-nvfp4-vllm-dual/vllm-wrapper.py
+/adapters/hy4/bertholomus-tessera-hy41-flash-k4-single/licenses/LICENSE.recipes
+/adapters/hy4/bertholomus-tessera-hy41-flash-k4-single/licenses/LICENSE.tessera
+/adapters/hy4/bertholomus-tessera-hy41-flash-k4-single/tessera-serve
 /adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE
 /adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py
 /adapters/hy4/jakejharris-tensorfold-four/serve/patches/0001-hy4-port.patch
