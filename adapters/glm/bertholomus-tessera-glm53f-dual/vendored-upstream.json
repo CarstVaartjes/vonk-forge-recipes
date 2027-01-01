@@ -24,7 +24,7 @@
     "licenses/LICENSE.recipes": "LICENSE"
   },
   "source": {
-    "commit": "2741c6dc5f60ebf4b5328dbea9992e82e3aea294",
+    "commit": "174dd19450ed1af72cd330fe104c4ad2cc0edc82",
     "repo": "bertholomus/glm-5.3-flash-exlr8-tessera"
   }
 }

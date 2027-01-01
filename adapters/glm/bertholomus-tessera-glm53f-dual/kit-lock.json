@@ -3,20 +3,20 @@
     "drafter": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "4feb4069f118b264b734add35fe7f661c4edcc94",
+      "ref": "69b8caef4d9a03ed19dc07eecbfe9e8d50fcaad7",
       "repo": "kindlingai/glm-5.3-flash-kfly",
-      "revision": "4feb4069f118b264b734add35fe7f661c4edcc94"
+      "revision": "69b8caef4d9a03ed19dc07eecbfe9e8d50fcaad7"
     },
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "1d9fa2832184da76a0262f100caf67140db03bca",
+      "ref": "b8475710725350d987eb7818d9490fab96114490",
       "repo": "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4",
-      "revision": "1d9fa2832184da76a0262f100caf67140db03bca"
+      "revision": "b8475710725350d987eb7818d9490fab96114490"
     }
   },
   "kit": {
-    "commit": "2741c6dc5f60ebf4b5328dbea9992e82e3aea294",
+    "commit": "174dd19450ed1af72cd330fe104c4ad2cc0edc82",
     "repo": "bertholomus/glm-5.3-flash-exlr8-tessera"
   }
 }
