@@ -57,7 +57,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "qwen4-35b-a3b-exlr8-k6-bertholomus-tessera-single"
+    "slug": "qwen4-35b-a3b-exlr8-bit325-k4d-bertholomus-tessera-single"
   },
   "kind": "recipe-api",
   "option_choices": []

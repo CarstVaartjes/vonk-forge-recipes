@@ -10,13 +10,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "d6134ef55ec96d81ea226208105d63dbee8b08f8",
+      "ref": "05f3b69a6f4b5f8b6a36c4aa1f6a45463507e9ac",
       "repo": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-      "revision": "d6134ef55ec96d81ea226208105d63dbee8b08f8"
+      "revision": "05f3b69a6f4b5f8b6a36c4aa1f6a45463507e9ac"
     }
   },
   "kit": {
-    "commit": "0dc0c41ab6f1c84dfca1d7dcea67e3ed5561bb37",
+    "commit": "eb3797e6f5e321796548d36fdffde4ff573f4ed2",
     "repo": "bertholomus/qwen4-35b-exlr8-tessera"
   }
 }
