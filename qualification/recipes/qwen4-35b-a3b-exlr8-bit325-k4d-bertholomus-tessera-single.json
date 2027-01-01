@@ -1,5 +1,5 @@
 {
-  "id": "vonk-forge/qwen4-35b-a3b-exlr8-k6-bertholomus-tessera-single",
+  "id": "vonk-forge/qwen4-35b-a3b-exlr8-bit325-k4d-bertholomus-tessera-single",
   "service_recipes": {
     "alias": "qwen4-35b-a3b",
     "smoke_cases": [

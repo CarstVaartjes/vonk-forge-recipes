@@ -39,5 +39,77 @@
       "role": "entrypoint",
       "steady_bytes": 38982594560
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "6aa2b0ffc529b5c8711caa9cf9c71148ee4a2907615fb528e90ab135cf2c7fa6",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2027-01-01T03:24:39.808361Z",
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 150.8,
+            "tokens_per_second": 82.51,
+            "last_token_ms": 6344.3,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 193.8,
+            "tokens_per_second": 51.18,
+            "last_token_ms": 10178.3,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7802,
+            "ttft_ms": 1957.4,
+            "prefill_tokens_per_second": 3985.92,
+            "replay_ttft_ms": 1853.1,
+            "replay_speedup": 1.06
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 31307,
+            "ttft_ms": 7823.7,
+            "prefill_tokens_per_second": 4001.58,
+            "replay_ttft_ms": 7505.5,
+            "replay_speedup": 1.04
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 7957.8
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 687.2
+          }
+        }
+      ]
+    }
   ]
 }

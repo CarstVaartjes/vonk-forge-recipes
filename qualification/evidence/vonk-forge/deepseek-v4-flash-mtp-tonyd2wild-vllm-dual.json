@@ -77,5 +77,89 @@
       "steady_bytes": 111551221760,
       "budget_bytes": 107143849821
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "764eeaca41c4cbd549b0ad5e1ad8dd4dbd66a69b95f5d2522e82d0d34ec0a7e0",
+      "suite": "quick-1",
+      "option_choices": {
+        "memory": "profile-1m",
+        "speculative": "mtp2"
+      },
+      "measured_at": "2027-01-01T06:26:51.617664Z",
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "ttft_ms": 2663.9,
+            "tokens_per_second": 45.47,
+            "last_token_ms": 13901.8,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "ttft_ms": 233.8,
+            "tokens_per_second": 34.21,
+            "last_token_ms": 15170.8,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7558,
+            "ttft_ms": 4221.1,
+            "prefill_tokens_per_second": 1790.52,
+            "replay_ttft_ms": 9592.6,
+            "replay_speedup": 0.44
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 30330,
+            "ttft_ms": 15071.8,
+            "prefill_tokens_per_second": 2012.37,
+            "replay_ttft_ms": 7067.1,
+            "replay_speedup": 2.13
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 15120.5
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 605,
+            "aggregate_tokens_per_second": 39.67,
+            "max_gap_ms": 2626.7,
+            "last_token_ms": 15250.2
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 12596.9
+          }
+        }
+      ]
+    }
   ]
 }

@@ -356,6 +356,9 @@ secrets/
 /adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE
 /adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py
 /adapters/hy4/atakann-nvfp4-vllm-dual/vllm-wrapper.py
+/adapters/hy4/bertholomus-tessera-hy41-flash-k4-single/licenses/LICENSE.recipes
+/adapters/hy4/bertholomus-tessera-hy41-flash-k4-single/licenses/LICENSE.tessera
+/adapters/hy4/bertholomus-tessera-hy41-flash-k4-single/tessera-serve
 /adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE
 /adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py
 /adapters/hy4/jakejharris-tensorfold-four/serve/patches/0001-hy4-port.patch
@@ -514,6 +517,9 @@ secrets/
 /adapters/llm/atakann-glimmer-llamacpp-single/LICENSE
 /adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
+/adapters/llm/bertholomus-tessera-muse-glimmer-1-5-30b-k3-single/licenses/LICENSE.recipes
+/adapters/llm/bertholomus-tessera-muse-glimmer-1-5-30b-k3-single/licenses/LICENSE.tessera
+/adapters/llm/bertholomus-tessera-muse-glimmer-1-5-30b-k3-single/tessera-serve
 /adapters/llm/clef-flash-transformers/decision_response.py
 /adapters/llm/enntity-glitter-sparkscore/decision_response.py
 /adapters/llm/enntity-glitter-sparkscore/systemone_relay.py
@@ -898,12 +904,12 @@ secrets/
 /adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.recipes
 /adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.tessera
 /adapters/qwen/bertholomus-tessera-qwen4-bf16-single/tessera-serve
+/adapters/qwen/bertholomus-tessera-qwen4-bit325-k4d-single/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-bit325-k4d-single/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-bit325-k4d-single/tessera-serve
 /adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.recipes
 /adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.tessera
 /adapters/qwen/bertholomus-tessera-qwen4-k6-dual/tessera-serve
-/adapters/qwen/bertholomus-tessera-qwen4-k6-single/licenses/LICENSE.recipes
-/adapters/qwen/bertholomus-tessera-qwen4-k6-single/licenses/LICENSE.tessera
-/adapters/qwen/bertholomus-tessera-qwen4-k6-single/tessera-serve
 /adapters/qwen/blackwellboy-be-basalt-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-hibana-single/scan-sm121.py
 /adapters/qwen/blackwellboy-be-vllm-dual/peer_watch.py

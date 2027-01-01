@@ -110,5 +110,82 @@
       "role": "worker",
       "steady_bytes": 101129424896
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "3b0ee5129db2c3fbb537300b699f2f829f0d6bf9217591e49a34d80bb7aa6ffd",
+      "suite": "quick-1",
+      "option_choices": {
+        "batched_tokens": "latency"
+      },
+      "measured_at": "2027-01-01T06:59:02.752548Z",
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 1584.5,
+            "tokens_per_second": 39.01,
+            "last_token_ms": 14684.8,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 980.4,
+            "tokens_per_second": 30.4,
+            "last_token_ms": 17790.7,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7561,
+            "ttft_ms": 18457.9,
+            "prefill_tokens_per_second": 409.63,
+            "replay_ttft_ms": 5432.2,
+            "replay_speedup": 3.4
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 30333,
+            "ttft_ms": 91790.0,
+            "prefill_tokens_per_second": 330.46,
+            "replay_ttft_ms": 1213.9,
+            "replay_speedup": 75.62
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 91849.1
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 2,
+            "output_tokens": 231,
+            "aggregate_tokens_per_second": 18.03,
+            "max_gap_ms": 4070.2,
+            "last_token_ms": 12811.1
+          }
+        }
+      ]
+    }
   ]
 }

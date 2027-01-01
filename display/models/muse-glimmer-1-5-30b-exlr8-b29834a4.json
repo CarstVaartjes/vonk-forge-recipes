@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "KindlingAI's multi-width EXLR8 text-backbone quantization of Meta's Muse Glimmer 1.5 30B (k2, k2p5, k3 and k4 trellis widths with shared BF16 vocabulary shard and exact BF16 layer norms).",
+  "family_title": "Muse Glimmer",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "muse-glimmer-1-5-30b-exlr8-b29834a4"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Meta"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/kindlingai/muse-glimmer-1.5-30b-exlr8/blob/b29834a44f8ca7c15b0863c9fcc7ce7112391bf1/LICENSE"
+  },
+  "lineage": {
+    "base_model": "meta-models/Muse-Glimmer-1.5-30B",
+    "family": "muse",
+    "generation": "Muse",
+    "line": "muse-glimmer-30b",
+    "model": "muse-glimmer-1-5-30b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Muse Glimmer 1.5 30B EXLR8",
+  "tags": [
+    "meta",
+    "muse-glimmer-1-5-30b"
+  ]
+}

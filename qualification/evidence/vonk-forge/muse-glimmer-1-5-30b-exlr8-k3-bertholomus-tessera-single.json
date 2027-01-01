@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/muse-glimmer-1-5-30b-exlr8-k3-bertholomus-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "ac87b95c747efad5f471c7e0d2947814e2899be17c24c93c724215f12c41a81f",
+        "source_bundle_sha256": "63fb165a881cfbd89382f1b2ed6716e27e59bfa379146b788b9eb2a82e95cca8",
+        "runtime_image": {
+          "build_key": "522dc9e430512779e884d05ecece0e646558bce17a6b241c2a5a1c9ab82d8599",
+          "image_digest": "sha256:56d8a835ad55d3d83a82a39cb46b4a4b2eb131ff96a7bab3fe50090499d783e2"
+        },
+        "model_digests": [
+          "b03a9e72df9344d49d41a3af3cb1f2f13b6421c48a8e3a3809a043ef9603f4b3",
+          "edab6d01efb3c28bb9c4ee36b6aa16f2387b9d3915da16e00a3f5aa0bd90bbad"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "709d4b705e15bab7aff4e1883767d926dbb301a4c13e0cfcf6e83a0181ef1063"
+      ],
+      "tested_at": "2027-01-01T10:18:58.848869Z",
+      "platform": {
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "ac87b95c747efad5f471c7e0d2947814e2899be17c24c93c724215f12c41a81f",
+      "role": "entrypoint",
+      "steady_bytes": 32873496576
+    }
+  ]
+}

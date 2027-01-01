@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "6cbe697af6fd0b853af3232db71aebc56513160825af2f24661ce5844e4791d0",
+        "digest": "a8dcf9d6449f7f9b2055d95615834bbef89bba8ec472f9caf1ec4f965dc7ed6d",
         "repository": "ghcr.io/remsky/kokoro-fastapi-gpu"
       },
       "context": {
@@ -68,11 +68,11 @@
       "hexgrad",
       "remsky (Kokoro-FastAPI)"
     ],
-    "source_reference": "https://github.com/remsky/Kokoro-FastAPI/tree/9ca7450da6ebb082e0527e1e29c4aa44837cfbcc"
+    "source_reference": "https://github.com/remsky/Kokoro-FastAPI/tree/1df389b7db4c5371d8d665dc2e6409c08e731b6f"
   },
   "release": {
-    "released_at": "2026-12-29",
-    "version": "0.11.1"
+    "released_at": "2027-01-01",
+    "version": "0.12.0"
   },
   "runtime": {
     "arguments": [
