@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2",
+        "digest": "d14359e1e868c9b2d6da29b7c1f3ac7b10b3f482f7f2a464bff4202bd6b9a308",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -58,11 +58,11 @@
       "KindlingAI",
       "DeepSeek-AI"
     ],
-    "source_reference": "https://github.com/bertholomus/deepseek-v4.1-flash-tessera/tree/d98854f01d41552336c69d18eb8afa7c7a94933e/dgx-spark-4x"
+    "source_reference": "https://github.com/bertholomus/deepseek-v4.1-flash-tessera/tree/ba55a2f1d9b92498796b86c30a173dfa15255e87/dgx-spark-4x"
   },
   "release": {
-    "released_at": "2026-12-27",
-    "version": "0.8.25"
+    "released_at": "2027-01-01",
+    "version": "0.8.28"
   },
   "runtime": {
     "arguments": [
@@ -109,7 +109,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 16
+      "value": 128
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -141,7 +141,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 123187933184,
+            "peak_bytes": 121266941952,
             "reserve_bytes": 8000000000
           }
         }
@@ -158,7 +158,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 123187933184,
+            "peak_bytes": 119635902956,
             "reserve_bytes": 8000000000
           }
         }

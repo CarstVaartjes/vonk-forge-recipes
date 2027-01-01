@@ -517,6 +517,9 @@ secrets/
 /adapters/llm/atakann-glimmer-llamacpp-single/LICENSE
 /adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
+/adapters/llm/bertholomus-tessera-muse-glimmer-1-5-30b-k3-single/licenses/LICENSE.recipes
+/adapters/llm/bertholomus-tessera-muse-glimmer-1-5-30b-k3-single/licenses/LICENSE.tessera
+/adapters/llm/bertholomus-tessera-muse-glimmer-1-5-30b-k3-single/tessera-serve
 /adapters/llm/clef-flash-transformers/decision_response.py
 /adapters/llm/enntity-glitter-sparkscore/decision_response.py
 /adapters/llm/enntity-glitter-sparkscore/systemone_relay.py

@@ -1,0 +1,47 @@
+# title: Muse Glimmer 1.5 30B k3
+# hardware: 1x DGX Spark
+# min_tesserax: 0.8.26
+# tested: 2026-12-29 with tesserax main 711d35061. 5-minute soak (2 sessions) finished 64 requests with no errors, zero swap growth, and at least 8.35 GiB free at full 14.16M KV pool (75.18 GiB free during 16x64K load test, 85.61 GiB during soak). RealMark 1,570.2 (A), BusinessMark Light 99.78% (6 of 6, 0 API errors).
+name = "muse-glimmer-1.5-30b"
+
+[config."generation_config.json"]
+min_p = 0.05
+temperature = 1.0
+top_k = 20
+top_p = 0.95
+
+[lower]
+compute = "bf16"
+shape = [
+    ["kv:initial_rows", 262144],
+    ["spec:tree_width", 8],
+    ["spec:tree_depth", 15],
+    ["spec:tree_temp", 1800],
+    ["spec:gumbel_coupled", 1],
+    ["spec:tree_gumbel_tau", 1200],
+    ["spec:tree_gumbel_mix", 350],
+    ["spec:dflash_overlap", 1],
+    ["spec:tree_budget", 16],
+]
+
+[serve]
+act_dtype = "dense=int8"
+draft_quant = "int4"
+guided = true
+head_dtype = "int4_g32"
+kv_cache_tokens = 14155776
+kv_dtype = "fp8"
+manifest = "k3"
+max_batch_rows = 2048
+max_model_len = 1048576
+no_host_embed = true
+reuse_prefix = true
+sampling_defaults = "model"
+served_model_name = "muse-glimmer-1.5-30b"
+slots = 16
+spec_adaptive = true
+task = "generate"
+
+[weights]
+hf = "kindlingai/muse-glimmer-1.5-30b-exlr8@b29834a44f8ca7c15b0863c9fcc7ce7112391bf1"
+extra = { draft = "meta-models/Muse-Glimmer-1.5-30B-assistant@f8417c127ef82fd30337acd210ea2a89c9f9f65c" }

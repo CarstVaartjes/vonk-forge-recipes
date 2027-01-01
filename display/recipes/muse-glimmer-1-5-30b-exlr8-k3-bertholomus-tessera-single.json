@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Muse Glimmer 1.5 30B on one DGX Spark in bertholomus' tested setup for KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL). It runs KindlingAI's EXLR8 text-backbone quantization of Meta's Muse Glimmer 1.5 30B at its k3 manifest (3.0 bpw trellis layers with the shared BF16 vocabulary shard and exact BF16 layer norms) with the creator's recipe file byte for byte: BF16 compute, INT8 dense activations, INT4 G32 output head, an FP8 KV pool of 14,155,776 tokens (growing lazily from 262,144 rows) shared by sixteen slots of up to 1,048,576 tokens each, prefix reuse, guided decoding, adaptive INT4 DFlash-2 speculative decoding with Meta's BF16 assistant drafter, and the creator's sampling defaults when a request omits them (temperature 1.0, top_p 0.95, top_k 20, min_p 0.05). The recipe mounts only the weight files the k3 manifest reads (the 52 k3 layer shards, the shared BF16 vocabulary shard, config and tokenizer files) plus the drafter. It runs tessera's published release image (ghcr.io/kindlingai/tessera, by digest), which satisfies the creator's tesserax 0.8.26 minimum; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator reports at least 8.35 GiB free at full 14.16M KV pool allocation (zero swap growth in its soak test); the declared peak follows that figure and is an estimate until the hardware try measures it. The creator reports 140.4 tok/s for one session writing code, 49.1 tok/s on prose, 218.1 tok/s on structured output, 145.0 / 150.9 / 260.0 tok/s in total at 2 / 4 / 8 sessions, and 1,662 / 1,782 / 1,619 / 1,418 tok/s reading an 8K / 32K / 128K / 256K prompt. Text only (no image or video shards are mounted). Thinking is always on; reasoning_effort takes low, medium, high or xhigh (xhigh by default). Structured output (response_format) is served through guided decoding, and tool calls are served (auto, required or named). Licences, for information: the weights and drafter Apache-2.0 (Meta, KindlingAI), the engine MIT, the creator's recipe files Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-glimmer-1-5-30b-exlr8-k3-bertholomus-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "exlr8",
+    "muse-glimmer",
+    "reasoning",
+    "spark",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "Muse Glimmer 1.5 30B EXLR8 k3 tessera one Spark (bertholomus)"
+}
