@@ -1,19 +1,19 @@
 # bertholomus' GLM-5.3-Flash EXLR8 bit349 recipe for two DGX Sparks (bertholomus/glm-5.3-flash-exlr8-tessera, Apache-2.0, the directory
-# https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera/tree/2741c6dc5f60ebf4b5328dbea9992e82e3aea294/dgx-spark-2x)
-# runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's EXLR8 weights and the KFly v0.2 drafter.
+# https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera/tree/174dd19450ed1af72cd330fe104c4ad2cc0edc82/dgx-spark-2x)
+# runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's EXLR8 weights and the KFly v0.2.2 drafter.
 # The creator starts one tesserax process per Spark with --rank, --peers and --verbs; the wrapper adds them from what the
 # platform gives a run on more than one Spark.
-# The recipe needs tesserax 0.8.20 or newer (its min_tesserax); this pins tessera's published release image
+# The recipe needs tesserax 0.8.26 or newer (its min_tesserax); this pins tessera's published release image
 # ghcr.io/kindlingai/tessera, which the published-image follow moves. The creator names no image (its README installs
 # tesserax from npm) and patches nothing. This layer adds the creator's recipe.toml, byte for byte, at the path the
 # placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path
 # (byte-identical to adapters/_shared/d969ab4b-tessera-serve: a flat recipe.toml states its own KV pool and dtype, so
 # nothing is rendered), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2
+FROM ghcr.io/kindlingai/tessera@sha256:d14359e1e868c9b2d6da29b7c1f3ac7b10b3f482f7f2a464bff4202bd6b9a308
 
 LABEL org.opencontainers.image.source="https://github.com/bertholomus/glm-5.3-flash-exlr8-tessera" \
-      org.opencontainers.image.revision="2741c6dc5f60ebf4b5328dbea9992e82e3aea294" \
+      org.opencontainers.image.revision="174dd19450ed1af72cd330fe104c4ad2cc0edc82" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
