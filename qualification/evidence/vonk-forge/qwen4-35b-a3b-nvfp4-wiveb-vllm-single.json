@@ -40,5 +40,100 @@
       "steady_bytes": 98635268096,
       "budget_bytes": 91464262042
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "03d692481aef29bc58d178090957c2fb9487496e533e4fe9ff902b83954135ca",
+      "suite": "quick-1",
+      "option_choices": {
+        "draft-vocab": "en-code-32k",
+        "int8": "off",
+        "mtp-depth": "mtp2"
+      },
+      "measured_at": "2027-01-01T03:12:02.554940Z",
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 161.0,
+            "tokens_per_second": 65.26,
+            "last_token_ms": 7991.5,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 146.9,
+            "tokens_per_second": 53.77,
+            "last_token_ms": 9650.7,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7800,
+            "ttft_ms": 1590.7,
+            "prefill_tokens_per_second": 4903.44,
+            "replay_ttft_ms": 1355.5,
+            "replay_speedup": 1.17
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 31305,
+            "ttft_ms": 5994.2,
+            "prefill_tokens_per_second": 5222.58,
+            "replay_ttft_ms": 202.3,
+            "replay_speedup": 29.63
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 6057.6
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 1024,
+            "aggregate_tokens_per_second": 115.89,
+            "max_gap_ms": 274.0,
+            "last_token_ms": 8836.0
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 616.2
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 224.4,
+            "output_tokens": 2
+          }
+        }
+      ]
+    }
   ]
 }

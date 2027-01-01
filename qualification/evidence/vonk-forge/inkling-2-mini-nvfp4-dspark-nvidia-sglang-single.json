@@ -38,5 +38,81 @@
       "role": "entrypoint",
       "steady_bytes": 69476524032
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "f6329ce2ba533e7963ca63a3c9319dcdac0a1f3f962c49840d60290ec2554f38",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2027-01-01T02:48:23.441852Z",
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 237.3,
+            "tokens_per_second": 51.23,
+            "last_token_ms": 10211.1,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 311.5,
+            "tokens_per_second": 35.58,
+            "last_token_ms": 14674.4,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 9849,
+            "ttft_ms": 4159.1,
+            "prefill_tokens_per_second": 2368.06,
+            "replay_ttft_ms": 267.8,
+            "replay_speedup": 15.53
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 39737,
+            "ttft_ms": 12800.6,
+            "prefill_tokens_per_second": 3104.3,
+            "replay_ttft_ms": 259.8,
+            "replay_speedup": 49.26
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "gap": "no-output"
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 767.5
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 1697.8,
+            "output_tokens": 69
+          }
+        }
+      ]
+    }
   ]
 }
