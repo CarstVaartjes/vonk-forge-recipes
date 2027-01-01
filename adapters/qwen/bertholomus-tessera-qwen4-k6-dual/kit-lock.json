@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "0dc0c41ab6f1c84dfca1d7dcea67e3ed5561bb37",
+    "commit": "eb3797e6f5e321796548d36fdffde4ff573f4ed2",
     "repo": "bertholomus/qwen4-35b-exlr8-tessera"
   }
 }
