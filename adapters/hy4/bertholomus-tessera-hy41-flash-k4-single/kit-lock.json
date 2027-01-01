@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "d7658408078862229f267de95c714cb08809e33e",
+      "repo": "kindlingai/hy4.1-flash-exlr8",
+      "revision": "d7658408078862229f267de95c714cb08809e33e"
+    }
+  },
+  "kit": {
+    "commit": "0e9d11dacacbff3c6b81743a85a1975e15075226",
+    "repo": "bertholomus/hy4.1-flash-exlr8-tessera"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "KindlingAI's multi-width EXLR8-v4 quantization of Tencent's Hy4.1 flash at revision d7658408 (routed experts at k1p5 through k6, manifests from 1.50 to 4.50 bpw, BF16 and compact k6 dense shards, native BF16 vision tower, built-in DFly2 drafter, and four FP8-E4M3FN Engram NVMe lookup tables). Recipes select the manifest and shard files they read. Text and image input. Base model tencent/Hy4.1-flash at revision 0db36964. Information only.",
+  "family_title": "Hy4.1 flash EXLR8",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "hy4-1-flash-exlr8-d7658408"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Tencent"
+    ],
+    "spdx": "LicenseRef-Tencent-Hy",
+    "url": "https://huggingface.co/kindlingai/hy4.1-flash-exlr8/blob/d7658408078862229f267de95c714cb08809e33e/LICENSE"
+  },
+  "lineage": {
+    "base_model": "tencent/Hy4.1-flash",
+    "family": "hy",
+    "generation": "Hy4.1",
+    "line": "hy4-flash",
+    "model": "hy4-1-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Hy4.1 flash EXLR8",
+  "tags": [
+    "tencent",
+    "hy4-1-flash-exlr8"
+  ]
+}

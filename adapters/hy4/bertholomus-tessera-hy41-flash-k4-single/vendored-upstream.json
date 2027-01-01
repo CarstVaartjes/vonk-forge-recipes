@@ -1,0 +1,24 @@
+{
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "dgx-spark-1x/recipe.toml",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "tessera-serve",
+    "licenses/LICENSE.tessera"
+  ],
+  "renamed": {
+    "licenses/LICENSE.recipes": "LICENSE"
+  },
+  "source": {
+    "commit": "0e9d11dacacbff3c6b81743a85a1975e15075226",
+    "repo": "bertholomus/hy4.1-flash-exlr8-tessera"
+  }
+}
