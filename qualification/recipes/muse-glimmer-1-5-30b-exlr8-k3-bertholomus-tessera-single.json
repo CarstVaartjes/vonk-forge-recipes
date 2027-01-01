@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/muse-glimmer-1-5-30b-exlr8-k3-bertholomus-tessera-single",
+  "service_recipes": {
+    "alias": "muse-glimmer-1.5-30b",
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "T_REPORT"
+    ]
+  }
+}
