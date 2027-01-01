@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "ec4c13c2345b646b92a2dcff0f6715f6da517fb8",
+      "repo": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4",
+      "revision": "ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "05f3b69a6f4b5f8b6a36c4aa1f6a45463507e9ac",
+      "repo": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
+      "revision": "05f3b69a6f4b5f8b6a36c4aa1f6a45463507e9ac"
+    }
+  },
+  "kit": {
+    "commit": "eb3797e6f5e321796548d36fdffde4ff573f4ed2",
+    "repo": "bertholomus/qwen4-35b-exlr8-tessera"
+  }
+}

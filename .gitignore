@@ -898,6 +898,9 @@ secrets/
 /adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.recipes
 /adapters/qwen/bertholomus-tessera-qwen4-bf16-single/licenses/LICENSE.tessera
 /adapters/qwen/bertholomus-tessera-qwen4-bf16-single/tessera-serve
+/adapters/qwen/bertholomus-tessera-qwen4-bit325-k4d-single/licenses/LICENSE.recipes
+/adapters/qwen/bertholomus-tessera-qwen4-bit325-k4d-single/licenses/LICENSE.tessera
+/adapters/qwen/bertholomus-tessera-qwen4-bit325-k4d-single/tessera-serve
 /adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.recipes
 /adapters/qwen/bertholomus-tessera-qwen4-k6-dual/licenses/LICENSE.tessera
 /adapters/qwen/bertholomus-tessera-qwen4-k6-dual/tessera-serve
