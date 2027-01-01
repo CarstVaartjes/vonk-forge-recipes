@@ -1,5 +1,5 @@
 This build context runs the Kokoro-FastAPI v0.10.0 GPU image published by its author
 (Apache-2.0, https://github.com/remsky/Kokoro-FastAPI commit
-9ca7450da6ebb082e0527e1e29c4aa44837cfbcc), pinned by its linux/arm64 digest. No upstream
+1df389b7db4c5371d8d665dc2e6409c08e731b6f), pinned by its linux/arm64 digest. No upstream
 source is vendored. kokoro-serve.py is a Vonk Forge launcher for the platform's serving
 flags. The Kokoro-82M weights (Apache-2.0, hexgrad) are mounted from the pinned Model.
