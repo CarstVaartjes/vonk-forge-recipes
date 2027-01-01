@@ -155,6 +155,12 @@
         "licenses/bertholomus/glm-5.3-flash-exlr8-tessera/LICENSE"
       ]
     },
+    "bertholomus/muse-glimmer-1.5-30b-exlr8-tessera": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera/LICENSE"
+      ]
+    },
     "bertholomus/qwen4-35b-exlr8-tessera": {
       "license": "Apache-2.0",
       "texts": [

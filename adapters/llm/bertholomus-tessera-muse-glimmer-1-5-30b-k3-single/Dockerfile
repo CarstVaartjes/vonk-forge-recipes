@@ -1,0 +1,34 @@
+# bertholomus' Muse Glimmer 1.5 30B EXLR8 k3 recipe for one DGX Spark (bertholomus/muse-glimmer-1.5-30b-exlr8-tessera,
+# Apache-2.0, the directory
+# https://github.com/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera/tree/4cb734f57a0d3a762ff10f31f8ffcd5a5503a6af/dgx-spark-1x)
+# runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's weights and Meta's DFlash-2
+# assistant drafter. The recipe needs tesserax 0.8.26 or newer (its min_tesserax); this pins tessera's published
+# release image ghcr.io/kindlingai/tessera (0.8.28), which the published-image follow moves. The creator names no image
+# (its README installs tesserax from npm) and patches nothing. This layer adds the creator's recipe.toml, byte for byte,
+# at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
+# platform's launcher path (byte-identical to adapters/_shared/d969ab4b-tessera-serve: a flat recipe.toml states its
+# own KV pool and dtype, so nothing is rendered), the licence texts and the non-root user.
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
+FROM ghcr.io/kindlingai/tessera@sha256:d14359e1e868c9b2d6da29b7c1f3ac7b10b3f482f7f2a464bff4202bd6b9a308
+
+LABEL org.opencontainers.image.source="https://github.com/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera" \
+      org.opencontainers.image.revision="4cb734f57a0d3a762ff10f31f8ffcd5a5503a6af" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      ai.vonkforge.runtime-interface="v1"
+
+USER 0:0
+COPY licenses /opt/vonk/licenses
+COPY dgx-spark-1x/recipe.toml /opt/vonk/tessera/examples/recipes/muse-glimmer-1-5-30b/recipe.toml
+COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
+RUN test -x /usr/local/bin/tesserax \
+    && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
+    && if ! getent passwd 10001 >/dev/null; then \
+         useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
+
+# tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
+# /outputs/cache, the platform's writable state. The model and the drafter are used in place from the read-only /models
+# mounts (the wrapper links the drafter into tessera's recipes cache, so nothing is fetched).
+ENV TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels
+WORKDIR /opt/vonk
+USER 10001:10001
+ENTRYPOINT []
