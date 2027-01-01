@@ -34,11 +34,11 @@
     },
     {
       "identity": {
-        "content_sha256": "cfaa60b61778aa87f3ed3a1467dd899cb1dd04bb4a4e79aa9ccb24e765d7bb58",
-        "source_bundle_sha256": "16115370c1e5b2238a08408fc597a98cc907d2af9fd7b4092e6ddc4b4a219f9a",
+        "content_sha256": "86c0d326db9dc1a18c6f204698b0e2fb3a251363a208f23cc24f56f0d6d77b43",
+        "source_bundle_sha256": "b19456a512fae6c30a26ef0f689c17622ba9c15c622322084883441be8283e57",
         "runtime_image": {
-          "build_key": "f470a411b40a839ea2afb084518169f3fef20f2e08b69626768cc4681e0414c7",
-          "image_digest": "sha256:d5ede56531076c1db5afeebde187f626f425105d0305801d4a9dc8c8c9f4d9b6"
+          "build_key": "cb38a791ef3f8894fa17462ae3b49aced462e0eeb2e7917439854f9482268ec8",
+          "image_digest": "sha256:fa9c159de17fe1a0d832e364bff67f7ace43c584478cda2d0ec9e0d80963d332"
         },
         "model_digests": [
           "59ea8355eb0773020cab9b93496aaeeea7b43de67d9040974d0af389b1fa2033"
@@ -50,11 +50,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "9e812cf54bb7ffb3dfb6222754a5e6165cbc92525ab9efe307ec8c57ba1530bb"
+        "bdb338dc9d07339eb4a217a1d8270a1520b45385cb72ddefb93dfe4173048b24"
       ],
-      "tested_at": "2026-12-27T09:54:26.344886Z",
+      "tested_at": "2027-01-01T12:58:29.562685Z",
       "platform": {
-        "controller_source_sha": "73bd75b9ac66e7ca4340ca726b5be45b310f80cd",
+        "controller_source_sha": "b19e92cbeabca80d4ae0e87816365285fce9149a",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -69,9 +69,9 @@
       "steady_bytes": 6064754688
     },
     {
-      "content_sha256": "cfaa60b61778aa87f3ed3a1467dd899cb1dd04bb4a4e79aa9ccb24e765d7bb58",
+      "content_sha256": "86c0d326db9dc1a18c6f204698b0e2fb3a251363a208f23cc24f56f0d6d77b43",
       "role": "entrypoint",
-      "steady_bytes": 5824040960
+      "steady_bytes": 6061178880
     }
   ],
   "quick_probe": [
@@ -93,18 +93,18 @@
       ]
     },
     {
-      "content_sha256": "cfaa60b61778aa87f3ed3a1467dd899cb1dd04bb4a4e79aa9ccb24e765d7bb58",
+      "content_sha256": "86c0d326db9dc1a18c6f204698b0e2fb3a251363a208f23cc24f56f0d6d77b43",
       "suite": "quick-1",
       "option_choices": {},
-      "measured_at": "2026-12-27T09:55:15.845328Z",
+      "measured_at": "2027-01-01T12:59:25.297084Z",
       "lanes": [
         {
           "lane": "embedding",
           "measure": {
             "kind": "throughput",
             "items": 32,
-            "items_per_second": 2.01,
-            "latency_ms": 15958.4
+            "items_per_second": 2.02,
+            "latency_ms": 15805.9
           }
         }
       ]
