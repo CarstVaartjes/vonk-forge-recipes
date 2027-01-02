@@ -10,9 +10,10 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "72eace019071a3d2d9906598966175448c4d2ce6",
+      "overridden": "Hugging Face no longer has the revision the kit names (72eace01, the repository's history was squashed); all 104 files catalogued from it are on the gb10 branch at 985835c3 with the same sha256.",
+      "ref": "985835c3841f244a4568fa951b61de07d091d5b5",
       "repo": "local-inference-lab/DeepSeek-V4.1-Flash-1214-TrellisMX-2.65bpw-FLARE",
-      "revision": "72eace019071a3d2d9906598966175448c4d2ce6"
+      "revision": "985835c3841f244a4568fa951b61de07d091d5b5"
     }
   },
   "kit": {

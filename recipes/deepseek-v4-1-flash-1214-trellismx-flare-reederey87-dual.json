@@ -52,10 +52,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "3e7b149ea8148b3e79350b6043b361777d747eef35a3992bb76428327be86153",
+        "content_sha256": "fbfafd9176c8ee65ae57661169d77b3acaf9df63da24c6e0facfe185cd6ec089",
         "kind": "model",
         "publisher": "local-inference-lab",
-        "slug": "deepseek-v4-1-flash-1214-trellismx-2-65bpw-flare-72eace01"
+        "slug": "deepseek-v4-1-flash-1214-trellismx-2-65bpw-flare-985835c3"
       }
     }
   ],
