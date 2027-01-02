@@ -11,6 +11,10 @@
         "binds": "primary",
         "datasource": "hf-revision",
         "file": "windows/lil-gb10/window.conf",
+        "override": {
+          "reason": "Hugging Face no longer has the revision the kit names (72eace01, the repository's history was squashed); all 104 files catalogued from it are on the gb10 branch at 985835c3 with the same sha256.",
+          "ref": "985835c3841f244a4568fa951b61de07d091d5b5"
+        },
         "pattern": "^REVISION=(?P<version>[0-9a-f]{40})$",
         "repo_pattern": "^REPO=(?P<repo>\\S+/\\S+)$"
       }
