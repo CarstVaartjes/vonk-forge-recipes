@@ -1,12 +1,12 @@
-# Bizuayeu's Sage-S2.1-Flash Mixed NVFP4 (HF 32063d6b): the stock TensorFold 1.5.2 release (c922e1398), no fork and no
+# Bizuayeu's Sage-S2.1-Flash Mixed NVFP4 (HF 32063d6b): the stock TensorFold 1.5.3 release (c922e1398), no fork and no
 # patches. The creator publishes no image and no kit; its card verified release 1.2.9 (tag 6b9de69510) and main 077998f7d9,
 # which 1.3.5 contains, and serves the checkpoint unchanged. The image is the same stock-release build as the sfxnz GLM recipe's (NVIDIA's CUDA 13.0 base, the checksummed
 # release archive, the exact JPEG/WebP codecs the engine insists on), at 1.3.8. python3 is installed for the Controller
 # launcher and tensorfold-loopback, and socat for the latter: the engine serves an unkeyed listener only on loopback, so
 # rank 0 runs it there behind socat on the recipe's port. The final user is numeric. The release archive carries the CUDA
 # kernels it embeds.
-ARG TF_VERSION=1.5.2
-ARG TF_SHA256=36c86c05107b0e18e5c7209d7adc8752fb1f2226b2165d745cf96c29456f5000
+ARG TF_VERSION=1.5.3
+ARG TF_SHA256=3e4556017ba58964bbfe9d7bafeea0d43e9c75fdf96340bcf460f65b4a39590c
 
 # Every FROM pins the digest (the recipe source policy checks each one).
 # TensorFold refuses any JPEG/WebP decoder whose embedded version is not exactly libjpeg-turbo 3.1.4.1 / libwebp 1.6.0,
@@ -30,7 +30,7 @@ FROM docker.io/nvidia/cuda:13.0.0-base-ubuntu24.04@sha256:6e43a6b02e5f16e4a71595
 ARG TF_VERSION
 ARG TF_SHA256
 LABEL org.opencontainers.image.source="https://github.com/ashhart/TensorFold" \
-      org.opencontainers.image.revision="ea1914d9bf12d249b41dd6287c3b4cf2756497a2" \
+      org.opencontainers.image.revision="ae4df5957c2e05179880efcd3c4a09124b65af3e" \
       org.opencontainers.image.licenses="Apache-2.0"
 # NCCL 2.30.7 is the version upstream's GLM TP receipts ran; ibverbs-providers carries the mlx5 provider for RoCE gathers.
 # curl only fetches the release archive and leaves with the apt lists.
