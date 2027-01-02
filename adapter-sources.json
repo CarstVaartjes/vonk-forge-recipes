@@ -602,6 +602,10 @@
       "adapters/qwen/flash-next-sfxnz-vllm-dual/LICENSE",
       "adapters/stepfun/mia-vllm-dual/LICENSE"
     ],
+    "adapters/_shared/120083d8-requirements.in": [
+      "adapters/llm/fly9i-spark-engine-qwen-v04/requirements.in",
+      "adapters/llm/fly9i-spark-engine-qwen4-v05/requirements.in"
+    ],
     "adapters/_shared/1490c841-tensorfold-serve": [
       "adapters/glm/mia-1210-4bpw-tensorfold-dual/tensorfold-serve",
       "adapters/glm/mia-single-tensorfold/tensorfold-serve"
@@ -1242,6 +1246,7 @@
       "adapters/llm/fly9i-spark-engine-ds41-v04/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine-qwen-v04/spark-engine-serve",
+      "adapters/llm/fly9i-spark-engine-qwen4-v05/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
     ],
     "adapters/_shared/de77f5ac-launcher": [
@@ -1379,6 +1384,10 @@
       "adapters/ernie/lastingchild-spark-ernie55-dual/vllm-wrapper.py",
       "adapters/hy4/lastingchild-spark-hy41-dual/vllm-wrapper.py",
       "adapters/mistral/lastingchild-spark-m5nano-dual/vllm-wrapper.py"
+    ],
+    "adapters/_shared/f2619d55-requirements.lock": [
+      "adapters/llm/fly9i-spark-engine-qwen-v04/requirements.lock",
+      "adapters/llm/fly9i-spark-engine-qwen4-v05/requirements.lock"
     ],
     "adapters/_shared/fad7310e-requirements.in": [
       "adapters/llm/fly9i-spark-engine-ds41/requirements.in",
@@ -1533,6 +1542,7 @@
       "adapters/llm/fly9i-spark-engine-ds41-v04/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-ds41/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-qwen-v04/peer_watch.py",
+      "adapters/llm/fly9i-spark-engine-qwen4-v05/peer_watch.py",
       "adapters/llm/fly9i-spark-engine/peer_watch.py",
       "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-dual/peer_watch.py",
       "adapters/mimo/atakann-nvfp4-vllm-dual/peer_watch.py",
@@ -1635,6 +1645,7 @@
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
       "adapters/llm/fly9i-spark-engine-ds41-v04/scan-sm121.py",
       "adapters/llm/fly9i-spark-engine-qwen-v04/scan-sm121.py",
+      "adapters/llm/fly9i-spark-engine-qwen4-v05/scan-sm121.py",
       "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-lfm3/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",
