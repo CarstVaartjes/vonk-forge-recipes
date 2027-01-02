@@ -11,7 +11,7 @@
   "family_title": "MiniCPM",
   "identity": {
     "publisher": "enntity",
-    "slug": "minicpm-o-5-5-nvfp4-sparkle-aaa9fb2f"
+    "slug": "minicpm-o-5-5-nvfp4-sparkle-b3c87b75"
   },
   "kind": "model-display",
   "license": {
@@ -20,7 +20,7 @@
       "Enntity"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/Enntity/MiniCPM-o-5_5-NVFP4-Sparkle/blob/aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1/LICENSE.md"
+    "url": "https://huggingface.co/Enntity/MiniCPM-o-5_5-NVFP4-Sparkle/blob/b3c87b755764201af0e14510ec8c7854f6a66a8a/LICENSE.md"
   },
   "lineage": {
     "base_model": "openbmb/MiniCPM-o-5_5",
