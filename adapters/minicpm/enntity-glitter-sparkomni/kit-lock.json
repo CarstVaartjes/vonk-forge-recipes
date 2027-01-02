@@ -10,13 +10,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1",
+      "ref": "b3c87b755764201af0e14510ec8c7854f6a66a8a",
       "repo": "Enntity/MiniCPM-o-5_5-NVFP4-Sparkle",
-      "revision": "aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1"
+      "revision": "b3c87b755764201af0e14510ec8c7854f6a66a8a"
     }
   },
   "kit": {
-    "commit": "7769c0067a451536dba3de2a77406d648249a4e5",
+    "commit": "c4198b77719288ed4e0f1c9fa561799011d65641",
     "repo": "Enntity/sparkomni"
   }
 }

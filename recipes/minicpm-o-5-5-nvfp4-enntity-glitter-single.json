@@ -49,10 +49,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "159109f4571106e585a34332977f3e06f77eae0ea41ecdc2ef391ff1f91b66c8",
+        "content_sha256": "fd173ff0dfd77db1cd8c61e6fe9014d41127084e2fef29241ccc85bfa8979475",
         "kind": "model",
         "publisher": "enntity",
-        "slug": "minicpm-o-5-5-nvfp4-sparkle-aaa9fb2f"
+        "slug": "minicpm-o-5-5-nvfp4-sparkle-b3c87b75"
       }
     }
   ],
@@ -61,11 +61,11 @@
       "Enntity",
       "OpenBMB"
     ],
-    "source_reference": "https://github.com/Enntity/sparkomni/tree/7769c0067a451536dba3de2a77406d648249a4e5"
+    "source_reference": "https://github.com/Enntity/sparkomni/tree/c4198b77719288ed4e0f1c9fa561799011d65641"
   },
   "release": {
-    "released_at": "2026-12-31",
-    "version": "0.4.1"
+    "released_at": "2027-01-01",
+    "version": "0.4.4"
   },
   "runtime": {
     "arguments": [
@@ -128,13 +128,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 25172644799,
+            "artifact_bytes": 26621645560,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 4000000000
           },
           "memory": {
-            "peak_bytes": 48290742272,
+            "peak_bytes": 51539607552,
             "reserve_bytes": 2000000000
           }
         }

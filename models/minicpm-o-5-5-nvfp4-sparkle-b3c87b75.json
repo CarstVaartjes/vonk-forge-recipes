@@ -29,13 +29,13 @@
       "size_bytes": 369
     },
     {
-      "id": "readme-4510eb256170-b335630551",
+      "id": "readme-4c1389dfa11f-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "4510eb256170c9c7adc6b1454e6b91a8a89211c9234441888d637ea31e1f114b",
-      "size_bytes": 2802
+      "sha256": "4c1389dfa11fad62470bc5b62cc67eca8583e5e8c24f31bc0e701c6914996933",
+      "size_bytes": 2603
     },
     {
       "id": "chat-template-c5bb3ab91969-00824420d1",
@@ -74,13 +74,13 @@
       "size_bytes": 1442
     },
     {
-      "id": "minicpmo-5-5-52297b03b223-58365f39c5",
+      "id": "minicpmo-5-5-5278d9873b39-58365f39c5",
       "path": "minicpmo-5.5.glit",
       "roles": [
         "weights"
       ],
-      "sha256": "52297b03b2238cdf966327bd1eb0171db54a037c511bd0f9e82ae99e880fbee3",
-      "size_bytes": 23058247424
+      "sha256": "5278d9873b39f459f5078fdc2ffb30fa75ffbf467cd94c2e4770eb6d9f5912c1",
+      "size_bytes": 24507248384
     },
     {
       "id": "ref-audio-en-6f13a44f85a3-1d772db8e7",
@@ -92,12 +92,12 @@
       "size_bytes": 1397732
     },
     {
-      "id": "sparkle-dcacfa0e8732-30d9fd04bd",
+      "id": "sparkle-1ad209e98af0-30d9fd04bd",
       "path": "sparkle.json",
       "roles": [
         "configuration"
       ],
-      "sha256": "dcacfa0e8732b955cab9504f8b85f93764619c7b0ac42f2c51e59e7804b288d0",
+      "sha256": "1ad209e98af0c40d498e8278b004a2269a98191961c39dcb8979349c0e6751b8",
       "size_bytes": 891
     },
     {
@@ -210,13 +210,13 @@
       "slug": "minicpm-o-5-5"
     },
     "publisher": "enntity",
-    "slug": "minicpm-o-5-5-nvfp4-sparkle-aaa9fb2f",
-    "variant": "NVFP4 Sparkle aaa9fb2f",
-    "version": "NVFP4 Sparkle aaa9fb2f"
+    "slug": "minicpm-o-5-5-nvfp4-sparkle-b3c87b75",
+    "variant": "NVFP4 Sparkle b3c87b75",
+    "version": "NVFP4 Sparkle b3c87b75"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/Enntity/MiniCPM-o-5_5-NVFP4-Sparkle",
-    "revision": "aaa9fb2fa0b3a358a5aed56e7f316b5cfc2c17d1"
+    "revision": "b3c87b755764201af0e14510ec8c7854f6a66a8a"
   }
 }
