@@ -1,9 +1,0 @@
-# fly9i/spark-engine v0.5+ Qwen4-35B-A3B serving runs the pure-Rust + CUDA 13.5 engine with a lightweight Python front
-# end only (no PyTorch, LibTorch or Triton): jinja2 and tokenizers for the chat template and tokenizer, tiktoken for
-# Qwen4's checkpoint tokenizer, numpy and pillow for image input, and av for video input.
-jinja2==3.1.6
-tokenizers==1.0.1
-numpy==2.6.0
-pillow==13.0.0
-av==19.1.0
-tiktoken==0.14.0

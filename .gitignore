@@ -534,9 +534,13 @@ secrets/
 /adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve
 /adapters/llm/fly9i-spark-engine-ds41/start_gate.py
 /adapters/llm/fly9i-spark-engine-qwen-v04/peer_watch.py
+/adapters/llm/fly9i-spark-engine-qwen-v04/requirements.in
+/adapters/llm/fly9i-spark-engine-qwen-v04/requirements.lock
 /adapters/llm/fly9i-spark-engine-qwen-v04/scan-sm121.py
 /adapters/llm/fly9i-spark-engine-qwen-v04/spark-engine-serve
 /adapters/llm/fly9i-spark-engine-qwen4-v05/peer_watch.py
+/adapters/llm/fly9i-spark-engine-qwen4-v05/requirements.in
+/adapters/llm/fly9i-spark-engine-qwen4-v05/requirements.lock
 /adapters/llm/fly9i-spark-engine-qwen4-v05/scan-sm121.py
 /adapters/llm/fly9i-spark-engine-qwen4-v05/spark-engine-serve
 /adapters/llm/fly9i-spark-engine/peer_watch.py
