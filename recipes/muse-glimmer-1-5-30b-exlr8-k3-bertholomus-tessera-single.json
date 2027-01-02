@@ -698,7 +698,7 @@
       "KindlingAI",
       "Meta"
     ],
-    "source_reference": "https://github.com/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera/tree/4cb734f57a0d3a762ff10f31f8ffcd5a5503a6af/dgx-spark-1x"
+    "source_reference": "https://github.com/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera/tree/287848ed556c3946ea169889da57b56f97a92ffb/dgx-spark-1x"
   },
   "release": {
     "released_at": "2027-01-01",

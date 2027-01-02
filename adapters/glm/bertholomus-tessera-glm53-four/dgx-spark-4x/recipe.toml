@@ -3,14 +3,14 @@
 # min_tesserax: 0.8.20
 # nodes: 4
 # tested: 2026-12-23 with tesserax 0.8.20. 3 sessions ran for 40 minutes: 183 requests finished with no errors, with prompts up to 167K tokens and at least 6.7 GiB of memory free on each Spark. It picked the wrong line in 7 of 63 long-list questions, and it often misreads pictures.
-# weights: kindlingai/glm-5.3-exlr8-k2-k3-k4@6caa7018 (GLM-5.3 license)
+# weights: kindlingai/glm-5.3-exlr8-k2-k3-k4@0b92667c (GLM-5.3 license)
 # drafter: kindlingai/glm-5.3-kfly@6392786f (CC BY-NC-ND 4.0)
 # vision: kindlingai/glm-5.3-vision@e480535d (CC BY-NC-ND 4.0)
 name = "glm-5.3-dgx-spark-4x-qh322"
 about = "GLM-5.3 744B EXLR8 qh322 with the KFly drafter and vision on 4x DGX Spark, 393,216 pooled FP8 KV, 3 slots"
 
 [weights]
-hf = "kindlingai/glm-5.3-exlr8-k2-k3-k4@6caa70189305b68df01eab77b343823aed4e9186"
+hf = "kindlingai/glm-5.3-exlr8-k2-k3-k4@0b92667c2f9ecf5b685d707f1f66b1ac772d6683"
 
 [weights.extra]
 draft = "kindlingai/glm-5.3-kfly@6392786fb596d94af7b4241b1d969dc74f10313b"

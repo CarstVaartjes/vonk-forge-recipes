@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2",
+        "digest": "d14359e1e868c9b2d6da29b7c1f3ac7b10b3f482f7f2a464bff4202bd6b9a308",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -3756,11 +3756,11 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/bertholomus/glm-5.3-exlr8-tessera/tree/a1fcbf372decc0bb7e38250c0b5caed91ab71ec5/dgx-spark-4x"
+    "source_reference": "https://github.com/bertholomus/glm-5.3-exlr8-tessera/tree/990bb5476c30f550503734e9527647cb65508f97/dgx-spark-4x"
   },
   "release": {
-    "released_at": "2026-12-27",
-    "version": "0.8.25"
+    "released_at": "2027-01-01",
+    "version": "0.8.28"
   },
   "runtime": {
     "arguments": [
