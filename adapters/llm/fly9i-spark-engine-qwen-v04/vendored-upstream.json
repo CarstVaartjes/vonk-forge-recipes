@@ -8,7 +8,7 @@
     "spark-engine-serve"
   ],
   "source": {
-    "commit": "0f408e11937b7ad74c0a5a8588d96a56d40c5384",
+    "commit": "4b7c008e2e409e19679b83fa6a26863ca1740536",
     "repo": "fly9i/spark-engine"
   }
 }

@@ -67,11 +67,11 @@
       "turboderp",
       "fly9i (zhengfei)"
     ],
-    "source_reference": "https://github.com/fly9i/spark-engine/tree/0f408e11937b7ad74c0a5a8588d96a56d40c5384"
+    "source_reference": "https://github.com/fly9i/spark-engine/tree/4b7c008e2e409e19679b83fa6a26863ca1740536"
   },
   "release": {
-    "released_at": "2027-01-02",
-    "version": "0.5.1"
+    "released_at": "2026-12-28",
+    "version": "0.4.6"
   },
   "runtime": {
     "arguments": [

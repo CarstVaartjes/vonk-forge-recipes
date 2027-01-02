@@ -6,9 +6,9 @@
         "repository": "nvcr.io/nvidia/cuda"
       },
       "context": {
-        "path": "adapters/llm/fly9i-spark-engine-qwen-v04"
+        "path": "adapters/llm/fly9i-spark-engine-qwen4-v05"
       },
-      "dockerfile": "adapters/llm/fly9i-spark-engine-qwen-v04/Dockerfile",
+      "dockerfile": "adapters/llm/fly9i-spark-engine-qwen4-v05/Dockerfile",
       "network": {
         "hosts": [
           "archive.ubuntu.com",

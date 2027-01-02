@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for fly9i/spark-engine v0.5+ (pure-Rust + CUDA 13.5 release archive,
+# /opt/spark-engine): Qwen4-35B-A3B on one Spark, with the creator's start-qwen4.sh / stop-qwen4.sh doing the work.
+#
+#   arguments  --mode qwen4, --port P (SPARK_PORT, the front end's port), --host 0.0.0.0 (the Controller's bind; the
+#              creator's front end binds every address, so another value refuses) and --qwen4-recipe (official,
+#              E6AH-X6 or E4AH-X6, docs/qwen4.md). Anything else refuses. The front end keeps the creator's model name
+#              (it answers any request's "model"), so the recipe's aliases need no flag.
+#   settings   the creator's scripts read spark.env (SPARK_ENV). This writes one into the installation's cache with the
+#              values its scripts do not default themselves (SPARK_HOME, SPARK_BIN, SPARK_PYTHON, SPARK_PORT and the
+#              model path under /models or the assembled overlay directory), leaving the creator's defaults for the
+#              asset directory, model name and Qwen4 switches untouched.
+#   prepare    Qwen4 E6AH-X6 / E4AH-X6: the creator's qwen4_assemble_recipe.py builds the weight directory under the
+#              cache with symbolic links instead of hard links (the mounts are read-only and on another file system),
+#              on every start.
+#   start      the creator's start-qwen4.sh byte for byte; this watches the engine and front end it leaves running and
+#              stops them when either ends. The creator's logs are under /tmp, as its scripts write them, and are
+#              followed on standard output.
+set -euo pipefail
+
+SPARK_HOME=/opt/spark-engine
+SERVE=$SPARK_HOME/engine-rs/serve
+PY=$SPARK_HOME/.venv/bin/python
+
+fail() {
+  echo "spark-engine-launch: $*" >&2
+  exit 2
+}
+
+mode='' port='' qwen4_recipe=''
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mode) mode=$2; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --host) [ "$2" = 0.0.0.0 ] || fail "--host must be 0.0.0.0 (the creator's front end binds every address)"; shift 2 ;;
+    --qwen4-recipe) qwen4_recipe=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$mode" ] && [ -n "$port" ] || fail "--mode and --port are required"
+[ "$mode" = qwen4 ] || fail "unknown --mode $mode (only qwen4 is supported in v0.5+)"
+case "$qwen4_recipe" in
+  official | E6AH-X6 | E4AH-X6) ;;
+  *) fail "--qwen4-recipe must be official, E6AH-X6 or E4AH-X6" ;;
+esac
+[ -z "${VONK_WORLD_SIZE:-}" ] || [ "${VONK_WORLD_SIZE}" = 1 ] || fail "--mode $mode runs on one Spark, not VONK_WORLD_SIZE=${VONK_WORLD_SIZE}"
+
+# --- spark.env ----------------------------------------------------------------------------------------------------------
+cache=${XDG_CACHE_HOME:-/outputs/cache}/spark-engine
+mkdir -p "$cache"
+export SPARK_ENV=$cache/spark.env
+{
+  echo "SPARK_HOME=$SPARK_HOME"
+  echo "SPARK_PYTHON=$PY"
+  echo "SPARK_BIN=$SPARK_HOME/bin/spark-engine"
+  echo "SPARK_PORT=$port"
+  if [ "$qwen4_recipe" = official ]; then
+    echo "QWEN4_MODEL=/models/target"
+  else
+    echo "QWEN4_MODEL=$cache/Qwen4-35B-A3B-FP8-$qwen4_recipe"
+  fi
+} > "$SPARK_ENV.tmp"
+mv "$SPARK_ENV.tmp" "$SPARK_ENV"
+set -a
+# shellcheck source=/dev/null
+source "$SPARK_ENV"
+set +a
+
+# --- prepare: Qwen4 recipe directory --------------------------------------------------------------------------------------
+if [ "$qwen4_recipe" != official ]; then
+  six=/models/overlay-6bit # every overlay recipe takes the X6 attention from the 6-bit overlay
+  case "$qwen4_recipe" in
+    E6AH-X6) overlay=$six ;;
+    E4AH-X6) overlay=/models/overlay-4bit ;;
+  esac
+  rm -rf "$QWEN4_MODEL"
+  "$PY" -I -c 'import os, runpy, sys; os.link = os.symlink; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")' \
+    "$SPARK_HOME/scripts/qwen4_assemble_recipe.py" /models/target "$overlay/${qwen4_recipe%-X6}" \
+    "$six/X6" "$overlay/$qwen4_recipe" "$QWEN4_MODEL"
+fi
+
+# --- start ----------------------------------------------------------------------------------------------------------------
+stop=(bash "$SERVE/stop-qwen4.sh")
+
+# The log followers, the engine and the front end end with this launcher, whichever way it exits.
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+# shellcheck disable=SC2329 # the TERM/INT trap
+stopping() {
+  trap - TERM INT
+  "${stop[@]}" || true
+  exit 143
+}
+trap stopping TERM INT
+
+tag=spark-qwen4
+touch "/tmp/$tag-engine.log" "/tmp/$tag-front.log"
+tail -n +1 -F "/tmp/$tag-engine.log" "/tmp/$tag-front.log" &
+bash "$SERVE/start-qwen4.sh"
+engine=$(cat "/tmp/$tag-engine.pid" 2>/dev/null || true) front=$(cat "/tmp/$tag-front.pid" 2>/dev/null || true)
+[ -n "$engine" ] && [ -n "$front" ] || { echo "spark-engine-launch: start-qwen4.sh left no engine or front end" >&2; "${stop[@]}" || true; exit 1; }
+while kill -0 "$engine" 2>/dev/null && kill -0 "$front" 2>/dev/null; do sleep 1 & wait $!; done
+echo "spark-engine-launch: the qwen4 engine or front end ended" >&2
+"${stop[@]}" || true
+exit 1

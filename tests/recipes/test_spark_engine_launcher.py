@@ -54,15 +54,27 @@ echo "$(basename "$0") $*" >> "$LOG"
 [ "$1" != 0 ] || { echo "[ds41-serve] ready on $2 (max context 1048576)"; sleep 5; }
 """
 FAKE_STOP = """#!/bin/bash
-echo "$(basename "$0") $*" >> "$LOG"
+if [ $# -gt 0 ]; then
+  echo "$(basename "$0") $*" >> "$LOG"
+else
+  echo "$(basename "$0")" >> "$LOG"
+fi
 """
-# start-qwen.sh leaves the engine and front end running and records their pids; here the front end has already ended.
+# start-qwen.sh (v0.4.6, Qwen3.8) and start-qwen4.sh (v0.5+, Qwen4) leave the engine and front end running and record
+# their pids; here the front end has already ended.
 FAKE_START_QWEN = """#!/bin/bash
 echo "start-qwen.sh $*" >> "$LOG"
 sleep 3 </dev/null >/dev/null 2>&1 &
 echo $! > "$RUN/spark-$1-engine.pid"
 true &
 echo $! > "$RUN/spark-$1-front.pid"
+"""
+FAKE_START_QWEN4 = """#!/bin/bash
+echo "start-qwen4.sh" >> "$LOG"
+sleep 3 </dev/null >/dev/null 2>&1 &
+echo $! > "$RUN/spark-qwen4-engine.pid"
+true &
+echo $! > "$RUN/spark-qwen4-front.pid"
 """
 FAKE_GATE = """import os, sys
 with open(os.environ["LOG"], "a") as log:
@@ -148,7 +160,8 @@ def launch(tmp_path: Path) -> Launch:
     for name in ("ds41-rank.sh", "glm-rank.sh"):
         _fake(home / "engine-rs/serve" / name, FAKE_RANK)
     _fake(home / "engine-rs/serve/start-qwen.sh", FAKE_START_QWEN)
-    for name in ("stop-ds41.sh", "stop-glm.sh", "stop-qwen.sh"):
+    _fake(home / "engine-rs/serve/start-qwen4.sh", FAKE_START_QWEN4)
+    for name in ("stop-ds41.sh", "stop-glm.sh", "stop-qwen.sh", "stop-qwen4.sh"):
         _fake(home / "engine-rs/serve" / name, FAKE_STOP)
     gate = tmp_path / "start_gate.py"
     _fake(gate, FAKE_GATE)
@@ -326,7 +339,7 @@ def test_a_glm_worker_gets_the_platform_devices_for_its_rdma_all_reduce(
 def test_an_overlay_recipe_is_assembled_with_symbolic_links(launch) -> None:
     done, log = launch("qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single")
     assert done.returncode == 1  # the fake front end has ended
-    assert log[1:] == ["start-qwen.sh qwen4", "stop-qwen.sh qwen4"]
+    assert log[1:] == ["start-qwen4.sh", "stop-qwen4.sh"]
     assembled = launch.cache / "Qwen4-35B-A3B-FP8-E6AH-X6"
     overlay = launch.mounts / "overlay-6bit"
     assert log[0] == (
@@ -339,7 +352,7 @@ def test_an_overlay_recipe_is_assembled_with_symbolic_links(launch) -> None:
     home = launch.cache.parent.parent / "spark-engine"
     assert settings["SPARK_BIN"] == f"{home}/bin/spark-engine"
     assert settings["SPARK_PYTHON"] == f"{home}/.venv/bin/python"
-    # The creator's start-qwen.sh defaults the asset directory and Qwen switches; the launcher leaves them alone.
+    # The creator's start-qwen4.sh defaults the asset directory and Qwen4 switches; the launcher leaves them alone.
     for defaulted in (
         "QWEN_ASSETS",
         "QWEN4_ASSETS",
@@ -366,10 +379,16 @@ def test_one_spark_runs_start_qwen_and_stops_when_its_engine_or_front_end_ends(
 ) -> None:
     done, log = launch("qwen4-35b-a3b-fp8-fly9i-spark-engine-single")
     assert done.returncode == 1
-    assert log == ["start-qwen.sh qwen4", "stop-qwen.sh qwen4"]
+    assert log == ["start-qwen4.sh", "stop-qwen4.sh"]
 
 
-def test_the_qwen_v04_launcher_refuses_a_multi_spark_placement(launch) -> None:
+def test_qwen38_stays_on_v04_start_qwen(launch) -> None:
+    done, log = launch("qwen3-8-flash-next-exl3-4-05bpw-fly9i-spark-engine-single")
+    assert done.returncode == 1
+    assert log == ["start-qwen.sh qwen", "stop-qwen.sh qwen"]
+
+
+def test_the_qwen_v05_launcher_refuses_a_multi_spark_placement(launch) -> None:
     done, log = launch(
         "qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single",
         env={"VONK_WORLD_SIZE": "2"},
