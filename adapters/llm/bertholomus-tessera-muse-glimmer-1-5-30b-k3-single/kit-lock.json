@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "4cb734f57a0d3a762ff10f31f8ffcd5a5503a6af",
+    "commit": "287848ed556c3946ea169889da57b56f97a92ffb",
     "repo": "bertholomus/muse-glimmer-1.5-30b-exlr8-tessera"
   }
 }

@@ -1,5 +1,5 @@
 # bertholomus' GLM-5.3 EXLR8 qh322 recipe for four DGX Sparks (bertholomus/glm-5.3-exlr8-tessera, Apache-2.0, the directory
-# https://github.com/bertholomus/glm-5.3-exlr8-tessera/tree/a1fcbf372decc0bb7e38250c0b5caed91ab71ec5/dgx-spark-4x)
+# https://github.com/bertholomus/glm-5.3-exlr8-tessera/tree/990bb5476c30f550503734e9527647cb65508f97/dgx-spark-4x)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's EXLR8 1.0 weights, the KFly drafter
 # (its target-vocabulary overlay paired by sha256) and KindlingAI's GLM-5.3 vision tower.
 # The creator starts one tesserax process per Spark with --rank, --peers and --verbs; the wrapper adds them from what the
@@ -11,10 +11,10 @@
 # (byte-identical to adapters/_shared/d969ab4b-tessera-serve: a flat recipe.toml states its own KV pool and dtype, so
 # nothing is rendered), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:e4a1b55ce03fb5daf09b8e2953448d231af16ec1f84f8027c7728accadc371c2
+FROM ghcr.io/kindlingai/tessera@sha256:d14359e1e868c9b2d6da29b7c1f3ac7b10b3f482f7f2a464bff4202bd6b9a308
 
 LABEL org.opencontainers.image.source="https://github.com/bertholomus/glm-5.3-exlr8-tessera" \
-      org.opencontainers.image.revision="a1fcbf372decc0bb7e38250c0b5caed91ab71ec5" \
+      org.opencontainers.image.revision="990bb5476c30f550503734e9527647cb65508f97" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 

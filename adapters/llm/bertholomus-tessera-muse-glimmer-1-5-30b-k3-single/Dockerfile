@@ -1,6 +1,6 @@
 # bertholomus' Muse Glimmer 1.5 30B EXLR8 k3 recipe for one DGX Spark (bertholomus/muse-glimmer-1.5-30b-exlr8-tessera,
 # Apache-2.0, the directory
-# https://github.com/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera/tree/4cb734f57a0d3a762ff10f31f8ffcd5a5503a6af/dgx-spark-1x)
+# https://github.com/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera/tree/287848ed556c3946ea169889da57b56f97a92ffb/dgx-spark-1x)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's weights and Meta's DFlash-2
 # assistant drafter. The recipe needs tesserax 0.8.26 or newer (its min_tesserax); this pins tessera's published
 # release image ghcr.io/kindlingai/tessera (0.8.28), which the published-image follow moves. The creator names no image
@@ -12,7 +12,7 @@
 FROM ghcr.io/kindlingai/tessera@sha256:d14359e1e868c9b2d6da29b7c1f3ac7b10b3f482f7f2a464bff4202bd6b9a308
 
 LABEL org.opencontainers.image.source="https://github.com/bertholomus/muse-glimmer-1.5-30b-exlr8-tessera" \
-      org.opencontainers.image.revision="4cb734f57a0d3a762ff10f31f8ffcd5a5503a6af" \
+      org.opencontainers.image.revision="287848ed556c3946ea169889da57b56f97a92ffb" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 

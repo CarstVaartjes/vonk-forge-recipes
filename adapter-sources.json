@@ -889,7 +889,6 @@
       "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/prebuild-moe.py"
     ],
     "adapters/_shared/LICENSE.bertholomus": [
-      "adapters/glm/bertholomus-tessera-glm53-four/licenses/LICENSE.recipes",
       "adapters/glm/bertholomus-tessera-glm53f-dual/licenses/LICENSE.recipes",
       "adapters/glm/bertholomus-tessera-glm53f-single/licenses/LICENSE.recipes"
     ],
@@ -1156,6 +1155,7 @@
       "adapters/deepseek/sfxnz-v41-tensorfold-dual/licenses/LICENSE.tensorfold",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE",
       "adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE",
+      "adapters/glm/bertholomus-tessera-glm53-four/licenses/LICENSE.recipes",
       "adapters/glm/bizuayeu-sage-tensorfold-dual/licenses/LICENSE.tensorfold",
       "adapters/glm/mia-1104-tensorfold-ablit-dual/licenses/LICENSE",
       "adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE",

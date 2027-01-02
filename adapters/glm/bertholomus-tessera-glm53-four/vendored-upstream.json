@@ -11,10 +11,6 @@
         "binds": "primary",
         "datasource": "hf-revision",
         "file": "dgx-spark-4x/recipe.toml",
-        "override": {
-          "reason": "Hugging Face no longer has the revision the kit names (6caa7018, the repository's history was squashed); all 798 files catalogued from it are in 0b92667c with the same sha256.",
-          "ref": "0b92667c2f9ecf5b685d707f1f66b1ac772d6683"
-        },
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "vision": {
@@ -34,7 +30,7 @@
     "licenses/LICENSE.recipes": "LICENSE"
   },
   "source": {
-    "commit": "a1fcbf372decc0bb7e38250c0b5caed91ab71ec5",
+    "commit": "990bb5476c30f550503734e9527647cb65508f97",
     "repo": "bertholomus/glm-5.3-exlr8-tessera"
   }
 }
