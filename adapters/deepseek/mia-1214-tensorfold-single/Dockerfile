@@ -1,5 +1,5 @@
 # MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark (Apache-2.0): upstream TensorFold (ashhart, Apache-2.0) with the kit's
-# patches-upstream 0001 to 0102, for DeepSeek-V4.1-Flash-1214 (EXL3 mul1, 1.55 bpw) on one DGX Spark (sm_121, TP=1).
+# patches-upstream 0001 to 0168, for DeepSeek-V4.1-Flash-1214 (EXL3 mul1, 1.55 bpw) on one DGX Spark (sm_121, TP=1).
 # The kit publishes no image (its scripts/config.sh names no GHCR_IMAGE; scripts/prepare-tp1.sh builds zig/Dockerfile on the host), so
 # this is that build: zig/Dockerfile's steps in its order, on the kit's BASE_IMAGE (NVIDIA PyTorch 26.07, which ships CUDA 13, nvcc,
 # NCCL, libibverbs, PyTorch and Triton), with every pin read from kit-lock.json (written by tools/recipes-cli kit-pins lock from the
@@ -12,7 +12,7 @@
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark" \
-      org.opencontainers.image.revision="b08c3201e943558f85cfce5b90d933b53051b542" \
+      org.opencontainers.image.revision="6616215d1fa7adffe036d8bb5404448e3537d066" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -97,9 +97,9 @@ RUN mkdir -p /opt/vonk/reference/tools \
     && test -f /opt/vonk/reference/tools/dsv41_triton_options.json \
     && rm -rf /reference
 
-# The creator's settings (scripts/config.sh, sourced by the launcher), from the fetched kit.
+# The creator's settings (scripts/config.sh, sourced by the launcher) and prefill_dtopk.py (run during asset generation), from the fetched kit.
 RUN mkdir -p /opt/vonk/kit/scripts \
-    && cp /kit/scripts/config.sh /opt/vonk/kit/scripts/config.sh \
+    && cp /kit/scripts/config.sh /kit/scripts/prefill_dtopk.py /opt/vonk/kit/scripts/ \
     && rm -rf /kit
 
 # Build-time sm_121 kernel scan (scan-sm121.py; rules in docs/recipe-authoring.md). Covered: tp_mailbox.fatbin, the one kernel

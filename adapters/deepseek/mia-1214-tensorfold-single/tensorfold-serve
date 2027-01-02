@@ -89,7 +89,7 @@ assets_dir=$cache/assets-$revision-$engine-c$CONTEXT-p$POOL_TOKENS-s$PARALLEL-d$
 prepared_dir=$cache/prepared-$revision-$engine
 sessions_dir=$cache/sessions-$revision-$engine
 runtime_dir=$cache/cache-$revision-$engine
-mkdir -p "$HOME" "$TMPDIR" "$prepared_dir" "$sessions_dir" "$runtime_dir"
+mkdir -p "$HOME" "$TMPDIR" "$prepared_dir" "$sessions_dir" "$runtime_dir" "$runtime_dir/file-digests"
 
 # The engine's environment as the creator composes it, with the creator's container paths mapped onto the cache
 # (ENGINE_ENV for the assets directory given), then start.sh's rank and device.
@@ -145,6 +145,7 @@ prepare_assets() {
   python3 "$REFERENCE/tools/triton_fill.py" sigs --py "$REFERENCE/src" --out "$work/sigs.json"
   engine_env "$work"
   env "${ENGINE_ENV[@]}" tf-dsv41-assets aot-needs "$work/sigs.json" "$work/needs-r0.json"
+  python3 "$KIT/scripts/prefill_dtopk.py" "$work/sigs.json" "$work/needs-r0.json"
   python3 "$REFERENCE/tools/triton_fill.py" compile --py "$REFERENCE/src" --needs "$work/needs-r0.json" \
     --options "$REFERENCE/tools/dsv41_triton_options.json" --arch 121 --have "$work/aot" --out "$work/aot"
   [ -s "$work/engram-token-map.bin" ] && [ -s "$work/rope.bin" ] && [ -s "$work/aot/aot.json" ] ||
