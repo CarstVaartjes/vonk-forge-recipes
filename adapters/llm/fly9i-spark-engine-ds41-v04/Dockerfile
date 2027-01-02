@@ -5,7 +5,7 @@
 # The creator publishes a prebuilt release archive (bin/spark-engine, serve scripts, profiles, assets, reference/ds41,
 # deployment scripts, LICENSE and THIRD_PARTY.md; scripts/package.sh), built by its GitHub workflow for aarch64,
 # CUDA 13.5 and sm_121 / sm_121a, with zero PyTorch, LibTorch, ExLlamaV3 or Python runtime dependencies in the serving
-# path. This installs that archive of v0.4.6 at /opt/spark-engine, pinned by the SHA-256 the release's .sha256 asset
+# path. This installs that archive of v0.5.0 at /opt/spark-engine, pinned by the SHA-256 the release's .sha256 asset
 # states; the build fails closed if it differs. The DeepSeek TP2 S2 expert-store converter (scripts/ds41_experts_s2.cpp)
 # is compiled with the creator's command (g++ -O3 -pthread) into bin/. A build-time sm_121 kernel scan (scan-sm121.py)
 # checks bin/spark-engine before copying into the final stage. Although the serving path uses no Python, first-start
@@ -16,8 +16,8 @@
 # nvcr.io/nvidia/cuda 13.5.0 devel/runtime (ubuntu24.04), each its linux/arm64 image by digest. Thin layer on top: the
 # Vonk placement wrapper (spark-engine-serve, spark-engine-launch), the start gate, the peer watchdog and the non-root
 # user; the creator's LICENSE (MITNC-1.0) and THIRD_PARTY.md stay at /opt/spark-engine/.
-ARG SPARK_ENGINE_VERSION=v0.4.6
-ARG SPARK_ENGINE_ARCHIVE_SHA256=096bc0a64036a10d47265a9b141dcd1456cafb3170dec595b65187ea26ade3bc
+ARG SPARK_ENGINE_VERSION=v0.5.0
+ARG SPARK_ENGINE_ARCHIVE_SHA256=e973005150382de8418282fb1d92f78af04fde6a1b3d2e58d5f6050e5bb5f7c4
 
 FROM nvcr.io/nvidia/cuda:13.5.0-devel-ubuntu24.04@sha256:b3334ee11120210fb23887a797905003c170b5566101931d99c19413ed32b80d AS release
 ARG SPARK_ENGINE_VERSION
