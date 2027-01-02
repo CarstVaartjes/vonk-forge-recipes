@@ -19,7 +19,7 @@ FAKE_CONFIG = f"""TP="${{TP:-1}}"
 TF_REF=83b5b7f186570f74066f31454b43f499d54a8628
 ENGRAM_REVISION={ENGRAM_REVISION}
 POOL_TOKENS="${{POOL_TOKENS:-1048576}}"
-PREFILL_ROWS="${{PREFILL_ROWS:-1024}}"
+PREFILL_ROWS="${{PREFILL_ROWS:-2048}}"
 DRAFTS=1
 KV_SPLIT=0
 THINKING=1
@@ -52,6 +52,10 @@ args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 with open(os.environ["LOG"], "a") as log:
     log.write("rope " + " ".join(sys.argv[1:]) + "\\n")
 open(args["--out"], "wb").write(bytes(16 + 2 * int(args["--rows"]) * 64 * 4))
+"""
+FAKE_PREFILL_DTOPK = """import os, sys
+with open(os.environ["LOG"], "a") as log:
+    log.write("prefill_dtopk " + " ".join(sys.argv[1:]) + "\\n")
 """
 FAKE_FILL = """import os, sys
 with open(os.environ["LOG"], "a") as log:
@@ -110,6 +114,7 @@ class Launch:
         )
         (kit / "scripts").mkdir(parents=True)
         (kit / "scripts/config.sh").write_text(FAKE_CONFIG)
+        _fake(kit / "scripts/prefill_dtopk.py", FAKE_PREFILL_DTOPK)
         _fake(reference / "tools/dsv41_rope_tables.py", FAKE_ROPE)
         _fake(reference / "tools/triton_fill.py", FAKE_FILL)
         (reference / "tools/dsv41_triton_options.json").write_text("{}")
@@ -182,6 +187,10 @@ def test_prepares_once_for_world_1_then_serves_with_the_creators_options(
     assert (assets / "rope.bin").stat().st_size == 16 + 2 * (1048576 + 2048) * 64 * 4
     [needs] = [line for line in log if line.startswith("tf-dsv41-assets ")]
     assert needs.endswith(f"TF_DSV41_ASSETS={assets}.partial TF_TP_RANK=0")
+    assert (
+        f"prefill_dtopk {assets}.partial/sigs.json {assets}.partial/needs-r0.json"
+        in log
+    )
     serve = (
         f"tensorfold-dsv41 serve {launch.model} --host 0.0.0.0 --port 8000 --name DeepSeek-V4.1-Flash-1214"
         " --context 1048576 --parallel 4 --max-tokens 131072 --reasoning-effort high"

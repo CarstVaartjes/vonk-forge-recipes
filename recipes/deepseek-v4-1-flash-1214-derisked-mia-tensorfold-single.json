@@ -132,11 +132,11 @@
       "DeepSeek-AI",
       "turboderp (exllamav3)"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark/tree/b08c3201e943558f85cfce5b90d933b53051b542"
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark/tree/6616215d1fa7adffe036d8bb5404448e3537d066"
   },
   "release": {
-    "released_at": "2026-12-23",
-    "version": "1.0.0"
+    "released_at": "2027-01-01",
+    "version": "2.0.0"
   },
   "runtime": {
     "arguments": [
@@ -217,7 +217,7 @@
             "working_bytes": 388694540288
           },
           "memory": {
-            "peak_bytes": 124417275298,
+            "peak_bytes": 126824673280,
             "reserve_bytes": 6000000000
           }
         }
